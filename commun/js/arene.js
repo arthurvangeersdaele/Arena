@@ -1,15 +1,16 @@
 // Page arène : saisie des codes, claviers et manettes, déroulé du combat, résultats.
-import { init, D, $, el, entete, champCode, nettoie, etat, niveau, stats, STATS, rivalite, finCombat, resultatMatch, tournoi, qr, lienFiche, teinte } from './commun.js';
+import { init, D, $, el, entete, champCode, etat, niveau, stats, STATS, rivalite, finCombat, resultatMatch, tournoi, qr, lienGain, teinte, telephone } from './commun.js';
 import { ciel } from './ciel.js';
 import { Combat, Ordi, regleDecor } from './moteur.js';
 import { anime } from './sprites.js';
 import * as son from './son.js';
-await init(); regleDecor(await import(new URL('decor.js', location.href)));
-const Q = new URLSearchParams(location.search), entr = Q.get('mode') === 'entrainement', match = /^\d-\d$/.test(Q.get('tournoi') || '') ? Q.get('tournoi').split('-').map(Number) : null;
-await entete(entr ? 'entrainement' : match ? 'tournoi' : 'arene');
+await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); }
+regleDecor(await import(new URL('decor.js', location.href)));
+const Q = new URLSearchParams(location.search), match = /^\d-\d$/.test(Q.get('tournoi') || '') ? Q.get('tournoi').split('-').map(Number) : null;
+await entete(match ? 'tournoi' : 'arene');
 const T = D.config.touches, calme = matchMedia('(prefers-reduced-motion: reduce)').matches, g = $('#c').getContext('2d'), joue = son.joue;
 if (match && tournoi.lit()?.tours[match[0]]?.[match[1]]?.[2]) location.replace('tournoi.html');
-const source = ['gauche', entr ? 'ordi-heros' : 'droite'], ordi = [null, null]; let finManche = null, pause = false, enCombat = false, temps = 0;
+const source = ['gauche', 'droite'], ordi = [null, null]; let finManche = null, pause = false, enCombat = false, temps = 0; const cles = [null, null];
 
 const C = new Combat(D.config, (t, d) => {
   if (t === 'touche') joue('touche', d.p.apparence.silhouette !== 'f'); else if (t === 'attaque') joue('attaque', d.p.apparence.arme);
@@ -36,9 +37,9 @@ function commande(i, dt) {
 
 // ---------- panneaux des joueurs ----------
 const camp = [0, 1].map(i => {
-  const inp = el('input', { class: 'code', maxlength: 6, spellcheck: 'false', placeholder: '••••••', 'aria-label': `Code du joueur ${i + 1}` }), err = el('p', { class: 'erreur', role: 'alert' }), h = el('h2', { class: i ? 'b' : 'a' }, `Joueur ${i + 1}`), sel = el('select', { 'aria-label': `Commandes du joueur ${i + 1}` }), aide = el('p', { class: 'note' });
-  const b = el('button', { class: 'bouton discret', type: 'button', onclick() { const l = D.personnages.filter(p => p.code !== C.j[1 - i]?.p.code); entre(i, l[Math.random() * l.length | 0].code); } }, 'Au hasard');
-  champCode(inp, c => entre(i, c)); sel.onchange = () => { if (source[1 - i] === sel.value && !sel.value.startsWith('ordi')) { source[1 - i] = source[i]; } source[i] = sel.value; ordi[i] = null; sel.blur(); majSources(); if (source[i].startsWith('ordi') && !C.j[i]) b.click(); };
+  const inp = el('input', { class: 'code', maxlength: 6, spellcheck: 'false', placeholder: '••••••', 'aria-label': `Code du joueur ${i + 1}`, autocomplete: 'off' }), err = el('p', { class: 'erreur', role: 'alert' }), h = el('h2', { class: i ? 'b' : 'a' }, `Joueur ${i + 1}`), sel = el('select', { 'aria-label': `Commandes du joueur ${i + 1}` }), aide = el('p', { class: 'note' });
+  const b = el('button', { class: 'bouton discret', type: 'button', onclick() { const l = D.personnages.filter(p => p.id !== C.j[1 - i]?.p.id); place(i, l[Math.random() * l.length | 0]); } }, 'Au hasard');
+  champCode(inp, r => entre(i, r)); sel.onchange = () => { if (source[1 - i] === sel.value && !sel.value.startsWith('ordi')) { source[1 - i] = source[i]; } source[i] = sel.value; ordi[i] = null; sel.blur(); majSources(); if (source[i].startsWith('ordi')) { if (!C.j[i]) b.click(); } else if (C.j[i] && !cles[i]) vide(i); };
   return { inp, err, h, sel, aide, hasard: b, n: el('div', { class: 'camp' }, h, inp, err, sel, aide, b) };
 });
 const go = el('button', { class: 'bouton', type: 'button', disabled: '', onclick: () => combattre() }, 'Combattre'), info = el('p', { class: 'note' });
@@ -48,17 +49,20 @@ function majSources() {
   camp.forEach((c, i) => {
     if (!o.some(x => x[0] === source[i])) source[i] = i ? 'droite' : 'gauche';
     c.sel.replaceChildren(...(match ? o.filter(x => !x[0].startsWith('ordi')) : o).map(([v, t]) => el('option', { value: v }, t))); c.sel.value = source[i]; const t = T[source[i]]?.libelle;
-    c.aide.textContent = t ? `Bouger : ${t[0]}. Attaque : ${t[1]}. Spécial : ${t[2]}. Esquive : ${t[3]}.` : source[i].startsWith('pad') ? 'Attaque : A. Spécial : Y. Esquive : B. Pause : Start.' : "L'entraînement ne change pas les fiches."; c.hasard.classList.toggle('cache', !source[i].startsWith('ordi'));
+    c.aide.textContent = t ? `Bouger : ${t[0]}. Attaque : ${t[1]}. Spécial : ${t[2]}. Esquive : ${t[3]}.` : source[i].startsWith('pad') ? 'Attaque : A. Spécial : Y. Esquive : B. Pause : Start.' : "L'entraînement ne change pas les fiches."; c.hasard.classList.toggle('cache', !source[i].startsWith('ordi')); c.inp.classList.toggle('cache', source[i].startsWith('ordi') || !!match);
   }); etatCentre();
 }
 function etatCentre() {
-  go.disabled = !(C.j[0] && C.j[1]); const r = C.j[0] && C.j[1] && rivalite(C.j[0].p.code, C.j[1].p.code);
+  go.disabled = !(C.j[0] && C.j[1]); const r = C.j[0] && C.j[1] && rivalite(C.j[0].p.id, C.j[1].p.id);
   info.textContent = go.disabled ? 'Dès que ton code est entré, tu peux bouger et essayer tes coups.' : r ? `Duel mythologique : ${r.annonce.toLowerCase()}.` : match ? 'Combat de tournoi.' : 'Les deux combattants sont prêts.';
 }
-function entre(i, code) {
-  const c = camp[i], p = D.parCode[code]; c.err.textContent = !p ? `Aucun personnage ne répond au code ${code}.` : C.j[1 - i]?.p.code === code ? `${p.nom} est déjà dans l'arène.` : '';
-  if (c.err.textContent) return; son.demarre(); c.inp.value = code; c.inp.blur(); C.place(i, p, stats(p, niveau(etat(code).xp))); c.h.textContent = `${p.nom}, niveau ${niveau(etat(code).xp)}`; etatCentre();
-  if (i === 0 && !C.j[1] && !source[1].startsWith('ordi')) camp[1].inp.focus(); else if (!C.j[1] && source[1].startsWith('ordi')) camp[1].hasard.click();
+function vide(i) { C.retire(i); cles[i] = null; camp[i].inp.value = ''; camp[i].inp.placeholder = '••••••'; camp[i].h.textContent = `Joueur ${i + 1}`; etatCentre(); }
+function entre(i, r) { // r vient du code saisi : le personnage et sa clé
+  const c = camp[i]; c.err.textContent = !r ? 'Aucun personnage ne répond à ce code.' : C.j[1 - i]?.p.id === r.p.id ? `${r.p.nom} est déjà dans l'arène.` : ''; if (c.err.textContent) { c.inp.select(); return; }
+  cles[i] = r.cle; c.inp.value = ''; c.inp.placeholder = r.p.nom; c.inp.blur(); place(i, r.p); if (i === 0 && !C.j[1] && !source[1].startsWith('ordi')) camp[1].inp.focus();
+}
+function place(i, p) {
+  if (source[i].startsWith('ordi')) cles[i] = null; camp[i].err.textContent = ''; const n = niveau(etat(p.id).xp); C.place(i, p, stats(p, n)); camp[i].h.textContent = `${p.nom}, niveau ${n}`; etatCentre();
 }
 addEventListener('gamepadconnected', majSources); addEventListener('gamepaddisconnected', e => { if (enCombat && source.includes(`pad${e.gamepad.index}`)) metPause(true); else majSources(); });
 
@@ -78,17 +82,17 @@ function metPause(v) {
   if (v) { const r = el('button', { class: 'bouton', onclick: () => metPause(false) }, 'Reprendre'); boiteP = el('div', { class: 'boite' }, el('h2', {}, 'Pause'), r, el('button', { class: 'bouton discret', onclick() { metPause(false); jeton++; finManche?.(null); prepare(); } }, 'Abandonner le combat')); $('#scene').append(boiteP); r.focus(); }
 }
 async function oracle(r) {
-  const [a, b] = r.entre.map(c => D.parCode[c]), cs = [el('canvas'), el('canvas')], an = cs.map((c, i) => anime(c, C.j[i].p)); let passe;
-  const o = el('div', { class: 'oracle' }, cs[0], el('div', {}, el('h2', {}, r.annonce), el('p', {}, el('b', {}, a.nom), `« ${r.repliques[a.code]} »`), el('p', {}, el('b', {}, b.nom), `« ${r.repliques[b.code]} »`), el('p', {}, r.effet)), cs[1]);
+  const [a, b] = r.entre.map(c => D.parId[c]), cs = [el('canvas'), el('canvas')], an = cs.map((c, i) => anime(c, C.j[i].p)); let passe;
+  const o = el('div', { class: 'oracle' }, cs[0], el('div', {}, el('h2', {}, r.annonce), el('p', {}, el('b', {}, a.nom), `« ${r.repliques[a.id]} »`), el('p', {}, el('b', {}, b.nom), `« ${r.repliques[b.id]} »`), el('p', {}, r.effet)), cs[1]);
   $('#scene').append(o); joue('mystique'); const fini = new Promise(f => passe = f); o.onclick = passe; const k = e => ['Enter', 'Space'].includes(e.code) && passe(); addEventListener('keydown', k);
   try { const t1 = setTimeout(() => joue('perso', a.son), 1000), t2 = setTimeout(() => joue('perso', b.son), 2700); await Promise.race([attend(7200), fini]); clearTimeout(t1); clearTimeout(t2); } finally { removeEventListener('keydown', k); an.forEach(x => x.stop()); o.remove(); }
 }
 
 // ---------- déroulé ----------
 async function combattre() {
-  if (enCombat || !C.j[0] || !C.j[1]) return; son.demarre(); enCombat = true; const J = ++jeton, codes = C.j.map(j => j.p.code), r = rivalite(...codes), score = [0, 0], sansOrdi = !source.some(s => s.startsWith('ordi'));
+  if (enCombat || !C.j[0] || !C.j[1]) return; son.demarre(); enCombat = true; const J = ++jeton, codes = C.j.map(j => j.p.id), r = rivalite(...codes), score = [0, 0], sansOrdi = !source.some(s => s.startsWith('ordi'));
   document.activeElement?.blur(); document.body.classList.add('combat'); $('#res').classList.add('cache'); $('#jeu').classList.remove('cache'); ordi[0] = ordi[1] = null;
-  C.bonus = r ? r.bonus : {}; C.releve(); codes.forEach((c, i) => { const p = D.parCode[c]; const ev = C.ev; C.ev = () => { }; C.place(i, p, stats(p, niveau(etat(c).xp))); C.ev = ev; });
+  C.bonus = r ? r.bonus : {}; C.releve(); codes.forEach((c, i) => { const p = D.parId[c]; const ev = C.ev; C.ev = () => { }; C.place(i, p, stats(p, niveau(etat(c).xp))); C.ev = ev; });
   try {
     C.nouvelleManche(); son.ambiance('combat'); if (r) await oracle(r); let dernier;
     while (Math.max(...score) < D.config.manches_gagnantes) {
@@ -97,28 +101,28 @@ async function combattre() {
       const d = await fin; finManche = null; if (!d || J !== jeton) return; dernier = d; score[d.gagnant.i]++; await attend(500); monteHud(score); dit(`${d.gagnant.p.nom} gagne la manche`); joue('manche'); await attend(1900); dit();
     }
     const g = dernier.gagnant.i; let bilans = null, champion = null;
-    if (sansOrdi) { bilans = finCombat(C.j.map((j, i) => ({ code: j.p.code, gagne: i === g, pv: j.pv / j.pvMax, ...j.bilan })), !!r); if (match) champion = resultatMatch(...match, codes[g]); }
-    await attend(300); resultats(g, bilans, champion);
+    if (sansOrdi) { bilans = finCombat(C.j.map((j, i) => ({ id: j.p.id, gagne: i === g, pv: j.pv / j.pvMax, ...j.bilan })), !!r); if (match) champion = resultatMatch(...match, codes[g]); }
+    await attend(300); await resultats(g, bilans, champion);
   } catch (e) { if (!(e instanceof Quitte)) throw e; }
 }
 function prepare() { // retour à l'échauffement
   enCombat = false; pause = false; finManche = null; C.mode = 'libre'; C.ent = []; C.ambro = null; C.bonus = {}; C.releve(); dit(); hud.classList.add('cache'); document.body.classList.remove('combat'); $('#res').classList.add('cache'); $('#jeu').classList.remove('cache'); son.ambiance('calme');
-  C.j.forEach((j, i) => j && C.place(i, j.p, stats(j.p, niveau(etat(j.p.code).xp)))); majSources();
+  C.j.forEach((j, i) => j && C.place(i, j.p, stats(j.p, niveau(etat(j.p.id).xp)))); majSources();
 }
-function resultats(g, bil, champ) {
-  enCombat = false; C.mode = 'libre'; son.ambiance(null); document.body.classList.remove('combat'); $('#jeu').classList.add('cache'); const R = $('#res'); R.classList.remove('cache'); scrollTo(0, 0);
+async function resultats(g, bil, champ) {
+  enCombat = false; C.mode = 'libre'; son.ambiance(null); document.body.classList.remove('combat'); const liens = await Promise.all(C.j.map((j, i) => bil && cles[i] ? lienGain(j.p.id, cles[i]) : null)); $('#jeu').classList.add('cache'); const R = $('#res'); R.classList.remove('cache'); scrollTo(0, 0);
   const perd = !bil && source[g].startsWith('ordi') && !source[1 - g].startsWith('ordi'), p = C.j[g].p, anims = [];
   const bloc = i => {
     const j = C.j[i], b = bil?.[i], gg = i === g, cv = el('canvas'), fin = champ && gg ? champ : b, s = el('section', { class: 'panneau' }); teinte(s, j.p); anims.push(() => anime(cv, j.p, gg ? 'victoire' : 'etourdi'));
     s.append(el('div', { class: 'haut' }, cv, el('div', {}, el('h2', {}, j.p.nom), el('p', {}, gg ? 'Victoire' : 'Défaite'), b ? el('p', { class: 'gain' }, `+${b.gain + (champ && gg ? champ.gain : 0)} points d'expérience`) : null)));
     if (b) {
       const l = [], a = stats(j.p, b.avant), z = stats(j.p, fin.apres); if (fin.apres > b.avant) l.push(`Niveau ${fin.apres} atteint : ${Object.keys(STATS).filter(k => z[k] > a[k]).map(k => `${STATS[k]} +${z[k] - a[k]}`).join(', ')}`);
-      for (const n of [...b.neufs, ...(champ && gg ? champ.neufs : [])]) l.push(`Nouveau laurier : ${n.nom}`); if (l.length) s.append(el('ul', {}, l.map(t => el('li', {}, t)))); if (!b.ok) s.append(el('p', { class: 'erreur' }, 'Ce navigateur bloque la sauvegarde. Scanne le QR code pour garder ta progression.'));
-      s.append(el('div', { class: 'haut', style: 'align-items:center' }, qr(lienFiche(j.p.code)), el('p', {}, 'Scanne pour emporter ta progression sur ton téléphone. ', el('a', { href: lienFiche(j.p.code), target: '_blank' }, 'Ouvrir la fiche'))));
+      for (const n of [...b.neufs, ...(champ && gg ? champ.neufs : [])]) l.push(`Nouveau laurier : ${n.nom}`); if (l.length) s.append(el('ul', {}, l.map(t => el('li', {}, t)))); if (!b.ok) s.append(el('p', { class: 'erreur' }, 'Ce navigateur bloque la sauvegarde. Scanne le QR code pour ne pas la perdre.'));
+      if (liens[i]) s.append(el('div', { class: 'recompense' }, qr(liens[i], `QR code de ${j.p.nom}`), el('p', {}, `${j.p.nom}, scanne ce code avec ton téléphone pour mettre ta fiche à jour. Il ne fonctionne que pour toi.`)));
     } return s;
   };
   const x = bloc(g), y = bloc(1 - g); y.classList.add('attend');
-  const suite = match ? [el('a', { class: 'bouton', href: 'tournoi.html?retour=1' }, 'Retour au tournoi')] : [el('button', { class: 'bouton', onclick() { prepare(); combattre(); } }, 'Revanche'), el('button', { class: 'bouton discret', onclick: () => { const c = entr ? [C.j[0]?.p.code] : []; C.j = [null, null]; camp.forEach((k, i) => { k.inp.value = ''; k.h.textContent = `Joueur ${i + 1}`; }); prepare(); c[0] && entre(0, c[0]); } }, entr ? "Changer d'adversaire" : 'Nouveau duel')];
+  const suite = match ? [el('a', { class: 'bouton', href: 'tournoi.html?retour=1' }, 'Retour au tournoi')] : [el('button', { class: 'bouton', onclick() { prepare(); combattre(); } }, 'Revanche'), el('button', { class: 'bouton discret', onclick: () => { [0, 1].forEach(k => { if (source[k].startsWith('ordi')) source[k] = k ? 'droite' : 'gauche'; vide(k); }); prepare(); camp[0].inp.focus(); } }, 'Nouveau duel')];
   R.replaceChildren(el('h1', {}, champ ? `${p.nom} est champion !` : perd ? `${C.j[1 - g].p.nom} est vaincu` : `${p.nom} l'emporte`), el('div', { class: 'deux' }, x, y), bil ? '' : el('p', { class: 'panneau' }, "C'était un entraînement : les fiches ne changent pas."), el('div', { class: 'rangee' }, suite)); anims.forEach(f => f());
   joue(champ ? 'champion' : perd ? 'defaite' : 'victoire'); const d = champ ? 4300 : 2700, j0 = jeton;
   setTimeout(() => { y.classList.remove('attend'); y.classList.add('arrive'); if (j0 === jeton && !perd) joue('defaite'); }, d);
@@ -135,6 +139,6 @@ function tour(t) {
   C.dessine(g, calme); if (enCombat) majHud();
 }
 ciel(); majSources(); son.ambiance('calme');
-for (const i of [0, 1]) { const c = nettoie(Q.get(`j${i + 1}`) || ''); if (c.length === 6) entre(i, c); if (match) { camp[i].inp.disabled = true; } }
-if (!C.j[0]) camp[0].inp.focus(); requestAnimationFrame(tour);
+if (match) { const t = tournoi.lit(), m = t?.tours[match[0]]?.[match[1]]; if (!m?.[0] || !m[1]) location.replace('tournoi.html'); else [0, 1].forEach(i => { cles[i] = t.cles[m[i]]; place(i, D.parId[m[i]]); }); }
+if (!match) camp[0].inp.focus(); requestAnimationFrame(tour);
 window.arena = { C, source, combattre }; // pratique pour régler le jeu depuis la console

@@ -1,7 +1,8 @@
 [
   {
-    "code": "ZEUS01",
+    "id": "zeus",
     "nom": "Zeus",
+    "empreinte": "6d0fd5958401b33ffde9079f26a8b4e9",
     "nom_reel": "",
     "type": "dieu",
     "titre": "Roi de l'Olympe",
@@ -63,8 +64,9 @@
     }
   },
   {
-    "code": "HERA02",
+    "id": "hera",
     "nom": "Héra",
+    "empreinte": "2914c0d790186bd274231a0532b9c49a",
     "nom_reel": "",
     "type": "dieu",
     "titre": "Reine des dieux",
@@ -123,8 +125,9 @@
     }
   },
   {
-    "code": "POSE03",
+    "id": "poseidon",
     "nom": "Poséidon",
+    "empreinte": "39b382ba4366a660976fe9d684cd4600",
     "nom_reel": "",
     "type": "dieu",
     "titre": "Ébranleur du sol",
@@ -185,8 +188,9 @@
     }
   },
   {
-    "code": "ATHE04",
+    "id": "athena",
     "nom": "Athéna",
+    "empreinte": "ca7dcacbbaad58a9943192cfc86e2f2d",
     "nom_reel": "",
     "type": "dieu",
     "titre": "Stratège aux yeux pers",
@@ -245,8 +249,9 @@
     }
   },
   {
-    "code": "ARES05",
+    "id": "ares",
     "nom": "Arès",
+    "empreinte": "010fccd62f7130e53c753f20391a683f",
     "nom_reel": "",
     "type": "dieu",
     "titre": "Fureur des batailles",
@@ -310,8 +315,9 @@
     }
   },
   {
-    "code": "APOL06",
+    "id": "apollon",
     "nom": "Apollon",
+    "empreinte": "d76b95a8099b9ba43d9af55d16667b2d",
     "nom_reel": "",
     "type": "dieu",
     "titre": "L'archer lumineux",
@@ -369,8 +375,9 @@
     }
   },
   {
-    "code": "ARTE07",
+    "id": "artemis",
     "nom": "Artémis",
+    "empreinte": "c863ede7c3d1013c90a376ea3478d2c2",
     "nom_reel": "",
     "type": "dieu",
     "titre": "La chasseresse",
@@ -429,8 +436,9 @@
     }
   },
   {
-    "code": "HERM08",
+    "id": "hermes",
     "nom": "Hermès",
+    "empreinte": "aa65ba588ff04eff95c7193573236271",
     "nom_reel": "",
     "type": "dieu",
     "titre": "Messager des dieux",
@@ -488,8 +496,9 @@
     }
   },
   {
-    "code": "APHR09",
+    "id": "aphrodite",
     "nom": "Aphrodite",
+    "empreinte": "c60e1b2757636999aa55560d5952aac9",
     "nom_reel": "",
     "type": "dieu",
     "titre": "Née de l'écume",
@@ -550,8 +559,9 @@
     }
   },
   {
-    "code": "HEPH10",
+    "id": "hephaistos",
     "nom": "Héphaïstos",
+    "empreinte": "c745abda6ad4a0c6ab1f78feea8d6c2b",
     "nom_reel": "",
     "type": "dieu",
     "titre": "Forgeron divin",
@@ -612,8 +622,9 @@
     }
   },
   {
-    "code": "HERC11",
+    "id": "heracles",
     "nom": "Héraclès",
+    "empreinte": "38f528a96865d606be96066bb7e441ae",
     "nom_reel": "",
     "type": "demi-dieu",
     "titre": "Vainqueur des douze travaux",
@@ -675,8 +686,9 @@
     }
   },
   {
-    "code": "PERS12",
+    "id": "persee",
     "nom": "Persée",
+    "empreinte": "7e8d1165832ff8a5850163ef946fc9d5",
     "nom_reel": "",
     "type": "demi-dieu",
     "titre": "Tueur de Méduse",
@@ -737,8 +749,9 @@
     }
   },
   {
-    "code": "ACHI13",
+    "id": "achille",
     "nom": "Achille",
+    "empreinte": "3d2dd9bc5fb55294d8115c1de3f429a2",
     "nom_reel": "",
     "type": "demi-dieu",
     "titre": "Le guerrier aux pieds légers",
@@ -798,8 +811,9 @@
     }
   },
   {
-    "code": "THES14",
+    "id": "thesee",
     "nom": "Thésée",
+    "empreinte": "c9d7161d3b75f187b6e8bfd95f783ae3",
     "nom_reel": "",
     "type": "demi-dieu",
     "titre": "Vainqueur du Minotaure",
@@ -860,8 +874,9 @@
     }
   },
   {
-    "code": "BELL15",
+    "id": "bellerophon",
     "nom": "Bellérophon",
+    "empreinte": "46f6b705c9b54a1a634d10071164baac",
     "nom_reel": "",
     "type": "demi-dieu",
     "titre": "Cavalier de Pégase",
@@ -919,8 +934,9 @@
     }
   },
   {
-    "code": "ORPH16",
+    "id": "orphee",
     "nom": "Orphée",
+    "empreinte": "20fce8630810a664e28a25e8ffd79fce",
     "nom_reel": "",
     "type": "demi-dieu",
     "titre": "Le poète des Enfers",

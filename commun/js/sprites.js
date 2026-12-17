@@ -316,7 +316,7 @@ function enCanvas(d, w = LARG, h = HAUT) {
 const cache = new Map();
 // renvoie { anim: { fps, images:[canvas] } } ; chaque animation n'est calculée qu'à la première demande
 export function planche(perso) {
-  if (cache.has(perso.code)) return cache.get(perso.code);
+  if (cache.has(perso.id)) return cache.get(perso.id);
   const ap = perso.apparence, out = {};
   for (const n in ANIMS) {
     let im;
@@ -337,7 +337,7 @@ export function planche(perso) {
       }
     });
   }
-  cache.set(perso.code, out); return out;
+  cache.set(perso.id, out); return out;
 }
 // petit lecteur pour les fiches : anime un <canvas>
 export function anime(canvas, perso, nom = 'repos') {

@@ -1,19 +1,19 @@
 [
   {
     "entre": [
-      "ATHE04",
-      "ARES05"
+      "athena",
+      "ares"
     ],
     "annonce": "La raison contre la fureur",
     "repliques": {
-      "ATHE04": "Tu frappes fort, mon frère. Jamais juste.",
-      "ARES05": "Garde tes plans. Moi, j'ai du sang à verser."
+      "athena": "Tu frappes fort, mon frère. Jamais juste.",
+      "ares": "Garde tes plans. Moi, j'ai du sang à verser."
     },
     "bonus": {
-      "ATHE04": {
+      "athena": {
         "defense": 1.15
       },
-      "ARES05": {
+      "ares": {
         "degats": 1.15
       }
     },
@@ -21,19 +21,19 @@
   },
   {
     "entre": [
-      "ZEUS01",
-      "POSE03"
+      "zeus",
+      "poseidon"
     ],
     "annonce": "Le ciel contre la mer",
     "repliques": {
-      "ZEUS01": "Le trône est à moi depuis le tirage au sort.",
-      "POSE03": "La mer, elle, n'a jamais accepté ce tirage."
+      "zeus": "Le trône est à moi depuis le tirage au sort.",
+      "poseidon": "La mer, elle, n'a jamais accepté ce tirage."
     },
     "bonus": {
-      "ZEUS01": {
+      "zeus": {
         "degats": 1.1
       },
-      "POSE03": {
+      "poseidon": {
         "degats": 1.1
       }
     },
@@ -41,19 +41,19 @@
   },
   {
     "entre": [
-      "HERA02",
-      "HERC11"
+      "hera",
+      "heracles"
     ],
     "annonce": "La haine d'une reine",
     "repliques": {
-      "HERA02": "J'ai mis des serpents dans ton berceau.",
-      "HERC11": "Je les ai étranglés. J'avais huit mois."
+      "hera": "J'ai mis des serpents dans ton berceau.",
+      "heracles": "Je les ai étranglés. J'avais huit mois."
     },
     "bonus": {
-      "HERA02": {
+      "hera": {
         "faveur": 1.3
       },
-      "HERC11": {
+      "heracles": {
         "defense": 1.15
       }
     },
@@ -61,19 +61,19 @@
   },
   {
     "entre": [
-      "ATHE04",
-      "POSE03"
+      "athena",
+      "poseidon"
     ],
     "annonce": "La querelle d'Athènes",
     "repliques": {
-      "ATHE04": "Ils ont choisi l'olivier, mon oncle.",
-      "POSE03": "Alors leur ville apprendra à nager."
+      "athena": "Ils ont choisi l'olivier, mon oncle.",
+      "poseidon": "Alors leur ville apprendra à nager."
     },
     "bonus": {
-      "ATHE04": {
+      "athena": {
         "defense": 1.1
       },
-      "POSE03": {
+      "poseidon": {
         "degats": 1.1
       }
     },
@@ -81,19 +81,19 @@
   },
   {
     "entre": [
-      "APOL06",
-      "ACHI13"
+      "apollon",
+      "achille"
     ],
     "annonce": "La flèche et le talon",
     "repliques": {
-      "APOL06": "Je connais l'endroit exact, fils de Thétis.",
-      "ACHI13": "Alors vise bien. Tu n'auras qu'une flèche."
+      "apollon": "Je connais l'endroit exact, fils de Thétis.",
+      "achille": "Alors vise bien. Tu n'auras qu'une flèche."
     },
     "bonus": {
-      "APOL06": {
+      "apollon": {
         "degats": 1.15
       },
-      "ACHI13": {
+      "achille": {
         "vitesse": 1.12
       }
     },
@@ -101,19 +101,19 @@
   },
   {
     "entre": [
-      "APOL06",
-      "HERM08"
+      "apollon",
+      "hermes"
     ],
     "annonce": "Les bœufs volés",
     "repliques": {
-      "APOL06": "Cinquante bœufs, Hermès. Je les compte encore.",
-      "HERM08": "Je t'ai offert une lyre. On est quittes, non ?"
+      "apollon": "Cinquante bœufs, Hermès. Je les compte encore.",
+      "hermes": "Je t'ai offert une lyre. On est quittes, non ?"
     },
     "bonus": {
-      "APOL06": {
+      "apollon": {
         "degats": 1.1
       },
-      "HERM08": {
+      "hermes": {
         "vitesse": 1.1
       }
     },
@@ -121,19 +121,19 @@
   },
   {
     "entre": [
-      "ARES05",
-      "HEPH10"
+      "ares",
+      "hephaistos"
     ],
     "annonce": "Le filet d'or",
     "repliques": {
-      "ARES05": "Encore une de tes ruses, forgeron ?",
-      "HEPH10": "Tout l'Olympe a ri, ce jour-là. Pas de moi."
+      "ares": "Encore une de tes ruses, forgeron ?",
+      "hephaistos": "Tout l'Olympe a ri, ce jour-là. Pas de moi."
     },
     "bonus": {
-      "ARES05": {
+      "ares": {
         "degats": 1.1
       },
-      "HEPH10": {
+      "hephaistos": {
         "defense": 1.15
       }
     },
@@ -141,19 +141,19 @@
   },
   {
     "entre": [
-      "HERA02",
-      "APHR09"
+      "hera",
+      "aphrodite"
     ],
     "annonce": "La pomme de la discorde",
     "repliques": {
-      "HERA02": "À la plus belle. C'était écrit pour moi.",
-      "APHR09": "Pâris savait très bien lire."
+      "hera": "À la plus belle. C'était écrit pour moi.",
+      "aphrodite": "Pâris savait très bien lire."
     },
     "bonus": {
-      "HERA02": {
+      "hera": {
         "degats": 1.1
       },
-      "APHR09": {
+      "aphrodite": {
         "faveur": 1.25
       }
     },
@@ -161,19 +161,19 @@
   },
   {
     "entre": [
-      "APOL06",
-      "ARTE07"
+      "apollon",
+      "artemis"
     ],
     "annonce": "Les jumeaux de Délos",
     "repliques": {
-      "APOL06": "Le jour se lève, petite sœur.",
-      "ARTE07": "Je suis née la première. La nuit te le rappellera."
+      "apollon": "Le jour se lève, petite sœur.",
+      "artemis": "Je suis née la première. La nuit te le rappellera."
     },
     "bonus": {
-      "APOL06": {
+      "apollon": {
         "faveur": 1.2
       },
-      "ARTE07": {
+      "artemis": {
         "faveur": 1.2
       }
     },
@@ -181,19 +181,19 @@
   },
   {
     "entre": [
-      "HERC11",
-      "ZEUS01"
+      "heracles",
+      "zeus"
     ],
     "annonce": "Le fils et le père",
     "repliques": {
-      "HERC11": "Douze travaux, père. Voici le treizième.",
-      "ZEUS01": "Montre-moi ce que vaut mon sang."
+      "heracles": "Douze travaux, père. Voici le treizième.",
+      "zeus": "Montre-moi ce que vaut mon sang."
     },
     "bonus": {
-      "HERC11": {
+      "heracles": {
         "degats": 1.12
       },
-      "ZEUS01": {
+      "zeus": {
         "defense": 1.08
       }
     },
@@ -201,19 +201,19 @@
   },
   {
     "entre": [
-      "POSE03",
-      "THES14"
+      "poseidon",
+      "thesee"
     ],
     "annonce": "Le taureau de Crète",
     "repliques": {
-      "POSE03": "Ce taureau venait de moi.",
-      "THES14": "Son fils est mort de ma main."
+      "poseidon": "Ce taureau venait de moi.",
+      "thesee": "Son fils est mort de ma main."
     },
     "bonus": {
-      "POSE03": {
+      "poseidon": {
         "degats": 1.1
       },
-      "THES14": {
+      "thesee": {
         "degats": 1.1
       }
     },
@@ -221,19 +221,19 @@
   },
   {
     "entre": [
-      "PERS12",
-      "BELL15"
+      "persee",
+      "bellerophon"
     ],
     "annonce": "Les tueurs de monstres",
     "repliques": {
-      "PERS12": "Pégase est né de la Gorgone que j'ai tuée.",
-      "BELL15": "Et c'est moi qui ai su le monter."
+      "persee": "Pégase est né de la Gorgone que j'ai tuée.",
+      "bellerophon": "Et c'est moi qui ai su le monter."
     },
     "bonus": {
-      "PERS12": {
+      "persee": {
         "defense": 1.1
       },
-      "BELL15": {
+      "bellerophon": {
         "vitesse": 1.1
       }
     },

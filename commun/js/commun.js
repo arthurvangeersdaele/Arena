@@ -10,6 +10,11 @@ export const el = (t, a = {}, ...e) => {
   n.append(...e.flat().filter(x => x != null)); return n;
 };
 
+// téléphone ou ordinateur ? (?appareil=telephone ou ?appareil=ordinateur pour forcer, pratique pour tester)
+export const telephone = (() => {
+  const f = new URLSearchParams(location.search).get('appareil'); if (f) return f === 'telephone';
+  return navigator.userAgentData?.mobile || /Mobi|iPhone|iPod|Android.+Mobile/i.test(navigator.userAgent) || (matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600);
+})();
 export async function init() {
   try {
     const n = ['theme', 'config', 'personnages', 'succes', 'rivalites'];
@@ -20,16 +25,10 @@ export async function init() {
     document.body.prepend(el('p', { class: 'alerte' }, location.protocol === 'file:' ? "Le site doit être ouvert depuis GitHub Pages ou un petit serveur local : le navigateur refuse de lire les fichiers JSON en double-cliquant sur la page." : `Un fichier de données est introuvable ou mal écrit : ${e.message}`));
     throw e;
   }
-  D.parCode = Object.fromEntries(D.personnages.map(p => [p.code, p]));
+  D.parId = Object.fromEntries(D.personnages.map(p => [p.id, p]));
   theme(D.theme); await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1500))]);
   document.documentElement.classList.add('pret');
-  if (D.config.goatcounter) {
-    window.goatcounter = { path: location.pathname };
-    document.head.append(el('script', { async: '', src: 'https://gc.zgo.at/count.js', 'data-goatcounter': `https://${D.config.goatcounter}.goatcounter.com/count` }));
-  }
 }
-// statistique anonyme, sans effet si GoatCounter n'est pas configuré ou est bloqué
-export const compte = nom => { try { D.config.goatcounter && window.goatcounter.count({ path: nom, event: true }); } catch { } };
 
 function theme(t) {
   const r = document.documentElement.style, pose = (p, o) => { for (const k in o) r.setProperty(`--${p}-${k}`, o[k]); };
@@ -48,7 +47,7 @@ export function teinte(noeud, p) { for (const k in p.palette) noeud.style.setPro
 
 // ---------- sauvegarde ----------
 // xp ne fait qu'augmenter : entre deux versions d'une fiche, la plus grande xp est la plus récente.
-const CLE = () => `${D.config.jeu.id}.v1`, CHAMPS = ['xp', 'combats', 'victoires', 'serie', 'record', 'battus', 'succes', 'tournois'];
+const CLE = () => `${D.config.jeu.id}.v2`, CHAMPS = ['xp', 'combats', 'victoires', 'serie', 'record', 'battus', 'succes', 'tournois'];
 const VIDE = () => Object.fromEntries(CHAMPS.map(k => [k, 0]));
 let memoire = {};
 const tout = () => { try { return JSON.parse(localStorage.getItem(CLE())) || {}; } catch { return memoire; } };
@@ -62,10 +61,10 @@ const meilleur = (a, b) => !a ? b : !b ? a : b.xp > a.xp ? b : a;
 export const etat = code => ({ ...(meilleur(deballe(tout()[code]), deballe(D.partage.joueurs?.[code])) || VIDE()) });
 export function enregistre(code, e) { const t = tout(); t[code] = emballe(e); navigator.storage?.persist?.().catch(() => { }); return ecrireTout(t); }
 export function fusionne(code, texte) {
-  const n = deballe(texte); if (!n || !D.parCode[code]) return false;
+  const n = deballe(texte); if (!n || !D.parId[code]) return false;
   if (n.xp > etat(code).xp) { enregistre(code, n); return true; } return false;
 }
-export const exporte = () => ({ _aide: D.partage._aide, date: new Date().toISOString(), joueurs: Object.fromEntries(D.personnages.map(p => [p.code, etat(p.code)]).filter(([, e]) => e.xp).map(([c, e]) => [c, emballe(e)])) });
+export const exporte = () => ({ _aide: D.partage._aide, date: new Date().toISOString(), joueurs: Object.fromEntries(D.personnages.map(p => [p.id, etat(p.id)]).filter(([, e]) => e.xp).map(([c, e]) => [c, emballe(e)])) });
 export const importe = o => Object.entries(o?.joueurs || {}).filter(([c, s]) => fusionne(c, s)).length;
 export const efface = () => { memoire = {}; try { localStorage.removeItem(CLE()); localStorage.removeItem(CLE_T()); } catch { } };
 export const surChangement = f => addEventListener('storage', e => { if (e.key === CLE() || e.key === null) f(); });
@@ -85,10 +84,10 @@ function donne(code, e, gain, ids) {
   e.xp += gain; const ok = enregistre(code, e);
   return { code, gain, neufs, avant: niveau(avant.xp), apres: niveau(e.xp), etat: e, ok };
 }
-// j = [{code, gagne, parfait, pv, colonnes, ambroisie, foudroye, final}], rival : booléen
+// j = [{id, gagne, parfait, pv, colonnes, ambroisie, foudroye, final}], rival : booléen
 export function finCombat(j, rival) {
   return j.map((m, i) => {
-    const e = etat(m.code), adv = D.parCode[j[1 - i].code], p = D.parCode[m.code], ids = [];
+    const e = etat(m.id), adv = D.parId[j[1 - i].id], p = D.parId[m.id], ids = [];
     e.combats++;
     if (m.ambroisie) ids.push('ambroisie');
     if (m.foudroye) ids.push('foudroye');
@@ -103,16 +102,35 @@ export function finCombat(j, rival) {
       if (m.final) ids.push('colere_divine');
       if (rival) ids.push('rivalite');
       if (bits(e.battus) >= 8) ids.push('pantheon');
-      compte(`${D.config.jeu.id}-victoire-${p.nom}`);
     } else e.serie = 0;
     const x = D.config.xp;
-    return donne(m.code, e, m.gagne ? x.victoire + (rival ? x.rivalite : 0) : x.defaite, ids);
+    return donne(m.id, e, m.gagne ? x.victoire + (rival ? x.rivalite : 0) : x.defaite, ids);
   });
 }
-export function gagneTournoi(code) { const e = etat(code); e.tournois++; compte(`${D.config.jeu.id}-tournoi`); return donne(code, e, D.config.xp.tournoi, ['champion']); }
+export function gagneTournoi(code) { const e = etat(code); e.tournois++; return donne(code, e, D.config.xp.tournoi, ['champion']); }
 
 // ---------- liens et QR ----------
-export const lienFiche = (code, avec = true) => { const u = new URL('fiche.html', racine), e = etat(code); u.searchParams.set('code', code); if (avec && e.xp) u.searchParams.set('p', emballe(e)); return u.href; };
+// ---------- codes et récompenses ----------
+// personnages.json ne contient que l'empreinte des codes. Le code donne aussi une clé secrète, jamais publiée :
+// l'ordinateur signe chaque récompense avec la clé du joueur, et seul le téléphone connecté avec ce code peut la vérifier.
+const oct = new TextEncoder(), enHex = b => [...new Uint8Array(b)].map(v => v.toString(16).padStart(2, '0')).join(''), deHex = h => Uint8Array.from(h.match(/../g), v => parseInt(v, 16));
+export async function empreinte(code) {
+  const k = await crypto.subtle.importKey('raw', oct.encode(code), 'PBKDF2', false, ['deriveBits']);
+  const b = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: oct.encode(`arena:${D.config.jeu.id}`), iterations: 300000 }, k, 512); return { public: enHex(b.slice(0, 16)), cle: enHex(b.slice(32)) };
+}
+// renvoie { p, cle } ou null si aucun personnage n'a ce code
+export async function identifie(code) { const e = await empreinte(nettoie(code)), p = D.personnages.find(q => q.empreinte === e.public); return p ? { p, cle: e.cle } : null; }
+async function signature(id, texte, cle) { const k = await crypto.subtle.importKey('raw', deHex(cle), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']); return enHex(await crypto.subtle.sign('HMAC', k, oct.encode(`${D.config.jeu.id}|${id}|${texte}`))).slice(0, 20); }
+export async function lienGain(id, cle) { const t = emballe(etat(id)), u = new URL('./', racine); u.searchParams.set('g', `${t}.${await signature(id, t, cle)}`); return u.href; }
+export const lienCode = code => { const u = new URL('./', racine); u.searchParams.set('c', code); return u.href; };
+// 'recu', 'deja' (plus ancien ou identique), 'autre' (destiné à quelqu'un d'autre ou modifié)
+export async function recoit(id, cle, g) { const i = g.lastIndexOf('.'), t = g.slice(0, i), s = g.slice(i + 1); if (!deballe(t) || await signature(id, t, cle) !== s) return 'autre'; return fusionne(id, t) ? 'recu' : 'deja'; }
+const CLE_J = () => `${D.config.jeu.id}.joueur`;
+export const session = {
+  lit() { try { const s = JSON.parse(localStorage.getItem(CLE_J())); return s && D.parId[s.id] ? s : null; } catch { return null; } },
+  ecrit(s) { try { s ? localStorage.setItem(CLE_J(), JSON.stringify(s)) : localStorage.removeItem(CLE_J()); navigator.storage?.persist?.().catch(() => { }); } catch { } }
+};
+
 export function qr(texte, nom = 'QR code de la fiche') {
   const q = qrcode(0, 'M'); q.addData(texte); q.make(); const n = q.getModuleCount(); let d = '';
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += `M${x + 3} ${y + 3}h1v1h-1z`;
@@ -144,10 +162,11 @@ export const encadre = (n, nom) => { n.style.borderImageSource = imageCadre(nom)
 // ---------- tournoi ----------
 const CLE_T = () => `${D.config.jeu.id}.tournoi`;
 export const tournoi = { lit() { try { return JSON.parse(localStorage.getItem(CLE_T())); } catch { return null; } }, ecrit(t) { try { t ? localStorage.setItem(CLE_T(), JSON.stringify(t)) : localStorage.removeItem(CLE_T()); } catch { } } };
-export function creeTournoi(codes) {
-  const m = [...codes]; for (let i = m.length - 1; i > 0; i--) { const k = Math.random() * (i + 1) | 0; [m[i], m[k]] = [m[k], m[i]]; }
+// inscrits : [{id, cle}]
+export function creeTournoi(inscrits) {
+  const m = inscrits.map(i => i.id), cles = Object.fromEntries(inscrits.map(i => [i.id, i.cle])); for (let i = m.length - 1; i > 0; i--) { const k = Math.random() * (i + 1) | 0; [m[i], m[k]] = [m[k], m[i]]; }
   const tours = []; let n = m.length / 2; tours.push(Array.from({ length: n }, (_, i) => [m[i * 2], m[i * 2 + 1], null])); while (n > 1) { n /= 2; tours.push(Array.from({ length: n }, () => [null, null, null])); }
-  const t = { tours, champion: null }; tournoi.ecrit(t); return t;
+  const t = { tours, cles, champion: null }; tournoi.ecrit(t); return t;
 }
 // inscrit le vainqueur d'un match ; renvoie le gain du champion si c'était la finale
 export function resultatMatch(r, m, code) {
@@ -158,12 +177,14 @@ export function resultatMatch(r, m, code) {
 
 // ---------- éléments de page ----------
 export const rivalite = (a, b) => D.rivalites.find(r => r.entre.includes(a) && r.entre.includes(b));
+// champ masqué : sur un écran partagé, personne ne doit lire le code du voisin. suite({p, cle}) ou suite(null)
 export function champCode(input, suite) {
-  input.addEventListener('input', () => { input.value = nettoie(input.value); input.setCustomValidity(''); if (input.value.length === 6) suite(input.value); });
+  let n = 0;
+  input.addEventListener('input', async () => { input.value = nettoie(input.value); const moi = ++n; if (input.value.length < 6) return; const code = input.value; input.setAttribute('aria-busy', 'true'); const r = await identifie(code); if (moi === n) { input.removeAttribute('aria-busy'); suite(r && { ...r, code }); } });
 }
 export async function entete(page) {
   const { estMuet, coupe, demarre } = await import('./son.js');
   const b = el('button', { type: 'button', class: 'son', 'aria-pressed': String(!estMuet()), onclick() { demarre(); coupe(!estMuet()); maj(); } }), maj = () => { b.textContent = estMuet() ? 'Son coupé' : 'Son activé'; b.setAttribute('aria-pressed', String(!estMuet())); }; maj();
-  const liens = [['../', 'Tous les jeux', 'jeux'], ['index.html', D.config.jeu.nom, 'accueil'], ['arene.html', 'Arène', 'arene'], ['arene.html?mode=entrainement', 'Entraînement', 'entrainement'], ['tournoi.html', 'Tournoi', 'tournoi'], ['cartes.html', 'Cartes', 'cartes']];
+  const liens = [['../', 'Tous les jeux', 'jeux'], ['./', D.config.jeu.nom, 'accueil'], ['arene.html', '1v1', 'arene'], ['tournoi.html', 'Tournoi', 'tournoi'], ['scoreboard.html', 'Scoreboard', 'scoreboard']];
   document.body.prepend(el('header', { class: 'entete' }, el('nav', { 'aria-label': 'Pages' }, liens.map(([h, t, p]) => el('a', { href: h, 'aria-current': p === page ? 'page' : null }, t))), b));
 }

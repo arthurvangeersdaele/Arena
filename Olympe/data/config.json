@@ -1,10 +1,9 @@
 {
-  "_aide": "Réglages du jeu. goatcounter : mettre le code du compte (ex. monsite pour monsite.goatcounter.com) ou laisser vide. jeu.id sépare les sauvegardes des différents jeux : ne plus le changer une fois en ligne.",
+  "_aide": "Réglages du jeu. jeu.id sépare les sauvegardes des différents jeux et sert à calculer les empreintes des codes : ne plus le changer une fois en ligne.",
   "jeu": {
     "id": "olympe",
     "nom": "Olympe"
   },
-  "goatcounter": "",
   "manches_gagnantes": 2,
   "duree_manche": 75,
   "xp": {

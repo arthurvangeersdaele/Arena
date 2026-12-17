@@ -16,7 +16,7 @@ export class Combat {
   }
   releve() { this.colonnes = this.cfg.arene.colonnes ? COLONNES.map(([x, y]) => ({ x, y, pv: 3, t: 0 })) : []; }
   place(i, perso, st) {
-    const B = this.bonus[perso.code] || {};
+    const B = this.bonus[perso.id] || {};
     this.j[i] = {
       i, p: perso, st, B, x: i ? 420 : 220, y: CENTRE[1], z: 0, dir: i ? -1 : 1, pvMax: 90 + st.vie * 7, pv: 90 + st.vie * 7, vit: (74 + st.vitesse * 5) * (B.vitesse || 1),
       etat: 'libre', te: 0, anim: 'repos', ta: 0, kx: 0, ky: 0, invul: 0, bouclier: 0, renfort: 0, brule: 0, charme: 0, entrave: null, immunise: 0, reload: 0, reEsq: 0, faveur: 0,

@@ -2,29 +2,14 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Olympe</title>
-<meta name="description" content="Entre ton code pour voir ta fiche de dieu ou de demi-dieu, puis descends dans l’arène.">
+<meta name="description" content="Seize dieux et demi-dieux grecs s’affrontent dans l’arène.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'><path fill='%2310203c' d='M0 0h8v8H0z'/><path fill='%23f0b429' d='M4 1h2v1H5v1h2v1H6v1H5v1H4v1H3V5h1V4H2V3h1V2h1z'/></svg>">
 <link rel="stylesheet" href="../commun/css/style.css">
 </head>
 <body>
-<main class="portail">
-  <h1>Olympe</h1>
-  <form class="panneau" id="f" autocomplete="off">
-    <label for="code">Entre ton code pour voir ta fiche</label>
-    <input class="code" id="code" maxlength="6" autocapitalize="characters" spellcheck="false" placeholder="••••••" autofocus>
-    <p class="erreur" id="err" role="alert"></p>
-    <button class="bouton">Voir ma fiche</button>
-  </form>
-  <div class="frise"><canvas id="frise" aria-label="Les seize personnages réunis"></canvas><p id="qui">Touche un personnage pour l'entendre.</p></div>
-  <section class="sauvegarde">
-    <h2>Sauvegarde</h2>
-    <p>La progression est gardée dans ce navigateur. Exporte-la pour la copier sur un autre appareil ou la publier pour tous les joueurs.</p>
-    <div class="rangee"><button class="bouton" id="exp">Exporter</button><label class="bouton discret">Importer<input type="file" id="imp" accept=".json" class="hors"></label><button class="bouton discret" id="eff">Effacer la progression</button></div>
-    <p id="msg" role="status"></p>
-  </section>
-</main>
+<main id="app"></main>
 <script type="module" src="../commun/js/page-index.js"></script>
 </body>
 </html>

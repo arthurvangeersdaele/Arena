@@ -10,9 +10,12 @@
 </head>
 <body>
 <main class="page"><h1>Cartes à imprimer</h1>
-  <section class="panneau reglages"><p>Format 63 × 88 mm, neuf cartes par feuille A4. Imprime en recto verso, « retourner sur le bord long », à l'échelle 100 %, avec les graphismes d'arrière-plan.</p>
+  <section class="panneau reglages"><p>Choisis le fichier des codes que tu gardes sur ton ordinateur. Il est lu dans cette page et n'est envoyé nulle part.</p>
+    <div class="rangee" style="margin:.8rem 0"><label class="bouton">Choisir le fichier des codes<input type="file" id="fic" accept=".txt" class="hors"></label><span id="msg" role="status"></span></div>
+    <div id="suite" class="cache"><p>Format 63 × 88 mm, neuf cartes par feuille A4. Imprime en recto verso, « retourner sur le bord long », à l'échelle 100 %, avec les graphismes d'arrière-plan.</p>
     <div class="liste" id="l"></div>
-    <div class="rangee" style="margin-top:1rem"><button class="bouton" id="imp">Imprimer</button><button class="bouton discret" id="tous">Tout choisir</button><button class="bouton discret" id="aucun">Tout retirer</button></div></section>
+    <div class="rangee" style="margin-top:1rem"><button class="bouton" id="imp">Imprimer</button><button class="bouton discret" id="tous">Tout choisir</button><button class="bouton discret" id="aucun">Tout retirer</button></div></div>
+    <details style="margin-top:1rem"><summary>Changer le code d'un personnage</summary><p style="margin:.6rem 0">Tape le nouveau code, puis remplace la ligne « empreinte » du personnage dans data/personnages.json.</p><input class="code" id="nv" maxlength="6" aria-label="Nouveau code" placeholder="••••••"><p id="emp" style="margin-top:.5rem;overflow-wrap:anywhere"></p></details></section>
   <div class="planches" id="pl"></div></main>
 <script type="module" src="../commun/js/page-cartes.js"></script>
 </body>

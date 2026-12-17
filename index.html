@@ -20,7 +20,10 @@ img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;image-rendering:
 // La liste vient de jeux.json ; chaque jeu fournit une image apercu.png dans son dossier.
 const l = document.getElementById('l');
 try {
-  for (const j of await (await fetch('jeux.json', { cache: 'no-cache' })).json()) {
+  const jeux = await (await fetch('jeux.json', { cache: 'no-cache' })).json();
+  // sur téléphone, avec un seul jeu, on ouvre directement la fiche
+  if (jeux.length === 1 && /Mobi|iPhone|iPod/i.test(navigator.userAgent)) location.replace(`${jeux[0].dossier}/`);
+  for (const j of jeux) {
     const a = document.createElement('a'), i = new Image(), h = document.createElement('h2'), p = document.createElement('p'), li = document.createElement('li');
     a.href = `${j.dossier}/`; i.src = `${j.dossier}/apercu.png`; i.alt = ''; h.textContent = j.nom; p.textContent = j.texte; a.append(i, h, p); li.append(a); l.append(li);
   }

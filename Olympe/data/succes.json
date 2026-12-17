@@ -3,72 +3,192 @@
     "id": "premiere_victoire",
     "nom": "Premier laurier",
     "titre": "Combattant",
-    "texte": "Gagner un premier combat."
+    "texte": "Gagner un premier combat.",
+    "icone": [
+      "..####..",
+      ".#.##.#.",
+      ".######.",
+      "..####..",
+      "...##...",
+      "...##...",
+      "..####..",
+      "........"
+    ]
   },
   {
     "id": "invaincu",
     "nom": "Invaincu",
     "titre": "Invaincu",
-    "texte": "Gagner cinq combats d'affilée."
+    "texte": "Gagner cinq combats d'affilée.",
+    "icone": [
+      "........",
+      "#..##..#",
+      "##.##.##",
+      "########",
+      "########",
+      ".######.",
+      ".######.",
+      "........"
+    ]
   },
   {
     "id": "tueur_de_dieu",
     "nom": "Tueur de dieu",
     "titre": "Tueur de dieu",
-    "texte": "Battre un dieu avec un demi-dieu."
+    "texte": "Battre un dieu avec un demi-dieu.",
+    "icone": [
+      "......##",
+      ".....##.",
+      "....##..",
+      "#..##...",
+      ".###....",
+      ".###....",
+      "#...#...",
+      "........"
+    ]
   },
   {
     "id": "intouchable",
     "nom": "Intouchable",
     "titre": "Insaisissable",
-    "texte": "Gagner une manche sans être touché."
+    "texte": "Gagner une manche sans être touché.",
+    "icone": [
+      ".######.",
+      "########",
+      "##.##.##",
+      "###..###",
+      "###..###",
+      ".##..##.",
+      "..####..",
+      "...##..."
+    ]
   },
   {
     "id": "retour_des_enfers",
     "nom": "Retour des Enfers",
     "titre": "Revenant",
-    "texte": "Gagner avec moins de 10 % de vie."
+    "texte": "Gagner avec moins de 10 % de vie.",
+    "icone": [
+      "..####..",
+      ".######.",
+      ".#.##.#.",
+      ".######.",
+      "..####..",
+      "..#..#..",
+      "..####..",
+      "........"
+    ]
   },
   {
     "id": "colere_divine",
     "nom": "Colère divine",
     "titre": "Foudre de guerre",
-    "texte": "Conclure un combat avec le mouvement spécial."
+    "texte": "Conclure un combat avec le mouvement spécial.",
+    "icone": [
+      "....###.",
+      "...###..",
+      "..###...",
+      ".######.",
+      "....##..",
+      "...##...",
+      "..##....",
+      "..#....."
+    ]
   },
   {
     "id": "briseur",
     "nom": "Briseur de temples",
     "titre": "Profanateur",
-    "texte": "Abattre trois colonnes en un combat."
+    "texte": "Abattre trois colonnes en un combat.",
+    "icone": [
+      "#######.",
+      ".#.#.#..",
+      ".#.#....",
+      "......#.",
+      ".#...#..",
+      ".#.#.#..",
+      ".#.#.#..",
+      "#######."
+    ]
   },
   {
     "id": "ambroisie",
     "nom": "Goût de l'ambroisie",
     "titre": "Convive des dieux",
-    "texte": "Boire l'ambroisie pendant un combat."
+    "texte": "Boire l'ambroisie pendant un combat.",
+    "icone": [
+      ".######.",
+      ".######.",
+      ".######.",
+      "..####..",
+      "...##...",
+      "...##...",
+      "..####..",
+      "........"
+    ]
   },
   {
     "id": "foudroye",
     "nom": "Foudroyé",
     "titre": "Paratonnerre",
-    "texte": "Recevoir la foudre de l'arène."
+    "texte": "Recevoir la foudre de l'arène.",
+    "icone": [
+      "...##...",
+      ".#.##.#.",
+      "..####..",
+      "########",
+      "########",
+      "..####..",
+      ".#.##.#.",
+      "...##..."
+    ]
   },
   {
     "id": "rivalite",
     "nom": "Vieille querelle",
     "titre": "Vengeur",
-    "texte": "Gagner un duel mythologique."
+    "texte": "Gagner un duel mythologique.",
+    "icone": [
+      "#......#",
+      "##....##",
+      ".##..##.",
+      "..####..",
+      "...##...",
+      "..####..",
+      ".##..##.",
+      "#......#"
+    ]
   },
   {
     "id": "pantheon",
     "nom": "Panthéon",
     "titre": "Légende",
-    "texte": "Battre huit adversaires différents."
+    "texte": "Battre huit adversaires différents.",
+    "icone": [
+      "...##...",
+      "..####..",
+      "########",
+      ".#.##.#.",
+      ".#.##.#.",
+      ".#.##.#.",
+      "########",
+      "........"
+    ]
   },
   {
     "id": "champion",
     "nom": "Champion de l'Olympe",
     "titre": "Champion de l'Olympe",
-    "texte": "Gagner un tournoi."
+    "texte": "Gagner un tournoi.",
+    "icone": [
+      ".#....#.",
+      "##.##.##",
+      "#.####.#",
+      "##.##.##",
+      ".#....#.",
+      ".##..##.",
+      "..####..",
+      "........"
+    ]
   }
 ]
