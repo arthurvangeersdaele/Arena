@@ -1,7 +1,7 @@
-import { init, D, $, el, entete, teinte, tournoi, creeTournoi, champCode, telephone } from './commun.js';
-import { ciel } from './ciel.js';
-import { portrait, anime, planche, PX, PY } from './sprites.js';
-import { joue, joueDes } from './son.js';
+import { init, D, $, el, entete, teinte, tournoi, creeTournoi, champCode, telephone } from './commun.js?v=2';
+import { ciel } from './ciel.js?v=2';
+import { portrait, anime, planche, PX, PY } from './sprites.js?v=2';
+import { joue, joueDes } from './son.js?v=2';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); } await entete('tournoi'); ciel();
 const R = $('#p'); R.classList.add('tournoi'); let taille = 4;
 const vide = () => { while (R.children.length > 1) R.lastChild.remove(); };

@@ -44,6 +44,27 @@
       "visuel": "foudre",
       "texte": "La foudre tombe là où se tient l'adversaire et l'étourdit."
     },
+    "speciaux_suivants": [
+      {
+        "nom": "Pluie d'éclairs",
+        "type": "pluie",
+        "element": "foudre",
+        "texte": "Sept éclairs poursuivent l'adversaire.",
+        "nombre": 7,
+        "degats": 11,
+        "rayon": 25
+      },
+      {
+        "nom": "Jugement du ciel",
+        "type": "cataclysme",
+        "element": "foudre",
+        "texte": "Zeus se dresse derrière l'arène et déchaîne tout l'orage.",
+        "degats": 9,
+        "final": 30,
+        "effet": "etourdi",
+        "duree_effet": 0.8
+      }
+    ],
     "son": "tonnerre",
     "apparence": {
       "peau": "#f4c7ae",
@@ -61,7 +82,9 @@
       "aura": "#8fdcff",
       "cape": true,
       "coiffe": "laurier"
-    }
+    },
+    "decor": "nuages",
+    "cadrage": 300
   },
   {
     "id": "hera",
@@ -107,6 +130,25 @@
       "visuel": "plume",
       "texte": "Cinq plumes de paon partent en éventail."
     },
+    "speciaux_suivants": [
+      {
+        "nom": "Les cent yeux d'Argos",
+        "type": "pluie",
+        "element": "plume",
+        "texte": "Les plumes du paon tombent comme des lames.",
+        "nombre": 7,
+        "degats": 11,
+        "rayon": 25
+      },
+      {
+        "nom": "Couronne de l'Olympe",
+        "type": "cataclysme",
+        "element": "lumiere",
+        "texte": "La reine fait descendre des piliers de lumière.",
+        "degats": 9,
+        "final": 30
+      }
+    ],
     "son": "plumes",
     "apparence": {
       "peau": "#f6d0b8",
@@ -122,7 +164,9 @@
       "frappe": "taille",
       "aura": "#5ff0d0",
       "coiffe": "couronne"
-    }
+    },
+    "decor": "pantheon",
+    "cadrage": 320
   },
   {
     "id": "poseidon",
@@ -169,6 +213,25 @@
       "visuel": "vague",
       "texte": "Une vague immense emporte tout sur son passage."
     },
+    "speciaux_suivants": [
+      {
+        "nom": "L'appel du Cyclope",
+        "type": "invocation",
+        "element": "eau",
+        "texte": "Son fils géant surgit des flots et charge.",
+        "creature": "cyclope",
+        "degats": 42,
+        "nombre": 1
+      },
+      {
+        "nom": "Colère des abysses",
+        "type": "cataclysme",
+        "element": "eau",
+        "texte": "Un mur d'eau engloutit toute l'arène.",
+        "degats": 9,
+        "final": 30
+      }
+    ],
     "son": "vague",
     "apparence": {
       "peau": "#e6b594",
@@ -185,7 +248,9 @@
       "frappe": "estoc",
       "aura": "#6fe3ff",
       "coiffe": "bandeau"
-    }
+    },
+    "decor": "ocean",
+    "cadrage": 470
   },
   {
     "id": "athena",
@@ -228,6 +293,25 @@
       "visuel": "egide",
       "texte": "Son bouclier renvoie les coups et les projectiles."
     },
+    "speciaux_suivants": [
+      {
+        "nom": "Phalange céleste",
+        "type": "pluie",
+        "element": "lance",
+        "texte": "Les lances d'Athènes pleuvent en rang serré.",
+        "nombre": 7,
+        "degats": 9,
+        "rayon": 25
+      },
+      {
+        "nom": "Victoire éclatante",
+        "type": "cataclysme",
+        "element": "lumiere",
+        "texte": "La déesse géante abat la lumière de la justice.",
+        "degats": 9,
+        "final": 30
+      }
+    ],
     "son": "egide",
     "apparence": {
       "peau": "#f4c7ae",
@@ -246,7 +330,9 @@
       "crete": "#2f6fc4",
       "bouclier": true,
       "bottes": "jambieres"
-    }
+    },
+    "decor": "pantheon",
+    "cadrage": 250
   },
   {
     "id": "ares",
@@ -292,6 +378,27 @@
       "visuel": "feu",
       "texte": "Il traverse l'arène en flammes et brûle sa cible."
     },
+    "speciaux_suivants": [
+      {
+        "nom": "L'armée des Spartoi",
+        "type": "invocation",
+        "element": "feu",
+        "texte": "Trois guerriers nés des dents du dragon chargent ensemble.",
+        "creature": "spartoi",
+        "degats": 17,
+        "nombre": 3
+      },
+      {
+        "nom": "Le jour du carnage",
+        "type": "cataclysme",
+        "element": "feu",
+        "texte": "Le ciel de guerre crache des météores.",
+        "degats": 9,
+        "final": 30,
+        "effet": "brulure",
+        "puissance": 8
+      }
+    ],
     "son": "guerre",
     "apparence": {
       "peau": "#d99f7c",
@@ -312,7 +419,9 @@
       "cape": true,
       "bottes": "jambieres",
       "yeux": "#8c1c10"
-    }
+    },
+    "decor": "enfers",
+    "cadrage": 470
   },
   {
     "id": "apollon",
@@ -357,6 +466,27 @@
       "visuel": "soleil",
       "texte": "Un rayon de soleil balaye toute la ligne devant lui."
     },
+    "speciaux_suivants": [
+      {
+        "nom": "Averse dorée",
+        "type": "pluie",
+        "element": "fleche",
+        "texte": "Des flèches de lumière tombent du soleil.",
+        "nombre": 8,
+        "degats": 9.5,
+        "rayon": 25
+      },
+      {
+        "nom": "Le char du Soleil",
+        "type": "cataclysme",
+        "element": "soleil",
+        "texte": "Le soleil descend sur l'arène.",
+        "degats": 9,
+        "final": 30,
+        "effet": "brulure",
+        "puissance": 8
+      }
+    ],
     "son": "soleil",
     "apparence": {
       "peau": "#f2bf98",
@@ -372,7 +502,9 @@
       "frappe": "arc",
       "aura": "#ffe27a",
       "coiffe": "laurier"
-    }
+    },
+    "decor": "nuages",
+    "cadrage": 360
   },
   {
     "id": "artemis",
@@ -418,6 +550,25 @@
       "visuel": "fleche",
       "texte": "Trois flèches d'argent très rapides."
     },
+    "speciaux_suivants": [
+      {
+        "nom": "Averse d'argent",
+        "type": "pluie",
+        "element": "argent",
+        "texte": "La chasseresse vide son carquois vers le ciel.",
+        "nombre": 8,
+        "degats": 9.5,
+        "rayon": 25
+      },
+      {
+        "nom": "Pleine lune",
+        "type": "cataclysme",
+        "element": "lune",
+        "texte": "La lune géante frappe de ses rayons.",
+        "degats": 9,
+        "final": 30
+      }
+    ],
     "son": "lune",
     "apparence": {
       "peau": "#f6d0b8",
@@ -433,7 +584,9 @@
       "frappe": "arc",
       "aura": "#dcecff",
       "coiffe": "bandeau"
-    }
+    },
+    "decor": "foret",
+    "cadrage": 320
   },
   {
     "id": "hermes",
@@ -477,6 +630,24 @@
       "visuel": "vent",
       "texte": "Il disparaît et frappe dans le dos de l'adversaire."
     },
+    "speciaux_suivants": [
+      {
+        "nom": "Mille pas",
+        "type": "assaut",
+        "element": "vent",
+        "texte": "Il frappe de tous les côtés à la fois.",
+        "nombre": 7,
+        "degats": 6.5
+      },
+      {
+        "nom": "Les quatre vents",
+        "type": "cataclysme",
+        "element": "vent",
+        "texte": "Des cyclones balaient l'arène.",
+        "degats": 9,
+        "final": 30
+      }
+    ],
     "son": "vent",
     "apparence": {
       "peau": "#f4c7ae",
@@ -493,7 +664,9 @@
       "aura": "#e4f2ff",
       "coiffe": "petase",
       "bottes": "ailees"
-    }
+    },
+    "decor": "nuages",
+    "cadrage": 130
   },
   {
     "id": "aphrodite",
@@ -541,6 +714,26 @@
       "visuel": "coeur",
       "texte": "Un cœur qui suit sa cible et inverse ses commandes."
     },
+    "speciaux_suivants": [
+      {
+        "nom": "Tempête de roses",
+        "type": "tourbillon",
+        "element": "rose",
+        "texte": "Un tourbillon de pétales attire et lacère.",
+        "degats": 7.5,
+        "rayon": 36
+      },
+      {
+        "nom": "Passion dévorante",
+        "type": "cataclysme",
+        "element": "rose",
+        "texte": "Un ouragan de roses emporte tout.",
+        "degats": 9,
+        "final": 30,
+        "effet": "charme",
+        "duree_effet": 2
+      }
+    ],
     "son": "charme",
     "apparence": {
       "peau": "#f9d6c2",
@@ -556,7 +749,9 @@
       "frappe": "taille",
       "aura": "#ff9fc4",
       "coiffe": "bandeau"
-    }
+    },
+    "decor": "ocean",
+    "cadrage": 110
   },
   {
     "id": "hephaistos",
@@ -603,6 +798,27 @@
       "visuel": "lave",
       "texte": "Le sol se fend et la lave jaillit autour de lui."
     },
+    "speciaux_suivants": [
+      {
+        "nom": "Le réveil de Talos",
+        "type": "invocation",
+        "element": "lave",
+        "texte": "Le géant de bronze s'anime et charge.",
+        "creature": "talos",
+        "degats": 42,
+        "nombre": 1
+      },
+      {
+        "nom": "Le cœur du volcan",
+        "type": "cataclysme",
+        "element": "lave",
+        "texte": "La forge divine explose sous l'arène.",
+        "degats": 9,
+        "final": 30,
+        "effet": "brulure",
+        "puissance": 9
+      }
+    ],
     "son": "forge",
     "apparence": {
       "peau": "#c98a64",
@@ -619,7 +835,9 @@
       "frappe": "taille",
       "aura": "#ff8a2e",
       "coiffe": "bandeau"
-    }
+    },
+    "decor": "enfers",
+    "cadrage": 250
   },
   {
     "id": "heracles",
@@ -667,6 +885,25 @@
       "visuel": "sol",
       "texte": "Il frappe le sol et tout ce qui l'entoure vacille."
     },
+    "speciaux_suivants": [
+      {
+        "nom": "Triple secousse",
+        "type": "onde",
+        "element": "pierre",
+        "texte": "Trois ondes de choc parcourent le sol.",
+        "degats": 17
+      },
+      {
+        "nom": "La force d'un Titan",
+        "type": "cataclysme",
+        "element": "pierre",
+        "texte": "Il arrache la montagne et la fait pleuvoir.",
+        "degats": 9,
+        "final": 30,
+        "effet": "etourdi",
+        "duree_effet": 0.8
+      }
+    ],
     "son": "lion",
     "apparence": {
       "peau": "#dca27a",
@@ -683,7 +920,9 @@
       "frappe": "taille",
       "aura": "#ffc46b",
       "coiffe": "lion"
-    }
+    },
+    "decor": "foret",
+    "cadrage": 170
   },
   {
     "id": "persee",
@@ -730,6 +969,27 @@
       "visuel": "meduse",
       "texte": "La tête de Méduse change l'adversaire en pierre."
     },
+    "speciaux_suivants": [
+      {
+        "nom": "Le reflet de Méduse",
+        "type": "invocation",
+        "element": "ames",
+        "texte": "L'ombre de la Gorgone traverse l'arène et pétrifie.",
+        "creature": "meduse",
+        "degats": 48,
+        "nombre": 1,
+        "effet": "petrifie",
+        "duree_effet": 1.1
+      },
+      {
+        "nom": "Monde de pierre",
+        "type": "cataclysme",
+        "element": "pierre",
+        "texte": "Tout ce qu'il regarde devient pierre et s'effondre.",
+        "degats": 9,
+        "final": 30
+      }
+    ],
     "son": "meduse",
     "apparence": {
       "peau": "#f4c7ae",
@@ -746,7 +1006,9 @@
       "aura": "#8dffb0",
       "bouclier": true,
       "bottes": "ailees"
-    }
+    },
+    "decor": "pantheon",
+    "cadrage": 430
   },
   {
     "id": "achille",
@@ -790,6 +1052,24 @@
       "visuel": "styx",
       "texte": "Pendant trois secondes, il est invulnérable et frappe plus fort."
     },
+    "speciaux_suivants": [
+      {
+        "nom": "Fureur de Troie",
+        "type": "assaut",
+        "element": "lumiere",
+        "texte": "Une suite de coups plus rapide que l'œil.",
+        "nombre": 8,
+        "degats": 6
+      },
+      {
+        "nom": "Les eaux du Styx",
+        "type": "cataclysme",
+        "element": "ames",
+        "texte": "Les âmes des héros répondent à son cri.",
+        "degats": 9,
+        "final": 30
+      }
+    ],
     "son": "styx",
     "apparence": {
       "peau": "#e8b48c",
@@ -808,7 +1088,9 @@
       "crete": "#f4f7ff",
       "cape": true,
       "bottes": "jambieres"
-    }
+    },
+    "decor": "pantheon",
+    "cadrage": 540
   },
   {
     "id": "thesee",
@@ -855,6 +1137,25 @@
       "visuel": "taureau",
       "texte": "Il charge tête baissée et renverse l'adversaire."
     },
+    "speciaux_suivants": [
+      {
+        "nom": "Le fantôme du Labyrinthe",
+        "type": "invocation",
+        "element": "ames",
+        "texte": "Le Minotaure vaincu combat à ses côtés.",
+        "creature": "minotaure",
+        "degats": 48,
+        "nombre": 1
+      },
+      {
+        "nom": "L'effondrement du Labyrinthe",
+        "type": "cataclysme",
+        "element": "pierre",
+        "texte": "Les murs du Labyrinthe tombent du ciel.",
+        "degats": 9,
+        "final": 30
+      }
+    ],
     "son": "taureau",
     "apparence": {
       "peau": "#e2aa84",
@@ -871,7 +1172,9 @@
       "aura": "#7dffd8",
       "coiffe": "bandeau",
       "cape": true
-    }
+    },
+    "decor": "pantheon",
+    "cadrage": 160
   },
   {
     "id": "bellerophon",
@@ -916,6 +1219,24 @@
       "visuel": "pegase",
       "texte": "Il s'envole, puis fond sur l'adversaire."
     },
+    "speciaux_suivants": [
+      {
+        "nom": "Tornade de Pégase",
+        "type": "tourbillon",
+        "element": "vent",
+        "texte": "Les ailes de Pégase lèvent une tornade.",
+        "degats": 7.5,
+        "rayon": 36
+      },
+      {
+        "nom": "Pluie d'étoiles",
+        "type": "cataclysme",
+        "element": "etoile",
+        "texte": "Il appelle la constellation de Pégase.",
+        "degats": 9,
+        "final": 30
+      }
+    ],
     "son": "pegase",
     "apparence": {
       "peau": "#f0bd98",
@@ -931,7 +1252,9 @@
       "frappe": "estoc",
       "aura": "#cfdcff",
       "ailes": true
-    }
+    },
+    "decor": "nuages",
+    "cadrage": 480
   },
   {
     "id": "orphee",
@@ -979,6 +1302,27 @@
       "visuel": "notes",
       "texte": "Sa lyre endort l'adversaire et lui rend des forces."
     },
+    "speciaux_suivants": [
+      {
+        "nom": "Le gardien apprivoisé",
+        "type": "invocation",
+        "element": "ames",
+        "texte": "Cerbère répond à la lyre et charge.",
+        "creature": "cerbere",
+        "degats": 50,
+        "nombre": 1
+      },
+      {
+        "nom": "Le chant des Enfers",
+        "type": "cataclysme",
+        "element": "ames",
+        "texte": "Les âmes se lèvent pour l'écouter.",
+        "degats": 9,
+        "final": 30,
+        "effet": "endormi",
+        "duree_effet": 1.2
+      }
+    ],
     "son": "lyre",
     "apparence": {
       "peau": "#f4c7ae",
@@ -994,6 +1338,93 @@
       "frappe": "taille",
       "aura": "#d9a8ff",
       "coiffe": "laurier"
-    }
+    },
+    "decor": "enfers",
+    "cadrage": 150
+  },
+  {
+    "id": "ulysse",
+    "nom": "Ulysse",
+    "empreinte": "a51a691229c719c8f18ff1158611a62e",
+    "nom_reel": "",
+    "type": "demi-dieu",
+    "titre": "L'homme aux mille ruses",
+    "domaine": "Arrière-petit-fils d'Hermès",
+    "palette": {
+      "fond": "#143a4a",
+      "principal": "#2f7f8f",
+      "eclat": "#ffe9c0",
+      "metal": "#d9a24a"
+    },
+    "stats": {
+      "force": 6,
+      "defense": 4,
+      "vitesse": 6,
+      "vie": 6,
+      "faveur": 6
+    },
+    "croissance": [
+      "vitesse",
+      "faveur",
+      "force",
+      "vie",
+      "defense"
+    ],
+    "hitbox": {
+      "largeur": 16,
+      "hauteur": 50,
+      "profondeur": 10
+    },
+    "special": {
+      "nom": "La flèche aux douze haches",
+      "type": "projectile",
+      "nombre": 1,
+      "vitesse": 420,
+      "degats": 26,
+      "taille": 7,
+      "perce": true,
+      "recul": 200,
+      "visuel": "fleche",
+      "texte": "Une seule flèche, si droite qu'elle traverse tout."
+    },
+    "speciaux_suivants": [
+      {
+        "nom": "La ruse du Cyclope",
+        "type": "invocation",
+        "element": "pierre",
+        "texte": "Polyphème, aveuglé, charge droit devant lui.",
+        "creature": "cyclope",
+        "degats": 34,
+        "nombre": 1
+      },
+      {
+        "nom": "L'outre d'Éole",
+        "type": "cataclysme",
+        "element": "vent",
+        "texte": "Il ouvre l'outre des vents et libère toutes les tempêtes.",
+        "degats": 9,
+        "final": 24
+      }
+    ],
+    "son": "voyage",
+    "apparence": {
+      "peau": "#e0aa80",
+      "cheveux": "#4a2c1c",
+      "coiffure": "courte",
+      "barbe": "courte",
+      "tenue": "chiton",
+      "tissu": "#2f7f8f",
+      "second": "#f2e2c0",
+      "metal": "#d9a24a",
+      "cuir": "#7a4a26",
+      "silhouette": "m",
+      "arme": "arc",
+      "frappe": "arc",
+      "coiffe": "pilos",
+      "cape": true,
+      "aura": "#bff0ff"
+    },
+    "decor": "ocean",
+    "cadrage": 270
   }
 ]

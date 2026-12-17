@@ -1,5 +1,5 @@
 // Chargement des données, thème, sauvegarde et petits outils communs à toutes les pages.
-import qrcode from './qrcode.mjs';
+import qrcode from './qrcode.mjs?v=2';
 const racine = new URL('.', location.href); // dossier du jeu ouvert (Olympe/, ...)
 const lire = n => fetch(new URL(`data/${n}.json`, racine), { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(n); return r.json(); });
 export const D = {};
@@ -75,6 +75,8 @@ export const niveau = xp => D.config.seuils_niveau.filter(s => xp >= s).length;
 export const cadre = n => Object.entries(D.config.cadres).filter(([, m]) => n >= m).sort((a, b) => b[1] - a[1])[0][0];
 export const STATS = { force: 'Force', defense: 'Défense', vitesse: 'Vitesse', vie: 'Vie', faveur: 'Faveur' };
 export function stats(p, n) { const s = { ...p.stats }; for (let i = 0; i < n - 1; i++) s[p.croissance[i % p.croissance.length]]++; return s; }
+export const nbSpeciaux = n => D.config.niveaux_speciaux.filter(x => n >= x).length;
+export const lieuDe = p => p.decor || 'pantheon';
 export const aSucces = (e, id) => !!(e.succes & 1 << D.succes.findIndex(s => s.id === id));
 const ORDRE = ['champion', 'pantheon', 'tueur_de_dieu', 'invaincu', 'intouchable', 'retour_des_enfers', 'rivalite', 'colere_divine', 'briseur', 'ambroisie', 'foudroye', 'premiere_victoire'];
 export const titre = (p, e) => { const id = ORDRE.find(i => aSucces(e, i)); return id ? D.succes.find(s => s.id === id).titre : 'Aspirant'; };
@@ -144,21 +146,6 @@ const AZ = { '&': 1, 'é': 2, '"': 3, "'": 4, '(': 5, '§': 6, '-': 6, 'è': 7, 
 export const nettoie = s => [...s.toLowerCase()].map(c => c in AZ ? AZ[c] : c).join('').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
 
 // ---------- cadre en méandre grec, dessiné aux couleurs bronze / argent / or ----------
-const M = ['11111111', '10000001', '10111101', '10100101', '10110101', '10000101', '11111101', '00000000'];
-const memoCadre = {};
-export function imageCadre(nom) {
-  if (memoCadre[nom]) return memoCadre[nom];
-  const c = document.createElement('canvas'), g = c.getContext('2d'), k = D.theme.cadres[nom], u = 12, n = 3; c.width = c.height = u * n;
-  const px = (x, y, w, h, q) => { g.fillStyle = k[q]; g.fillRect(x, y, w, h); };
-  px(0, 0, 36, 36, 1); px(0, 0, 36, 1, 3); px(0, 35, 36, 1, 3); px(0, 0, 1, 36, 3); px(35, 0, 1, 36, 3);
-  px(1, 1, 34, 1, 0); px(1, 1, 1, 34, 0); px(1, 34, 34, 1, 2); px(34, 1, 1, 34, 2);
-  const motif = (ox, oy, t) => { for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) if (M[y][x] === '1') { const [a, b] = t ? [y, x] : [x, y]; px(ox + a, oy + b, 1, 1, 3); } };
-  motif(14, 2); motif(14, 26); motif(2, 14, 1); motif(26, 14, 1);
-  for (const [x, y] of [[2, 2], [26, 2], [2, 26], [26, 26]]) { px(x, y, 8, 8, 2); px(x + 1, y + 1, 6, 6, 0); px(x + 2, y + 2, 5, 5, 1); px(x + 3, y + 3, 2, 2, 3); }
-  g.clearRect(12, 12, 12, 12);
-  return memoCadre[nom] = `url(${c.toDataURL()})`;
-}
-export const encadre = (n, nom) => { n.style.borderImageSource = imageCadre(nom); n.dataset.cadre = nom; };
 
 // ---------- tournoi ----------
 const CLE_T = () => `${D.config.jeu.id}.tournoi`;
@@ -184,8 +171,9 @@ export function champCode(input, suite) {
   input.addEventListener('input', async () => { input.value = nettoie(input.value); const moi = ++n; if (input.value.length < 6) return; const code = input.value; input.setAttribute('aria-busy', 'true'); const r = await identifie(code); if (moi === n) { input.removeAttribute('aria-busy'); suite(r && { ...r, code }); } });
 }
 export async function entete(page) {
-  const { estMuet, coupe, demarre } = await import('./son.js');
+  const { estMuet, coupe, demarre, volume, regleVolume } = await import('./son.js?v=2');
   const b = el('button', { type: 'button', class: 'son', 'aria-pressed': String(!estMuet()), onclick() { demarre(); coupe(!estMuet()); maj(); } }), maj = () => { b.textContent = estMuet() ? 'Son coupé' : 'Son activé'; b.setAttribute('aria-pressed', String(!estMuet())); }; maj();
+  const glis = (n, t) => { const i = el('input', { type: 'range', min: 0, max: 100, value: Math.round(volume(n) * 100), 'aria-label': `Volume : ${t}`, oninput() { demarre(); regleVolume(n, i.value / 100); }, onchange: () => i.blur() }); return el('label', { class: 'glissiere' }, t, i); };
   const liens = [['../', 'Tous les jeux', 'jeux'], ['./', D.config.jeu.nom, 'accueil'], ['arene.html', '1v1', 'arene'], ['tournoi.html', 'Tournoi', 'tournoi'], ['scoreboard.html', 'Scoreboard', 'scoreboard']];
-  document.body.prepend(el('header', { class: 'entete' }, el('nav', { 'aria-label': 'Pages' }, liens.map(([h, t, p]) => el('a', { href: h, 'aria-current': p === page ? 'page' : null }, t))), b));
+  document.body.prepend(el('header', { class: 'entete' }, el('nav', { 'aria-label': 'Pages' }, liens.map(([h, t, p]) => el('a', { href: h, 'aria-current': p === page ? 'page' : null }, t))), el('div', { class: 'sons' }, glis('musique', 'Musique'), glis('effets', 'Combat'), b)));
 }

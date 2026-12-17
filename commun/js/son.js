@@ -1,24 +1,30 @@
 // Orchestre de l'Olympe. Tout est synthétisé : lyre et cithare (cordes pincées simulées), aulos, syrinx, salpinx, conque,
 // chœur, tympanon, crotales, bronze. Les bruits de la nature suivent le pouvoir de chacun.
 // Tout est accordé sur La, pour que les signatures se fondent dans la musique.
-let cx, sortie, cible, envoi, musique, salle, bruitB, muet = false, amb = null;
+let cx, sortie, effets, cible, envoi, musique, envoiM, salle, bruitB, muet = false, amb = null;
 try { muet = localStorage.getItem('arena.muet') === '1'; } catch { }
 const VOL = .85, attente = [];
 export function demarre() {
   if (cx) { if (cx.state === 'suspended') cx.resume(); return; }
   const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
   cx = new A(); const sr = cx.sampleRate; sortie = cx.createGain(); sortie.gain.value = muet ? 0 : VOL;
-  const comp = cx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 5; comp.attack.value = .004; comp.release.value = .18; const lim = cx.createDynamicsCompressor(); lim.threshold.value = -4; lim.knee.value = 2; lim.ratio.value = 20; lim.attack.value = .001; lim.release.value = .08; const fin = cx.createGain(); fin.gain.value = .86; sortie.connect(comp).connect(lim).connect(fin).connect(cx.destination); cible = sortie;
-  musique = cx.createGain(); musique.gain.value = .62; musique.connect(sortie);
+  const comp = cx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 5; comp.attack.value = .004; comp.release.value = .18; const lim = cx.createDynamicsCompressor(); lim.threshold.value = -4; lim.knee.value = 2; lim.ratio.value = 20; lim.attack.value = .001; lim.release.value = .08; const fin = cx.createGain(); fin.gain.value = .86; sortie.connect(comp).connect(lim).connect(fin).connect(cx.destination); 
+  musique = cx.createGain(); musique.gain.value = base(); musique.connect(sortie); envoiM = cx.createGain(); envoiM.gain.value = base(); effets = cx.createGain(); effets.gain.value = vol.effets; effets.connect(sortie);
   bruitB = cx.createBuffer(1, sr * 2, sr); const d = bruitB.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   // résonance d'un temple de pierre : écho diffus de deux secondes et demie, aigus absorbés
   const r = cx.createConvolver(), b = cx.createBuffer(2, sr * 2.5, sr), g = cx.createGain(); for (let c = 0; c < 2; c++) { const q = b.getChannelData(c); let y = 0; for (let i = 0; i < q.length; i++) { const t = i / q.length, k = .62 - t * .5; y += ((Math.random() * 2 - 1) - y) * k; q[i] = y * (1 - t) ** 3.2 * Math.min(1, i / (sr * .012)); } } r.buffer = b;
-  envoi = salle = cx.createGain(); g.gain.value = .9; salle.connect(r).connect(g).connect(sortie); attente.splice(0).forEach(f => f());
+  salle = cx.createGain(); g.gain.value = .8; envoi = cx.createGain(); envoi.gain.value = vol.effets; envoi.connect(salle); cible = effets; envoiE = envoi; salle.connect(r).connect(g).connect(sortie); envoiM.connect(salle); attente.splice(0).forEach(f => f());
   // les cordes sont calculées d'avance, une par une, pour ne jamais ralentir le jeu
   const l = [...[69, 73, 76, 81, 57, 64, 85, 88, 93, 61, 74, 71, 67, 66, 72, 70, 79, 83, 97].map(m => [m, 0]), ...[45, 52, 43, 57, 50, 48, 46, 64, 69].map(m => [m, 1])], p = () => { const x = l.shift(); if (x && cx) { corde(...x); setTimeout(p, 25); } }; setTimeout(p, 400);
 }
 for (const e of ['pointerdown', 'keydown']) addEventListener(e, demarre, { capture: true });
 export const estMuet = () => muet;
+// réglages de volume gardés sur l'ordinateur : musique (avec le paysage) et combat
+const vol = { musique: .5, effets: .75 }; let envoiE; try { Object.assign(vol, JSON.parse(localStorage.getItem('arena.volumes')) || {}); } catch { }
+const base = () => vol.musique * (amb?.mode === 'combat' ? .34 : .62); // en combat, la musique passe nettement derrière les coups
+const suitMusique = (v, t, k) => { for (const g of [musique.gain, envoiM.gain]) { g.cancelScheduledValues(t); g.setTargetAtTime(v, t, k); } };
+export const volume = n => vol[n];
+export function regleVolume(n, v) { vol[n] = v; try { localStorage.setItem('arena.volumes', JSON.stringify(vol)); } catch { } if (!cx) return; if (n === 'musique') suitMusique(base(), cx.currentTime, .05); else for (const g of [effets.gain, envoiE.gain]) g.setTargetAtTime(v, cx.currentTime, .05); }
 export function coupe(v) { muet = v; try { localStorage.setItem('arena.muet', v ? '1' : '0'); } catch { } if (cx) sortie.gain.setTargetAtTime(v ? 0 : VOL, cx.currentTime, .05); }
 
 // ---------- outils ----------
@@ -27,7 +33,7 @@ const T = dt => cx.currentTime + Math.max(0, dt);
 // enveloppe attaque, tenue, chute ; w = part envoyée dans la résonance
 function env(t, v, a, d, r, { dest = cible, w = .25, pan = 0 } = {}) {
   const g = cx.createGain(), p = g.gain; p.setValueAtTime(.0001, t); p.linearRampToValueAtTime(v, t + a); p.setValueAtTime(v, t + a + d); p.exponentialRampToValueAtTime(.0001, t + a + d + r);
-  let s = g; if (pan && cx.createStereoPanner) { s = cx.createStereoPanner(); s.pan.value = pan; g.connect(s); } s.connect(dest); if (w) { const e = cx.createGain(); e.gain.value = w; s.connect(e).connect(envoi); } return g;
+  let s = g; if (pan && cx.createStereoPanner) { s = cx.createStereoPanner(); s.pan.value = pan; g.connect(s); } s.connect(dest); if (w) { const e = cx.createGain(); e.gain.value = w; s.connect(e).connect(dest === musique ? envoiM : envoi); } return g;
 }
 const filtre = (type, f, q = 1) => { const b = cx.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; return b; };
 function osc(type, f, t, fin, vers) { const o = cx.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t); vers.forEach?.((v) => o.connect(v)) ?? o.connect(vers); o.start(t); o.stop(fin + .05); return o; }
@@ -127,6 +133,7 @@ const PERSO = {
   taureau() { gorge(0, .5, { f: 118, f2: 82, v: .5, rug: 19, gueule: [330, 760], haleine: .3 }); N.galop(.2, 3, .36); aulos(57, .25, .2, .15); aulos(60, .47, .2, .15); aulos(57, .69, .5, .17); },
   pegase() { N.cheval(0, .17); N.galop(0, 1, .24); N.ailes(.4, 4, .16, .36); salpinx(69, .42, .14, .12); salpinx(76, .58, .6, .15); lyre(81, .58, .34); },
   lyre() { const l = [[69, 0], [76, .17], [81, .34], [80, .56], [76, .73], [73, .9], [69, 1.12]]; l.forEach(([m, t]) => lyre(m, t, .44)); cithare(45, 0, .42); cithare(52, .56, .3); choeur([57, 61, 64], .25, 1.3, .08, { voy: 'o' }); },
+  voyage() { N.vagues(0, .34, 1.8); N.vent(.1, .8, .16, [300, 1100, 420]); cithare(45, 0, .4); lyre(64, .18, .4); lyre(69, .34, .4); lyre(71, .5, .4); lyre(76, .66, .44); lyre(74, .98, .36); N.mouettes(.9, .05); cithare(52, .66, .34); },
   // monstres
   squelette() { for (let i = 0; i < 11; i++) { const t = i * .062 + al(0, .02), x = T(t), e = env(x, .26, .001, .004, .05, { w: .45, pan: al(-.5, .5) }); osc('triangle', hz(choix([81, 84, 86, 88, 91])), x, x + .07, e); souffle(t, .002, { v: .2, f: 2600, q: 4, a: .001, r: .03 }); } aulos(57, .15, .22, .12); aulos(58, .4, .6, .13); },
   harpie() { for (const [t, k] of [[0, 1], [.34, 1.12]]) { const x = T(t), e = env(x, .16, .03, .14, .2, { w: .6 }), b = filtre('bandpass', 2500, 1.4); b.connect(e); for (const c of [1, 1.03]) { const o = osc('sawtooth', 880 * k * c, x, x + .4, b); o.frequency.exponentialRampToValueAtTime(1760 * k * c, x + .09); o.frequency.exponentialRampToValueAtTime(990 * k * c, x + .36); module(o.detune, x, x + .4, 33, 110); } } N.ailes(.1, 5, .14, .4); N.vent(0, 1, .25, [500, 2600, 600]); },
@@ -148,19 +155,19 @@ const COUP = {
 const SEIKILOS = [[[69, 1], [76, 2], [76, 3], [73, 1], [74, 1], [76, 1], [74, 3]], [[73, 2], [74, 1], [76, 1], [74, 1], [73, 1], [71, 1], [69, 1], [71, 1], [67, 3]], [[69, 1], [73, 1], [76, 1], [74, 1], [73, 1], [74, 1], [73, 1], [69, 1], [71, 1], [67, 3]], [[69, 1], [73, 1], [71, 1], [74, 1], [76, 1], [73, 1], [69, 1], [69, 1], [69, 1], [66, 1], [64, 2]]];
 const vers = (l, dt, u, f) => l.reduce((t, [m, d]) => (f(m, dt + t * u, d * u), t + d), 0) * u;
 const MELODIE = SEIKILOS.flat().map(n => n[0]);
-const baisse = (v, d) => { const g = musique.gain, t = cx.currentTime; g.cancelScheduledValues(t); g.setTargetAtTime(v, t, .04); g.setTargetAtTime(.62, t + d, .35); }; // la musique s'efface devant l'événement
+const baisse = (v, d) => { const t = cx.currentTime; suitMusique(base() * v, t, .04); for (const g of [musique.gain, envoiM.gain]) g.setTargetAtTime(base(), t + d, .4); }; // la musique s'efface devant l'événement
 
 const SONS = {
-  perso: n => { if (!PERSO[n]) return; if (amb) baisse(.22, 1.5); PERSO[n](); },
+  perso: n => { if (!PERSO[n]) return; if (amb) baisse(.12, 1.9); PERSO[n](); },
   attaque: a => (COUP[a] || COUP.epee)(),
   touche: grave => { doum(0, .42, grave ? 92 : 128, { w: .1 }); souffle(0, .012, { v: .36, f: [1500, 420], q: .8, a: .001, r: .07, w: .12 }); },
   lourd: () => { doum(0, .85, 58); souffle(0, .03, { v: .6, f: [2400, 240], q: .6, a: .001, r: .2, w: .35 }); bronze(110, 0, .9, .14); },
-  combo: n => lyre(MELODIE[(n - 2) % MELODIE.length] + 12, .02, .3, { d: .9 }), // l'enchaînement joue l'air de Seikilos, note après note
+  combo: n => lyre(amb?.mode === 'combat' ? [69, 72, 74, 76, 79, 81, 84, 86, 88][Math.min(n - 2, 8)] : MELODIE[(n - 2) % MELODIE.length] + 12, .02, .2, { d: .45, w: .12 }), // gamme montante, dans le mode de la musique de combat
   pare: () => { bronze(587, 0, 1.2, .24); bronze(880, 0, .8, .12); },
   esquive: () => N.vent(0, .28, .26, [500, 1900, 800]),
   faveur: () => { egrene([69, 73, 76, 81], 0, .07, .3); crotale(93, .28, .05); choeur([69, 76], .1, .5, .045); },
   ko: () => { doum(0, .95, 50); bronze(82, .02, 2.6, .36); souffle(.02, .1, { v: .5, f: [900, 120], q: .6, type: 'lowpass', a: .005, r: .7, w: .6 }); aulos(64, .25, .9, .14, { vers: 57 }); },
-  bandeau: () => { if (amb) baisse(.12, 1.6); souffle(0, .05, { v: .34, f: [400, 5200], q: 1.4, a: .22, r: .08, w: .4 }); doum(.27, .9, 56); bronze(1175, .27, 1.6, .09); },
+  bandeau: () => { if (amb) baisse(.1, 1.8); souffle(0, .05, { v: .34, f: [400, 5200], q: 1.4, a: .22, r: .08, w: .4 }); doum(.27, .9, 56); bronze(1175, .27, 1.6, .09); },
   menace: () => { souffle(0, .5, { v: .3, f: [90, 190, 120], q: .8, type: 'lowpass', a: .4, r: .4, w: .5 }); choeur([45, 51], 0, .7, .05, { voy: 'o', a: .4 }); for (let i = 0; i < 9; i++) souffle(.35 + i * .07, .002, { v: .05 + i * .015, f: al(3500, 7000), q: 4, a: .001, r: .015 }); },
   foudre: () => N.tonnerre(0, .95),
   orage: () => { N.tonnerre(0, .9); N.tonnerre(.9, .6); choeur([45, 52, 57, 60], .2, 2.2, .16, { a: .6 }); [0, .4, .8, 1.2, 1.4, 1.6].forEach((t, i) => doum(t, .5 + i * .08, 55)); salpinx(57, 1.6, .9, .17); salpinx(64, 1.6, .9, .12); },
@@ -168,6 +175,10 @@ const SONS = {
   colonne: () => { N.pierres(0, 13, .95, .6); doum(.1, .9, 44); doum(.5, .8, 40); },
   ambroisie: () => { egrene([81, 85, 88, 93], 0, .09, .24); crotale(97, .3, .05); choeur([69, 73, 76], 0, .8, .05); },
   boit: () => { N.bulles(0, 9, .45, .16); egrene([73, 76, 81, 85], .35, .07, .34); choeur([69, 73, 76], .35, .7, .09); },
+  impact: () => { doum(0, .7, 52); souffle(0, .03, { v: .5, f: [1400, 160], q: .6, type: 'lowpass', a: .002, r: .35, w: .4 }); },
+  cataclysme: () => { if (amb) baisse(.05, 3.2); choeur([45, 52, 57, 64], 0, 2.5, .2, { a: .5 }); choeur([69, 72, 76], .8, 1.7, .1, { a: .4 }); [0, .4, .7, .95, 1.15, 1.3].forEach((t, i) => doum(t, .5 + i * .08, 50)); salpinx(57, 1.3, 1.1, .18); salpinx(64, 1.3, 1.1, .13); bronze(82, 2.45, 2.6, .4); doum(2.45, 1, 42); },
+  duel: () => { if (amb) baisse(.04, 4.5); N.epees(0, .2); bronze(147, 0, 2.2, .3); choeur([45, 46, 52], .2, 3.4, .13, { voy: 'o', a: .6 }); for (let i = 0; i < 18; i++) doum(1 + i * (.2 - i * .004), .3 + i * .025, 64); },
+  martele: () => doum(0, .4, 96), duelGagne: () => { doum(0, 1, 46); bronze(220, 0, 1.8, .3); salpinx(64, .05, .12, .16); salpinx(69, .2, .6, .2); },
   tic: () => lyre(88, 0, .12, { d: .25, w: .15 }),
   compte: () => { doum(0, .75, 66); tek(.16, .14); },
   combat: () => { doum(0, .9, 56); salpinx(57, 0, .12, .16); salpinx(64, .14, .12, .16); salpinx(69, .28, .75, .2); salpinx(64, .28, .75, .12); bronze(220, .28, 1.4, .14); },
@@ -183,13 +194,18 @@ const SONS = {
   tour: () => { vers(SEIKILOS[0], 0, .17, (m, t) => lyre(m, t, .42)); cithare(45, 0, .4); cithare(52, .51, .3); salpinx(69, 1.53, .6, .1); },
   champion() { const u = .16; let t = 0; for (const k of [0, 1]) t += vers(SEIKILOS[k], t, u, (m, x, d) => { if (k && m === 67) m = 69; salpinx(m, x, d * .9, .17); salpinx(m - 5, x, d * .9, .08); lyre(m + 12, x, .24); }); choeur([57, 64, 69], 0, 1.8, .1); choeur([57, 64, 69, 73, 76], t - .5, 2.2, .18); for (let k = 0; k < 24; k++) (k % 3 ? tek : doum)(k * u, k % 3 ? .2 : .6, k % 3 ? undefined : 60); for (let k = 0; k < 10; k++) doum(t - .5 + k * .06, .25 + k * .06, 56); egrene([57, 64, 69, 73, 76, 81, 85, 88, 93], t - .4, .06, .42); bronze(110, t - .1, 3.4, .34); sistre(t - .1, .2); sistre(t + .2, .16); }
 };
-export const joue = (n, ...a) => { if (!cx || muet || cx.state !== 'running') return; 
-  const v = NIVEAUX[n === 'perso' || n === 'attaque' ? a[0] : n] || 1, s = cx.createGain(), e = cx.createGain(); s.gain.value = e.gain.value = v; s.connect(sortie); e.connect(salle); cible = s; envoi = e; // chaque son est ramené au même volume perçu
-  try { SONS[n]?.(...a); } catch (x) { console.warn('son', n, x); } finally { cible = sortie; envoi = salle; } };
+// peu de sons à la fois : un même son ne se répète pas aussitôt, et les petits bruits cèdent la place aux grands
+const dernier = {}, recents = [], PETITS = ['attaque', 'esquive', 'combo', 'fissure', 'tic', 'touche', 'martele'], GRANDS = ['perso', 'bandeau', 'lourd', 'ko', 'foudre', 'colonne', 'orage', 'cataclysme', 'duel', 'duelGagne'];
+let grand = 0;
+export const joue = (n, ...a) => {
+  if (!cx || muet || cx.state !== 'running') return; const t = cx.currentTime, petit = PETITS.includes(n), attend = petit ? .07 : n === 'lourd' ? .12 : n === 'foudre' || n === 'impact' ? .22 : .04;
+  if (t - (dernier[n] ?? -9) < attend) return; while (recents.length && t - recents[0] > .3) recents.shift(); if (petit && recents.length > 4) return; dernier[n] = t; recents.push(t); if (GRANDS.includes(n)) grand = t;
+  const v = (NIVEAUX[n === 'perso' || n === 'attaque' ? a[0] : n] || 1) * (petit && t - grand < .7 ? .45 : 1), s = cx.createGain(), e = cx.createGain(); s.gain.value = v; e.gain.value = v * (amb?.mode === 'combat' ? .5 : 1); s.connect(effets); e.connect(envoiE); cible = s; envoi = e; // ramené au même volume perçu, et moins d'écho en combat
+  try { SONS[n]?.(...a); } catch (x) { console.warn('son', n, x); } finally { cible = effets; envoi = envoiE; } };
 // joue dès que le navigateur l'autorise (il faut un premier clic ou une touche)
 export const joueDes = (n, ...a) => cx ? joue(n, ...a) : attente.length < 2 && attente.push(() => setTimeout(() => joue(n, ...a), 60));
 
-const NIVEAUX = {tonnerre: 0.79, plumes: 1.93, vague: 0.77, egide: 0.92, guerre: 0.65, soleil: 0.90, lune: 1.06, vent: 1.62, charme: 1.22, forge: 1.01, lion: 0.84, meduse: 1.78, styx: 0.87, taureau: 1.29, pegase: 1.41, lyre: 1.26, squelette: 3.39, harpie: 3.13, cyclope: 0.66, talos: 0.79, cerbere: 1.82, hydre: 1.29, arc: 1.26, caducee: 5.96, epee: 5.25, griffes: 3.67, hache: 3.85, harpe: 6.76, lance: 4.27, marteau: 4.07, massue: 3.51, miroir: 3.13, sceptre: 3.85, trident: 4.27, touche: 1.70, lourd: 3.31, combo: 3.2, pare: 1.93, esquive: 2.24, faveur: 1.43, ko: 1.55, bandeau: 0.95, menace: 2.34, foudre: 3.89, orage: 0.97, fissure: 2.09, colonne: 0.84, ambroisie: 1.08, boit: 1.07, tic: 5.49, compte: 1.84, combat: 0.98, mystique: 0.87, manche: 0.92, victoire: 0.93, defaite: 1.35, laurier: 3.16, niveau: 0.92, choix: 2.34, retrait: 1.55, tirage: 1.16, affiche: 1.58, tour: 1.58, champion: 0.88};
+const NIVEAUX = {voyage: 1.3, impact: .8, cataclysme: .8, duel: .8, martele: 1.2, duelGagne: .8, tonnerre: 0.79, plumes: 1.93, vague: 0.77, egide: 0.92, guerre: 0.65, soleil: 0.90, lune: 1.06, vent: 1.62, charme: 1.22, forge: 1.01, lion: 0.84, meduse: 1.78, styx: 0.87, taureau: 1.29, pegase: 1.41, lyre: 1.26, squelette: 3.39, harpie: 3.13, cyclope: 0.66, talos: 0.79, cerbere: 1.82, hydre: 1.29, arc: 1.26, caducee: 5.96, epee: 5.25, griffes: 3.67, hache: 3.85, harpe: 6.76, lance: 4.27, marteau: 4.07, massue: 3.51, miroir: 3.13, sceptre: 3.85, trident: 4.27, touche: 1.70, lourd: 3.31, combo: 3.2, pare: 1.93, esquive: 2.24, faveur: 1.43, ko: 1.55, bandeau: 0.95, menace: 2.34, foudre: 3.89, orage: 0.97, fissure: 2.09, colonne: 0.84, ambroisie: 1.08, boit: 1.07, tic: 5.49, compte: 1.84, combat: 0.98, mystique: 0.87, manche: 0.92, victoire: 0.93, defaite: 1.35, laurier: 3.16, niveau: 0.92, choix: 2.34, retrait: 1.55, tirage: 1.16, affiche: 1.58, tour: 1.58, champion: 0.88};
 
 // ---------- musique et paysage sonore ----------
 const IMPRO = [64, 66, 67, 69, 71, 73, 74, 76, 78, 81]; // même mode que Seikilos
@@ -207,9 +223,9 @@ function pas(dt) {
     return .25;
   }
   const p = i % 7, b = (i / 7 | 0) % 8, s = (i / 56 | 0) % 4, f = amb.orage ? 1 : 0, n = MOTIFS[b][p];
-  if (p === 0) doum(dt, .44, 70, o); if (p === 3 || p === 5) tek(dt, .17, o); if (p === 5 && b % 2) doum(dt, .28, 92, o); if ([2, 4, 6].includes(p) && Math.random() < .55 + f * .4) tek(dt, .07, o); if (b === 7 && p > 2) doum(dt, .2 + p * .05, 110 - p * 6, o);
+  if (p === 0) doum(dt, .44, 70, o); if (p === 3 || p === 5) tek(dt, .17, o); if (p === 5 && b % 2) doum(dt, .28, 92, o); if (f && [2, 4, 6].includes(p)) tek(dt, .06, o); if (b === 7 && p > 2) doum(dt, .2 + p * .05, 110 - p * 6, o);
   if (p === 0) cithare(BASSE[b], dt, .4, o); if (p === 3) cithare(BASSE[b] + 7, dt, .26, o); if (p === 5) cithare(BASSE[b] + 12, dt, .24, o);
-  if (n && s !== 3) { const d = (MOTIFS[b][p + 1] === 0 ? 2 : 1) * PAS.combat * .9; if (s === 0) lyre(n, dt, .36, o); else { aulos(n, dt, d, .085, o); if (s === 2) lyre(n + 12, dt, .22, o); } }
+  if (n && (s === 1 || s === 2)) { const d = (MOTIFS[b][p + 1] === 0 ? 2 : 1) * PAS.combat * .9; s === 1 ? lyre(n, dt, .34, o) : syrinx(n, dt, d, .07, o); } // un seul instrument chante à la fois
   if (s === 3 && [0, 2, 3, 5, 6].includes(p)) lyre(BASSE[b] + [24, 0, 31, 36, 0, 31, 28][p], dt, .24, o); // respiration : la lyre seule sur les tambours
   if (p === 0 && b % 4 === 0 && (s === 2 || f)) choeur([BASSE[b] + 12, BASSE[b] + 19], dt, PAS.combat * 26, .045 + f * .03, { ...o, voy: 'o', a: .5 });
   if (f) { if (p === 0) doum(dt, .34, 48, o); if (p === 0 && b === 4) { salpinx(62, dt, .25, .07, o); salpinx(69, dt + PAS.combat * 3, .5, .08, o); } if (p === 0 && Math.random() < .1) souffle(dt, .3, { v: .3, f: [160, 70], q: .6, type: 'lowpass', a: .3, r: 1.6, w: .5, dest: musique }); }
@@ -220,9 +236,9 @@ export const pluie = v => { if (!amb) return; amb.orage = v > .5; amb.pluie.gain
 export function ambiance(mode) { // 'calme', 'combat' ou null
   if (!mode) { if (amb) { clearInterval(amb.id); amb.fond.gain.setTargetAtTime(0, cx.currentTime, .25); const n = amb.noeuds; setTimeout(() => n.forEach(x => x.stop()), 1200); amb = null; } return; }
   if (!cx) { attente.push(() => ambiance(mode)); return; }
-  if (amb) { if (amb.mode !== mode) { amb.mode = mode; amb.pas = 0; amb.t = Math.max(amb.t, cx.currentTime + .15); } return; }
+  if (amb) { if (amb.mode !== mode) { amb.mode = mode; suitMusique(base(), cx.currentTime, .4); amb.fond.gain.setTargetAtTime(mode === 'combat' ? .45 : 1, cx.currentTime, .5); amb.pas = 0; amb.t = Math.max(amb.t, cx.currentTime + .15); } return; }
   const fond = cx.createGain(), noeuds = []; fond.connect(musique); fond.gain.setValueAtTime(0, cx.currentTime); fond.gain.linearRampToValueAtTime(1, cx.currentTime + 2);
   const nappe = (type, f, q, v, lf, prof) => { const s = cx.createBufferSource(), b = filtre(type, f, q), g = cx.createGain(), l = cx.createOscillator(), k = cx.createGain(); s.buffer = bruitB; s.loop = true; g.gain.value = v; l.frequency.value = lf; k.gain.value = prof; l.connect(k).connect(b.frequency); s.connect(b).connect(g).connect(fond); s.start(); l.start(); noeuds.push(s, l); return g; };
   amb = { mode, pas: 0, i: 4, t: cx.currentTime + .25, noeuds, fond, orage: false, vent: nappe('bandpass', 480, 1.6, .05, .11, 190), eau: nappe('bandpass', 1500, .9, .018, .7, 420), pluie: nappe('highpass', 2400, .5, 0, .2, 300) };
-  amb.id = setInterval(() => { if (!amb || cx.state !== 'running') return; if (amb.t < cx.currentTime) amb.t = cx.currentTime + .05; _avance(cx.currentTime + .35); }, 90);
+  suitMusique(base(), cx.currentTime, .3); amb.id = setInterval(() => { if (!amb || cx.state !== 'running') return; if (amb.t < cx.currentTime) amb.t = cx.currentTime + .05; _avance(cx.currentTime + .35); }, 90);
 }

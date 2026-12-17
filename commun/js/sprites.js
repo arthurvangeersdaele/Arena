@@ -1,6 +1,6 @@
 // Dessine les personnages pixel par pixel, à partir du champ "apparence" de personnages.json.
 // Aucun fichier image : corps articulé + cheveux, barbe, tenue, coiffe et arme interchangeables.
-import { TETES, CORPS } from './monstres.js';
+import { TETES, CORPS } from './monstres.js?v=2';
 export const LARG = 112, HAUT = 100, PX = 50, PY = 90; // taille d'une image et position des pieds
 export const NOIR = [11, 9, 7];
 
@@ -274,6 +274,7 @@ function dessine(ap, P, usure = 0) {
     T.pts([at(2, -8), at(2, -9), at(-4, -8), at(6, -8)], hex(ap.aura));
   }
   if (ap.coiffe === 'bandeau') for (let x = -9; x <= 9; x++) { const y = -5 - Math.round((1 - (x / 9) ** 2) * 1.5); T.px(...at(x, y), met[1]); T.px(...at(x, y + 1), met[2]); }
+  if (ap.coiffe === 'pilos') { const f = rampe('#b5894e'); T.piece([['p', [at(-10, -4), at(-9, -10), at(-4, -17), at(0, -19), at(4, -17), at(9, -10), at(10, -5), at(0, -6)]]], f, {}); T.piece([['p', [at(-11, -3), at(-11, -6), at(0, -8), at(11, -6), at(11, -3), at(0, -5)]]], rampe('#8a6234'), {}); }
   if (ap.coiffe === 'petase') {
     T.piece([['p', [at(-13, -12), at(-18, -20), at(-13, -18), at(-11, -21), at(-7, -13)]]], rampe('#f4f7ff'), {});
     T.piece([['e', tx - 1, ty - 9, 8, 6]], met, { metal: 1 }); T.piece([['e', tx, ty - 6, 13, 2.2]], met, { metal: 1 });

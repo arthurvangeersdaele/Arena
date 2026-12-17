@@ -41,6 +41,25 @@
       "visuel": "os",
       "texte": "Il lance trois os tranchants."
     },
+    "speciaux_suivants": [
+      {
+        "nom": "Averse d'ossements",
+        "type": "pluie",
+        "element": "os",
+        "texte": "Des os tranchants tombent du ciel.",
+        "nombre": 6,
+        "degats": 9,
+        "rayon": 25
+      },
+      {
+        "nom": "La moisson des morts",
+        "type": "cataclysme",
+        "element": "ames",
+        "texte": "L'armée des morts se relève.",
+        "degats": 9,
+        "final": 30
+      }
+    ],
     "son": "squelette",
     "apparence": {
       "peau": "#ece4cf",
@@ -60,7 +79,9 @@
       "arme": "epee",
       "bouclier": true,
       "brassards": false
-    }
+    },
+    "decor": "enfers",
+    "cadrage": 320
   },
   {
     "id": "harpie",
@@ -103,6 +124,24 @@
       "visuel": "pegase",
       "texte": "Elle monte en flèche puis s'abat, serres en avant."
     },
+    "speciaux_suivants": [
+      {
+        "nom": "Serres du cyclone",
+        "type": "tourbillon",
+        "element": "vent",
+        "texte": "Elle enferme sa proie dans une tornade.",
+        "degats": 6.5,
+        "rayon": 36
+      },
+      {
+        "nom": "La mère des tempêtes",
+        "type": "cataclysme",
+        "element": "vent",
+        "texte": "Le ciel entier devient tempête.",
+        "degats": 9,
+        "final": 30
+      }
+    ],
     "son": "harpie",
     "apparence": {
       "peau": "#d8b59a",
@@ -121,7 +160,9 @@
       "plumage": "#8a70c4",
       "arme": "griffes",
       "brassards": false
-    }
+    },
+    "decor": "nuages",
+    "cadrage": 320
   },
   {
     "id": "meduse",
@@ -166,6 +207,27 @@
       "visuel": "gorgone",
       "texte": "Croiser ses yeux, c'est devenir statue."
     },
+    "speciaux_suivants": [
+      {
+        "nom": "Pluie de venin",
+        "type": "pluie",
+        "element": "venin",
+        "texte": "Le venin de ses serpents tombe en pluie.",
+        "nombre": 6,
+        "degats": 9,
+        "rayon": 25
+      },
+      {
+        "nom": "Le jardin de pierre",
+        "type": "cataclysme",
+        "element": "pierre",
+        "texte": "Ses statues s'écroulent sur l'arène.",
+        "degats": 9,
+        "final": 30,
+        "effet": "petrifie",
+        "duree_effet": 1
+      }
+    ],
     "son": "meduse",
     "apparence": {
       "peau": "#8fbf7a",
@@ -182,7 +244,9 @@
       "jambes": "serpent",
       "arme": "arc",
       "echelle": 1.1
-    }
+    },
+    "decor": "pantheon",
+    "cadrage": 320
   },
   {
     "id": "minotaure",
@@ -227,6 +291,23 @@
       "visuel": "taureau",
       "texte": "Il baisse les cornes et traverse l'arène."
     },
+    "speciaux_suivants": [
+      {
+        "nom": "Sabots de fureur",
+        "type": "onde",
+        "element": "pierre",
+        "texte": "Il martèle le sol et tout tremble.",
+        "degats": 15
+      },
+      {
+        "nom": "Le Labyrinthe se referme",
+        "type": "cataclysme",
+        "element": "pierre",
+        "texte": "Les murs tombent sur l'intrus.",
+        "degats": 9,
+        "final": 30
+      }
+    ],
     "son": "taureau",
     "apparence": {
       "peau": "#b07850",
@@ -243,7 +324,9 @@
       "jambes": "fourrure",
       "arme": "hache",
       "echelle": 1.25
-    }
+    },
+    "decor": "pantheon",
+    "cadrage": 320
   },
   {
     "id": "cyclope",
@@ -287,6 +370,23 @@
       "visuel": "roc",
       "texte": "Il arrache un rocher et le jette."
     },
+    "speciaux_suivants": [
+      {
+        "nom": "Le pas du géant",
+        "type": "onde",
+        "element": "pierre",
+        "texte": "Chaque pas est un séisme.",
+        "degats": 15
+      },
+      {
+        "nom": "L'avalanche de Polyphème",
+        "type": "cataclysme",
+        "element": "pierre",
+        "texte": "Il lance la montagne entière.",
+        "degats": 9,
+        "final": 30
+      }
+    ],
     "son": "cyclope",
     "apparence": {
       "peau": "#c99a6a",
@@ -303,7 +403,9 @@
       "jambes": "nues",
       "arme": "massue",
       "echelle": 1.5
-    }
+    },
+    "decor": "foret",
+    "cadrage": 320
   },
   {
     "id": "talos",
@@ -348,6 +450,27 @@
       "visuel": "lave",
       "texte": "L'ichor brûlant jaillit de ses veines."
     },
+    "speciaux_suivants": [
+      {
+        "nom": "Cœur en fusion",
+        "type": "onde",
+        "element": "lave",
+        "texte": "Trois vagues de bronze brûlant.",
+        "degats": 15,
+        "effet": "brulure",
+        "puissance": 6
+      },
+      {
+        "nom": "Île en feu",
+        "type": "cataclysme",
+        "element": "lave",
+        "texte": "La Crète entière s'embrase.",
+        "degats": 9,
+        "final": 30,
+        "effet": "brulure",
+        "puissance": 8
+      }
+    ],
     "son": "talos",
     "apparence": {
       "peau": "#c9823a",
@@ -364,7 +487,9 @@
       "jambes": "nues",
       "arme": "marteau",
       "echelle": 1.45
-    }
+    },
+    "decor": "enfers",
+    "cadrage": 320
   },
   {
     "id": "cerbere",
@@ -410,6 +535,28 @@
       "visuel": "flamme",
       "texte": "Ses trois gueules crachent le feu ensemble."
     },
+    "speciaux_suivants": [
+      {
+        "nom": "Gueules de l'enfer",
+        "type": "tourbillon",
+        "element": "feu",
+        "texte": "Un tourbillon de flammes traque sa proie.",
+        "degats": 6.5,
+        "rayon": 36,
+        "effet": "brulure",
+        "puissance": 6
+      },
+      {
+        "nom": "Les portes s'ouvrent",
+        "type": "cataclysme",
+        "element": "feu",
+        "texte": "Les Enfers débordent dans l'arène.",
+        "degats": 9,
+        "final": 30,
+        "effet": "brulure",
+        "puissance": 8
+      }
+    ],
     "son": "cerbere",
     "apparence": {
       "peau": "#5a4658",
@@ -424,7 +571,9 @@
       "forme": "cerbere",
       "arme": "griffes",
       "echelle": 1.35
-    }
+    },
+    "decor": "enfers",
+    "cadrage": 320
   },
   {
     "id": "hydre",
@@ -470,6 +619,25 @@
       "visuel": "venin",
       "texte": "Chaque tête crache son poison."
     },
+    "speciaux_suivants": [
+      {
+        "nom": "Crachat corrosif",
+        "type": "pluie",
+        "element": "venin",
+        "texte": "Les cinq têtes crachent vers le ciel.",
+        "nombre": 7,
+        "degats": 8.5,
+        "rayon": 25
+      },
+      {
+        "nom": "Le marais de Lerne",
+        "type": "cataclysme",
+        "element": "venin",
+        "texte": "Le marais empoisonné jaillit du sol.",
+        "degats": 9,
+        "final": 30
+      }
+    ],
     "son": "hydre",
     "apparence": {
       "peau": "#3f8f7a",
@@ -484,6 +652,8 @@
       "forme": "hydre",
       "arme": "griffes",
       "echelle": 1.45
-    }
+    },
+    "decor": "foret",
+    "cadrage": 320
   }
 ]

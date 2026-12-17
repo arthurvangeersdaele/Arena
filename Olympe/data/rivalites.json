@@ -378,5 +378,45 @@
       }
     },
     "effet": "Orphée gagne sa faveur plus vite, Cerbère mord plus fort."
+  },
+  {
+    "entre": [
+      "ulysse",
+      "cyclope"
+    ],
+    "annonce": "L'antre de Polyphème",
+    "repliques": {
+      "ulysse": "Mon nom ? Personne.",
+      "cyclope": "Personne m'a fait mal ! Personne !"
+    },
+    "bonus": {
+      "ulysse": {
+        "degats": 1.12
+      },
+      "cyclope": {
+        "degats": 1.08
+      }
+    },
+    "effet": "Les deux ennemis frappent plus fort."
+  },
+  {
+    "entre": [
+      "ulysse",
+      "poseidon"
+    ],
+    "annonce": "Dix ans d'errance",
+    "repliques": {
+      "ulysse": "Laisse-moi rentrer à Ithaque.",
+      "poseidon": "Tu as aveuglé mon fils. La mer s'en souvient."
+    },
+    "bonus": {
+      "ulysse": {
+        "vitesse": 1.1
+      },
+      "poseidon": {
+        "degats": 1.1
+      }
+    },
+    "effet": "Ulysse court plus vite, Poséidon frappe plus fort."
   }
 ]
