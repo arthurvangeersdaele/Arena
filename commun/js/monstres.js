@@ -1,5 +1,5 @@
 // Têtes et corps des monstres. Même technique que sprites.js : des formes ombrées et cernées de noir.
-import { rampe, hex, rad, bout, NOIR, PX, PY } from './sprites.js?v=10';
+import { rampe, hex, rad, bout, NOIR, PX, PY } from './sprites.js?v=11';
 const BLANC = [250, 246, 230], ROUGE = [178, 44, 40];
 const oeilMal = (T, l) => T.pts(l, NOIR);
 

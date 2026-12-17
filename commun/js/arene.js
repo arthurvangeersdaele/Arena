@@ -1,13 +1,13 @@
 // Page arène : saisie des codes, claviers et manettes, déroulé du combat, résultats.
-import { init, D, $, el, entete, champCode, etat, niveau, stats, STATS, rivalite, finCombat, resultatMatch, tournoi, qr, lienGain, teinte, telephone, nbSpeciaux, lieuDe, prenom } from './commun.js?v=10';
-import { ciel } from './ciel.js?v=10';
-import { Combat, Ordi, regleDecor } from './moteur.js?v=10';
-import { anime } from './sprites.js?v=10';
-import * as son from './son.js?v=10';
-import { surveille, enVeille } from './attente.js?v=10';
-import { finale } from './finale.js?v=10';
+import { init, D, $, el, entete, champCode, etat, niveau, stats, STATS, rivalite, finCombat, resultatMatch, tournoi, qr, lienGain, teinte, telephone, nbSpeciaux, lieuDe, prenom } from './commun.js?v=11';
+import { ciel } from './ciel.js?v=11';
+import { Combat, Ordi, regleDecor } from './moteur.js?v=11';
+import { anime } from './sprites.js?v=11';
+import * as son from './son.js?v=11';
+import { surveille, enVeille } from './attente.js?v=11';
+import { finale } from './finale.js?v=11';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); }
-const { DECORS } = await import(new URL('decors.js?v=10', location.href));
+const { DECORS } = await import(new URL('decors.js?v=11', location.href));
 let lieu = 0, choisi = false; regleDecor(DECORS[0]);
 const Q = new URLSearchParams(location.search), match = /^\d-\d$/.test(Q.get('tournoi') || '') ? Q.get('tournoi').split('-').map(Number) : null;
 await entete(match ? 'tournoi' : 'arene');
@@ -149,7 +149,7 @@ async function resultats(g, bil, champ) {
   };
   const x = bloc(g), y = bloc(1 - g); y.classList.add('attend');
   const suite = match ? [el('a', { class: 'bouton', href: 'tournoi.html?retour=1' }, 'Retour au tournoi')] : [el('button', { class: 'bouton', onclick() { prepare(); combattre(); } }, 'Revanche'), el('button', { class: 'bouton discret', onclick: () => { [0, 1].forEach(k => { if (source[k].startsWith('ordi')) source[k] = k ? 'droite' : 'gauche'; vide(k); }); prepare(); camp[0].inp.focus(); } }, 'Nouveau duel')];
-  R.replaceChildren(el('h1', {}, champ ? `${p.nom} est champion !` : perd ? `${C.j[1 - g].p.nom} est vaincu` : `${p.nom} l'emporte`), el('div', { class: 'deux' }, x, y), bil ? '' : el('p', { class: 'panneau' }, "C'était un entraînement : les fiches ne changent pas."), el('div', { class: 'rangee' }, suite)); anims.forEach(f => f());
+  R.classList.toggle('sans-gain', !bil); R.replaceChildren(el('h1', {}, champ ? `${p.nom} est champion !` : perd ? `${C.j[1 - g].p.nom} est vaincu` : `${p.nom} l'emporte`), el('div', { class: 'deux' }, x, y), bil ? '' : el('p', { class: 'panneau note-entr' }, "C'était un entraînement : les fiches ne changent pas."), el('div', { class: 'rangee' }, suite)); anims.forEach(f => f());
   if (!champ) joue(perd ? 'defaite' : 'victoire'); const d = champ ? 1200 : 2700, j0 = jeton;
   setTimeout(() => { y.classList.remove('attend'); y.classList.add('arrive'); if (j0 === jeton && !perd) joue('defaite'); }, d);
   if (bil?.some(b => b.neufs.length)) setTimeout(() => j0 === jeton && joue('laurier'), d + 2200); if (bil?.some(b => b.apres > b.avant)) setTimeout(() => j0 === jeton && joue('niveau'), d + 3100);
@@ -163,7 +163,7 @@ function tour(t) {
   if (pause || $('#jeu').classList.contains('cache')) { reste = 0; return; }
   if (enVeille() || C.mode === 'pause') reste = 0;
   while (reste >= PAS) { reste -= PAS; C.maj(PAS, C.j.map((j, i) => j ? commande(i, PAS) : {})); if (C.mode === 'combat' && !C.bande && !C.duel && !(C.ralenti > 0)) { const a = Math.ceil(temps); temps -= PAS; if (!C.orageCible && temps < D.config.arene.orage_sous) { C.orageCible = 1; joue('orage'); son.pluie(1); dit("L'orage de Zeus !"); setTimeout(() => C.mode === 'combat' && dit(), 1500); } if (temps < 10 && Math.ceil(temps) < a) joue('tic'); if (temps <= 0) C.tempsEcoule(); } }
-  C.dessine(g, calme); if (enCombat) majHud();
+  C.dessine(g, calme); if (enCombat) majHud(); $('#scene').classList.toggle('en-duel', !!C.duel); // pendant un duel de puissance, rien ne passe devant la consigne
 }
 // l'écran d'attente ne coupe ni un combat ni le grand final, et laisse le temps de scanner les QR codes
 surveille({ occupe: () => enCombat || enFete, delai: () => $('#res').classList.contains('cache') ? D.config.attente_apres : D.config.attente_apres * 2 });

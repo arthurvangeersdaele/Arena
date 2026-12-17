@@ -1,9 +1,9 @@
-import { init, D, $, el, entete, etat, niveau, cadre, teinte, qr, lienCode, identifie, empreinte, nettoie, telephone, prenom } from './commun.js?v=10';
-import { encadre } from './tableau.js?v=10';
-import { ciel } from './ciel.js?v=10';
-import { planche } from './sprites.js?v=10';
+import { init, D, $, el, entete, etat, niveau, cadre, teinte, qr, lienCode, identifie, empreinte, nettoie, telephone, prenom } from './commun.js?v=11';
+import { encadre } from './tableau.js?v=11';
+import { ciel } from './ciel.js?v=11';
+import { planche } from './sprites.js?v=11';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); } await entete('cartes'); ciel();
-const { DECORS, toujoursJour } = await import(new URL('decors.js?v=10', location.href)); toujoursJour();
+const { DECORS, toujoursJour } = await import(new URL('decors.js?v=11', location.href)); toujoursJour();
 // le personnage en grand devant son décor
 const fonds = {}, image = p => {
   const d = DECORS.find(d => d.id === p.decor) || DECORS[0], L = 108, H = 124, c = el('canvas', { width: L * 4, height: H * 4 }), g = c.getContext('2d'), P = planche(p), im = P.repos.images[0];
