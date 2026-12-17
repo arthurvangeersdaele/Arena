@@ -102,7 +102,8 @@ export function arbre(r, graine) {
 // ---------- plans mobiles : c'est leur vitesse différente qui donne la profondeur ----------
 const CIEL = [['#1f66bd', '#3f8fdd', '#78b8ef', '#b4dcf8', '#eaf7ff'], ['#0d1030', '#1b2050', '#2f3570', '#4c5590', '#7480b4']];
 // passé minuit, la nuit tombe et les feux d'artifice commencent (?minuit=1 pour tester)
-const force = typeof location !== 'undefined' && /minuit=1/.test(location.search); export const nuit = () => force || new Date().getHours() < 6;
+const force = typeof location !== 'undefined' && /minuit=1/.test(location.search); export const nuit = () => !jour && (force || new Date().getHours() < 6); let jour = false; export const toujoursJour = () => { jour = true; }; // pour les cartes imprimées
+
 const melange = (a, b, t) => { const h = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)), x = h(a), y = h(b); return `rgb(${x.map((v, i) => Math.round(v + (y[i] - v) * t))})`; };
 const bosses = [[0, 0, 9], [12, -5, 12], [27, -2, 10], [38, 2, 7], [-10, 3, 6]];
 function nuage(g, x, y, s, c, o) { for (const [k, q] of [[2, o], [0, c]]) { g.fillStyle = q; for (const [a, b, r] of bosses) { const R = r * s; for (let j = -R; j < R * .6; j++) { const w = Math.sqrt(R * R - j * j); g.fillRect(x + a * s - w | 0, y + b * s + j + k | 0, w * 2 | 0, 1); } } } }

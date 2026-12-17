@@ -1,15 +1,23 @@
-import { init, D, $, el, entete, etat, niveau, cadre, stats, STATS, teinte, qr, lienCode, identifie, empreinte, nettoie, telephone, prenom } from './commun.js?v=8';
-import { encadre } from './tableau.js?v=8';
-import { ciel } from './ciel.js?v=8';
-import { portrait } from './sprites.js?v=8';
+import { init, D, $, el, entete, etat, niveau, cadre, teinte, qr, lienCode, identifie, empreinte, nettoie, telephone, prenom } from './commun.js?v=10';
+import { encadre } from './tableau.js?v=10';
+import { ciel } from './ciel.js?v=10';
+import { planche } from './sprites.js?v=10';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); } await entete('cartes'); ciel();
+const { DECORS, toujoursJour } = await import(new URL('decors.js?v=10', location.href)); toujoursJour();
+// le personnage en grand devant son décor
+const fonds = {}, image = p => {
+  const d = DECORS.find(d => d.id === p.decor) || DECORS[0], L = 108, H = 124, c = el('canvas', { width: L * 4, height: H * 4 }), g = c.getContext('2d'), P = planche(p), im = P.repos.images[0];
+  const f = fonds[d.id] ||= (() => { const c = el('canvas', { width: 640, height: 360 }), q = c.getContext('2d'); d.lointain(q, 7.3, 0, 0, { x: 320, y: 200, z: 1 }); q.drawImage(d.fond(), 0, 0); d.anime(q, 7.3, 0); return c; })();
+  g.imageSmoothingEnabled = false; g.drawImage(f, Math.max(0, Math.min(640 - L, (p.cadrage ?? 320) - L / 2)), 46, L, H, 0, 0, L * 4, H * 4); g.fillStyle = 'rgba(255,250,235,.2)'; g.fillRect(0, 0, L * 4, H * 4);
+  const y = H * 4 - 26; g.fillStyle = 'rgba(8,10,28,.38)'; for (const [w, h] of [[250, 14], [200, 24], [130, 32]]) g.fillRect(L * 2 - w / 2, y - h / 2, w, h); g.drawImage(im, L * 2 - P.ox * 6, y - P.oy * 6, im.width * 6, im.height * 6); return c;
+};
 let ch = new Set(), codes = {};
 const dessine = () => {
   const L = D.personnages.filter(p => ch.has(p.id)), pl = $('#pl'); pl.replaceChildren(); $('#imp').disabled = !L.length;
   for (let i = 0; i < L.length; i += 9) { const r = el('section', { class: 'feuille' }), v = el('section', { class: 'feuille verso' });
-    for (const p of L.slice(i, i + 9)) { const e = etat(p.id), n = niveau(e.xp), st = stats(p, n), k = cadre(n);
-      const a = el('article', { class: 'carte' }, portrait(p), el('div', { class: 'bas' }, el('h3', {}, p.nom), prenom(p), el('div', {}, p.titre), el('table', {}, el('tr', {}, Object.values(STATS).map(s => el('td', {}, s))), el('tr', {}, Object.keys(STATS).map(s => el('td', { style: 'font-size:5mm' }, String(st[s]))))), el('div', {}, p.special.nom)));
-      const b = el('article', { class: 'carte dos' }, el('h3', {}, D.config.jeu.nom), qr(lienCode(codes[p.id]), `QR code de ${p.nom}`), el('div', { class: 'id' }, codes[p.id]), prenom(p)); for (const x of [a, b]) { teinte(x, p); encadre(x, k); } r.append(a); v.append(b); }
+    for (const p of L.slice(i, i + 9)) { const k = cadre(niveau(etat(p.id).xp));
+      const a = el('article', { class: 'carte' }, image(p), el('div', { class: 'bas' }, el('h3', {}, p.nom), prenom(p)));
+      const b = el('article', { class: 'carte dos' }, el('h3', {}, p.nom), qr(lienCode(codes[p.id]), `QR code de ${p.nom}`), el('div', { class: 'id' }, codes[p.id]), prenom(p)); for (const x of [a, b]) { teinte(x, p); encadre(x, k); } r.append(a); v.append(b); }
     pl.append(r, v); }
   for (const b of $('#l').children) b.setAttribute('aria-pressed', ch.has(b.dataset.c));
 };

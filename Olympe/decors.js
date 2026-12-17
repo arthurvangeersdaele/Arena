@@ -1,5 +1,5 @@
 // Les cinq arènes. Chacune reprend decor.js (le Panthéon) et change sol, pierre, ciel, végétation et premier plan.
-import * as B from './decor.js?v=8';
+import * as B from './decor.js?v=10';
 const { al, toile, bruit, poly, fut, bloc, nuage, melange, graine, L, H, bord } = B;
 const degrade = (g, l, h = 108) => { const N = 18; for (let i = 0; i < N; i++) { const f = i / (N - 1) * (l.length - 1), a = Math.min(l.length - 2, f | 0); g.fillStyle = melange(l[a], l[a + 1], f - a); g.fillRect(0, i * h / N | 0, L, h / N + 2 | 0); } };
 const rond = (g, x, y, r, c, k = 1) => { g.fillStyle = c; for (let j = -r * k; j < r * k; j++) { const w = Math.sqrt(Math.max(0, 1 - (j / (r * k)) ** 2)) * r; g.fillRect(x - w | 0, y + j | 0, w * 2 | 0, 1); } };
@@ -90,3 +90,4 @@ const foret = {
   premierPlan(g, dx, T, O, z) { const W = g.canvas.width, h = g.canvas.height; g.fillStyle = '#0c2417'; for (const [x0, s] of [[-30, 1], [W + 30, -1]]) for (let k = 0; k < 7; k++) { const x = x0 - dx * 160 + s * k * 12 - s * (z - 1) * 60, a = -1.57 + s * (.15 + k * .17) + Math.sin(T * 1.1 + k) * .03, l = 210 - k * 12; for (let i = 0; i < 15; i++) { const q = l * i / 15, X = x + Math.cos(a) * q, Y = h + 6 + Math.sin(a) * q + i * i * .35, m = (15 - i) * 3.4; for (const d of [-1, 1]) { g.beginPath(); g.ellipse(X + Math.cos(a + d * 1.1) * m * .5, Y + Math.sin(a + d * 1.1) * m * .5, m * .55, 4, a + d * 1.1, 0, 6.3); g.fill(); } } } }
 };
 export const DECORS = [avecNuit({ ...B, colonne: e => B.colonne(e) }), avecNuit(nuages), avecNuit(enfers), avecNuit(ocean), avecNuit(foret)];
+export const toujoursJour = B.toujoursJour;

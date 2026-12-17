@@ -1,6 +1,6 @@
 // Mouvements spéciaux de niveau 2 et 3, et duel de puissance. Données : "speciaux_suivants" dans personnages.json et monstres.json.
-import { planche } from './sprites.js?v=8';
-import * as FX from './effets.js?v=8';
+import { planche } from './sprites.js?v=10';
+import * as FX from './effets.js?v=10';
 const al = (a, b) => a + Math.random() * (b - a), APLAT = .55, TAU = 6.283;
 // matière de chaque élément : sombre, moyen, clair ; frappe = façon de tomber pendant un cataclysme
 export const ELEM = {

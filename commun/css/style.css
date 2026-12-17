@@ -244,3 +244,5 @@ h2,h3{--e:.07em}
 .pc .scores th,.pc .scores td{padding-left:.45rem;padding-right:.45rem}.pc .scores td{white-space:nowrap}
 .camps h2{align-self:start}
 .carte .prenom{font-size:4.2mm;line-height:1.1;margin-bottom:.6mm}.carte.dos .prenom{margin:1mm 0 0}
+/* cartes à imprimer : le personnage, son nom et le prénom au recto ; le QR code personnel au verso */
+.carte:not(.dos)>canvas{flex:1;min-height:0;width:100%;height:auto;margin:0;object-fit:cover;object-position:bottom;image-rendering:pixelated}.carte:not(.dos) .bas{flex:none;margin:0;height:18mm;padding:1.5mm;align-content:center;border-top:.8mm solid var(--c-encre)}.carte h3{font-size:8mm}.carte:not(.dos) .prenom{font-size:5mm;margin:.8mm 0 0}.carte.dos .qr{width:42mm}
