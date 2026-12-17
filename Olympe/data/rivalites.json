@@ -1,0 +1,242 @@
+[
+  {
+    "entre": [
+      "ATHE04",
+      "ARES05"
+    ],
+    "annonce": "La raison contre la fureur",
+    "repliques": {
+      "ATHE04": "Tu frappes fort, mon frère. Jamais juste.",
+      "ARES05": "Garde tes plans. Moi, j'ai du sang à verser."
+    },
+    "bonus": {
+      "ATHE04": {
+        "defense": 1.15
+      },
+      "ARES05": {
+        "degats": 1.15
+      }
+    },
+    "effet": "Athéna encaisse mieux, Arès frappe plus fort."
+  },
+  {
+    "entre": [
+      "ZEUS01",
+      "POSE03"
+    ],
+    "annonce": "Le ciel contre la mer",
+    "repliques": {
+      "ZEUS01": "Le trône est à moi depuis le tirage au sort.",
+      "POSE03": "La mer, elle, n'a jamais accepté ce tirage."
+    },
+    "bonus": {
+      "ZEUS01": {
+        "degats": 1.1
+      },
+      "POSE03": {
+        "degats": 1.1
+      }
+    },
+    "effet": "Les deux frères frappent plus fort."
+  },
+  {
+    "entre": [
+      "HERA02",
+      "HERC11"
+    ],
+    "annonce": "La haine d'une reine",
+    "repliques": {
+      "HERA02": "J'ai mis des serpents dans ton berceau.",
+      "HERC11": "Je les ai étranglés. J'avais huit mois."
+    },
+    "bonus": {
+      "HERA02": {
+        "faveur": 1.3
+      },
+      "HERC11": {
+        "defense": 1.15
+      }
+    },
+    "effet": "Héra gagne sa faveur plus vite, Héraclès résiste mieux."
+  },
+  {
+    "entre": [
+      "ATHE04",
+      "POSE03"
+    ],
+    "annonce": "La querelle d'Athènes",
+    "repliques": {
+      "ATHE04": "Ils ont choisi l'olivier, mon oncle.",
+      "POSE03": "Alors leur ville apprendra à nager."
+    },
+    "bonus": {
+      "ATHE04": {
+        "defense": 1.1
+      },
+      "POSE03": {
+        "degats": 1.1
+      }
+    },
+    "effet": "Athéna encaisse mieux, Poséidon frappe plus fort."
+  },
+  {
+    "entre": [
+      "APOL06",
+      "ACHI13"
+    ],
+    "annonce": "La flèche et le talon",
+    "repliques": {
+      "APOL06": "Je connais l'endroit exact, fils de Thétis.",
+      "ACHI13": "Alors vise bien. Tu n'auras qu'une flèche."
+    },
+    "bonus": {
+      "APOL06": {
+        "degats": 1.15
+      },
+      "ACHI13": {
+        "vitesse": 1.12
+      }
+    },
+    "effet": "Apollon frappe plus fort, Achille court plus vite."
+  },
+  {
+    "entre": [
+      "APOL06",
+      "HERM08"
+    ],
+    "annonce": "Les bœufs volés",
+    "repliques": {
+      "APOL06": "Cinquante bœufs, Hermès. Je les compte encore.",
+      "HERM08": "Je t'ai offert une lyre. On est quittes, non ?"
+    },
+    "bonus": {
+      "APOL06": {
+        "degats": 1.1
+      },
+      "HERM08": {
+        "vitesse": 1.1
+      }
+    },
+    "effet": "Apollon frappe plus fort, Hermès court plus vite."
+  },
+  {
+    "entre": [
+      "ARES05",
+      "HEPH10"
+    ],
+    "annonce": "Le filet d'or",
+    "repliques": {
+      "ARES05": "Encore une de tes ruses, forgeron ?",
+      "HEPH10": "Tout l'Olympe a ri, ce jour-là. Pas de moi."
+    },
+    "bonus": {
+      "ARES05": {
+        "degats": 1.1
+      },
+      "HEPH10": {
+        "defense": 1.15
+      }
+    },
+    "effet": "Arès frappe plus fort, Héphaïstos résiste mieux."
+  },
+  {
+    "entre": [
+      "HERA02",
+      "APHR09"
+    ],
+    "annonce": "La pomme de la discorde",
+    "repliques": {
+      "HERA02": "À la plus belle. C'était écrit pour moi.",
+      "APHR09": "Pâris savait très bien lire."
+    },
+    "bonus": {
+      "HERA02": {
+        "degats": 1.1
+      },
+      "APHR09": {
+        "faveur": 1.25
+      }
+    },
+    "effet": "Héra frappe plus fort, Aphrodite gagne sa faveur plus vite."
+  },
+  {
+    "entre": [
+      "APOL06",
+      "ARTE07"
+    ],
+    "annonce": "Les jumeaux de Délos",
+    "repliques": {
+      "APOL06": "Le jour se lève, petite sœur.",
+      "ARTE07": "Je suis née la première. La nuit te le rappellera."
+    },
+    "bonus": {
+      "APOL06": {
+        "faveur": 1.2
+      },
+      "ARTE07": {
+        "faveur": 1.2
+      }
+    },
+    "effet": "Les jumeaux gagnent leur faveur plus vite."
+  },
+  {
+    "entre": [
+      "HERC11",
+      "ZEUS01"
+    ],
+    "annonce": "Le fils et le père",
+    "repliques": {
+      "HERC11": "Douze travaux, père. Voici le treizième.",
+      "ZEUS01": "Montre-moi ce que vaut mon sang."
+    },
+    "bonus": {
+      "HERC11": {
+        "degats": 1.12
+      },
+      "ZEUS01": {
+        "defense": 1.08
+      }
+    },
+    "effet": "Héraclès frappe plus fort, Zeus résiste mieux."
+  },
+  {
+    "entre": [
+      "POSE03",
+      "THES14"
+    ],
+    "annonce": "Le taureau de Crète",
+    "repliques": {
+      "POSE03": "Ce taureau venait de moi.",
+      "THES14": "Son fils est mort de ma main."
+    },
+    "bonus": {
+      "POSE03": {
+        "degats": 1.1
+      },
+      "THES14": {
+        "degats": 1.1
+      }
+    },
+    "effet": "Le père et le fils frappent plus fort."
+  },
+  {
+    "entre": [
+      "PERS12",
+      "BELL15"
+    ],
+    "annonce": "Les tueurs de monstres",
+    "repliques": {
+      "PERS12": "Pégase est né de la Gorgone que j'ai tuée.",
+      "BELL15": "Et c'est moi qui ai su le monter."
+    },
+    "bonus": {
+      "PERS12": {
+        "defense": 1.1
+      },
+      "BELL15": {
+        "vitesse": 1.1
+      }
+    },
+    "effet": "Persée résiste mieux, Bellérophon court plus vite."
+  }
+]

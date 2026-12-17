@@ -1,0 +1,983 @@
+[
+  {
+    "code": "ZEUS01",
+    "nom": "Zeus",
+    "nom_reel": "",
+    "type": "dieu",
+    "titre": "Roi de l'Olympe",
+    "domaine": "Ciel et foudre",
+    "palette": {
+      "fond": "#123a7a",
+      "principal": "#2f7fe0",
+      "eclat": "#bfe6ff",
+      "metal": "#f0b93a"
+    },
+    "stats": {
+      "force": 8,
+      "defense": 6,
+      "vitesse": 5,
+      "vie": 7,
+      "faveur": 6
+    },
+    "croissance": [
+      "force",
+      "defense",
+      "vie",
+      "faveur",
+      "vitesse"
+    ],
+    "hitbox": {
+      "largeur": 20,
+      "hauteur": 50,
+      "profondeur": 10
+    },
+    "special": {
+      "nom": "Foudre de l'Olympe",
+      "type": "zone",
+      "cible": "adversaire",
+      "rayon": 34,
+      "delai": 0.42,
+      "degats": 34,
+      "effet": "etourdi",
+      "duree": 0.8,
+      "visuel": "foudre",
+      "texte": "La foudre tombe là où se tient l'adversaire et l'étourdit."
+    },
+    "son": "tonnerre",
+    "apparence": {
+      "peau": "#f4c7ae",
+      "cheveux": "#e9edf5",
+      "coiffure": "longue",
+      "barbe": "longue",
+      "tenue": "drape",
+      "tissu": "#f4f7ff",
+      "second": "#2f6fc4",
+      "metal": "#e8b23c",
+      "cuir": "#7a4a26",
+      "silhouette": "fort",
+      "arme": "foudre",
+      "frappe": "taille",
+      "aura": "#8fdcff",
+      "cape": true,
+      "coiffe": "laurier"
+    }
+  },
+  {
+    "code": "HERA02",
+    "nom": "Héra",
+    "nom_reel": "",
+    "type": "dieu",
+    "titre": "Reine des dieux",
+    "domaine": "Mariage et royauté",
+    "palette": {
+      "fond": "#14506b",
+      "principal": "#1c93a8",
+      "eclat": "#9ff0e4",
+      "metal": "#e8b23c"
+    },
+    "stats": {
+      "force": 6,
+      "defense": 6,
+      "vitesse": 6,
+      "vie": 6,
+      "faveur": 7
+    },
+    "croissance": [
+      "faveur",
+      "defense",
+      "force",
+      "vitesse",
+      "vie"
+    ],
+    "hitbox": {
+      "largeur": 16,
+      "hauteur": 50,
+      "profondeur": 10
+    },
+    "special": {
+      "nom": "Colère du paon",
+      "type": "projectile",
+      "nombre": 5,
+      "eventail": 46,
+      "vitesse": 190,
+      "degats": 9,
+      "taille": 6,
+      "visuel": "plume",
+      "texte": "Cinq plumes de paon partent en éventail."
+    },
+    "son": "plumes",
+    "apparence": {
+      "peau": "#f6d0b8",
+      "cheveux": "#5a2f1c",
+      "coiffure": "chignon",
+      "tenue": "peplos",
+      "tissu": "#1f9aa8",
+      "second": "#274f9e",
+      "metal": "#e8b23c",
+      "cuir": "#7a4a26",
+      "silhouette": "f",
+      "arme": "sceptre",
+      "frappe": "taille",
+      "aura": "#5ff0d0",
+      "coiffe": "couronne"
+    }
+  },
+  {
+    "code": "POSE03",
+    "nom": "Poséidon",
+    "nom_reel": "",
+    "type": "dieu",
+    "titre": "Ébranleur du sol",
+    "domaine": "Mers et séismes",
+    "palette": {
+      "fond": "#0c3564",
+      "principal": "#1673b8",
+      "eclat": "#a6ecff",
+      "metal": "#c9d3df"
+    },
+    "stats": {
+      "force": 6,
+      "defense": 7,
+      "vitesse": 4,
+      "vie": 7,
+      "faveur": 5
+    },
+    "croissance": [
+      "defense",
+      "force",
+      "vie",
+      "faveur",
+      "vitesse"
+    ],
+    "hitbox": {
+      "largeur": 20,
+      "hauteur": 50,
+      "profondeur": 10
+    },
+    "special": {
+      "nom": "Raz-de-marée",
+      "type": "projectile",
+      "nombre": 1,
+      "vitesse": 165,
+      "degats": 20,
+      "taille": 20,
+      "recul": 260,
+      "perce": true,
+      "visuel": "vague",
+      "texte": "Une vague immense emporte tout sur son passage."
+    },
+    "son": "vague",
+    "apparence": {
+      "peau": "#e6b594",
+      "cheveux": "#3f7f96",
+      "coiffure": "longue",
+      "barbe": "longue",
+      "tenue": "drape",
+      "tissu": "#2a86b8",
+      "second": "#1c5c8c",
+      "metal": "#c9d3df",
+      "cuir": "#7a4a26",
+      "silhouette": "fort",
+      "arme": "trident",
+      "frappe": "estoc",
+      "aura": "#6fe3ff",
+      "coiffe": "bandeau"
+    }
+  },
+  {
+    "code": "ATHE04",
+    "nom": "Athéna",
+    "nom_reel": "",
+    "type": "dieu",
+    "titre": "Stratège aux yeux pers",
+    "domaine": "Sagesse et guerre juste",
+    "palette": {
+      "fond": "#3b4a66",
+      "principal": "#6f87ad",
+      "eclat": "#f3f7ff",
+      "metal": "#f0b93a"
+    },
+    "stats": {
+      "force": 6,
+      "defense": 7,
+      "vitesse": 5,
+      "vie": 6,
+      "faveur": 6
+    },
+    "croissance": [
+      "defense",
+      "vie",
+      "force",
+      "faveur",
+      "vitesse"
+    ],
+    "hitbox": {
+      "largeur": 16,
+      "hauteur": 50,
+      "profondeur": 10
+    },
+    "special": {
+      "nom": "Égide",
+      "type": "bouclier",
+      "duree": 2.4,
+      "degats": 15,
+      "visuel": "egide",
+      "texte": "Son bouclier renvoie les coups et les projectiles."
+    },
+    "son": "egide",
+    "apparence": {
+      "peau": "#f4c7ae",
+      "cheveux": "#8a5a2e",
+      "coiffure": "longue",
+      "tenue": "cuirasse",
+      "tissu": "#eef2fa",
+      "second": "#d9a22e",
+      "metal": "#d3dce8",
+      "cuir": "#8a5a2e",
+      "silhouette": "f",
+      "arme": "lance",
+      "frappe": "estoc",
+      "aura": "#ffe9a0",
+      "coiffe": "attique",
+      "crete": "#2f6fc4",
+      "bouclier": true,
+      "bottes": "jambieres"
+    }
+  },
+  {
+    "code": "ARES05",
+    "nom": "Arès",
+    "nom_reel": "",
+    "type": "dieu",
+    "titre": "Fureur des batailles",
+    "domaine": "Guerre et carnage",
+    "palette": {
+      "fond": "#4d1210",
+      "principal": "#c4361f",
+      "eclat": "#ffc15a",
+      "metal": "#b8742c"
+    },
+    "stats": {
+      "force": 9,
+      "defense": 5,
+      "vitesse": 6,
+      "vie": 6,
+      "faveur": 4
+    },
+    "croissance": [
+      "force",
+      "vie",
+      "vitesse",
+      "defense",
+      "faveur"
+    ],
+    "hitbox": {
+      "largeur": 20,
+      "hauteur": 50,
+      "profondeur": 10
+    },
+    "special": {
+      "nom": "Charge ardente",
+      "type": "ruee",
+      "vitesse": 430,
+      "duree": 0.34,
+      "degats": 24,
+      "effet": "brulure",
+      "puissance": 8,
+      "visuel": "feu",
+      "texte": "Il traverse l'arène en flammes et brûle sa cible."
+    },
+    "son": "guerre",
+    "apparence": {
+      "peau": "#d99f7c",
+      "cheveux": "#2a1a16",
+      "coiffure": "courte",
+      "barbe": "courte",
+      "tenue": "cuirasse",
+      "tissu": "#a3261c",
+      "second": "#a3261c",
+      "metal": "#b8742c",
+      "cuir": "#5c2416",
+      "silhouette": "fort",
+      "arme": "epee",
+      "frappe": "taille",
+      "aura": "#ff7a2e",
+      "coiffe": "corinthien",
+      "crete": "#d8321e",
+      "cape": true,
+      "bottes": "jambieres",
+      "yeux": "#8c1c10"
+    }
+  },
+  {
+    "code": "APOL06",
+    "nom": "Apollon",
+    "nom_reel": "",
+    "type": "dieu",
+    "titre": "L'archer lumineux",
+    "domaine": "Soleil et musique",
+    "palette": {
+      "fond": "#7a4a08",
+      "principal": "#eca21c",
+      "eclat": "#fff0b0",
+      "metal": "#f7c948"
+    },
+    "stats": {
+      "force": 6,
+      "defense": 4,
+      "vitesse": 6,
+      "vie": 6,
+      "faveur": 8
+    },
+    "croissance": [
+      "faveur",
+      "vitesse",
+      "force",
+      "vie",
+      "defense"
+    ],
+    "hitbox": {
+      "largeur": 16,
+      "hauteur": 50,
+      "profondeur": 10
+    },
+    "special": {
+      "nom": "Rayon d'Hélios",
+      "type": "rayon",
+      "portee": 260,
+      "largeur": 13,
+      "duree": 0.55,
+      "degats": 26,
+      "visuel": "soleil",
+      "texte": "Un rayon de soleil balaye toute la ligne devant lui."
+    },
+    "son": "soleil",
+    "apparence": {
+      "peau": "#f2bf98",
+      "cheveux": "#f0b23a",
+      "coiffure": "courte",
+      "tenue": "drape",
+      "tissu": "#f4a92c",
+      "second": "#fff2c4",
+      "metal": "#f7c948",
+      "cuir": "#7a4a26",
+      "silhouette": "m",
+      "arme": "arc",
+      "frappe": "arc",
+      "aura": "#ffe27a",
+      "coiffe": "laurier"
+    }
+  },
+  {
+    "code": "ARTE07",
+    "nom": "Artémis",
+    "nom_reel": "",
+    "type": "dieu",
+    "titre": "La chasseresse",
+    "domaine": "Lune et nature sauvage",
+    "palette": {
+      "fond": "#24405c",
+      "principal": "#7f9fc4",
+      "eclat": "#f1f7ff",
+      "metal": "#c9d3df"
+    },
+    "stats": {
+      "force": 6,
+      "defense": 4,
+      "vitesse": 8,
+      "vie": 5,
+      "faveur": 7
+    },
+    "croissance": [
+      "vitesse",
+      "force",
+      "faveur",
+      "vie",
+      "defense"
+    ],
+    "hitbox": {
+      "largeur": 16,
+      "hauteur": 50,
+      "profondeur": 10
+    },
+    "special": {
+      "nom": "Flèches de lune",
+      "type": "projectile",
+      "nombre": 3,
+      "eventail": 16,
+      "vitesse": 330,
+      "degats": 12,
+      "taille": 5,
+      "visuel": "fleche",
+      "texte": "Trois flèches d'argent très rapides."
+    },
+    "son": "lune",
+    "apparence": {
+      "peau": "#f6d0b8",
+      "cheveux": "#7a3f22",
+      "coiffure": "chignon",
+      "tenue": "chiton",
+      "tissu": "#8fb59a",
+      "second": "#dfe8f2",
+      "metal": "#c9d3df",
+      "cuir": "#7a4a26",
+      "silhouette": "f",
+      "arme": "arc",
+      "frappe": "arc",
+      "aura": "#dcecff",
+      "coiffe": "bandeau"
+    }
+  },
+  {
+    "code": "HERM08",
+    "nom": "Hermès",
+    "nom_reel": "",
+    "type": "dieu",
+    "titre": "Messager des dieux",
+    "domaine": "Voyages et ruse",
+    "palette": {
+      "fond": "#3d5a80",
+      "principal": "#8fb4de",
+      "eclat": "#ffffff",
+      "metal": "#d7dee8"
+    },
+    "stats": {
+      "force": 7,
+      "defense": 5,
+      "vitesse": 9,
+      "vie": 6,
+      "faveur": 7
+    },
+    "croissance": [
+      "vitesse",
+      "faveur",
+      "force",
+      "vie",
+      "defense"
+    ],
+    "hitbox": {
+      "largeur": 16,
+      "hauteur": 50,
+      "profondeur": 10
+    },
+    "special": {
+      "nom": "Pas de l'éclair",
+      "type": "teleport",
+      "degats": 27,
+      "effet": "etourdi",
+      "duree": 0.7,
+      "visuel": "vent",
+      "texte": "Il disparaît et frappe dans le dos de l'adversaire."
+    },
+    "son": "vent",
+    "apparence": {
+      "peau": "#f4c7ae",
+      "cheveux": "#b5793a",
+      "coiffure": "courte",
+      "tenue": "chiton",
+      "tissu": "#f4f7ff",
+      "second": "#8fb4de",
+      "metal": "#cdd6e2",
+      "cuir": "#7a4a26",
+      "silhouette": "m",
+      "arme": "caducee",
+      "frappe": "taille",
+      "aura": "#e4f2ff",
+      "coiffe": "petase",
+      "bottes": "ailees"
+    }
+  },
+  {
+    "code": "APHR09",
+    "nom": "Aphrodite",
+    "nom_reel": "",
+    "type": "dieu",
+    "titre": "Née de l'écume",
+    "domaine": "Amour et beauté",
+    "palette": {
+      "fond": "#7a2a4e",
+      "principal": "#e2719a",
+      "eclat": "#ffe3ec",
+      "metal": "#f7c9a0"
+    },
+    "stats": {
+      "force": 6,
+      "defense": 6,
+      "vitesse": 7,
+      "vie": 7,
+      "faveur": 8
+    },
+    "croissance": [
+      "faveur",
+      "vie",
+      "vitesse",
+      "force",
+      "defense"
+    ],
+    "hitbox": {
+      "largeur": 16,
+      "hauteur": 50,
+      "profondeur": 10
+    },
+    "special": {
+      "nom": "Charme irrésistible",
+      "type": "projectile",
+      "nombre": 1,
+      "vitesse": 185,
+      "degats": 24,
+      "taille": 12,
+      "effet": "charme",
+      "duree": 2.2,
+      "guide": true,
+      "visuel": "coeur",
+      "texte": "Un cœur qui suit sa cible et inverse ses commandes."
+    },
+    "son": "charme",
+    "apparence": {
+      "peau": "#f9d6c2",
+      "cheveux": "#e8a544",
+      "coiffure": "longue",
+      "tenue": "peplos",
+      "tissu": "#f2a3bd",
+      "second": "#fff1f4",
+      "metal": "#f0b93a",
+      "cuir": "#7a4a26",
+      "silhouette": "f",
+      "arme": "miroir",
+      "frappe": "taille",
+      "aura": "#ff9fc4",
+      "coiffe": "bandeau"
+    }
+  },
+  {
+    "code": "HEPH10",
+    "nom": "Héphaïstos",
+    "nom_reel": "",
+    "type": "dieu",
+    "titre": "Forgeron divin",
+    "domaine": "Feu et métal",
+    "palette": {
+      "fond": "#4a1f0c",
+      "principal": "#d4581a",
+      "eclat": "#ffd27a",
+      "metal": "#8d949e"
+    },
+    "stats": {
+      "force": 8,
+      "defense": 8,
+      "vitesse": 4,
+      "vie": 8,
+      "faveur": 4
+    },
+    "croissance": [
+      "force",
+      "vie",
+      "defense",
+      "vitesse",
+      "faveur"
+    ],
+    "hitbox": {
+      "largeur": 20,
+      "hauteur": 50,
+      "profondeur": 10
+    },
+    "special": {
+      "nom": "Éruption de la forge",
+      "type": "zone",
+      "cible": "soi",
+      "rayon": 62,
+      "delai": 0.5,
+      "degats": 23,
+      "effet": "brulure",
+      "puissance": 10,
+      "visuel": "lave",
+      "texte": "Le sol se fend et la lave jaillit autour de lui."
+    },
+    "son": "forge",
+    "apparence": {
+      "peau": "#c98a64",
+      "cheveux": "#4a2416",
+      "coiffure": "courte",
+      "barbe": "longue",
+      "tenue": "chiton",
+      "tissu": "#8a4a26",
+      "second": "#5c3018",
+      "metal": "#8d949e",
+      "cuir": "#7a4a26",
+      "silhouette": "fort",
+      "arme": "marteau",
+      "frappe": "taille",
+      "aura": "#ff8a2e",
+      "coiffe": "bandeau"
+    }
+  },
+  {
+    "code": "HERC11",
+    "nom": "Héraclès",
+    "nom_reel": "",
+    "type": "demi-dieu",
+    "titre": "Vainqueur des douze travaux",
+    "domaine": "Fils de Zeus",
+    "palette": {
+      "fond": "#5a3410",
+      "principal": "#c98a3c",
+      "eclat": "#ffe2a0",
+      "metal": "#c98a3c"
+    },
+    "stats": {
+      "force": 10,
+      "defense": 6,
+      "vitesse": 4,
+      "vie": 8,
+      "faveur": 3
+    },
+    "croissance": [
+      "force",
+      "defense",
+      "vie",
+      "vitesse",
+      "faveur"
+    ],
+    "hitbox": {
+      "largeur": 20,
+      "hauteur": 50,
+      "profondeur": 10
+    },
+    "special": {
+      "nom": "Poing de Némée",
+      "type": "zone",
+      "cible": "soi",
+      "rayon": 70,
+      "delai": 0.36,
+      "degats": 22,
+      "recul": 250,
+      "effet": "etourdi",
+      "duree": 0.6,
+      "visuel": "sol",
+      "texte": "Il frappe le sol et tout ce qui l'entoure vacille."
+    },
+    "son": "lion",
+    "apparence": {
+      "peau": "#dca27a",
+      "cheveux": "#3a2216",
+      "coiffure": "courte",
+      "barbe": "courte",
+      "tenue": "drape",
+      "tissu": "#b8742c",
+      "second": "#8a4f22",
+      "metal": "#b8742c",
+      "cuir": "#7a4a26",
+      "silhouette": "fort",
+      "arme": "massue",
+      "frappe": "taille",
+      "aura": "#ffc46b",
+      "coiffe": "lion"
+    }
+  },
+  {
+    "code": "PERS12",
+    "nom": "Persée",
+    "nom_reel": "",
+    "type": "demi-dieu",
+    "titre": "Tueur de Méduse",
+    "domaine": "Fils de Zeus",
+    "palette": {
+      "fond": "#1f3b66",
+      "principal": "#4f86c6",
+      "eclat": "#e6f1ff",
+      "metal": "#c9d3df"
+    },
+    "stats": {
+      "force": 7,
+      "defense": 5,
+      "vitesse": 7,
+      "vie": 7,
+      "faveur": 6
+    },
+    "croissance": [
+      "force",
+      "vie",
+      "vitesse",
+      "faveur",
+      "defense"
+    ],
+    "hitbox": {
+      "largeur": 16,
+      "hauteur": 50,
+      "profondeur": 10
+    },
+    "special": {
+      "nom": "Regard de Méduse",
+      "type": "rayon",
+      "portee": 130,
+      "largeur": 30,
+      "duree": 0.4,
+      "degats": 18,
+      "effet": "petrifie",
+      "duree_effet": 1.5,
+      "visuel": "meduse",
+      "texte": "La tête de Méduse change l'adversaire en pierre."
+    },
+    "son": "meduse",
+    "apparence": {
+      "peau": "#f4c7ae",
+      "cheveux": "#2c2a2a",
+      "coiffure": "epis",
+      "tenue": "chiton",
+      "tissu": "#4f86c6",
+      "second": "#e6ecf5",
+      "metal": "#d3dce8",
+      "cuir": "#7a4a26",
+      "silhouette": "m",
+      "arme": "harpe",
+      "frappe": "taille",
+      "aura": "#8dffb0",
+      "bouclier": true,
+      "bottes": "ailees"
+    }
+  },
+  {
+    "code": "ACHI13",
+    "nom": "Achille",
+    "nom_reel": "",
+    "type": "demi-dieu",
+    "titre": "Le guerrier aux pieds légers",
+    "domaine": "Fils de Thétis",
+    "palette": {
+      "fond": "#5c4310",
+      "principal": "#d9a22e",
+      "eclat": "#fff3c9",
+      "metal": "#f0b93a"
+    },
+    "stats": {
+      "force": 7,
+      "defense": 4,
+      "vitesse": 8,
+      "vie": 5,
+      "faveur": 4
+    },
+    "croissance": [
+      "vitesse",
+      "vie",
+      "force",
+      "defense",
+      "faveur"
+    ],
+    "hitbox": {
+      "largeur": 16,
+      "hauteur": 50,
+      "profondeur": 10
+    },
+    "special": {
+      "nom": "Trempé dans le Styx",
+      "type": "renfort",
+      "duree": 3,
+      "degats": 0,
+      "multiplicateur": 1.35,
+      "visuel": "styx",
+      "texte": "Pendant trois secondes, il est invulnérable et frappe plus fort."
+    },
+    "son": "styx",
+    "apparence": {
+      "peau": "#e8b48c",
+      "cheveux": "#e0a83c",
+      "coiffure": "longue",
+      "tenue": "cuirasse",
+      "tissu": "#2b4a8c",
+      "second": "#2b4a8c",
+      "metal": "#f0b93a",
+      "cuir": "#7a3a1c",
+      "silhouette": "m",
+      "arme": "lance",
+      "frappe": "estoc",
+      "aura": "#ffe27a",
+      "coiffe": "attique",
+      "crete": "#f4f7ff",
+      "cape": true,
+      "bottes": "jambieres"
+    }
+  },
+  {
+    "code": "THES14",
+    "nom": "Thésée",
+    "nom_reel": "",
+    "type": "demi-dieu",
+    "titre": "Vainqueur du Minotaure",
+    "domaine": "Fils de Poséidon",
+    "palette": {
+      "fond": "#1d3f3a",
+      "principal": "#2f9c86",
+      "eclat": "#c9fff0",
+      "metal": "#e8b23c"
+    },
+    "stats": {
+      "force": 7,
+      "defense": 6,
+      "vitesse": 6,
+      "vie": 7,
+      "faveur": 4
+    },
+    "croissance": [
+      "force",
+      "defense",
+      "vie",
+      "vitesse",
+      "faveur"
+    ],
+    "hitbox": {
+      "largeur": 16,
+      "hauteur": 50,
+      "profondeur": 10
+    },
+    "special": {
+      "nom": "Fureur du Minotaure",
+      "type": "ruee",
+      "vitesse": 380,
+      "duree": 0.4,
+      "degats": 23,
+      "recul": 220,
+      "effet": "etourdi",
+      "duree_effet": 0.7,
+      "visuel": "taureau",
+      "texte": "Il charge tête baissée et renverse l'adversaire."
+    },
+    "son": "taureau",
+    "apparence": {
+      "peau": "#e2aa84",
+      "cheveux": "#1f1a1c",
+      "coiffure": "courte",
+      "tenue": "chiton",
+      "tissu": "#2f9c86",
+      "second": "#f2e2b8",
+      "metal": "#e8b23c",
+      "cuir": "#7a4a26",
+      "silhouette": "m",
+      "arme": "epee",
+      "frappe": "taille",
+      "aura": "#7dffd8",
+      "coiffe": "bandeau",
+      "cape": true
+    }
+  },
+  {
+    "code": "BELL15",
+    "nom": "Bellérophon",
+    "nom_reel": "",
+    "type": "demi-dieu",
+    "titre": "Cavalier de Pégase",
+    "domaine": "Fils de Poséidon",
+    "palette": {
+      "fond": "#3a4f8a",
+      "principal": "#7f9ce6",
+      "eclat": "#f4f7ff",
+      "metal": "#f0b93a"
+    },
+    "stats": {
+      "force": 7,
+      "defense": 4,
+      "vitesse": 7,
+      "vie": 6,
+      "faveur": 5
+    },
+    "croissance": [
+      "force",
+      "vie",
+      "vitesse",
+      "faveur",
+      "defense"
+    ],
+    "hitbox": {
+      "largeur": 16,
+      "hauteur": 50,
+      "profondeur": 10
+    },
+    "special": {
+      "nom": "Plongeon de Pégase",
+      "type": "saut",
+      "rayon": 44,
+      "delai": 0.75,
+      "degats": 28,
+      "recul": 180,
+      "visuel": "pegase",
+      "texte": "Il s'envole, puis fond sur l'adversaire."
+    },
+    "son": "pegase",
+    "apparence": {
+      "peau": "#f0bd98",
+      "cheveux": "#8a4a22",
+      "coiffure": "epis",
+      "tenue": "chiton",
+      "tissu": "#eef3fb",
+      "second": "#4f6fd0",
+      "metal": "#f0b93a",
+      "cuir": "#7a4a26",
+      "silhouette": "m",
+      "arme": "lance",
+      "frappe": "estoc",
+      "aura": "#cfdcff",
+      "ailes": true
+    }
+  },
+  {
+    "code": "ORPH16",
+    "nom": "Orphée",
+    "nom_reel": "",
+    "type": "demi-dieu",
+    "titre": "Le poète des Enfers",
+    "domaine": "Fils de Calliope",
+    "palette": {
+      "fond": "#3f2a5c",
+      "principal": "#9a6fd0",
+      "eclat": "#f3e6ff",
+      "metal": "#f0b93a"
+    },
+    "stats": {
+      "force": 6,
+      "defense": 5,
+      "vitesse": 6,
+      "vie": 6,
+      "faveur": 9
+    },
+    "croissance": [
+      "faveur",
+      "vitesse",
+      "force",
+      "vie",
+      "defense"
+    ],
+    "hitbox": {
+      "largeur": 16,
+      "hauteur": 50,
+      "profondeur": 10
+    },
+    "special": {
+      "nom": "Berceuse des Enfers",
+      "type": "zone",
+      "cible": "soi",
+      "rayon": 86,
+      "delai": 0.4,
+      "degats": 20,
+      "effet": "endormi",
+      "duree": 1.6,
+      "soin": 22,
+      "visuel": "notes",
+      "texte": "Sa lyre endort l'adversaire et lui rend des forces."
+    },
+    "son": "lyre",
+    "apparence": {
+      "peau": "#f4c7ae",
+      "cheveux": "#5a3a66",
+      "coiffure": "longue",
+      "tenue": "chiton",
+      "tissu": "#8a62c4",
+      "second": "#f3e6c4",
+      "metal": "#f0b93a",
+      "cuir": "#7a4a26",
+      "silhouette": "m",
+      "arme": "lyre",
+      "frappe": "taille",
+      "aura": "#d9a8ff",
+      "coiffe": "laurier"
+    }
+  }
+]

@@ -1,0 +1,105 @@
+{
+  "_aide": "Tout le style du site est ici. Pour une police Dafont : déposer le fichier dans fonts/ puis changer nom et fichier.",
+  "polices": {
+    "titre": {
+      "nom": "Caesar Dressing",
+      "fichier": "fonts/caesar-dressing-latin-400-normal.woff2",
+      "repli": "Georgia, serif"
+    },
+    "texte": {
+      "nom": "Jersey 20",
+      "fichier": "fonts/jersey-20-latin-400-normal.woff2",
+      "repli": "Verdana, sans-serif"
+    }
+  },
+  "tailles": {
+    "base": "21px",
+    "titre": "clamp(3.4rem, 11vw, 8rem)",
+    "sousTitre": "2rem"
+  },
+  "couleurs": {
+    "encre": "#10203c",
+    "encreDouce": "#47597a",
+    "marbre": "#f6f8fc",
+    "marbreOmbre": "#dfe6f0",
+    "egee": "#1557a6",
+    "azur": "#58a9ea",
+    "or": "#f0b429",
+    "miel": "#d98e1f",
+    "argent": "#c3cedb",
+    "feu": "#d8431f",
+    "olive": "#5f8a3c"
+  },
+  "rayons": {
+    "panneau": "10px",
+    "bouton": "6px",
+    "champ": "6px",
+    "jauge": "3px",
+    "carte": "3mm"
+  },
+  "bordures": {
+    "panneau": "3px solid #10203c",
+    "champ": "3px solid #10203c",
+    "bouton": "3px solid #10203c"
+  },
+  "ombres": {
+    "panneau": "0 10px 0 rgba(16,32,60,.28)"
+  },
+  "cadres": {
+    "bronze": [
+      "#f0b48a",
+      "#b8742c",
+      "#7a4519",
+      "#40220c"
+    ],
+    "argent": [
+      "#ffffff",
+      "#c3cedb",
+      "#8393a8",
+      "#3f4d61"
+    ],
+    "or": [
+      "#fff6c8",
+      "#f5c33b",
+      "#c4831a",
+      "#6b3f0a"
+    ]
+  },
+  "ciels": {
+    "duree_secondes": 40,
+    "liste": [
+      {
+        "nom": "azur",
+        "haut": "#1b6fc9",
+        "milieu": "#58a9ea",
+        "bas": "#cfeeff",
+        "nuage": "#ffffff",
+        "mont": "#6f93c4"
+      },
+      {
+        "nom": "miel",
+        "haut": "#3f7fc0",
+        "milieu": "#f2b65a",
+        "bas": "#fff0c2",
+        "nuage": "#fff8e6",
+        "mont": "#b98a5e"
+      },
+      {
+        "nom": "feu",
+        "haut": "#3a2a6b",
+        "milieu": "#d8431f",
+        "bas": "#ffc15a",
+        "nuage": "#ffd9a8",
+        "mont": "#7a3346"
+      },
+      {
+        "nom": "argent",
+        "haut": "#16284f",
+        "milieu": "#4c6a9c",
+        "bas": "#c3cedb",
+        "nuage": "#e8eef7",
+        "mont": "#3c5178"
+      }
+    ]
+  }
+}

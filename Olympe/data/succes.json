@@ -1,0 +1,74 @@
+[
+  {
+    "id": "premiere_victoire",
+    "nom": "Premier laurier",
+    "titre": "Combattant",
+    "texte": "Gagner un premier combat."
+  },
+  {
+    "id": "invaincu",
+    "nom": "Invaincu",
+    "titre": "Invaincu",
+    "texte": "Gagner cinq combats d'affilée."
+  },
+  {
+    "id": "tueur_de_dieu",
+    "nom": "Tueur de dieu",
+    "titre": "Tueur de dieu",
+    "texte": "Battre un dieu avec un demi-dieu."
+  },
+  {
+    "id": "intouchable",
+    "nom": "Intouchable",
+    "titre": "Insaisissable",
+    "texte": "Gagner une manche sans être touché."
+  },
+  {
+    "id": "retour_des_enfers",
+    "nom": "Retour des Enfers",
+    "titre": "Revenant",
+    "texte": "Gagner avec moins de 10 % de vie."
+  },
+  {
+    "id": "colere_divine",
+    "nom": "Colère divine",
+    "titre": "Foudre de guerre",
+    "texte": "Conclure un combat avec le mouvement spécial."
+  },
+  {
+    "id": "briseur",
+    "nom": "Briseur de temples",
+    "titre": "Profanateur",
+    "texte": "Abattre trois colonnes en un combat."
+  },
+  {
+    "id": "ambroisie",
+    "nom": "Goût de l'ambroisie",
+    "titre": "Convive des dieux",
+    "texte": "Boire l'ambroisie pendant un combat."
+  },
+  {
+    "id": "foudroye",
+    "nom": "Foudroyé",
+    "titre": "Paratonnerre",
+    "texte": "Recevoir la foudre de l'arène."
+  },
+  {
+    "id": "rivalite",
+    "nom": "Vieille querelle",
+    "titre": "Vengeur",
+    "texte": "Gagner un duel mythologique."
+  },
+  {
+    "id": "pantheon",
+    "nom": "Panthéon",
+    "titre": "Légende",
+    "texte": "Battre huit adversaires différents."
+  },
+  {
+    "id": "champion",
+    "nom": "Champion de l'Olympe",
+    "titre": "Champion de l'Olympe",
+    "texte": "Gagner un tournoi."
+  }
+]

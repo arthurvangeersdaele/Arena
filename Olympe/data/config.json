@@ -1,0 +1,117 @@
+{
+  "_aide": "Réglages du jeu. goatcounter : mettre le code du compte (ex. monsite pour monsite.goatcounter.com) ou laisser vide. jeu.id sépare les sauvegardes des différents jeux : ne plus le changer une fois en ligne.",
+  "jeu": {
+    "id": "olympe",
+    "nom": "Olympe"
+  },
+  "goatcounter": "",
+  "manches_gagnantes": 2,
+  "duree_manche": 75,
+  "xp": {
+    "victoire": 100,
+    "defaite": 40,
+    "rivalite": 25,
+    "laurier": 50,
+    "tournoi": 150
+  },
+  "seuils_niveau": [
+    0,
+    100,
+    250,
+    450,
+    700,
+    1000,
+    1350,
+    1750,
+    2200,
+    2700
+  ],
+  "cadres": {
+    "bronze": 1,
+    "argent": 4,
+    "or": 7
+  },
+  "arene": {
+    "colonnes": true,
+    "foudre": {
+      "actif": true,
+      "toutes_les": [
+        7,
+        12
+      ],
+      "degats": 14,
+      "rayon": 26
+    },
+    "ambroisie": {
+      "actif": true,
+      "toutes_les": [
+        13,
+        20
+      ],
+      "soin": 20
+    }
+  },
+  "touches": {
+    "gauche": {
+      "haut": [
+        "KeyW"
+      ],
+      "bas": [
+        "KeyS"
+      ],
+      "gauche": [
+        "KeyA"
+      ],
+      "droite": [
+        "KeyD"
+      ],
+      "attaque": [
+        "KeyF"
+      ],
+      "special": [
+        "KeyG"
+      ],
+      "esquive": [
+        "KeyH"
+      ],
+      "libelle": [
+        "Z Q S D",
+        "F",
+        "G",
+        "H"
+      ]
+    },
+    "droite": {
+      "haut": [
+        "ArrowUp"
+      ],
+      "bas": [
+        "ArrowDown"
+      ],
+      "gauche": [
+        "ArrowLeft"
+      ],
+      "droite": [
+        "ArrowRight"
+      ],
+      "attaque": [
+        "KeyK",
+        "Numpad1"
+      ],
+      "special": [
+        "KeyL",
+        "Numpad2"
+      ],
+      "esquive": [
+        "Semicolon",
+        "Numpad3"
+      ],
+      "libelle": [
+        "Flèches",
+        "K ou 1",
+        "L ou 2",
+        "M ou 3"
+      ]
+    }
+  }
+}
