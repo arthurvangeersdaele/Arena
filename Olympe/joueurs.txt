@@ -1,0 +1,25 @@
+# QUI JOUE QUI
+#
+# Une ligne par joueur :   personnage - prénom
+# Le prénom s'affiche en petit sous le nom du personnage, sur les téléphones et sur l'ordinateur.
+# Ce fichier est public : mettre seulement un prénom ou un surnom, jamais un code.
+# Laisser vide après le tiret si personne ne joue ce personnage.
+# Après « Commit changes », recharger la page (une à deux minutes plus tard).
+
+Zeus -
+Héra -
+Poséidon -
+Athéna -
+Arès -
+Apollon -
+Artémis -
+Hermès -
+Aphrodite -
+Héphaïstos -
+Héraclès -
+Persée -
+Achille -
+Thésée -
+Bellérophon -
+Orphée -
+Ulysse -

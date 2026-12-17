@@ -1,5 +1,5 @@
 // Chargement des données, thème, sauvegarde et petits outils communs à toutes les pages.
-import qrcode from './qrcode.mjs?v=4';
+import qrcode from './qrcode.mjs?v=6';
 const racine = new URL('.', location.href); // dossier du jeu ouvert (Olympe/, ...)
 const lire = n => fetch(new URL(`data/${n}.json`, racine), { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(n); return r.json(); });
 export const D = {};
@@ -25,6 +25,9 @@ export async function init() {
     document.body.prepend(el('p', { class: 'alerte' }, location.protocol === 'file:' ? "Le site doit être ouvert depuis GitHub Pages ou un petit serveur local : le navigateur refuse de lire les fichiers JSON en double-cliquant sur la page." : `Un fichier de données est introuvable ou mal écrit : ${e.message}`));
     throw e;
   }
+  // joueurs.txt, modifiable à la main : « Zeus - Thomas »
+  const simple = t => t.normalize('NFD').replace(/[^a-z]/gi, '').toLowerCase(), qui = await fetch(new URL(`joueurs.txt?v=${Date.now()}`, racine), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').catch(() => '');
+  for (const l of qui.split(/\r?\n/)) { const m = /^\s*([^#\-–—:=]+?)\s*[-–—:=]\s*(.*?)\s*$/.exec(l), p = m && D.personnages.find(p => simple(p.nom) === simple(m[1])); if (p) p.nom_reel = m[2].slice(0, 24); }
   D.parId = Object.fromEntries([...D.personnages, ...D.monstres].map(p => [p.id, p]));
   if (!telephone) document.documentElement.classList.add('pc');
   theme(D.theme); await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1500))]);
@@ -164,6 +167,7 @@ export function resultatMatch(r, m, code) {
 }
 
 // ---------- éléments de page ----------
+export const prenom = p => p.nom_reel ? el('small', { class: 'prenom' }, p.nom_reel) : null;
 export const rivalite = (a, b) => D.rivalites.find(r => r.entre.includes(a) && r.entre.includes(b));
 // champ masqué : sur un écran partagé, personne ne doit lire le code du voisin. suite({p, cle}) ou suite(null)
 export function champCode(input, suite) {
@@ -171,9 +175,10 @@ export function champCode(input, suite) {
   input.addEventListener('input', async () => { input.value = nettoie(input.value); const moi = ++n; if (input.value.length < 6) return; const code = input.value; input.setAttribute('aria-busy', 'true'); const r = await identifie(code); if (moi === n) { input.removeAttribute('aria-busy'); suite(r && { ...r, code }); } });
 }
 export async function entete(page) {
-  const { estMuet, coupe, demarre, volume, regleVolume } = await import('./son.js?v=4');
+  const { estMuet, coupe, demarre, volume, regleVolume } = await import('./son.js?v=6');
   const b = el('button', { type: 'button', class: 'son', 'aria-pressed': String(!estMuet()), onclick() { demarre(); coupe(!estMuet()); maj(); } }), maj = () => { b.textContent = estMuet() ? 'Son coupé' : 'Son activé'; b.setAttribute('aria-pressed', String(!estMuet())); }; maj();
   const glis = (n, t) => { const i = el('input', { type: 'range', min: 0, max: 100, value: Math.round(volume(n) * 100), 'aria-label': `Volume : ${t}`, oninput() { demarre(); regleVolume(n, i.value / 100); }, onchange: () => i.blur() }); return el('label', { class: 'glissiere' }, t, i); };
+  const veille = el('button', { type: 'button', class: 'son', async onclick() { veille.blur(); demarre(); (await import('./attente.js?v=6')).attente(); } }, "Écran d'attente");
   const liens = [['../', 'Tous les jeux', 'jeux'], ['./', D.config.jeu.nom, 'accueil'], ['arene.html', '1v1', 'arene'], ['tournoi.html', 'Tournoi', 'tournoi'], ['scoreboard.html', 'Scoreboard', 'scoreboard']];
-  document.body.prepend(el('header', { class: 'entete' }, el('nav', { 'aria-label': 'Pages' }, liens.map(([h, t, p]) => el('a', { href: h, 'aria-current': p === page ? 'page' : null }, t))), el('div', { class: 'sons' }, glis('musique', 'Musique'), glis('effets', 'Combat'), b)));
+  document.body.prepend(el('header', { class: 'entete' }, el('nav', { 'aria-label': 'Pages' }, liens.map(([h, t, p]) => el('a', { href: h, 'aria-current': p === page ? 'page' : null }, t))), el('div', { class: 'sons' }, veille, glis('musique', 'Musique'), glis('effets', 'Combat'), b)));
 }

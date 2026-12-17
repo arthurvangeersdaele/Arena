@@ -1,18 +1,19 @@
-import { init, D, $, el, entete, etat, niveau, cadre, titre, aSucces, teinte, exporte, importe, efface, surChangement, telephone } from './commun.js?v=4';
-import { ciel } from './ciel.js?v=4';
-import { anime, planche, PX, PY } from './sprites.js?v=4';
+import { init, D, $, el, entete, etat, niveau, cadre, titre, aSucces, teinte, exporte, importe, efface, surChangement, telephone, prenom } from './commun.js?v=6';
+import { surveille } from './attente.js?v=6';
+import { ciel } from './ciel.js?v=6';
+import { anime, planche, PX, PY } from './sprites.js?v=6';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); } await entete('scoreboard'); ciel();
 const R = $('#p'); R.classList.add('scoreboard'); const zone = el('div', { class: 'classement' }), msg = el('p', { role: 'status' }); let an = [];
 const tete = p => { const c = el('canvas', { class: 'tete-p', width: 24, height: 24, 'aria-hidden': 'true' }); c.getContext('2d').drawImage(planche(p).repos.images[0], -(PX - 10), -(PY - 58)); return c; };
 function dessine() {
   an.forEach(a => a.stop()); an = []; const L = D.personnages.map(p => ({ p, e: etat(p.id) })).filter(x => x.e.combats || x.e.tournois).sort((a, b) => b.e.xp - a.e.xp || b.e.victoires - a.e.victoires);
   if (!L.length) { zone.replaceChildren(el('section', { class: 'panneau' }, el('h2', {}, 'Aucun combat pour le moment'), el('p', { style: 'margin:.6rem 0 1rem' }, 'Le classement se remplit après le premier duel entre deux joueurs.'), el('a', { class: 'bouton', href: 'arene.html' }, 'Lancer un 1v1'))); return; }
-  const podium = el('div', { class: 'podium' }, [1, 0, 2].filter(i => L[i]).map(i => { const { p, e } = L[i], c = el('canvas'), d = el('div', { class: `marche m${i + 1}` }, c, el('div', {}, el('b', {}, String(i + 1)), el('h2', {}, p.nom), el('span', {}, `Niveau ${niveau(e.xp)}`))); teinte(d, p); an.push(anime(c, p, i ? 'repos' : 'victoire')); return d; }));
-  zone.replaceChildren(podium, el('section', { class: 'panneau' }, el('div', { class: 'defile' }, el('table', { class: 'scores' }, el('thead', {}, el('tr', {}, ['Rang', 'Personnage', 'Titre', 'Niveau', 'Expérience', 'Victoires', 'Meilleure série', 'Tournois', 'Lauriers'].map(t => el('th', { scope: 'col' }, t)))),
-    el('tbody', {}, L.map(({ p, e }, i) => el('tr', {}, [String(i + 1), el('span', { class: 'qui' }, tete(p), p.nom_reel ? `${p.nom}, ${p.nom_reel}` : p.nom), titre(p, e), el('span', { class: `pastille ${cadre(niveau(e.xp))}` }, String(niveau(e.xp))), String(e.xp), `${e.victoires} sur ${e.combats}`, String(e.record), String(e.tournois), `${D.succes.filter(s => aSucces(e, s.id)).length} sur ${D.succes.length}`].map(c => el('td', {}, c)))))))));
+  const podium = el('div', { class: 'podium' }, [1, 0, 2].filter(i => L[i]).map(i => { const { p, e } = L[i], c = el('canvas'), d = el('div', { class: `marche m${i + 1}` }, c, el('div', {}, el('b', {}, String(i + 1)), el('h2', {}, p.nom), prenom(p), el('span', {}, `Niveau ${niveau(e.xp)}`))); teinte(d, p); an.push(anime(c, p, i ? 'repos' : 'victoire')); return d; }));
+  zone.replaceChildren(podium, el('section', { class: 'panneau' }, el('div', { class: 'defile' }, el('table', { class: 'scores' }, el('thead', {}, el('tr', {}, ['Rang', 'Personnage', 'Titre', 'Niveau', 'Expérience', 'Victoires', 'Série', 'Tournois', 'Lauriers'].map(t => el('th', { scope: 'col' }, t)))),
+    el('tbody', {}, L.map(({ p, e }, i) => el('tr', {}, [String(i + 1), el('span', { class: 'qui' }, tete(p), el('span', {}, p.nom, prenom(p))), titre(p, e), el('span', { class: `pastille ${cadre(niveau(e.xp))}` }, String(niveau(e.xp))), String(e.xp), `${e.victoires} sur ${e.combats}`, String(e.record), String(e.tournois), `${D.succes.filter(s => aSucces(e, s.id)).length} sur ${D.succes.length}`].map(c => el('td', {}, c)))))))));
 }
 R.append(zone, el('details', { class: 'panneau' }, el('summary', {}, 'Organisation'), el('p', { style: 'margin:.7rem 0' }, 'Cet ordinateur garde la progression de tous les joueurs. Exporte-la pour la copier sur un autre ordinateur ou la publier sur GitHub.'),
   el('div', { class: 'rangee' }, el('button', { class: 'bouton', onclick() { const n = new Date(), j = [n.getFullYear() % 100, n.getMonth() + 1, n.getDate()].map(v => String(v).padStart(2, '0')).join(''); el('a', { href: URL.createObjectURL(new Blob([JSON.stringify(exporte(), null, 2)], { type: 'application/json' })), download: `${j}_sauvegarde_${D.config.jeu.id}.json` }).click(); msg.textContent = 'Progression exportée.'; } }, 'Exporter'),
     el('label', { class: 'bouton discret' }, 'Importer', el('input', { type: 'file', accept: '.json', class: 'hors', async onchange(e) { try { const n = importe(JSON.parse(await e.target.files[0].text())); msg.textContent = n ? `${n} joueur(s) mis à jour.` : 'Cet ordinateur était déjà à jour.'; dessine(); } catch { msg.textContent = "Ce fichier n'est pas une sauvegarde valide."; } e.target.value = ''; } })),
     el('a', { class: 'bouton discret', href: 'cartes.html' }, 'Cartes à imprimer'), el('button', { class: 'bouton discret', onclick() { if (confirm("Effacer la progression et le tournoi gardés sur cet ordinateur ? C'est définitif.")) { efface(); dessine(); msg.textContent = 'Progression effacée.'; } } }, 'Effacer la progression')), msg));
-dessine(); surChangement(dessine);
+dessine(); surChangement(dessine); surveille();

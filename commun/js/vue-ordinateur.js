@@ -1,10 +1,11 @@
 // Accueil sur ordinateur : choix du mode de jeu.
-import { D, $, el, entete, etat } from './commun.js?v=4';
-import { ciel } from './ciel.js?v=4';
-import { planche, PX, PY } from './sprites.js?v=4';
-import { joue } from './son.js?v=4';
+import { D, $, el, entete, etat } from './commun.js?v=6';
+import { surveille } from './attente.js?v=6';
+import { ciel } from './ciel.js?v=6';
+import { planche, PX, PY } from './sprites.js?v=6';
+import { joue } from './son.js?v=6';
 export async function ouvre() {
-  await entete('accueil'); ciel(); document.body.classList.add('ordi'); const P = D.personnages, calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  await entete('accueil'); ciel(); surveille(); document.body.classList.add('ordi'); const P = D.personnages, calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const q = new URLSearchParams(location.search), venuDuQR = q.has('g') || q.has('c');
   const cl = [...P].sort((a, b) => etat(b.id).xp - etat(a.id).xp), [A, B] = D.rivalites[0].entre.map(i => D.parId[i]);
   const pose = (g, p, x, y, t, sens = 1, n = 'repos') => { const a = planche(p)[n], i = calme ? 0 : (t * a.fps + x | 0) % a.images.length; g.save(); g.translate(x, y); g.scale(sens, 1); g.drawImage(a.images[i], -PX, -PY); g.restore(); };
@@ -20,7 +21,7 @@ export async function ouvre() {
     el('nav', { class: 'modes', 'aria-label': 'Modes de jeu' }, MODES.map(([k, h, n, t]) => el('a', { href: h, class: `mode ${'m-' + k}`, onpointerenter: () => joue('tic') }, cvs[k] = el('canvas', { width: 160, height: 106, 'aria-hidden': 'true' }), el('h2', {}, n), el('p', {}, t)))), el('div', { class: 'frise' }, frise, qui));
   const g = frise.getContext('2d'), act = {}, N = P.length; frise.width = N * 42; frise.height = 84;
   const sous = e => P[Math.floor(e.offsetX / frise.clientWidth * N)];
-  frise.onmousemove = e => { const p = sous(e); if (p) qui.textContent = `${p.nom}, ${p.titre}`; }; frise.onclick = e => { const p = sous(e); if (p) { act[p.id] = performance.now(); joue('perso', p.son); qui.textContent = `${p.nom} : ${p.special.nom}`; } };
+  frise.onmousemove = e => { const p = sous(e); if (p) qui.textContent = `${p.nom}${p.nom_reel ? ` (${p.nom_reel})` : ''}, ${p.titre}`; }; frise.onclick = e => { const p = sous(e); if (p) { act[p.id] = performance.now(); joue('perso', p.son); qui.textContent = `${p.nom} : ${p.special.nom}`; } };
   const tour = t => {
     g.clearRect(0, 0, frise.width, 84); P.forEach((p, i) => { const s = planche(p), u = Math.max(0, (t - act[p.id]) / 1000), sp = u * s.special.fps < 6, a = sp ? s.special : s.repos; g.drawImage(a.images[sp ? u * a.fps | 0 : calme ? 0 : (t / 1000 * a.fps + i * 1.7 | 0) % a.images.length], i * 42 + 18 - PX, 76 - PY); });
     for (const k in cvs) { const c = cvs[k].getContext('2d'); c.clearRect(0, 0, 160, 106); SCENES[k](c, t / 1000); } requestAnimationFrame(tour);

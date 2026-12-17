@@ -189,6 +189,7 @@ const SONS = {
   laurier: () => { egrene([81, 85, 88, 93, 97], 0, .07, .3); crotale(93, .35, .07); crotale(100, .45, .05); },
   niveau: () => { egrene([57, 61, 64, 69, 73, 76, 81, 85, 88], 0, .065, .4, cithare); salpinx(69, .6, .6, .15); salpinx(73, .6, .6, .11); choeur([57, 64, 69, 73], .45, 1, .13); sistre(.6, .14); },
   choix: () => lyre(choix([69, 73, 76, 81]), 0, .34), retrait: () => { lyre(69, 0, .26); lyre(64, .08, .26); },
+  petard: () => { const p = al(-.6, .6); doum(0, .45, 46); for (let i = 0; i < 9; i++) souffle(.12 + i * al(.03, .07), .003, { v: .12, f: al(2200, 5200), q: 4, a: .001, r: .04, pan: p }); },
   tirage: () => { for (let i = 0; i < 12; i++) souffle(i * .05, .003, { v: .22, f: al(1300, 2900), q: 5, a: .001, r: .03, pan: al(-.5, .5) }); salpinx(64, .65, .14, .15); salpinx(69, .81, .6, .17); doum(.81, .8, 60); },
   affiche: i => cithare([57, 61, 64, 66, 69, 73, 76, 81][i % 8], 0, .42),
   tour: () => { vers(SEIKILOS[0], 0, .17, (m, t) => lyre(m, t, .42)); cithare(45, 0, .4); cithare(52, .51, .3); salpinx(69, 1.53, .6, .1); },

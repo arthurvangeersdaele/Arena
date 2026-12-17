@@ -57,6 +57,13 @@ Police : déposer le fichier dans `fonts/`, puis changer `nom` et `fichier` dans
 
 - Fiche sur téléphone : `commun/js/scene.js` dessine le décor en plusieurs plans et la vie du personnage (marche, coups, saut). Les cadres en pixels sont les variables `--pix-…` à la fin de `commun/css/style.css`.
 
+## Prénoms, écran d'attente et grand final
+
+- `Olympe/joueurs.txt` : qui joue qui, une ligne par joueur (`Zeus - Thomas`). Modifiable directement sur GitHub. Le fichier est public : pas de code dedans.
+- `pause_manches` (secondes) dans `data/config.json` : pause entre deux manches. Elle s'arrête plus tôt si les deux joueurs appuient sur Attaque.
+- `attente_apres` (secondes) : délai sans activité avant l'écran d'attente de l'ordinateur. Il s'ouvre aussi avec le bouton du haut.
+- Le grand final se lance après la finale du tournoi. « Revoir le grand final » le rejoue depuis la page Tournoi.
+
 ## Après une modification du code
 
 Lancer `python3 outils/version.py` avant de publier, pour que les navigateurs ne mélangent pas anciens et nouveaux fichiers. Inutile pour `planning.txt` et `data/*.json`.
