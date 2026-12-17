@@ -1,10 +1,10 @@
 // Téléphone : un portail, puis la fiche du joueur. Rien ne défile et rien ne mène ailleurs.
-import { D, $, el, etat, niveau, cadre, stats, STATS, titre, aSucces, nbSpeciaux, prenom, teinte, nettoie, identifie, recoit, session, surChangement } from './commun.js?v=7';
-import { ciel } from './ciel.js?v=7';
-import { scene } from './scene.js?v=7';
-import { speciaux } from './divins.js?v=7';
-import * as son from './son.js?v=7';
-import * as P from './planning.js?v=7';
+import { D, $, el, etat, niveau, cadre, stats, STATS, titre, aSucces, nbSpeciaux, prenom, teinte, nettoie, identifie, recoit, session, surChangement } from './commun.js?v=8';
+import { ciel } from './ciel.js?v=8';
+import { scene } from './scene.js?v=8';
+import { speciaux } from './divins.js?v=8';
+import * as son from './son.js?v=8';
+import * as P from './planning.js?v=8';
 const icone = s => { const n = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); n.setAttribute('viewBox', '0 0 8 8'); n.setAttribute('shape-rendering', 'crispEdges'); n.setAttribute('aria-hidden', 'true'); n.innerHTML = `<path d="${s.icone.flatMap((l, y) => [...l].map((c, x) => c === '#' ? `M${x} ${y}h1v1h-1z` : '')).join('')}"/>`; return n; };
 const INFO = ['...##...', '...##...', '........', '..###...', '...##...', '...##...', '..####..', '........'], LAURIER = ['.#....#.', '##....##', '.##..##.', '#.#..#.#', '##.##.##', '.##..##.', '..####..', '...##...'];
 export async function ouvre() {

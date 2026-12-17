@@ -1,9 +1,9 @@
 // Accueil sur ordinateur : choix du mode de jeu.
-import { D, $, el, entete, etat } from './commun.js?v=7';
-import { surveille } from './attente.js?v=7';
-import { ciel } from './ciel.js?v=7';
-import { planche, PX, PY } from './sprites.js?v=7';
-import { joue } from './son.js?v=7';
+import { D, $, el, entete, etat } from './commun.js?v=8';
+import { surveille } from './attente.js?v=8';
+import { ciel } from './ciel.js?v=8';
+import { planche, PX, PY } from './sprites.js?v=8';
+import { joue } from './son.js?v=8';
 export async function ouvre() {
   await entete('accueil'); ciel(); surveille(); document.body.classList.add('ordi'); const P = D.personnages, calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const q = new URLSearchParams(location.search), venuDuQR = q.has('g') || q.has('c');
