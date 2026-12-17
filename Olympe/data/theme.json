@@ -31,11 +31,11 @@
     "olive": "#5f8a3c"
   },
   "rayons": {
-    "panneau": "10px",
-    "bouton": "6px",
-    "champ": "6px",
-    "jauge": "3px",
-    "carte": "3mm"
+    "panneau": "0",
+    "bouton": "0",
+    "champ": "0",
+    "jauge": "0",
+    "carte": "0"
   },
   "bordures": {
     "panneau": "3px solid #10203c",

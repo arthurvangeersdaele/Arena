@@ -1,11 +1,11 @@
 // Page arène : saisie des codes, claviers et manettes, déroulé du combat, résultats.
-import { init, D, $, el, entete, champCode, etat, niveau, stats, STATS, rivalite, finCombat, resultatMatch, tournoi, qr, lienGain, teinte, telephone, nbSpeciaux, lieuDe } from './commun.js?v=2';
-import { ciel } from './ciel.js?v=2';
-import { Combat, Ordi, regleDecor } from './moteur.js?v=2';
-import { anime } from './sprites.js?v=2';
-import * as son from './son.js?v=2';
+import { init, D, $, el, entete, champCode, etat, niveau, stats, STATS, rivalite, finCombat, resultatMatch, tournoi, qr, lienGain, teinte, telephone, nbSpeciaux, lieuDe } from './commun.js?v=4';
+import { ciel } from './ciel.js?v=4';
+import { Combat, Ordi, regleDecor } from './moteur.js?v=4';
+import { anime } from './sprites.js?v=4';
+import * as son from './son.js?v=4';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); }
-const { DECORS } = await import(new URL('decors.js?v=2', location.href));
+const { DECORS } = await import(new URL('decors.js?v=4', location.href));
 let lieu = 0, choisi = false; regleDecor(DECORS[0]);
 const Q = new URLSearchParams(location.search), match = /^\d-\d$/.test(Q.get('tournoi') || '') ? Q.get('tournoi').split('-').map(Number) : null;
 await entete(match ? 'tournoi' : 'arene');

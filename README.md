@@ -55,6 +55,8 @@ Police : déposer le fichier dans `fonts/`, puis changer `nom` et `fichier` dans
 - `speciaux_suivants` : les deuxième et troisième mouvements. Ils se gagnent aux niveaux `niveaux_speciaux` de `data/config.json` (1, 3 et 5).
 - Deux spéciaux en même temps ouvrent un duel de puissance : celui qui martèle le plus vite l'emporte.
 
+- Fiche sur téléphone : `commun/js/scene.js` dessine le décor en plusieurs plans et la vie du personnage (marche, coups, saut). Les cadres en pixels sont les variables `--pix-…` à la fin de `commun/css/style.css`.
+
 ## Après une modification du code
 
 Lancer `python3 outils/version.py` avant de publier, pour que les navigateurs ne mélangent pas anciens et nouveaux fichiers. Inutile pour `planning.txt` et `data/*.json`.
