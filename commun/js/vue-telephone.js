@@ -3,11 +3,12 @@ import { D, $, el, etat, niveau, cadre, stats, STATS, titre, aSucces, encadre, t
 import { ciel } from './ciel.js';
 import { anime } from './sprites.js';
 import * as son from './son.js';
+import * as P from './planning.js';
 const icone = s => { const n = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); n.setAttribute('viewBox', '0 0 8 8'); n.setAttribute('shape-rendering', 'crispEdges'); n.setAttribute('aria-hidden', 'true'); n.innerHTML = `<path d="${s.icone.flatMap((l, y) => [...l].map((c, x) => c === '#' ? `M${x} ${y}h1v1h-1z` : '')).join('')}"/>`; return n; };
 const MENU = ['........', '.##.###.', '........', '.##.###.', '........', '.##.###.', '........', '........'];
 export async function ouvre() {
   document.documentElement.classList.add('tel'); const A = $('#app'), q = new URLSearchParams(location.search), gain = q.get('g'), code = nettoie(q.get('c') || '');
-  let s = session.lit(), message = null, avant = null, heros, ecoute; if (gain || code) history.replaceState(null, '', './'); // ni code ni récompense dans l'historique
+  let s = session.lit(), message = null, avant = null, heros, ecoute, plan = { l: [], lu: 0, perdu: false, notes: [], nonLus: 0 }, page = null; if (gain || code) history.replaceState(null, '', './'); // ni code ni récompense dans l'historique
   ciel(s ? D.parId[s.id] : null);
   if (code) { if (s && s.code !== code) message = ['Déjà connecté', `Ce téléphone appartient à ${D.parId[s.id].nom}. Déconnecte-le d'abord pour changer de personnage.`]; else if (!s) s = await connecte(code); }
   if (s) { if (gain) await applique(gain); fiche(); } else portail(code ? 'Cette carte ne correspond à aucun personnage.' : '');
@@ -29,19 +30,36 @@ export async function ouvre() {
     const barre = el('i', { style: `width:${av * 100}%` });
     A.className = 't-fiche'; A.replaceChildren(
       el('header', {}, el('h1', {}, p.nom), el('p', {}, p.nom_reel ? `${p.nom_reel}, ${titre(p, e).toLowerCase()}` : titre(p, e)), el('b', {}, `Niveau ${n}`), el('div', { class: 'jauge', role: 'img', 'aria-label': max ? 'Niveau maximal' : `Encore ${S[n] - e.xp} points avant le niveau ${n + 1}` }, barre)),
-      cad,
+      el('button', { class: 't-suite', onclick: () => planning() }), cad,
       el('dl', { class: 't-stats' }, Object.keys(STATS).map(c => el('div', {}, el('dt', {}, STATS[c]), el('dd', {}, String(st[c]), st[c] > p.stats[c] ? el('sup', {}, `+${st[c] - p.stats[c]}`) : null)))),
       el('section', { class: 't-lauriers', 'aria-label': 'Accomplissements' }, D.succes.map(u => { const o = aSucces(e, u.id); return el('button', { class: o ? 'oui' : 'non', 'aria-label': `${u.nom}, ${o ? 'obtenu' : 'à obtenir'}`, onclick: () => feuille(u.nom, el('div', { class: 'grosse ' + (o ? 'oui' : 'non') }, icone(u)), el('p', {}, u.texte), el('p', { class: 'note' }, o ? `Obtenu. Donne le titre « ${u.titre} ».` : 'Pas encore obtenu.')) }, icone(u)); })),
       el('button', { class: 'rond', 'aria-label': 'Menu', onclick: menu }, icone({ icone: MENU })));
-    heros = anime(cv, p); if (!ecoute) { ecoute = true; surChangement(() => session.lit() ? (fiche()) : location.reload()); }
+    heros = anime(cv, p); majSuite(); if (!ecoute) { ecoute = true; P.suis({ maj(l, lu, perdu) { Object.assign(plan, { l, lu, perdu: !!perdu }); majSuite(); if (page !== null && $('.t-planning')) planning(page); }, change: c => annonce('Planning mis à jour', c.map(P.phrase)), bientot: e => annonce('Dans cinq minutes', [e.nom], true) }); surChangement(() => session.lit() ? (fiche()) : location.reload()); }
     if (avant) recompense(avant, e, p); else if (message) feuille(message[0], el('p', {}, message[1])); avant = message = null;
   }
-  function ferme() { $('.voile')?.remove(); }
-  function feuille(t, ...c) { ferme(); const b = el('button', { class: 'bouton', onclick: ferme }, 'Fermer'), v = el('div', { class: 'voile', onclick: e => e.target === v && ferme() }, el('section', { class: 'panneau feuille-t', role: 'dialog', 'aria-modal': 'true', 'aria-label': t }, el('h2', {}, t), ...c, b)); A.append(v); b.focus({ preventScroll: true }); son.joue('tic'); }
+  // bandeau « à suivre », toujours visible sur la fiche
+  function majSuite() {
+    const b = $('.t-suite'); if (!b) return; const { suivant, enCours } = P.etatPlanning(plan.l);
+    b.replaceChildren(el('span', { class: 't-quand' }, suivant ? P.heure(suivant.t) : '--:--'), el('span', { class: 't-quoi' }, el('small', {}, suivant ? `À suivre, ${P.dans(suivant)}` : plan.l.length ? 'Fin du programme' : 'Planning'), el('b', {}, suivant ? suivant.nom : enCours ? enCours.nom : plan.perdu ? 'Pas de réseau pour le moment' : 'Chargement…')), el('span', { class: 't-cloche' + (plan.nonLus ? ' neuf' : '') }, plan.nonLus ? String(plan.nonLus) : icone({ icone: ['...##...', '..####..', '.######.', '.######.', '.######.', '########', '........', '...##...'] })));
+    b.setAttribute('aria-label', `${suivant ? `À suivre à ${P.heure(suivant.t)} : ${suivant.nom}. ` : ''}Ouvrir le planning${plan.nonLus ? `, ${plan.nonLus} nouveauté(s)` : ''}`);
+  }
+  function annonce(t, l, rappel) {
+    if (!rappel) { const h = P.heure(Math.floor(P.maintenant())); plan.notes = [...l.map(x => ({ h, x })), ...plan.notes].slice(0, 6); plan.nonLus += l.length; } majSuite(); son.joue(rappel ? 'affiche' : 'laurier', 3); navigator.vibrate?.(rappel ? 120 : [120, 80, 120]);
+    if (rappel && $('.t-toast')) return; // une modification passe avant un rappel
+    $('.t-toast')?.remove(); const n = el('button', { class: 't-toast', role: 'alert', onclick() { n.remove(); planning(); } }, el('b', {}, t), ...l.slice(0, 3).map(x => el('span', {}, x)), l.length > 3 ? el('span', {}, `et ${l.length - 3} autre(s)`) : ''); A.append(n); setTimeout(() => n.remove(), rappel ? 9000 : 20000);
+  }
+  function planning(pg) { // par pages, sans défilement
+    const N = innerHeight < 600 ? 4 : 6, l = plan.l, { indice } = P.etatPlanning(l), nb = Math.max(1, Math.ceil(l.length / N)); page = Math.max(0, Math.min(nb - 1, pg ?? Math.max(0, indice - 1) / N | 0)); const n = P.maintenant(), neufs = plan.notes; plan.nonLus = 0; majSuite(); $('.t-toast')?.remove();
+    const ligne = (e, i) => el('li', { class: i < indice - 1 ? 'passe' : i === indice - 1 ? 'encours' : i === indice ? 'suivant' : '' }, el('b', {}, P.heure(e.t)), el('span', {}, e.nom), el('small', {}, i === indice - 1 ? 'en cours' : i === indice ? P.dans(e, n) : ''));
+    const nav = nb > 1 ? el('div', { class: 't-pages' }, el('button', { class: 'bouton discret', disabled: page ? null : '', 'aria-label': 'Page précédente', onclick: () => planning(page - 1) }, '◀'), el('span', {}, `${page + 1} sur ${nb}`), el('button', { class: 'bouton discret', disabled: page < nb - 1 ? null : '', 'aria-label': 'Page suivante', onclick: () => planning(page + 1) }, '▶')) : '';
+    const anim = !$('.t-planning'); feuille('Planning', el('div', { class: 't-planning' + (anim ? '' : ' fixe') }, l.length ? el('ol', {}, l.slice(page * N, page * N + N).map((e, i) => ligne(e, i + page * N))) : el('p', {}, "Le planning est vide pour l'instant."), nav, el('section', { class: 't-notes' }, el('h3', {}, 'Notifications'), neufs.length ? el('ul', {}, neufs.slice(0, innerHeight < 600 ? 1 : 3).map(x => el('li', {}, el('b', {}, x.h), x.x))) : el('p', { class: 'note' }, 'Aucun changement.')), el('p', { class: 'note' }, plan.perdu ? 'Hors ligne : ce planning peut être ancien.' : `Vérifié à ${new Date(plan.lu).toLocaleTimeString('fr-BE', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`)));
+  }
+  function ferme() { page = null; $('.voile')?.remove(); }
+  function feuille(t, ...c) { const pg = page, muette = !!$('.t-planning'); ferme(); page = pg; const b = el('button', { class: 'bouton', onclick: ferme }, 'Fermer'), v = el('div', { class: 'voile', onclick: e => e.target === v && ferme() }, el('section', { class: 'panneau feuille-t', role: 'dialog', 'aria-modal': 'true', 'aria-label': t }, el('h2', {}, t), ...c, b)); A.append(v); b.focus({ preventScroll: true }); if (!muette) son.joue('tic'); }
   function menu() {
     ferme(); const p = D.parId[s.id], e = etat(p.id), item = (t, f) => el('button', { class: 'bouton discret', onclick: f }, t);
     const v = el('div', { class: 'voile', onclick: x => x.target === v && ferme() }, el('nav', { class: 't-menu', 'aria-label': 'Menu' },
-      item('Mon code', monCode),
+      item('Planning', () => planning()), item('Mon code', monCode),
       item('Mouvement spécial', () => { feuille(p.special.nom, el('p', {}, p.special.texte), el('p', { class: 'note' }, "Dans l'arène, il se déclenche quand la jauge de faveur est pleine.")); }),
       item('Palmarès', () => feuille('Palmarès', el('dl', { class: 't-bilan' }, [['Combats', e.combats], ['Victoires', e.victoires], ['Série en cours', e.serie], ['Meilleure série', e.record], ['Tournois gagnés', e.tournois], ['Expérience', e.xp], ['Lauriers', `${D.succes.filter(u => aSucces(e, u.id)).length} sur ${D.succes.length}`]].map(([a, b]) => el('div', {}, el('dt', {}, a), el('dd', {}, String(b))))))),
       item(son.estMuet() ? 'Activer le son' : 'Couper le son', () => { son.coupe(!son.estMuet()); ferme(); }), el('button', { class: 'rond', 'aria-label': 'Fermer le menu', onclick: ferme }, icone({ icone: ['........', '.#....#.', '..#..#..', '...##...', '...##...', '..#..#..', '.#....#.', '........'] }))));
