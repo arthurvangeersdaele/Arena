@@ -1,9 +1,9 @@
-import { init, D, $, el, entete, teinte, tournoi, creeTournoi, champCode, telephone, prenom } from './commun.js?v=6';
-import { ciel } from './ciel.js?v=6';
-import { portrait, anime, planche, PX, PY } from './sprites.js?v=6';
-import { joue, joueDes, demarre } from './son.js?v=6';
-import { surveille } from './attente.js?v=6';
-import { finale } from './finale.js?v=6';
+import { init, D, $, el, entete, teinte, tournoi, creeTournoi, champCode, telephone, prenom } from './commun.js?v=7';
+import { ciel } from './ciel.js?v=7';
+import { portrait, anime, planche, PX, PY } from './sprites.js?v=7';
+import { joue, joueDes, demarre } from './son.js?v=7';
+import { surveille } from './attente.js?v=7';
+import { finale } from './finale.js?v=7';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); } await entete('tournoi'); ciel();
 const R = $('#p'); R.classList.add('tournoi'); let taille = 4, fete = false;
 const vide = () => { while (R.children.length > 1) R.lastChild.remove(); };

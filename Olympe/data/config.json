@@ -6,7 +6,7 @@
   },
   "manches_gagnantes": 2,
   "duree_manche": 75,
-  "pause_manches": 12,
+  "pause_manches": 10,
   "attente_apres": 90,
   "xp": {
     "victoire": 100,

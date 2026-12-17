@@ -1,7 +1,7 @@
-import { init, D, $, el, entete, etat, niveau, cadre, stats, STATS, teinte, qr, lienCode, identifie, empreinte, nettoie, telephone } from './commun.js?v=6';
-import { encadre } from './tableau.js?v=6';
-import { ciel } from './ciel.js?v=6';
-import { portrait } from './sprites.js?v=6';
+import { init, D, $, el, entete, etat, niveau, cadre, stats, STATS, teinte, qr, lienCode, identifie, empreinte, nettoie, telephone } from './commun.js?v=7';
+import { encadre } from './tableau.js?v=7';
+import { ciel } from './ciel.js?v=7';
+import { portrait } from './sprites.js?v=7';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); } await entete('cartes'); ciel();
 let ch = new Set(), codes = {};
 const dessine = () => {
