@@ -48,6 +48,10 @@ Police : déposer le fichier dans `fonts/`, puis changer `nom` et `fichier` dans
 - Trois attaques de suite : la troisième est un coup lourd. Attaquer et esquiver fatigue.
 - Si le système demande moins d'animations, la caméra, les secousses et les flashs sont coupés.
 
+## Son
+Tout est dans `commun/js/son.js`, sans fichier audio. Instruments : `lyre`, `cithare`, `aulos`, `syrinx`, `salpinx`, `conque`, `choeur`, `bronze`, `crotale`, `doum`/`tek`. Bruits de la nature : objet `N`. Signatures des personnages : objet `PERSO`, relié au champ `son` des données. Volumes : `NIVEAUX`.
+Le thème calme, la victoire et les enchaînements de coups jouent un arrangement de l'épitaphe de Seikilos (Ier ou IIe siècle, domaine public).
+
 ## Codes et récompenses
 - Les codes ne sont **jamais** dans le dépôt : `personnages.json` n'en contient que l'empreinte (PBKDF2). Ne pas publier le fichier des codes.
 - Changer un code : `cartes.html`, « Changer le code d'un personnage », puis coller la nouvelle empreinte.

@@ -1,131 +1,228 @@
-// Tous les sons sont synthétisés : aucun fichier audio à charger.
-let cx, sortie, musique, bruitB, muet = false, amb = null;
+// Orchestre de l'Olympe. Tout est synthétisé : lyre et cithare (cordes pincées simulées), aulos, syrinx, salpinx, conque,
+// chœur, tympanon, crotales, bronze. Les bruits de la nature suivent le pouvoir de chacun.
+// Tout est accordé sur La, pour que les signatures se fondent dans la musique.
+let cx, sortie, cible, envoi, musique, salle, bruitB, muet = false, amb = null;
 try { muet = localStorage.getItem('arena.muet') === '1'; } catch { }
+const VOL = .85, attente = [];
 export function demarre() {
   if (cx) { if (cx.state === 'suspended') cx.resume(); return; }
   const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
-  cx = new A(); sortie = cx.createGain(); sortie.gain.value = muet ? 0 : .8;
-  const comp = cx.createDynamicsCompressor(); sortie.connect(comp).connect(cx.destination);
-  musique = cx.createGain(); musique.gain.value = .55; musique.connect(sortie);
-  bruitB = cx.createBuffer(1, cx.sampleRate * 2, cx.sampleRate); const d = bruitB.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-  attente.splice(0).forEach(f => f());
+  cx = new A(); const sr = cx.sampleRate; sortie = cx.createGain(); sortie.gain.value = muet ? 0 : VOL;
+  const comp = cx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 5; comp.attack.value = .004; comp.release.value = .18; const lim = cx.createDynamicsCompressor(); lim.threshold.value = -4; lim.knee.value = 2; lim.ratio.value = 20; lim.attack.value = .001; lim.release.value = .08; const fin = cx.createGain(); fin.gain.value = .86; sortie.connect(comp).connect(lim).connect(fin).connect(cx.destination); cible = sortie;
+  musique = cx.createGain(); musique.gain.value = .62; musique.connect(sortie);
+  bruitB = cx.createBuffer(1, sr * 2, sr); const d = bruitB.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  // résonance d'un temple de pierre : écho diffus de deux secondes et demie, aigus absorbés
+  const r = cx.createConvolver(), b = cx.createBuffer(2, sr * 2.5, sr), g = cx.createGain(); for (let c = 0; c < 2; c++) { const q = b.getChannelData(c); let y = 0; for (let i = 0; i < q.length; i++) { const t = i / q.length, k = .62 - t * .5; y += ((Math.random() * 2 - 1) - y) * k; q[i] = y * (1 - t) ** 3.2 * Math.min(1, i / (sr * .012)); } } r.buffer = b;
+  envoi = salle = cx.createGain(); g.gain.value = .9; salle.connect(r).connect(g).connect(sortie); attente.splice(0).forEach(f => f());
+  // les cordes sont calculées d'avance, une par une, pour ne jamais ralentir le jeu
+  const l = [...[69, 73, 76, 81, 57, 64, 85, 88, 93, 61, 74, 71, 67, 66, 72, 70, 79, 83, 97].map(m => [m, 0]), ...[45, 52, 43, 57, 50, 48, 46, 64, 69].map(m => [m, 1])], p = () => { const x = l.shift(); if (x && cx) { corde(...x); setTimeout(p, 25); } }; setTimeout(p, 400);
 }
-const attente = [];
 for (const e of ['pointerdown', 'keydown']) addEventListener(e, demarre, { capture: true });
 export const estMuet = () => muet;
-export function coupe(v) { muet = v; try { localStorage.setItem('arena.muet', v ? '1' : '0'); } catch { } if (cx) sortie.gain.setTargetAtTime(v ? 0 : .8, cx.currentTime, .05); }
+export function coupe(v) { muet = v; try { localStorage.setItem('arena.muet', v ? '1' : '0'); } catch { } if (cx) sortie.gain.setTargetAtTime(v ? 0 : VOL, cx.currentTime, .05); }
 
-const env = (v, t, a, d, dest = sortie) => { const g = cx.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + d); g.connect(dest); return g; };
-// note : fréquence f (glisse vers f2), départ dt, durée d
-function note(f, dt, d, { v = .2, type = 'triangle', f2, a = .005, dest, vib = 0 } = {}) {
-  const t = cx.currentTime + dt, o = cx.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t + a + d);
-  if (vib) { const l = cx.createOscillator(), g = cx.createGain(); l.frequency.value = 6; g.gain.value = vib; l.connect(g).connect(o.frequency); l.start(t); l.stop(t + a + d); }
-  o.connect(env(v, t, a, d, dest)); o.start(t); o.stop(t + a + d + .05);
+// ---------- outils ----------
+const hz = m => 440 * 2 ** ((m - 69) / 12), al = (a, b) => a + Math.random() * (b - a), choix = l => l[Math.random() * l.length | 0];
+const T = dt => cx.currentTime + Math.max(0, dt);
+// enveloppe attaque, tenue, chute ; w = part envoyée dans la résonance
+function env(t, v, a, d, r, { dest = cible, w = .25, pan = 0 } = {}) {
+  const g = cx.createGain(), p = g.gain; p.setValueAtTime(.0001, t); p.linearRampToValueAtTime(v, t + a); p.setValueAtTime(v, t + a + d); p.exponentialRampToValueAtTime(.0001, t + a + d + r);
+  let s = g; if (pan && cx.createStereoPanner) { s = cx.createStereoPanner(); s.pan.value = pan; g.connect(s); } s.connect(dest); if (w) { const e = cx.createGain(); e.gain.value = w; s.connect(e).connect(envoi); } return g;
 }
-function souffle(dt, d, { v = .3, f = 1000, f2, q = 1, type = 'lowpass', a = .005, dest } = {}) {
-  const t = cx.currentTime + dt, s = cx.createBufferSource(), b = cx.createBiquadFilter(); s.buffer = bruitB; s.loop = true;
-  b.type = type; b.Q.value = q; b.frequency.setValueAtTime(f, t); if (f2) b.frequency.exponentialRampToValueAtTime(f2, t + a + d);
-  s.connect(b).connect(env(v, t, a, d, dest)); s.start(t, Math.random()); s.stop(t + a + d + .05);
+const filtre = (type, f, q = 1) => { const b = cx.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; return b; };
+function osc(type, f, t, fin, vers) { const o = cx.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t); vers.forEach?.((v) => o.connect(v)) ?? o.connect(vers); o.start(t); o.stop(fin + .05); return o; }
+function module(param, t, fin, f, prof, retard = 0) { const l = cx.createOscillator(), g = cx.createGain(); l.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(prof, t + retard + .12); l.connect(g).connect(param); l.start(t); l.stop(fin + .05); }
+// souffle filtré : f peut glisser en plusieurs étapes [f0, f1, f2…] sur la durée
+function souffle(dt, d, { v = .3, f = 1000, q = 1, type = 'bandpass', a = .01, r = .1, ...o } = {}) {
+  const t = T(dt), s = cx.createBufferSource(), b = filtre(type, 1000, q), l = [].concat(f); s.buffer = bruitB; s.loop = true; b.frequency.setValueAtTime(l[0], t); l.slice(1).forEach((x, i) => b.frequency.exponentialRampToValueAtTime(x, t + (a + d + r) * (i + 1) / (l.length - 1)));
+  const e = env(t, v, a, d, r, o); s.connect(b).connect(e); s.start(t, Math.random() * 1.5); s.stop(t + a + d + r + .05); return e;
 }
-const corde = (f, dt, v = .16, d = .9, dest) => { note(f, dt, d, { v, dest }); note(f * 2, dt, d * .4, { v: v * .4, type: 'sine', dest }); souffle(dt, .02, { v: v * .5, f: 3000, dest }); };
-const cor = (f, dt, d, v = .13) => { for (const k of [1, 1.005, 2]) note(f * k, dt, d, { v: k === 2 ? v * .4 : v, type: 'sawtooth', a: .05 }); };
-const tambour = (dt, v = .5, f = 110) => { note(f, dt, .28, { v, type: 'sine', f2: 42 }); souffle(dt, .06, { v: v * .4, f: 900 }); };
 
-// signature de chaque personnage : jouée à l'apparition et au mouvement spécial
+// ---------- instruments antiques ----------
+const cordes = new Map();
+// corde pincée (Karplus-Strong) : une vraie vibration de corde, calculée une fois par note
+function corde(m, long) {
+  const k = m + (long ? 'c' : 'l'); if (cordes.has(k)) return cordes.get(k); const sr = cx.sampleRate, f = hz(m), N = sr / f, R = Math.ceil(N - .38), g = R + .38 - N, dur = long ? 2.6 : 1.9, b = cx.createBuffer(1, sr * dur, sr), d = b.getChannelData(0), z = new Float32Array(R); let y = 0;
+  for (let i = 0; i < z.length; i++) { y += ((Math.random() * 2 - 1) - y) * (long ? .38 : .62); z[i] = y; } const pin = Math.max(1, R * .23 | 0); const z0 = z.slice(); for (let i = 0; i < z.length; i++) z[i] = z0[i] - z0[(i + pin) % z.length] * .7;
+  const perte = .5 ** (1 / (f * (long ? .62 : .42))); let p = 0, pr = 0; for (let i = 0; i < d.length; i++) { const a = z[p], x = a * (1 - g) + z[(p + 1) % R] * g; // lecture entre deux échantillons : c'est ce qui donne la note juste
+    d[i] = a; z[p] = (x * .62 + pr * .38) * perte; pr = x; p = (p + 1) % R; }
+  let mx = 0; for (const x of d) mx = Math.max(mx, Math.abs(x)); const fin = sr * .08; for (let i = 0; i < d.length; i++) d[i] *= .95 / mx * Math.min(1, (d.length - i) / fin); cordes.set(k, b); return b;
+}
+function pince(m, dt, v, long, o = {}) { const t = T(dt), s = cx.createBufferSource(), d = o.d || (long ? 2.4 : 1.7); s.buffer = corde(m, long); const e = env(t, v, .002, d * .3, d * .7, { w: .4, ...o }), c = filtre('peaking', long ? 210 : 420, 1.1); c.gain.value = 5; s.connect(c).connect(e); s.start(t); s.stop(t + d + .1); }
+const lyre = (m, dt = 0, v = .4, o) => pince(m, dt, v, false, o), cithare = (m, dt = 0, v = .45, o) => pince(m, dt, v, true, o);
+const egrene = (l, dt = 0, pas = .06, v = .34, f = lyre) => l.forEach((m, i) => f(m, dt + i * pas, v * (.8 + .2 * i / l.length), { pan: -.35 + .7 * i / l.length }));
+// aulos : double hautbois, deux tuyaux légèrement désaccordés
+function aulos(m, dt, d, v = .16, o = {}) {
+  const t = T(dt), fin = t + d + .22, e = env(t, v, .045, Math.max(.01, d - .05), .18, { w: .35, ...o }), s = cx.createGain(); for (const [f, q, g] of [[720, 1.6, 1], [1350, 3, .9], [2700, 4, .35]]) { const b = filtre('bandpass', f, q), k = cx.createGain(); k.gain.value = g; s.connect(b).connect(k).connect(e); }
+  for (const c of [-5, 6]) { const a = osc('sawtooth', hz(m) * .975, t, fin, s); a.detune.value = c; a.frequency.exponentialRampToValueAtTime(hz(m), t + .06); if (o.vers) a.frequency.exponentialRampToValueAtTime(hz(o.vers), t + d); module(a.detune, t, fin, 5.4, 16, .18); } souffle(dt, d * .7, { v: v * .12, f: 2600, q: 1.2, w: .2, dest: o.dest });
+}
+// syrinx : flûte de Pan, beaucoup d'air, attaque soufflée
+function syrinx(m, dt, d, v = .2, o = {}) {
+  const t = T(dt), f = hz(m), fin = t + d + .25, e = env(t, v, .05, Math.max(.01, d - .06), .22, { w: .55, ...o }); for (const [k, g] of [[1, 1], [3, .13], [2, .05]]) { const q = cx.createGain(); q.gain.value = g; q.connect(e); const a = osc('sine', f * k, t, fin, q); module(a.detune, t, fin, 4.9, 14, .22); if (o.vers) a.frequency.exponentialRampToValueAtTime(hz(o.vers) * k, t + d); }
+  souffle(dt, d, { v: v * .55, f, q: 14, a: .02, r: .15, w: .5, dest: o.dest }); souffle(dt, .03, { v: v * .35, f: f * 2.4, q: 2, a: .004, r: .05, dest: o.dest });
+}
+// salpinx : trompette de bronze des hérauts ; le timbre s'ouvre avec le souffle
+function salpinx(m, dt, d, v = .16, o = {}) {
+  const t = T(dt), f = hz(m), fin = t + d + .2, e = env(t, v, .035, Math.max(.01, d - .04), .17, { w: .5, ...o }), b = filtre('lowpass', f * 1.5, .9); b.frequency.setValueAtTime(f * 1.4, t); b.frequency.exponentialRampToValueAtTime(Math.min(9000, f * 7), t + .07); b.frequency.exponentialRampToValueAtTime(f * 3.6, t + .07 + d); b.connect(e);
+  for (const c of [-7, 0, 8]) { const a = osc('sawtooth', f * .97, t, fin, b); a.detune.value = c; a.frequency.exponentialRampToValueAtTime(f, t + .05); if (d > .35) module(a.detune, t, fin, 5.2, 13, .25); }
+}
+// conque marine des tritons
+function conque(m, dt, d, v = .3, o = {}) { const t = T(dt), f = hz(m), fin = t + d + .5, e = env(t, v, .22, Math.max(.01, d - .2), .45, { w: .7, ...o }), b = filtre('lowpass', f * 2, 1.4); b.frequency.setValueAtTime(f * 1.3, t); b.frequency.linearRampToValueAtTime(f * 4.2, t + d * .6); b.frequency.linearRampToValueAtTime(f * 1.6, t + d + .4); b.connect(e); for (const [k, g] of [[1, 1], [1.004, .7], [2.003, .3]]) { const q = cx.createGain(); q.gain.value = g; q.connect(b); const a = osc(k < 2 ? 'sawtooth' : 'triangle', f * k * .93, t, fin, q); a.frequency.exponentialRampToValueAtTime(f * k, t + .3); module(a.detune, t, fin, 4.2, 9, .4); } souffle(dt, d, { v: v * .16, f: 700, q: .8, a: .2, r: .3, w: .4, dest: o.dest }); }
+// chœur divin : voyelle « a » ou « o » faite de résonances de la voix
+function choeur(l, dt, d, v = .12, o = {}) {
+  const t = T(dt), a = o.a ?? .28, fin = t + d + .9, e = env(t, v, a, Math.max(.01, d - a), .8, { w: .9, ...o }), F = o.voy === 'o' ? [[430, 5, 1], [820, 7, .6], [2500, 9, .1]] : [[700, 5, 1], [1130, 7, .75], [2650, 9, .22]], s = cx.createGain(); for (const [f, q, g] of F) { const b = filtre('bandpass', f, q), k = cx.createGain(); k.gain.value = g * 2.2; s.connect(b).connect(k).connect(e); }
+  for (const m of l) for (const c of [-11, 2, 12]) { const q = osc('sawtooth', hz(m), t, fin, s); q.detune.value = c + al(-3, 3); module(q.detune, t, fin, al(4.4, 5.8), 17, .3); }
+}
+// métal frappé : partiels inharmoniques du bronze
+function bronze(f, dt, d, v = .2, o = {}) { const t = T(dt); [[1, 1], [2.02, .62], [2.74, .5], [4.07, .3], [5.43, .22], [8.2, .1]].forEach(([k, g]) => { if (f * k > 15000) return; const e = env(t, v * g, .002, .004, d / k ** .55, { w: .5, ...o }); osc('sine', f * k, t, t + d / k ** .55, e); }); souffle(dt, .004, { v: v * .7, f: Math.min(9000, f * 6), q: .8, a: .001, r: .03, ...o }); }
+const crotale = (m, dt, v = .1, o) => bronze(hz(m), dt, 1.1, v, o);
+const sistre = (dt, v = .12, o) => [0, .035, .07, .1].forEach((t, i) => souffle(dt + t, .004, { v: v * (1 - i * .18), f: 7200 + i * 600, q: 3, a: .002, r: .05, ...o }));
+// tympanon : doum (centre de la peau), tek (bord)
+function doum(dt, v = .5, f = 88, o = {}) { const t = T(dt), e = env(t, v, .003, .02, .38, { w: .22, ...o }), a = osc('sine', f * 2.1, t, t + .45, e); a.frequency.exponentialRampToValueAtTime(f, t + .06); a.frequency.exponentialRampToValueAtTime(f * .82, t + .4); souffle(dt, .006, { v: v * .55, f: 520, q: .9, a: .001, r: .05, ...o }); }
+function tek(dt, v = .25, o = {}) { const t = T(dt), e = env(t, v * .5, .001, .004, .09, { w: .25, ...o }); osc('triangle', 420, t, t + .1, e); souffle(dt, .004, { v, f: 2500, q: 1.1, a: .001, r: .06, w: .25, ...o }); }
+
+// ---------- la nature et les bêtes ----------
+// gorge animale : son rugueux (battement rapide) passé dans la forme d'une gueule
+function gorge(dt, d, { f = 90, f2 = 60, v = .4, rug = 28, gueule = [500, 1100], a = .06, r = .25, w = .4, haleine = .5 } = {}) {
+  const t = T(dt), fin = t + a + d + r, e = env(t, v, a, d, r, { w }), s = cx.createGain(), am = cx.createGain(); am.gain.value = .6; module(am.gain, t, fin, rug, .4); am.connect(e); for (const [i, g] of gueule.entries()) { const b = filtre('bandpass', g * .7, 2.4), k = cx.createGain(); k.gain.value = i ? .8 : 1.5; b.frequency.setValueAtTime(g * .6, t); b.frequency.linearRampToValueAtTime(g * 1.15, t + a + d * .35); b.frequency.linearRampToValueAtTime(g * .6, fin); s.connect(b).connect(k).connect(am); }
+  for (const c of [1, 1.013, .5]) { const o = osc('sawtooth', f * c, t, fin, s); o.frequency.linearRampToValueAtTime(f * c * 1.18, t + a + d * .25); o.frequency.exponentialRampToValueAtTime(f2 * c, fin); module(o.detune, t, fin, al(9, 13), 35); } if (haleine) { const b = cx.createBufferSource(); b.buffer = bruitB; b.loop = true; const g = cx.createGain(); g.gain.value = haleine; b.connect(g).connect(s); b.start(t); b.stop(fin); }
+}
+const N = {
+  tonnerre(dt = 0, v = .8) { souffle(dt, .03, { v: v * .6, f: [7000, 2500], q: .5, a: .002, r: .1, w: .5 }); souffle(dt + .05, .25, { v: v * 1.1, f: [420, 130, 70], q: .5, type: 'lowpass', a: .03, r: 1.7, w: .7 }); for (let i = 0; i < 6; i++) souffle(dt + .2 + i * .2 + al(0, .1), .05, { v: v * .7 * (1 - i * .13), f: [260, 90], q: .7, type: 'lowpass', a: .03, r: .35, w: .5 }); },
+  vagues(dt = 0, v = .4, d = 1.6) { souffle(dt, d * .2, { v, f: [260, 900, 2600, 900], q: .5, a: d * .4, r: d * .6, w: .3 }); souffle(dt + d * .4, .1, { v: v * .45, f: [5200, 3200], q: .6, a: .15, r: d * .55, w: .3 }); },
+  bulles(dt = 0, n = 10, d = .9, v = .12) { for (let i = 0; i < n; i++) { const t = T(dt + Math.random() * d), f = al(420, 1300), e = env(t, v * al(.5, 1), .004, .01, .07, { w: .35, pan: al(-.6, .6) }); osc('sine', f, t, t + .1, e).frequency.exponentialRampToValueAtTime(f * 1.9, t + .08); } },
+  feu(dt = 0, d = 1.1, v = .35) { souffle(dt, d * .5, { v: v * .7, f: [300, 900, 420], q: .6, a: d * .15, r: d * .45, w: .2 }); for (let i = 0; i < 22 * d; i++) souffle(dt + Math.random() * d, .002, { v: v * al(.3, 1.1), f: al(1500, 5200), q: 3, a: .001, r: al(.01, .04), w: .15, pan: al(-.6, .6) }); },
+  vent(dt = 0, d = .6, v = .4, l = [350, 1600, 500]) { souffle(dt, d * .2, { v, f: l, q: 3.2, a: d * .4, r: d * .5, w: .4 }); souffle(dt, d * .2, { v: v * .4, f: l.map(x => x * 2.1), q: 5, a: d * .4, r: d * .5, w: .4 }); },
+  ailes(dt = 0, n = 3, pas = .17, v = .4) { for (let i = 0; i < n; i++) souffle(dt + i * pas, .03, { v: v * (1 - i * .1), f: [300, 1100, 380], q: .9, a: .05, r: .09, w: .2, pan: i % 2 ? .3 : -.3 }); },
+  hibou(dt = 0, v = .22) { for (const [t, d] of [[0, .11], [.24, .34]]) { const x = T(dt + t), e = env(x, v, .05, d, .14, { w: .7 }), o = osc('sine', 392, x, x + d + .25, e); o.frequency.linearRampToValueAtTime(415, x + .07); o.frequency.linearRampToValueAtTime(370, x + d + .15); module(o.detune, x, x + d + .2, 7, 14); souffle(dt + t, d, { v: v * .25, f: 400, q: 8, a: .04, r: .1, w: .5 }); } },
+  loup(dt = 0, d = 1.3, v = .2) { const t = T(dt), e = env(t, v, .18, d * .6, d * .45, { w: .9 }), b = filtre('bandpass', 820, 1.3); b.connect(e); for (const [ty, g] of [['triangle', 1], ['sawtooth', .22]]) { const q = cx.createGain(); q.gain.value = g; q.connect(b); const o = osc(ty, 330, t, t + d * 1.1 + .2, q); o.frequency.exponentialRampToValueAtTime(659, t + d * .28); o.frequency.setValueAtTime(659, t + d * .6); o.frequency.exponentialRampToValueAtTime(415, t + d * 1.1); module(o.detune, t, t + d * 1.1, 5.5, 22, .3); } },
+  colombes(dt = 0, v = .13) { for (const t of [0, .26, .6]) { const x = T(dt + t), e = env(x, v, .05, .08, .13, { w: .5 }), o = osc('sine', 466, x, x + .3, e); o.frequency.linearRampToValueAtTime(554, x + .09); o.frequency.linearRampToValueAtTime(440, x + .25); module(o.detune, x, x + .28, 26, 60); } },
+  mouettes(dt = 0, v = .07) { for (const t of [0, .28, .52]) { const x = T(dt + t), e = env(x, v, .03, .06, .13, { w: .8, pan: .4 }), b = filtre('bandpass', 2100, 2); b.connect(e); const o = osc('sawtooth', 1150, x, x + .25, b); o.frequency.linearRampToValueAtTime(1500, x + .06); o.frequency.exponentialRampToValueAtTime(920, x + .22); } },
+  paon(dt = 0, v = .12) { for (const t of [0, .42]) { const x = T(dt + t), e = env(x, v, .05, .12, .2, { w: .7 }), b = filtre('bandpass', 1500, 1.6); b.connect(e); for (const k of [1, 1.01]) { const o = osc('sawtooth', 620 * k, x, x + .4, b); o.frequency.exponentialRampToValueAtTime(988 * k, x + .13); o.frequency.exponentialRampToValueAtTime(659 * k, x + .36); } } },
+  grillons(dt = 0, d = 1, v = .05) { for (let t = 0; t < d; t += .31) for (let i = 0; i < 4; i++) { const x = T(dt + t + i * .036), e = env(x, v, .006, .008, .014, { w: .3, pan: -.4 }); osc('sine', 4300, x, x + .04, e); } },
+  serpent(dt = 0, d = .9, v = .26) { souffle(dt, d * .5, { v, f: [4200, 6800, 5000], q: 1.6, a: d * .2, r: d * .4, w: .35 }); for (let t = 0; t < d; t += .034) souffle(dt + t, .003, { v: v * .5 * Math.sin(t / d * 3.14), f: 3600, q: 5, a: .002, r: .018, w: .2 }); },
+  enclume(dt = 0, v = .3, f = 784) { bronze(f, dt, 1.3, v); bronze(f * 1.503, dt, .9, v * .5); souffle(dt, .003, { v: v * 1.2, f: 4200, q: .7, a: .001, r: .04 }); },
+  epees(dt = 0, v = .16) { bronze(1318, dt, .7, v); bronze(1975, dt + .02, .5, v * .7); souffle(dt, .05, { v, f: [5200, 8200], q: 3, a: .004, r: .22, w: .5 }); },
+  galop(dt = 0, n = 2, v = .34) { for (let i = 0; i < n; i++) for (const [t, k] of [[0, .7], [.085, .85], [.17, 1]]) { souffle(dt + i * .36 + t, .006, { v: v * k, f: 420, q: 1.4, a: .002, r: .05, w: .2 }); doum(dt + i * .36 + t, v * .5 * k, 105); } },
+  cheval(dt = 0, v = .2) { const t = T(dt), e = env(t, v, .05, .5, .35, { w: .6 }), am = cx.createGain(), b = filtre('bandpass', 1500, 1.1), b2 = filtre('bandpass', 2700, 2); am.gain.value = .6; module(am.gain, t, t + .95, 13, .4, .1); am.connect(e); b.connect(am); b2.connect(am); for (const k of [1, 1.008]) { const o = osc('sawtooth', 760 * k, t, t + .95, b); o.connect(b2); o.frequency.linearRampToValueAtTime(1180 * k, t + .16); o.frequency.exponentialRampToValueAtTime(430 * k, t + .9); module(o.detune, t, t + .9, 13, 90, .1); } souffle(dt + .75, .15, { v: v * .9, f: 900, q: .8, a: .03, r: .2 }); },
+  pierres(dt = 0, n = 7, d = .6, v = .4) { for (let i = 0; i < n; i++) { const t = dt + d * (i / n) ** 1.3; souffle(t, .02, { v: v * (1 - i / n * .6), f: [al(500, 1400), al(160, 320)], q: 1.1, a: .003, r: al(.06, .16), w: .35, pan: al(-.6, .6) }); if (i % 2) doum(t, v * .5, al(60, 100)); } },
+  oiseau(dt = 0, v = .05, pan = 0) { const n = 2 + Math.random() * 4 | 0, b = al(2300, 3600); for (let i = 0; i < n; i++) { const t = T(dt + i * al(.09, .14)), e = env(t, v, .012, .02, .05, { w: .6, pan, dest: musique }), o = osc('sine', b * al(.9, 1.15), t, t + .1, e); o.frequency.exponentialRampToValueAtTime(b * al(.85, 1.35), t + .07); } }
+};
+
+// ---------- signatures : un instrument, un motif, un souffle de pouvoir ----------
 const PERSO = {
-  tonnerre() { souffle(0, .09, { v: .7, f: 6000, type: 'highpass' }); souffle(.05, 1.3, { v: .8, f: 700, f2: 60 }); note(70, .05, .9, { v: .4, type: 'sine', f2: 30 }); },
-  plumes() { [523, 659, 784, 988, 1319].forEach((f, i) => { note(f, i * .05, .22, { v: .12, type: 'sine', vib: 12 }); souffle(i * .05, .1, { v: .12, f: 4000, type: 'bandpass' }); }); },
-  vague() { souffle(0, 1.2, { v: .55, f: 250, f2: 1800, a: .35 }); souffle(.45, 1, { v: .35, f: 5000, f2: 600, type: 'bandpass' }); note(90, 0, .9, { v: .25, type: 'sine', f2: 45 }); },
-  egide() { for (const f of [880, 1318, 1975, 2793]) note(f, 0, 1.1, { v: .09, type: 'sine' }); souffle(0, .05, { v: .4, f: 5000, type: 'highpass' }); cor(220, .05, .5, .07); },
-  guerre() { tambour(0, .6); tambour(.12, .6, 90); souffle(.1, .7, { v: .45, f: 900, f2: 250, q: 3, type: 'bandpass' }); note(98, .1, .6, { v: .16, type: 'sawtooth', f2: 65 }); },
-  soleil() { [440, 554, 659, 880].forEach((f, i) => note(f, i * .04, .9, { v: .11, type: 'triangle', a: .08 })); note(1760, .1, .7, { v: .06, type: 'sine', vib: 25 }); },
-  lune() { [0, .07, .14].forEach((t, i) => { souffle(t, .13, { v: .35, f: 5000, f2: 900, type: 'bandpass', q: 4 }); note(1175 + i * 220, t, .5, { v: .07, type: 'sine' }); }); },
-  vent() { souffle(0, .3, { v: .5, f: 600, f2: 6000, type: 'bandpass', q: 3 }); souffle(.26, .2, { v: .5, f: 6000, f2: 500, type: 'bandpass', q: 3 }); note(1568, .26, .2, { v: .1, type: 'square', f2: 2350 }); },
-  charme() { [784, 988, 1175, 1568].forEach((f, i) => note(f, i * .09, .5, { v: .12, type: 'sine', vib: 8 })); note(392, 0, .8, { v: .1, type: 'triangle' }); },
-  forge() { for (const t of [0, .2]) { note(1245, t, .5, { v: .13, type: 'square' }); note(2093, t, .35, { v: .08, type: 'sine' }); } souffle(.35, .9, { v: .6, f: 500, f2: 120 }); },
-  lion() { note(150, 0, .8, { v: .3, type: 'sawtooth', f2: 62, a: .06, vib: 14 }); souffle(0, .8, { v: .4, f: 700, f2: 250, q: 2, type: 'bandpass', a: .06 }); tambour(.36, .8, 80); },
-  meduse() { souffle(0, .9, { v: .3, f: 7000, f2: 3500, type: 'bandpass', q: 5, a: .08 }); note(311, .1, .8, { v: .1, type: 'sawtooth', f2: 293, vib: 18 }); note(440, .1, .8, { v: .08, type: 'sawtooth', f2: 415, vib: 18 }); },
-  styx() { note(110, 0, 1, { v: .25, type: 'sine', f2: 220 }); cor(330, .12, .7, .08); cor(494, .24, .7, .08); souffle(0, .5, { v: .2, f: 400, f2: 1600 }); },
-  taureau() { note(105, 0, .5, { v: .3, type: 'sawtooth', f2: 78, a: .08 }); for (let i = 0; i < 5; i++) tambour(.1 + i * .09, .4, 95); },
-  pegase() { [0, .16, .32].forEach(t => souffle(t, .13, { v: .4, f: 700, f2: 1800, a: .05 })); note(880, .08, .5, { v: .1, type: 'sawtooth', f2: 1320, vib: 45 }); },
-  squelette() { for (let i = 0; i < 8; i++) { note(900 + Math.random() * 900, i * .055, .05, { v: .16, type: 'square' }); souffle(i * .055, .04, { v: .25, f: 3000, type: 'bandpass', q: 5 }); } },
-  harpie() { note(1250, 0, .5, { v: .16, type: 'sawtooth', f2: 2300, vib: 70 }); note(1870, .12, .4, { v: .1, type: 'sawtooth', f2: 1100, vib: 90 }); souffle(0, .5, { v: .3, f: 900, f2: 3000, type: 'bandpass', q: 2 }); },
-  cyclope() { note(88, 0, 1.1, { v: .34, type: 'sawtooth', f2: 48, a: .08, vib: 9 }); souffle(0, 1, { v: .5, f: 420, f2: 150, q: 2, a: .08 }); tambour(.5, .9, 60); },
-  talos() { [196, 294, 415, 587].forEach(f => note(f, 0, 1.6, { v: .1, type: 'square', f2: f * .985 })); tambour(0, .9, 70); souffle(.2, .9, { v: .3, f: 5000, f2: 800, type: 'bandpass', q: 3 }); },
-  cerbere() { [0, .17, .34].forEach((t, i) => { note(210 - i * 35, t, .13, { v: .3, type: 'sawtooth', f2: 90 }); souffle(t, .14, { v: .45, f: 900, f2: 350, type: 'bandpass', q: 2 }); }); note(70, .5, .8, { v: .25, type: 'sawtooth', f2: 55, vib: 16 }); },
-  hydre() { [0, .1, .19, .3, .38].forEach((t, i) => souffle(t, .5, { v: .26, f: 3200 + i * 700, f2: 1500, type: 'bandpass', q: 5, a: .05 })); note(130, .1, .9, { v: .26, type: 'sawtooth', f2: 70, vib: 12 }); },
-  lyre() { [392, 466, 587, 698, 880, 1175].forEach((f, i) => corde(f, i * .075, .17, 1.2)); }
+  tonnerre() { N.tonnerre(0, .75); salpinx(57, .1, .2); salpinx(64, .32, .2); salpinx(69, .54, .75, .18); salpinx(64, .54, .75, .1); choeur([57, 64, 69], .3, 1.1, .13); },
+  plumes() { N.paon(.05); egrene([69, 73, 76, 81, 85, 88], 0, .075, .36); cithare(45, 0, .4); [88, 93, 97].forEach((m, i) => crotale(m, .5 + i * .1, .06)); },
+  vague() { N.vagues(0, .5, 1.9); conque(45, .05, 1.1, .34); conque(52, .4, .9, .2); N.mouettes(.7); },
+  egide() { N.hibou(0); bronze(220, .5, 1.9, .3); bronze(330, .52, 1.5, .18); salpinx(64, .62, .5, .12); salpinx(69, .62, .5, .12); },
+  guerre() { [0, .17, .34, .43, .52].forEach((t, i) => doum(t, .5 + i * .07, 70)); N.epees(.08); N.epees(.36, .12); N.feu(.3, 1, .32); salpinx(57, .5, .18, .18); salpinx(58, .7, .6, .2); salpinx(52, .7, .6, .14); },
+  soleil() { choeur([57, 64, 69, 73], 0, 1.3, .14, { a: .5 }); egrene([57, 64, 69, 73, 76, 81, 85], 0, .085, .42, cithare); N.grillons(.1, 1.1, .03); crotale(93, .62, .07); },
+  lune() { N.loup(.1, 1.3, .15); syrinx(76, 0, .22, .17); syrinx(74, .24, .16, .15); syrinx(69, .42, .8, .18); N.grillons(0, 1.2, .045); lyre(57, 0, .3); },
+  vent() { N.vent(0, .9, .34, [400, 2400, 700]); [81, 83, 85, 88, 93].forEach((m, i) => syrinx(m, i * .085, .07, .15)); syrinx(88, .46, .4, .15); N.ailes(.05, 4, .09, .24); },
+  charme() { N.vagues(0, .16, 1.8); N.colombes(.5, .1); egrene([69, 76, 81, 85], 0, .13, .36); egrene([83, 81, 76], .58, .15, .32); choeur([73, 76, 81], .15, 1.2, .07); crotale(93, .95, .045); },
+  forge() { souffle(0, .1, { v: .3, f: [220, 520, 240], q: .8, a: .16, r: .2 }); N.enclume(.22, .32); N.enclume(.5, .22, 880); N.enclume(.64, .34); N.feu(.1, 1.3, .36); aulos(45, .22, .95, .2); doum(.22, .5, 62); doum(.64, .6, 62); },
+  lion() { gorge(0, .75, { f: 105, f2: 62, v: .62, rug: 31, gueule: [520, 1150] }); doum(.1, .6, 64); doum(.5, .7, 58); salpinx(57, .55, .16, .13); salpinx(64, .73, .6, .16); },
+  meduse() { N.serpent(0, 1.2, .24); aulos(63, .05, 1, .12, { vers: 62 }); aulos(64, .05, 1, .12, { vers: 65 }); bronze(146, .1, 1.8, .12); choeur([51, 57], .2, .9, .07, { voy: 'o' }); },
+  styx() { N.bulles(0, 18, 1.1); N.vagues(0, .2, 1.4); choeur([45, 52, 57], 0, 1.3, .13, { voy: 'o' }); salpinx(64, .5, .14, .14); salpinx(69, .66, .14, .15); salpinx(73, .82, .6, .17); cithare(45, 0, .45); },
+  taureau() { gorge(0, .5, { f: 118, f2: 82, v: .5, rug: 19, gueule: [330, 760], haleine: .3 }); N.galop(.2, 3, .36); aulos(57, .25, .2, .15); aulos(60, .47, .2, .15); aulos(57, .69, .5, .17); },
+  pegase() { N.cheval(0, .17); N.galop(0, 1, .24); N.ailes(.4, 4, .16, .36); salpinx(69, .42, .14, .12); salpinx(76, .58, .6, .15); lyre(81, .58, .34); },
+  lyre() { const l = [[69, 0], [76, .17], [81, .34], [80, .56], [76, .73], [73, .9], [69, 1.12]]; l.forEach(([m, t]) => lyre(m, t, .44)); cithare(45, 0, .42); cithare(52, .56, .3); choeur([57, 61, 64], .25, 1.3, .08, { voy: 'o' }); },
+  // monstres
+  squelette() { for (let i = 0; i < 11; i++) { const t = i * .062 + al(0, .02), x = T(t), e = env(x, .26, .001, .004, .05, { w: .45, pan: al(-.5, .5) }); osc('triangle', hz(choix([81, 84, 86, 88, 91])), x, x + .07, e); souffle(t, .002, { v: .2, f: 2600, q: 4, a: .001, r: .03 }); } aulos(57, .15, .22, .12); aulos(58, .4, .6, .13); },
+  harpie() { for (const [t, k] of [[0, 1], [.34, 1.12]]) { const x = T(t), e = env(x, .16, .03, .14, .2, { w: .6 }), b = filtre('bandpass', 2500, 1.4); b.connect(e); for (const c of [1, 1.03]) { const o = osc('sawtooth', 880 * k * c, x, x + .4, b); o.frequency.exponentialRampToValueAtTime(1760 * k * c, x + .09); o.frequency.exponentialRampToValueAtTime(990 * k * c, x + .36); module(o.detune, x, x + .4, 33, 110); } } N.ailes(.1, 5, .14, .4); N.vent(0, 1, .25, [500, 2600, 600]); },
+  cyclope() { gorge(0, .9, { f: 68, f2: 44, v: .75, rug: 17, gueule: [300, 700], a: .12 }); N.pierres(.45, 6, .6, .4); doum(.1, .7, 48); doum(.6, .8, 44); },
+  talos() { bronze(98, 0, 2.4, .42); bronze(147, .03, 2, .26); N.enclume(.45, .18, 587); souffle(.5, .4, { v: .28, f: [5200, 2600], q: .9, a: .05, r: .6, w: .4 }); salpinx(45, .15, 1, .17); },
+  cerbere() { [[0, 150], [.2, 128], [.4, 108]].forEach(([t, f]) => gorge(t, .06, { f, f2: f * .7, v: .6, rug: 40, gueule: [700, 1500], a: .012, r: .1 })); gorge(.62, .6, { f: 74, f2: 58, v: .45, rug: 25, gueule: [420, 900] }); N.feu(.5, .9, .34); choeur([45, 46], .4, .8, .07, { voy: 'o' }); },
+  hydre() { [0, .12, .22, .35, .47].forEach((t, i) => souffle(t, .12, { v: .2, f: [2600 + i * 500, 5200 + i * 400, 3000], q: 2, a: .05, r: .3, w: .4, pan: -.6 + i * .3 })); gorge(.1, .9, { f: 82, f2: 55, v: .5, rug: 22, gueule: [380, 980] }); N.bulles(.3, 12, .9, .1); aulos(45, .2, .9, .13, { vers: 46 }); }
 };
-const COUP = { // bruit d'attaque selon l'arme
-  foudre: () => souffle(0, .12, { v: .3, f: 5000, f2: 900, type: 'highpass' }), arc() { note(330, 0, .1, { v: .15, f2: 150 }); souffle(0, .1, { v: .2, f: 4000, type: 'bandpass' }); },
-  massue: () => souffle(0, .2, { v: .4, f: 500, f2: 180 }), marteau: () => souffle(0, .2, { v: .4, f: 600, f2: 160 }), lyre: () => corde(587, 0, .14, .4),
-  sceptre: () => note(660, 0, .16, { v: .12, type: 'sine', f2: 990 }), miroir: () => note(1320, 0, .16, { v: .1, type: 'sine', f2: 1760 })
+
+// ---------- coups : chaque arme a son geste et sa matière ----------
+const fend = (v, l, q = 1.6) => souffle(0, .02, { v, f: l, q, a: .03, r: .1, w: .15 });
+const COUP = {
+  foudre() { fend(.26, [6000, 1800]); for (let i = 0; i < 5; i++) souffle(i * .022, .002, { v: .3, f: al(3500, 7500), q: 3, a: .001, r: .016 }); }, trident: () => fend(.34, [500, 1700, 700]), lance: () => fend(.3, [900, 2900, 1300], 2.2), epee() { fend(.28, [1400, 3600, 1600], 2.4); bronze(2350, .03, .25, .025); }, harpe: () => COUP.epee(),
+  massue: () => fend(.46, [240, 620, 220], 1), marteau: () => fend(.46, [260, 700, 240], 1), hache: () => fend(.42, [380, 1200, 360], 1.2), griffes: () => [0, .03, .06].forEach(t => souffle(t, .01, { v: .24, f: [2600, 1500], q: 2, a: .01, r: .05 })),
+  caducee() { fend(.22, [900, 2200, 1000]); syrinx(88, 0, .05, .06); }, sceptre() { fend(.22, [700, 1900, 800]); crotale(85, .02, .045); }, miroir() { fend(.18, [1200, 2800, 1300]); crotale(93, .02, .05); }, lyre() { lyre(choix([69, 73, 76]), 0, .34, { d: .6 }); lyre(81, .03, .25, { d: .5 }); },
+  arc() { cithare(52, 0, .3, { d: .28, w: .15 }); souffle(.03, .02, { v: .24, f: [2200, 4800, 2600], q: 3, a: .02, r: .12 }); }
 };
+// Épitaphe de Seikilos, Ier ou IIe siècle : [note, durée] sur quatre vers de douze temps (arrangement)
+const SEIKILOS = [[[69, 1], [76, 2], [76, 3], [73, 1], [74, 1], [76, 1], [74, 3]], [[73, 2], [74, 1], [76, 1], [74, 1], [73, 1], [71, 1], [69, 1], [71, 1], [67, 3]], [[69, 1], [73, 1], [76, 1], [74, 1], [73, 1], [74, 1], [73, 1], [69, 1], [71, 1], [67, 3]], [[69, 1], [73, 1], [71, 1], [74, 1], [76, 1], [73, 1], [69, 1], [69, 1], [69, 1], [66, 1], [64, 2]]];
+const vers = (l, dt, u, f) => l.reduce((t, [m, d]) => (f(m, dt + t * u, d * u), t + d), 0) * u;
+const MELODIE = SEIKILOS.flat().map(n => n[0]);
+const baisse = (v, d) => { const g = musique.gain, t = cx.currentTime; g.cancelScheduledValues(t); g.setTargetAtTime(v, t, .04); g.setTargetAtTime(.62, t + d, .35); }; // la musique s'efface devant l'événement
+
 const SONS = {
-  perso: n => PERSO[n]?.(),
-  attaque: a => (COUP[a] || (() => souffle(0, .13, { v: .28, f: 2500, f2: 700, type: 'bandpass', q: 2 })))(),
-  touche: grave => { souffle(0, .09, { v: .5, f: 1800, f2: 300 }); note(grave ? 130 : 260, 0, .14, { v: .22, type: 'square', f2: grave ? 70 : 150 }); },
-  pare: () => { note(1760, 0, .3, { v: .15, type: 'square' }); note(2637, 0, .25, { v: .1, type: 'sine' }); },
-  // gros plan du mouvement spécial, pluie d'orage, enchaînement
-  bandeau: () => { souffle(0, .3, { v: .5, f: 500, f2: 6000, type: 'bandpass', q: 2 }); souffle(.26, .7, { v: .4, f: 7000, type: 'highpass' }); tambour(.26, 1, 150); cor(330, .26, .45, .09); cor(494, .26, .45, .09); },
-  orage: () => { SONS.foudre(); cor(98, .1, 1.6, .12); cor(147, .3, 1.6, .1); [0, .25, .5, .75].forEach(t => tambour(t, .5 + t * .4, 80)); },
-  lourd: () => { tambour(0, .9, 160); souffle(0, .18, { v: .7, f: 2600, f2: 200 }); },
-  combo: n => note(440 * 2 ** (Math.min(n, 12) / 12), 0, .12, { v: .1, type: 'square' }),
-  esquive: () => souffle(0, .18, { v: .22, f: 900, f2: 2800, type: 'bandpass', q: 2 }),
-  faveur: () => [659, 880, 1319].forEach((f, i) => corde(f, i * .06, .12, .6)),
-  ko: () => { tambour(0, .8, 120); note(330, .05, 1, { v: .2, type: 'sawtooth', f2: 55 }); souffle(.1, .7, { v: .4, f: 600, f2: 90 }); },
-  // arène vivante
-  menace: () => { souffle(0, .9, { v: .22, f: 120, f2: 500, a: .5 }); note(55, 0, .9, { v: .2, type: 'sine', a: .4 }); },
-  foudre: () => { souffle(0, .07, { v: .8, f: 5000, type: 'highpass' }); souffle(.03, 1.1, { v: .7, f: 900, f2: 70 }); },
-  fissure: () => { souffle(0, .15, { v: .5, f: 1200, f2: 300 }); note(180, 0, .1, { v: .15, type: 'square', f2: 90 }); },
-  colonne: () => { for (let i = 0; i < 6; i++) souffle(i * .08, .22, { v: .5, f: 900 - i * 110, f2: 120 }); tambour(.3, .8, 70); },
-  ambroisie: () => [1047, 1319, 1568, 2093].forEach((f, i) => note(f, i * .08, .6, { v: .08, type: 'sine' })),
-  boit: () => { [300, 380, 480].forEach((f, i) => note(f, i * .1, .08, { v: .2, type: 'sine', f2: f * 1.5 })); [784, 988, 1175].forEach((f, i) => corde(f, .32 + i * .06, .1, .6)); },
-  // déroulé
-  tic: () => note(880, 0, .06, { v: .1, type: 'square' }),
-  compte: () => tambour(0, .7), combat: () => { tambour(0, .9, 140); cor(220, 0, .5); cor(330, 0, .5); },
-  mystique() { [110, 165, 220, 277].forEach((f, i) => note(f, i * .12, 3, { v: .1, type: 'sawtooth', a: .9 })); souffle(0, 3, { v: .18, f: 300, f2: 1800, a: 1.2 }); [1109, 880, 1319].forEach((f, i) => note(f, .8 + i * .4, 1.6, { v: .05, type: 'sine', vib: 8 })); },
-  manche: () => { cor(294, 0, .25); cor(440, .2, .5); },
-  victoire() { [[294, 0, .18], [294, .2, .12], [294, .34, .12], [392, .48, .4], [370, .9, .16], [392, 1.08, .16], [587, 1.26, 1]].forEach(([f, t, d]) => { cor(f, t, d); cor(f * 1.5, t, d, .06); }); [.48, 1.26].forEach(t => tambour(t, .7)); [784, 988, 1175, 1568].forEach((f, i) => corde(f, 1.4 + i * .09, .12, 1.2)); },
-  defaite() { [[440, 0], [392, .3], [349, .6], [294, .95], [220, 1.4]].forEach(([f, t]) => note(f, t, .7, { v: .15, type: 'triangle', a: .04, vib: 4 })); tambour(1.4, .6, 70); },
-  laurier: () => [1175, 1480, 1760, 2349].forEach((f, i) => corde(f, i * .07, .12, .9)),
-  niveau: () => [392, 494, 587, 784, 988].forEach((f, i) => { cor(f, i * .09, .2, .08); }),
-  // tournoi
-  choix: () => corde(659, 0, .14, .3), retrait: () => corde(440, 0, .12, .25),
-  tirage: () => { for (let i = 0; i < 9; i++) souffle(i * .055, .04, { v: .25, f: 2500 + Math.random() * 2000, type: 'bandpass', q: 4 }); cor(392, .55, .5); cor(587, .55, .5); },
-  affiche: i => corde([392, 440, 523, 587, 659, 784, 880, 1047][i % 8], 0, .12, .5),
-  tour: () => { cor(294, 0, .2); cor(294, .25, .1); cor(440, .38, .6); tambour(.38, .6); },
-  champion() { SONS.victoire(); [[587, 2.2, .3], [740, 2.5, .3], [880, 2.8, 1.4]].forEach(([f, t, d]) => { cor(f, t, d, .1); cor(f / 2, t, d, .1); }); for (let i = 0; i < 12; i++) tambour(2.2 + i * .1, .25 + i * .03); for (let i = 0; i < 10; i++) corde(1175 * [1, 1.26, 1.5][i % 3], 2.9 + i * .09, .08, .8); }
+  perso: n => { if (!PERSO[n]) return; if (amb) baisse(.22, 1.5); PERSO[n](); },
+  attaque: a => (COUP[a] || COUP.epee)(),
+  touche: grave => { doum(0, .42, grave ? 92 : 128, { w: .1 }); souffle(0, .012, { v: .36, f: [1500, 420], q: .8, a: .001, r: .07, w: .12 }); },
+  lourd: () => { doum(0, .85, 58); souffle(0, .03, { v: .6, f: [2400, 240], q: .6, a: .001, r: .2, w: .35 }); bronze(110, 0, .9, .14); },
+  combo: n => lyre(MELODIE[(n - 2) % MELODIE.length] + 12, .02, .3, { d: .9 }), // l'enchaînement joue l'air de Seikilos, note après note
+  pare: () => { bronze(587, 0, 1.2, .24); bronze(880, 0, .8, .12); },
+  esquive: () => N.vent(0, .28, .26, [500, 1900, 800]),
+  faveur: () => { egrene([69, 73, 76, 81], 0, .07, .3); crotale(93, .28, .05); choeur([69, 76], .1, .5, .045); },
+  ko: () => { doum(0, .95, 50); bronze(82, .02, 2.6, .36); souffle(.02, .1, { v: .5, f: [900, 120], q: .6, type: 'lowpass', a: .005, r: .7, w: .6 }); aulos(64, .25, .9, .14, { vers: 57 }); },
+  bandeau: () => { if (amb) baisse(.12, 1.6); souffle(0, .05, { v: .34, f: [400, 5200], q: 1.4, a: .22, r: .08, w: .4 }); doum(.27, .9, 56); bronze(1175, .27, 1.6, .09); },
+  menace: () => { souffle(0, .5, { v: .3, f: [90, 190, 120], q: .8, type: 'lowpass', a: .4, r: .4, w: .5 }); choeur([45, 51], 0, .7, .05, { voy: 'o', a: .4 }); for (let i = 0; i < 9; i++) souffle(.35 + i * .07, .002, { v: .05 + i * .015, f: al(3500, 7000), q: 4, a: .001, r: .015 }); },
+  foudre: () => N.tonnerre(0, .95),
+  orage: () => { N.tonnerre(0, .9); N.tonnerre(.9, .6); choeur([45, 52, 57, 60], .2, 2.2, .16, { a: .6 }); [0, .4, .8, 1.2, 1.4, 1.6].forEach((t, i) => doum(t, .5 + i * .08, 55)); salpinx(57, 1.6, .9, .17); salpinx(64, 1.6, .9, .12); },
+  fissure: () => N.pierres(0, 3, .12, .42),
+  colonne: () => { N.pierres(0, 13, .95, .6); doum(.1, .9, 44); doum(.5, .8, 40); },
+  ambroisie: () => { egrene([81, 85, 88, 93], 0, .09, .24); crotale(97, .3, .05); choeur([69, 73, 76], 0, .8, .05); },
+  boit: () => { N.bulles(0, 9, .45, .16); egrene([73, 76, 81, 85], .35, .07, .34); choeur([69, 73, 76], .35, .7, .09); },
+  tic: () => lyre(88, 0, .12, { d: .25, w: .15 }),
+  compte: () => { doum(0, .75, 66); tek(.16, .14); },
+  combat: () => { doum(0, .9, 56); salpinx(57, 0, .12, .16); salpinx(64, .14, .12, .16); salpinx(69, .28, .75, .2); salpinx(64, .28, .75, .12); bronze(220, .28, 1.4, .14); },
+  mystique() { if (amb) baisse(.06, 6.5); choeur([45, 52, 57], 0, 3.2, .16, { voy: 'o', a: 1.1 }); choeur([69, 70, 76], 1.6, 2.6, .06, { a: 1 }); bronze(110, 0, 4.5, .26); [[69, .9], [70, 1.5], [73, 1.9], [70, 2.5], [69, 2.9]].forEach(([m, t]) => syrinx(m, t, .45, .13)); N.vent(0, 3.5, .16, [300, 900, 350]); },
+  manche: () => { salpinx(64, 0, .14, .15); salpinx(69, .16, .5, .17); salpinx(73, .16, .5, .1); egrene([57, 64, 69, 73, 76], .16, .05, .3); doum(.16, .6, 66); },
+  victoire() { const u = .15; vers(SEIKILOS[0], 0, u, (m, t, d) => { salpinx(m, t, d * .9, .16); salpinx(m - 5, t, d * .9, .07); lyre(m + 12, t, .22); }); choeur([57, 64, 69, 73], 9 * u, 1.3, .15); egrene([69, 73, 76, 81, 85, 88, 93], 9 * u, .06, .34); [0, 1, 3, 6, 7, 8, 9].forEach(k => doum(k * u, k === 9 ? .9 : .5, 62)); bronze(220, 9 * u, 2, .16); },
+  defaite() { const u = .27; vers(SEIKILOS[3].slice(5), 0, u, (m, t, d) => aulos(m - 12, t, d * .95, .17)); choeur([45, 52], 0, 1.7, .07, { voy: 'o' }); cithare(33 + 12, 0, .4); cithare(40, 5 * u, .42); doum(5 * u, .55, 48); N.vent(.4, 1.8, .13, [300, 600, 260]); },
+  laurier: () => { egrene([81, 85, 88, 93, 97], 0, .07, .3); crotale(93, .35, .07); crotale(100, .45, .05); },
+  niveau: () => { egrene([57, 61, 64, 69, 73, 76, 81, 85, 88], 0, .065, .4, cithare); salpinx(69, .6, .6, .15); salpinx(73, .6, .6, .11); choeur([57, 64, 69, 73], .45, 1, .13); sistre(.6, .14); },
+  choix: () => lyre(choix([69, 73, 76, 81]), 0, .34), retrait: () => { lyre(69, 0, .26); lyre(64, .08, .26); },
+  tirage: () => { for (let i = 0; i < 12; i++) souffle(i * .05, .003, { v: .22, f: al(1300, 2900), q: 5, a: .001, r: .03, pan: al(-.5, .5) }); salpinx(64, .65, .14, .15); salpinx(69, .81, .6, .17); doum(.81, .8, 60); },
+  affiche: i => cithare([57, 61, 64, 66, 69, 73, 76, 81][i % 8], 0, .42),
+  tour: () => { vers(SEIKILOS[0], 0, .17, (m, t) => lyre(m, t, .42)); cithare(45, 0, .4); cithare(52, .51, .3); salpinx(69, 1.53, .6, .1); },
+  champion() { const u = .16; let t = 0; for (const k of [0, 1]) t += vers(SEIKILOS[k], t, u, (m, x, d) => { if (k && m === 67) m = 69; salpinx(m, x, d * .9, .17); salpinx(m - 5, x, d * .9, .08); lyre(m + 12, x, .24); }); choeur([57, 64, 69], 0, 1.8, .1); choeur([57, 64, 69, 73, 76], t - .5, 2.2, .18); for (let k = 0; k < 24; k++) (k % 3 ? tek : doum)(k * u, k % 3 ? .2 : .6, k % 3 ? undefined : 60); for (let k = 0; k < 10; k++) doum(t - .5 + k * .06, .25 + k * .06, 56); egrene([57, 64, 69, 73, 76, 81, 85, 88, 93], t - .4, .06, .42); bronze(110, t - .1, 3.4, .34); sistre(t - .1, .2); sistre(t + .2, .16); }
 };
-export const joue = (n, ...a) => { if (!cx || muet || cx.state !== 'running') return; try { SONS[n]?.(...a); } catch (e) { console.warn('son', n, e); } };
+export const joue = (n, ...a) => { if (!cx || muet || cx.state !== 'running') return; 
+  const v = NIVEAUX[n === 'perso' || n === 'attaque' ? a[0] : n] || 1, s = cx.createGain(), e = cx.createGain(); s.gain.value = e.gain.value = v; s.connect(sortie); e.connect(salle); cible = s; envoi = e; // chaque son est ramené au même volume perçu
+  try { SONS[n]?.(...a); } catch (x) { console.warn('son', n, x); } finally { cible = sortie; envoi = salle; } };
 // joue dès que le navigateur l'autorise (il faut un premier clic ou une touche)
 export const joueDes = (n, ...a) => cx ? joue(n, ...a) : attente.length < 2 && attente.push(() => setTimeout(() => joue(n, ...a), 60));
 
-// ---------- ambiance : vent, eau, cigales, lyre et tambour ----------
-const GAMME = [147, 156, 185, 196, 220, 233, 262, 294, 311, 370, 392, 440]; // ré phrygien dominant
-export const pluie = v => { if (amb?.pluie) amb.pluie.gain.setTargetAtTime(v * .16, cx.currentTime, .8); };
-export function ambiance(mode) { // 'calme', 'combat', 'fin' ou null
-  if (!mode) { if (amb) { clearInterval(amb.id); amb.noeuds.forEach(n => n.stop()); amb = null; } return; }
-  if (amb) { amb.mode = mode; return; }
+const NIVEAUX = {tonnerre: 0.79, plumes: 1.93, vague: 0.77, egide: 0.92, guerre: 0.65, soleil: 0.90, lune: 1.06, vent: 1.62, charme: 1.22, forge: 1.01, lion: 0.84, meduse: 1.78, styx: 0.87, taureau: 1.29, pegase: 1.41, lyre: 1.26, squelette: 3.39, harpie: 3.13, cyclope: 0.66, talos: 0.79, cerbere: 1.82, hydre: 1.29, arc: 1.26, caducee: 5.96, epee: 5.25, griffes: 3.67, hache: 3.85, harpe: 6.76, lance: 4.27, marteau: 4.07, massue: 3.51, miroir: 3.13, sceptre: 3.85, trident: 4.27, touche: 1.70, lourd: 3.31, combo: 3.2, pare: 1.93, esquive: 2.24, faveur: 1.43, ko: 1.55, bandeau: 0.95, menace: 2.34, foudre: 3.89, orage: 0.97, fissure: 2.09, colonne: 0.84, ambroisie: 1.08, boit: 1.07, tic: 5.49, compte: 1.84, combat: 0.98, mystique: 0.87, manche: 0.92, victoire: 0.93, defaite: 1.35, laurier: 3.16, niveau: 0.92, choix: 2.34, retrait: 1.55, tirage: 1.16, affiche: 1.58, tour: 1.58, champion: 0.88};
+
+// ---------- musique et paysage sonore ----------
+const IMPRO = [64, 66, 67, 69, 71, 73, 74, 76, 78, 81]; // même mode que Seikilos
+// combat en 7/8 (3 + 2 + 2), la mesure des danses grecques ; motifs de 7 croches, 0 = silence
+const BASSE = [45, 45, 43, 45, 50, 48, 46, 45], MOTIFS = [[69, 0, 70, 72, 0, 70, 69], [76, 0, 74, 72, 0, 74, 0], [72, 0, 70, 69, 0, 67, 0], [69, 0, 64, 69, 0, 0, 0], [74, 0, 76, 77, 0, 76, 74], [76, 0, 79, 77, 0, 76, 0], [74, 72, 70, 72, 0, 70, 0], [69, 0, 70, 69, 0, 0, 0]];
+const PAS = { calme: .25, combat: .138 };
+function pas(dt) {
+  const o = { dest: musique }, c = amb.mode === 'combat', i = amb.pas++;
+  if (!c) {
+    const p = i % 12, v = (i / 12 | 0) % 12; // 4 vers à la syrinx, 2 libres, 4 à l'aulos, 2 libres
+    if (p === 0) { cithare(v % 4 === 1 || v % 4 === 2 ? 43 : 45, dt, .34, o); } if (p === 6) cithare(52, dt, .24, o); if ([3, 9].includes(p)) lyre(57, dt, .2, o); if ([4, 10].includes(p)) lyre(64, dt, .17, o); if (p === 0 || p === 7) doum(dt, .13, 80, o);
+    if (p === 0 && (v < 4 || (v > 5 && v < 10))) vers(SEIKILOS[v % 6 % 4], dt, PAS.calme, (m, t, d) => v < 4 ? syrinx(m, t, d * .92, .105, o) : (aulos(m, t, d * .92, .06, o), lyre(m, t, .22, o)));
+    else if ((v === 4 || v === 5 || v > 9) && Math.random() < (p % 3 ? .3 : .75)) { amb.i = Math.max(0, Math.min(9, amb.i + choix([-2, -1, -1, 1, 1, 2]))); lyre(IMPRO[amb.i], dt, .3, { ...o, pan: al(-.3, .3) }); }
+    if (Math.random() < .07) N.oiseau(dt, al(.02, .045), al(-.8, .8)); if (Math.random() < .02) N.grillons(dt, .9, .014);
+    return .25;
+  }
+  const p = i % 7, b = (i / 7 | 0) % 8, s = (i / 56 | 0) % 4, f = amb.orage ? 1 : 0, n = MOTIFS[b][p];
+  if (p === 0) doum(dt, .44, 70, o); if (p === 3 || p === 5) tek(dt, .17, o); if (p === 5 && b % 2) doum(dt, .28, 92, o); if ([2, 4, 6].includes(p) && Math.random() < .55 + f * .4) tek(dt, .07, o); if (b === 7 && p > 2) doum(dt, .2 + p * .05, 110 - p * 6, o);
+  if (p === 0) cithare(BASSE[b], dt, .4, o); if (p === 3) cithare(BASSE[b] + 7, dt, .26, o); if (p === 5) cithare(BASSE[b] + 12, dt, .24, o);
+  if (n && s !== 3) { const d = (MOTIFS[b][p + 1] === 0 ? 2 : 1) * PAS.combat * .9; if (s === 0) lyre(n, dt, .36, o); else { aulos(n, dt, d, .085, o); if (s === 2) lyre(n + 12, dt, .22, o); } }
+  if (s === 3 && [0, 2, 3, 5, 6].includes(p)) lyre(BASSE[b] + [24, 0, 31, 36, 0, 31, 28][p], dt, .24, o); // respiration : la lyre seule sur les tambours
+  if (p === 0 && b % 4 === 0 && (s === 2 || f)) choeur([BASSE[b] + 12, BASSE[b] + 19], dt, PAS.combat * 26, .045 + f * .03, { ...o, voy: 'o', a: .5 });
+  if (f) { if (p === 0) doum(dt, .34, 48, o); if (p === 0 && b === 4) { salpinx(62, dt, .25, .07, o); salpinx(69, dt + PAS.combat * 3, .5, .08, o); } if (p === 0 && Math.random() < .1) souffle(dt, .3, { v: .3, f: [160, 70], q: .6, type: 'lowpass', a: .3, r: 1.6, w: .5, dest: musique }); }
+  return PAS.combat;
+}
+export function _avance(jusqua) { while (amb.t < jusqua) amb.t += pas(amb.t - cx.currentTime); } // séparé pour pouvoir être rendu hors ligne
+export const pluie = v => { if (!amb) return; amb.orage = v > .5; amb.pluie.gain.setTargetAtTime(v * .13, cx.currentTime, .8); amb.vent.gain.setTargetAtTime(.05 + v * .12, cx.currentTime, 1); };
+export function ambiance(mode) { // 'calme', 'combat' ou null
+  if (!mode) { if (amb) { clearInterval(amb.id); amb.fond.gain.setTargetAtTime(0, cx.currentTime, .25); const n = amb.noeuds; setTimeout(() => n.forEach(x => x.stop()), 1200); amb = null; } return; }
   if (!cx) { attente.push(() => ambiance(mode)); return; }
-  const boucle = (f, type, v, lf, lp) => {
-    const s = cx.createBufferSource(), b = cx.createBiquadFilter(), g = cx.createGain(), l = cx.createOscillator(), lg = cx.createGain();
-    s.buffer = bruitB; s.loop = true; b.type = type; b.frequency.value = f; b.Q.value = 1.5; g.gain.value = v; l.frequency.value = lf; lg.gain.value = lp;
-    l.connect(lg).connect(g.gain); s.connect(b).connect(g).connect(musique); s.start(); l.start(); return [s, l];
-  };
-  amb = { mode, pas: 0, t: cx.currentTime + .1, i: 5, noeuds: [...boucle(380, 'lowpass', .10, .09, .06), ...boucle(1500, 'bandpass', .02, .37, .012), ...boucle(5200, 'bandpass', .008, 11, .008)] };
-  { const [s, l] = boucle(2600, 'bandpass', 0, .2, 0), g = cx.createGain(), b = cx.createBiquadFilter(); s.disconnect(); b.type = 'highpass'; b.frequency.value = 1200; g.gain.value = 0; s.connect(b).connect(g).connect(musique); amb.pluie = g; amb.noeuds.push(s, l); }
-  amb.id = setInterval(() => {
-    if (cx.state !== 'running') return;
-    if (amb.t < cx.currentTime) amb.t = cx.currentTime + .05;
-    while (amb.t < cx.currentTime + .3) {
-      const dt = amb.t - cx.currentTime, c = amb.mode === 'combat', p = amb.pas % 16, dest = musique;
-      if (c ? [0, 3, 4, 6, 8, 10, 11, 14].includes(p) || Math.random() < .12 : p % 4 === 0 && Math.random() < .75 || Math.random() < .08) {
-        amb.i = Math.max(0, Math.min(11, amb.i + Math.round(Math.random() * 4 - 2))); corde(GAMME[amb.i], dt, c ? .13 : .1, c ? .5 : 1.4, dest);
-      }
-      if (p === 0) note(73.5, dt, c ? 1.4 : 2.6, { v: .12, type: 'triangle', dest, a: .02 });
-      if (c) { if ([0, 6, 8, 14].includes(p)) note(105, dt, .22, { v: .4, type: 'sine', f2: 45, dest }); if ([4, 12, 15].includes(p)) souffle(dt, .06, { v: .16, f: 2600, type: 'bandpass', dest }); }
-      amb.t += c ? .145 : .21; amb.pas++;
-    }
-  }, 90);
+  if (amb) { if (amb.mode !== mode) { amb.mode = mode; amb.pas = 0; amb.t = Math.max(amb.t, cx.currentTime + .15); } return; }
+  const fond = cx.createGain(), noeuds = []; fond.connect(musique); fond.gain.setValueAtTime(0, cx.currentTime); fond.gain.linearRampToValueAtTime(1, cx.currentTime + 2);
+  const nappe = (type, f, q, v, lf, prof) => { const s = cx.createBufferSource(), b = filtre(type, f, q), g = cx.createGain(), l = cx.createOscillator(), k = cx.createGain(); s.buffer = bruitB; s.loop = true; g.gain.value = v; l.frequency.value = lf; k.gain.value = prof; l.connect(k).connect(b.frequency); s.connect(b).connect(g).connect(fond); s.start(); l.start(); noeuds.push(s, l); return g; };
+  amb = { mode, pas: 0, i: 4, t: cx.currentTime + .25, noeuds, fond, orage: false, vent: nappe('bandpass', 480, 1.6, .05, .11, 190), eau: nappe('bandpass', 1500, .9, .018, .7, 420), pluie: nappe('highpass', 2400, .5, 0, .2, 300) };
+  amb.id = setInterval(() => { if (!amb || cx.state !== 'running') return; if (amb.t < cx.currentTime) amb.t = cx.currentTime + .05; _avance(cx.currentTime + .35); }, 90);
 }
