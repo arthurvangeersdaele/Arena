@@ -14,7 +14,7 @@ export async function ouvre() {
     tournoi(g, t) { [2, 9, 5, 7].forEach((k, i) => pose(g, P[k % P.length], 24 + i * 37, 98, t, i < 2 ? 1 : -1)); },
     scoreboard(g, t) { marche(g, 6, 92, 44, 30); marche(g, 110, 98, 44, 24); marche(g, 55, 82, 50, 40); pose(g, cl[1], 27, 91, t); pose(g, cl[2], 133, 97, t, -1); pose(g, cl[0], 79, 81, t, 1, 'victoire'); }
   };
-  const MODES = [['1v1', 'arene.html', '1v1', "Deux joueurs, deux claviers ou manettes. Ou un joueur contre l'ordinateur."], ['tournoi', 'tournoi.html', 'Tournoi', 'Quatre, huit ou seize joueurs, un seul champion.'], ['scoreboard', 'scoreboard.html', 'Scoreboard', 'Niveaux, victoires et lauriers de chacun.']];
+  const MODES = [['1v1', 'arene.html', '1v1', "Deux joueurs, deux claviers ou manettes. Ou seul contre les monstres."], ['tournoi', 'tournoi.html', 'Tournoi', 'Quatre, huit ou seize joueurs, un seul champion.'], ['scoreboard', 'scoreboard.html', 'Scoreboard', 'Niveaux, victoires et lauriers de chacun.']];
   const cvs = {}, frise = el('canvas', { 'aria-label': 'Tous les personnages réunis' }), qui = el('p', {}, "Clique sur un personnage pour l'entendre.");
   $('#app').className = 'accueil'; $('#app').append(el('h1', {}, D.config.jeu.nom), venuDuQR ? el('p', { class: 'panneau' }, 'Ce QR code est prévu pour un téléphone. Scanne-le avec celui du joueur.') : '',
     el('nav', { class: 'modes', 'aria-label': 'Modes de jeu' }, MODES.map(([k, h, n, t]) => el('a', { href: h, class: `mode ${'m-' + k}`, onpointerenter: () => joue('tic') }, cvs[k] = el('canvas', { width: 160, height: 106, 'aria-hidden': 'true' }), el('h2', {}, n), el('p', {}, t)))), el('div', { class: 'frise' }, frise, qui));

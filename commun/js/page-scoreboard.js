@@ -2,7 +2,7 @@ import { init, D, $, el, entete, etat, niveau, cadre, titre, aSucces, teinte, en
 import { ciel } from './ciel.js';
 import { anime, planche, PX, PY } from './sprites.js';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); } await entete('scoreboard'); ciel();
-const R = $('#p'), zone = el('div', { class: 'classement' }), msg = el('p', { role: 'status' }); let an = [];
+const R = $('#p'); R.classList.add('scoreboard'); const zone = el('div', { class: 'classement' }), msg = el('p', { role: 'status' }); let an = [];
 const tete = p => { const c = el('canvas', { class: 'tete-p', width: 24, height: 24, 'aria-hidden': 'true' }); c.getContext('2d').drawImage(planche(p).repos.images[0], -(PX - 10), -(PY - 58)); return c; };
 function dessine() {
   an.forEach(a => a.stop()); an = []; const L = D.personnages.map(p => ({ p, e: etat(p.id) })).filter(x => x.e.combats || x.e.tournois).sort((a, b) => b.e.xp - a.e.xp || b.e.victoires - a.e.victoires);

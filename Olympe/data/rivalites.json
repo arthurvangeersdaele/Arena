@@ -238,5 +238,145 @@
       }
     },
     "effet": "Persée résiste mieux, Bellérophon court plus vite."
+  },
+  {
+    "entre": [
+      "thesee",
+      "minotaure"
+    ],
+    "annonce": "Au cœur du Labyrinthe",
+    "repliques": {
+      "thesee": "J'ai gardé le fil. Je connais la sortie.",
+      "minotaure": "Aucun n'est jamais ressorti."
+    },
+    "bonus": {
+      "thesee": {
+        "degats": 1.15
+      },
+      "minotaure": {
+        "vitesse": 1.1
+      }
+    },
+    "effet": "Thésée frappe plus fort, le Minotaure court plus vite."
+  },
+  {
+    "entre": [
+      "persee",
+      "meduse"
+    ],
+    "annonce": "Le miroir et la Gorgone",
+    "repliques": {
+      "persee": "Je te regarde dans mon bouclier.",
+      "meduse": "Un seul faux pas, et tu seras pierre."
+    },
+    "bonus": {
+      "persee": {
+        "defense": 1.2
+      },
+      "meduse": {
+        "faveur": 1.2
+      }
+    },
+    "effet": "Persée résiste mieux, Méduse gagne sa faveur plus vite."
+  },
+  {
+    "entre": [
+      "heracles",
+      "hydre"
+    ],
+    "annonce": "Le deuxième travail",
+    "repliques": {
+      "heracles": "Une tête de moins, et encore une.",
+      "hydre": "Coupe. Il en repousse deux."
+    },
+    "bonus": {
+      "heracles": {
+        "degats": 1.15
+      },
+      "hydre": {
+        "defense": 1.1
+      }
+    },
+    "effet": "Héraclès frappe plus fort, l'Hydre encaisse mieux."
+  },
+  {
+    "entre": [
+      "heracles",
+      "cerbere"
+    ],
+    "annonce": "Le douzième travail",
+    "repliques": {
+      "heracles": "Hadès m'autorise à t'emmener, si je viens sans arme.",
+      "cerbere": "Trois gueules pour un seul homme."
+    },
+    "bonus": {
+      "heracles": {
+        "defense": 1.15
+      },
+      "cerbere": {
+        "degats": 1.08
+      }
+    },
+    "effet": "Héraclès résiste mieux, Cerbère mord plus fort."
+  },
+  {
+    "entre": [
+      "poseidon",
+      "cyclope"
+    ],
+    "annonce": "La colère d'un père",
+    "repliques": {
+      "poseidon": "Mon fils, qui t'a rendu si furieux ?",
+      "cyclope": "Personne, père. Personne !"
+    },
+    "bonus": {
+      "poseidon": {
+        "defense": 1.1
+      },
+      "cyclope": {
+        "degats": 1.08
+      }
+    },
+    "effet": "Poséidon résiste mieux, le Cyclope frappe plus fort."
+  },
+  {
+    "entre": [
+      "hephaistos",
+      "talos"
+    ],
+    "annonce": "Le forgeron et son œuvre",
+    "repliques": {
+      "hephaistos": "Je t'ai coulé. Je connais ton point faible.",
+      "talos": "Maître. Les ordres sont de garder l'île."
+    },
+    "bonus": {
+      "hephaistos": {
+        "degats": 1.15
+      },
+      "talos": {
+        "defense": 1.1
+      }
+    },
+    "effet": "Héphaïstos frappe plus fort, Talos encaisse mieux."
+  },
+  {
+    "entre": [
+      "orphee",
+      "cerbere"
+    ],
+    "annonce": "La lyre aux portes des Enfers",
+    "repliques": {
+      "orphee": "Dors, gardien. Je ne fais que passer.",
+      "cerbere": "Encore cette musique…"
+    },
+    "bonus": {
+      "orphee": {
+        "faveur": 1.35
+      },
+      "cerbere": {
+        "degats": 1.08
+      }
+    },
+    "effet": "Orphée gagne sa faveur plus vite, Cerbère mord plus fort."
   }
 ]

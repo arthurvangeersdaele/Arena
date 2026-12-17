@@ -48,6 +48,12 @@ const PERSO = {
   styx() { note(110, 0, 1, { v: .25, type: 'sine', f2: 220 }); cor(330, .12, .7, .08); cor(494, .24, .7, .08); souffle(0, .5, { v: .2, f: 400, f2: 1600 }); },
   taureau() { note(105, 0, .5, { v: .3, type: 'sawtooth', f2: 78, a: .08 }); for (let i = 0; i < 5; i++) tambour(.1 + i * .09, .4, 95); },
   pegase() { [0, .16, .32].forEach(t => souffle(t, .13, { v: .4, f: 700, f2: 1800, a: .05 })); note(880, .08, .5, { v: .1, type: 'sawtooth', f2: 1320, vib: 45 }); },
+  squelette() { for (let i = 0; i < 8; i++) { note(900 + Math.random() * 900, i * .055, .05, { v: .16, type: 'square' }); souffle(i * .055, .04, { v: .25, f: 3000, type: 'bandpass', q: 5 }); } },
+  harpie() { note(1250, 0, .5, { v: .16, type: 'sawtooth', f2: 2300, vib: 70 }); note(1870, .12, .4, { v: .1, type: 'sawtooth', f2: 1100, vib: 90 }); souffle(0, .5, { v: .3, f: 900, f2: 3000, type: 'bandpass', q: 2 }); },
+  cyclope() { note(88, 0, 1.1, { v: .34, type: 'sawtooth', f2: 48, a: .08, vib: 9 }); souffle(0, 1, { v: .5, f: 420, f2: 150, q: 2, a: .08 }); tambour(.5, .9, 60); },
+  talos() { [196, 294, 415, 587].forEach(f => note(f, 0, 1.6, { v: .1, type: 'square', f2: f * .985 })); tambour(0, .9, 70); souffle(.2, .9, { v: .3, f: 5000, f2: 800, type: 'bandpass', q: 3 }); },
+  cerbere() { [0, .17, .34].forEach((t, i) => { note(210 - i * 35, t, .13, { v: .3, type: 'sawtooth', f2: 90 }); souffle(t, .14, { v: .45, f: 900, f2: 350, type: 'bandpass', q: 2 }); }); note(70, .5, .8, { v: .25, type: 'sawtooth', f2: 55, vib: 16 }); },
+  hydre() { [0, .1, .19, .3, .38].forEach((t, i) => souffle(t, .5, { v: .26, f: 3200 + i * 700, f2: 1500, type: 'bandpass', q: 5, a: .05 })); note(130, .1, .9, { v: .26, type: 'sawtooth', f2: 70, vib: 12 }); },
   lyre() { [392, 466, 587, 698, 880, 1175].forEach((f, i) => corde(f, i * .075, .17, 1.2)); }
 };
 const COUP = { // bruit d'attaque selon l'arme
@@ -60,6 +66,11 @@ const SONS = {
   attaque: a => (COUP[a] || (() => souffle(0, .13, { v: .28, f: 2500, f2: 700, type: 'bandpass', q: 2 })))(),
   touche: grave => { souffle(0, .09, { v: .5, f: 1800, f2: 300 }); note(grave ? 130 : 260, 0, .14, { v: .22, type: 'square', f2: grave ? 70 : 150 }); },
   pare: () => { note(1760, 0, .3, { v: .15, type: 'square' }); note(2637, 0, .25, { v: .1, type: 'sine' }); },
+  // gros plan du mouvement spécial, pluie d'orage, enchaînement
+  bandeau: () => { souffle(0, .3, { v: .5, f: 500, f2: 6000, type: 'bandpass', q: 2 }); souffle(.26, .7, { v: .4, f: 7000, type: 'highpass' }); tambour(.26, 1, 150); cor(330, .26, .45, .09); cor(494, .26, .45, .09); },
+  orage: () => { SONS.foudre(); cor(98, .1, 1.6, .12); cor(147, .3, 1.6, .1); [0, .25, .5, .75].forEach(t => tambour(t, .5 + t * .4, 80)); },
+  lourd: () => { tambour(0, .9, 160); souffle(0, .18, { v: .7, f: 2600, f2: 200 }); },
+  combo: n => note(440 * 2 ** (Math.min(n, 12) / 12), 0, .12, { v: .1, type: 'square' }),
   esquive: () => souffle(0, .18, { v: .22, f: 900, f2: 2800, type: 'bandpass', q: 2 }),
   faveur: () => [659, 880, 1319].forEach((f, i) => corde(f, i * .06, .12, .6)),
   ko: () => { tambour(0, .8, 120); note(330, .05, 1, { v: .2, type: 'sawtooth', f2: 55 }); souffle(.1, .7, { v: .4, f: 600, f2: 90 }); },
@@ -92,6 +103,7 @@ export const joueDes = (n, ...a) => cx ? joue(n, ...a) : attente.length < 2 && a
 
 // ---------- ambiance : vent, eau, cigales, lyre et tambour ----------
 const GAMME = [147, 156, 185, 196, 220, 233, 262, 294, 311, 370, 392, 440]; // ré phrygien dominant
+export const pluie = v => { if (amb?.pluie) amb.pluie.gain.setTargetAtTime(v * .16, cx.currentTime, .8); };
 export function ambiance(mode) { // 'calme', 'combat', 'fin' ou null
   if (!mode) { if (amb) { clearInterval(amb.id); amb.noeuds.forEach(n => n.stop()); amb = null; } return; }
   if (amb) { amb.mode = mode; return; }
@@ -102,6 +114,7 @@ export function ambiance(mode) { // 'calme', 'combat', 'fin' ou null
     l.connect(lg).connect(g.gain); s.connect(b).connect(g).connect(musique); s.start(); l.start(); return [s, l];
   };
   amb = { mode, pas: 0, t: cx.currentTime + .1, i: 5, noeuds: [...boucle(380, 'lowpass', .10, .09, .06), ...boucle(1500, 'bandpass', .02, .37, .012), ...boucle(5200, 'bandpass', .008, 11, .008)] };
+  { const [s, l] = boucle(2600, 'bandpass', 0, .2, 0), g = cx.createGain(), b = cx.createBiquadFilter(); s.disconnect(); b.type = 'highpass'; b.frequency.value = 1200; g.gain.value = 0; s.connect(b).connect(g).connect(musique); amb.pluie = g; amb.noeuds.push(s, l); }
   amb.id = setInterval(() => {
     if (cx.state !== 'running') return;
     if (amb.t < cx.currentTime) amb.t = cx.currentTime + .05;

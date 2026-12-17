@@ -3,17 +3,17 @@ import { ciel } from './ciel.js';
 import { portrait, anime, planche, PX, PY } from './sprites.js';
 import { joue, joueDes } from './son.js';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); } await entete('tournoi'); ciel();
-const R = $('#p'); let taille = 4;
+const R = $('#p'); R.classList.add('tournoi'); let taille = 4;
 const vide = () => { while (R.children.length > 1) R.lastChild.remove(); };
 const tete = p => { const c = el('canvas', { class: 'tete-p', width: 24, height: 24, 'aria-hidden': 'true' }); c.getContext('2d').drawImage(planche(p).repos.images[0], -(PX - 10), -(PY - 58)); return c; };
 
 function selection() {
-  vide(); let inscrits = []; const grille = el('ol', { class: 'places' }), err = el('p', { class: 'erreur', role: 'alert' }), cpt = el('p', { role: 'status' });
+  vide(); R.classList.remove('fini'); let inscrits = []; const grille = el('ol', { class: 'places' }), err = el('p', { class: 'erreur', role: 'alert' }), cpt = el('p', { role: 'status' });
   const go = el('button', { class: 'bouton', onclick() { const t = creeTournoi(inscrits); joue('tirage'); arbre(t, true); } }, 'Tirer au sort');
   const inp = el('input', { class: 'code', id: 'code', maxlength: 6, placeholder: '••••••', spellcheck: 'false', autocomplete: 'off' });
   const maj = () => {
     const plein = inscrits.length >= taille; cpt.textContent = plein ? 'Tous les joueurs sont inscrits.' : `${inscrits.length} joueur${inscrits.length > 1 ? 's' : ''} sur ${taille}`; go.disabled = !plein; inp.disabled = plein;
-    grille.replaceChildren(...Array.from({ length: taille }, (_, i) => { const j = inscrits[i]; if (!j) return el('li', { class: 'libre' }, 'Place libre'); const p = D.parId[j.id], li = el('li', {}, portrait(p), el('span', {}, p.nom), el('button', { type: 'button', 'aria-label': `Retirer ${p.nom}`, onclick() { inscrits = inscrits.filter(x => x !== j); joue('retrait'); maj(); inp.focus(); } }, 'Retirer')); teinte(li, p); return li; }));
+    grille.className = `places p${taille}`; grille.replaceChildren(...Array.from({ length: taille }, (_, i) => { const j = inscrits[i]; if (!j) return el('li', { class: 'libre' }, 'Place libre'); const p = D.parId[j.id], li = el('li', {}, portrait(p), el('span', {}, p.nom), el('button', { type: 'button', 'aria-label': `Retirer ${p.nom}`, onclick() { inscrits = inscrits.filter(x => x !== j); joue('retrait'); maj(); inp.focus(); } }, 'Retirer')); teinte(li, p); return li; }));
   };
   champCode(inp, r => {
     err.textContent = !r ? 'Aucun personnage ne répond à ce code.' : inscrits.some(x => x.id === r.p.id) ? `${r.p.nom} est déjà inscrit.` : ''; if (err.textContent) { inp.select(); return; }
@@ -24,13 +24,13 @@ function selection() {
     el('label', { for: 'code' }, 'Chaque joueur entre son code'), inp, err), grille, el('div', { class: 'rangee', style: 'margin-top:1rem' }, go, cpt))); maj(); inp.focus();
 }
 function arbre(t, neuf) {
-  vide(); const NOMS = ['Finale', 'Demi-finales', 'Quarts de finale', 'Huitièmes de finale'];
+  vide(); R.classList.toggle('fini', !!t.champion); const NOMS = ['Finale', 'Demi-finales', 'Quarts de finale', 'Huitièmes de finale'];
   if (t.champion) { const p = D.parId[t.champion], c = el('canvas'), s = el('section', { class: 'panneau champion' }, c, el('h2', {}, `${p.nom} gagne le tournoi`), el('p', {}, 'Le laurier de champion est sur sa fiche.')); teinte(s, p); R.append(s); anime(c, p, 'victoire'); }
   const a = el('div', { class: 'arbre', tabindex: 0, 'aria-label': 'Arbre du tournoi' }); let d = 0;
   t.tours.forEach((ms, r) => a.append(el('section', { class: 'tour' }, el('h3', {}, NOMS[t.tours.length - 1 - r]), el('ol', {}, ms.map((m, i) => {
     const li = el('div', { class: 'match' + (m[0] && m[1] && !m[2] ? ' pret' : '') }, [0, 1].map(k => m[k] ? el('span', { class: m[2] ? (m[2] === m[k] ? 'gagne' : 'perdu') : '' }, tete(D.parId[m[k]]), D.parId[m[k]].nom) : el('span', { class: 'note' }, 'À déterminer')), m[0] && m[1] && !m[2] ? el('a', { class: 'bouton', href: `arene.html?tournoi=${r}-${i}` }, 'Lancer ce combat') : null);
     if (neuf && r === 0) { li.classList.add('attend'); setTimeout(() => { li.classList.remove('attend'); li.classList.add('arrive'); joue('affiche', i); }, 900 + i * 260); } return el('li', {}, li); })))));
-  R.append(el('section', { class: 'panneau' }, a, el('div', { class: 'rangee' }, el('button', { class: 'bouton discret', onclick() { if (t.champion || confirm('Abandonner ce tournoi ? Les lauriers déjà gagnés restent sur les fiches.')) { tournoi.ecrit(null); selection(); } } }, t.champion ? 'Nouveau tournoi' : 'Abandonner ce tournoi'))));
+  R.append(el('section', { class: 'panneau arbre-cadre' + (t.tours.length > 3 ? ' seize' : '') }, a, el('div', { class: 'rangee' }, el('button', { class: 'bouton discret', onclick() { if (t.champion || confirm('Abandonner ce tournoi ? Les lauriers déjà gagnés restent sur les fiches.')) { tournoi.ecrit(null); selection(); } } }, t.champion ? 'Nouveau tournoi' : 'Abandonner ce tournoi'))));
 }
 const t = tournoi.lit();
 if (t) { arbre(t); const r = new URLSearchParams(location.search).has('retour'); if (r) joueDes(t.champion ? 'champion' : 'tour'); } else selection();

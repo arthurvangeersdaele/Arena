@@ -16,7 +16,7 @@
     "stats": {
       "force": 8,
       "defense": 6,
-      "vitesse": 5,
+      "vitesse": 6,
       "vie": 7,
       "faveur": 6
     },
@@ -511,7 +511,7 @@
     },
     "stats": {
       "force": 6,
-      "defense": 6,
+      "defense": 7,
       "vitesse": 7,
       "vie": 7,
       "faveur": 8
@@ -533,7 +533,7 @@
       "type": "projectile",
       "nombre": 1,
       "vitesse": 185,
-      "degats": 24,
+      "degats": 28,
       "taille": 12,
       "effet": "charme",
       "duree": 2.2,
@@ -660,7 +660,7 @@
       "cible": "soi",
       "rayon": 70,
       "delai": 0.36,
-      "degats": 22,
+      "degats": 26,
       "recul": 250,
       "effet": "etourdi",
       "duree": 0.6,
@@ -848,7 +848,7 @@
       "type": "ruee",
       "vitesse": 380,
       "duree": 0.4,
-      "degats": 23,
+      "degats": 27,
       "recul": 220,
       "effet": "etourdi",
       "duree_effet": 0.7,
@@ -948,8 +948,8 @@
       "metal": "#f0b93a"
     },
     "stats": {
-      "force": 6,
-      "defense": 5,
+      "force": 7,
+      "defense": 6,
       "vitesse": 6,
       "vie": 6,
       "faveur": 9
@@ -972,7 +972,7 @@
       "cible": "soi",
       "rayon": 86,
       "delai": 0.4,
-      "degats": 20,
+      "degats": 24,
       "effet": "endormi",
       "duree": 1.6,
       "soin": 22,

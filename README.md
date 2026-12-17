@@ -33,12 +33,20 @@ Déconnexion sur téléphone : menu, Mon code, garder le doigt deux secondes sur
 | `data/theme.json` | couleurs, polices, rayons, bordures, cadres, ciels |
 | `data/personnages.json` | nom, `nom_reel`, empreinte du code, palette, stats, hitbox, mouvement spécial, apparence |
 | `data/config.json` | manches, durée, expérience, niveaux, arène vivante, touches |
+| `data/monstres.json` | les huit monstres jouables par l'ordinateur (mêmes champs, sans code) |
 | `data/rivalites.json` | duels mythologiques, répliques, bonus |
 | `data/succes.json` | lauriers et icônes (garder l'ordre : il sert à la sauvegarde) |
 | `data/sauvegarde.json` | progression de départ, visible partout |
 
 Ajouter les nouveaux personnages à la fin de la liste, sans changer l'ordre ni les `id`.
 Police : déposer le fichier dans `fonts/`, puis changer `nom` et `fichier` dans `data/theme.json`.
+
+## Mise en scène
+- `commun/js/effets.js` : arcs de frappe, impacts, éclairs, lignes de vitesse, gros plan du mouvement spécial.
+- `commun/js/monstres.js` : têtes et corps des monstres. `apparence.echelle` règle leur taille.
+- `decor.js` du jeu : plans mobiles (`lointain`, `anime`, `premierPlan`). L'orage commence quand il reste `arene.orage_sous` secondes (`data/config.json`).
+- Trois attaques de suite : la troisième est un coup lourd. Attaquer et esquiver fatigue.
+- Si le système demande moins d'animations, la caméra, les secousses et les flashs sont coupés.
 
 ## Codes et récompenses
 - Les codes ne sont **jamais** dans le dépôt : `personnages.json` n'en contient que l'empreinte (PBKDF2). Ne pas publier le fichier des codes.

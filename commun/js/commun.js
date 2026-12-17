@@ -17,7 +17,7 @@ export const telephone = (() => {
 })();
 export async function init() {
   try {
-    const n = ['theme', 'config', 'personnages', 'succes', 'rivalites'];
+    const n = ['theme', 'config', 'personnages', 'succes', 'rivalites', 'monstres'];
     (await Promise.all(n.map(lire))).forEach((v, i) => D[n[i]] = v);
     D.partage = await lire('sauvegarde').catch(() => ({ joueurs: {} }));
   } catch (e) {
@@ -25,7 +25,8 @@ export async function init() {
     document.body.prepend(el('p', { class: 'alerte' }, location.protocol === 'file:' ? "Le site doit être ouvert depuis GitHub Pages ou un petit serveur local : le navigateur refuse de lire les fichiers JSON en double-cliquant sur la page." : `Un fichier de données est introuvable ou mal écrit : ${e.message}`));
     throw e;
   }
-  D.parId = Object.fromEntries(D.personnages.map(p => [p.id, p]));
+  D.parId = Object.fromEntries([...D.personnages, ...D.monstres].map(p => [p.id, p]));
+  if (!telephone) document.documentElement.classList.add('pc');
   theme(D.theme); await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1500))]);
   document.documentElement.classList.add('pret');
 }
@@ -127,7 +128,7 @@ export const lienCode = code => { const u = new URL('./', racine); u.searchParam
 export async function recoit(id, cle, g) { const i = g.lastIndexOf('.'), t = g.slice(0, i), s = g.slice(i + 1); if (!deballe(t) || await signature(id, t, cle) !== s) return 'autre'; return fusionne(id, t) ? 'recu' : 'deja'; }
 const CLE_J = () => `${D.config.jeu.id}.joueur`;
 export const session = {
-  lit() { try { const s = JSON.parse(localStorage.getItem(CLE_J())); return s && D.parId[s.id] ? s : null; } catch { return null; } },
+  lit() { try { const s = JSON.parse(localStorage.getItem(CLE_J())); return s && D.personnages.some(p => p.id === s.id) ? s : null; } catch { return null; } },
   ecrit(s) { try { s ? localStorage.setItem(CLE_J(), JSON.stringify(s)) : localStorage.removeItem(CLE_J()); navigator.storage?.persist?.().catch(() => { }); } catch { } }
 };
 

@@ -48,7 +48,8 @@
         20
       ],
       "soin": 20
-    }
+    },
+    "orage_sous": 30
   },
   "touches": {
     "gauche": {

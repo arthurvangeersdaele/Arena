@@ -1,21 +1,22 @@
 // Dessine les personnages pixel par pixel, à partir du champ "apparence" de personnages.json.
 // Aucun fichier image : corps articulé + cheveux, barbe, tenue, coiffe et arme interchangeables.
+import { TETES, CORPS } from './monstres.js';
 export const LARG = 112, HAUT = 100, PX = 50, PY = 90; // taille d'une image et position des pieds
-const NOIR = [11, 9, 7];
+export const NOIR = [11, 9, 7];
 
-const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+export const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const mul = (c, f, b = 0) => c.map((v, i) => Math.max(0, Math.min(255, v * f + (i === 2 ? b : 0))));
 // rampe : clair, base, ombre, sombre
-const rampe = h => { const c = hex(h); return [c.map(v => v + (255 - v) * .45), c, mul(c, .68, 6), mul(c, .44, 10)]; };
-const rad = a => a * Math.PI / 180;
-const bout = (p, l, a) => [p[0] + l * Math.sin(rad(a)), p[1] + l * Math.cos(rad(a))];
+export const rampe = h => { const c = hex(h); return [c.map(v => v + (255 - v) * .45), c, mul(c, .68, 6), mul(c, .44, 10)]; };
+export const rad = a => a * Math.PI / 180;
+export const bout = (p, l, a) => [p[0] + l * Math.sin(rad(a)), p[1] + l * Math.cos(rad(a))];
 
-class Toile {
-  constructor() { this.d = new Uint8ClampedArray(LARG * HAUT * 4); this.m = new Uint8Array(LARG * HAUT); }
+class Toile { // k = échelle : les monstres sont dessinés plus grands, au même grain de pixel
+  constructor(k = 1) { this.k = k; this.W = Math.ceil(LARG * k); this.H = Math.ceil(HAUT * k); this.ox = Math.round(PX * k); this.oy = Math.round(PY * k); this.d = new Uint8ClampedArray(this.W * this.H * 4); this.m = new Uint8Array(this.W * this.H); }
+  pose(x, y, c) { if (x < 0 || y < 0 || x >= this.W || y >= this.H) return; const i = (y * this.W + x) * 4; this.d[i] = c[0]; this.d[i + 1] = c[1]; this.d[i + 2] = c[2]; this.d[i + 3] = 255; }
   px(x, y, c) {
-    x = Math.round(x); y = Math.round(y);
-    if (x < 0 || y < 0 || x >= LARG || y >= HAUT) return;
-    const i = (y * LARG + x) * 4; this.d[i] = c[0]; this.d[i + 1] = c[1]; this.d[i + 2] = c[2]; this.d[i + 3] = 255;
+    x = Math.round(x); y = Math.round(y); if (this.k === 1) { this.pose(x, y, c); return; }
+    const X = v => Math.round((v - PX) * this.k) + this.ox, Y = v => Math.round((v - PY) * this.k) + this.oy; for (let b = Y(y); b < Y(y + 1); b++) for (let a = X(x); a < X(x + 1); a++) this.pose(a, b, c);
   }
   dans(s, x, y) {
     if (s[0] === 'c') return (x - s[1]) ** 2 + (y - s[2]) ** 2 <= s[3] * s[3];
@@ -31,33 +32,35 @@ class Toile {
     return r;
   }
   masque(formes) {
-    const m = this.m; m.fill(0);
-    for (let y = 0; y < HAUT; y++) for (let x = 0; x < LARG; x++)
-      for (let i = formes.length - 1; i >= 0; i--) if (this.dans(formes[i], x, y)) { m[y * LARG + x] = i + 1; break; }
-    return (x, y) => x >= 0 && y >= 0 && x < LARG && y < HAUT ? m[y * LARG + x] : 0;
+    const { m, W, H, k, ox, oy } = this; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; const b = (x, y, r) => { x0 = Math.min(x0, x - r); x1 = Math.max(x1, x + r); y0 = Math.min(y0, y - r); y1 = Math.max(y1, y + r); };
+    for (const s of formes) { if (s[0] === 'c') b(s[1], s[2], s[3]); else if (s[0] === 'e') b(s[1], s[2], Math.max(s[3], s[4])); else if (s[0] === 'k') { b(s[1], s[2], s[3]); b(s[4], s[5], s[6]); } else for (const p of s[1]) b(p[0], p[1], 0); }
+    x0 = Math.max(0, Math.floor((x0 - PX) * k + ox) - 3); x1 = Math.min(W - 1, Math.ceil((x1 - PX) * k + ox) + 3); y0 = Math.max(0, Math.floor((y0 - PY) * k + oy) - 3); y1 = Math.min(H - 1, Math.ceil((y1 - PY) * k + oy) + 3);
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { let v = 0; const lx = (x - ox) / k + PX, ly = (y - oy) / k + PY; for (let i = formes.length - 1; i >= 0; i--) if (this.dans(formes[i], lx, ly)) { v = i + 1; break; } m[y * W + x] = v; }
+    const g = (x, y) => x >= x0 && y >= y0 && x <= x1 && y <= y1 ? m[y * W + x] : 0; g.b = [x0, y0, x1, y1]; return g;
   }
   // une pièce = plusieurs formes fusionnées, ombrées à droite et en bas, cernées de noir
   piece(formes, pal, o = {}) {
-    const g = this.masque(formes), n = o.sombre || 0;
-    for (let y = 0; y < HAUT; y++) for (let x = 0; x < LARG; x++) {
+    const g = this.masque(formes), n = o.sombre || 0, [x0, y0, x1, y1] = g.b, { k, ox, oy } = this, lx = x => (x - ox) / k + PX, ly = y => (y - oy) / k + PY;
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
       const v = g(x, y);
       if (!v) {
         if (o.contour !== false && (g(x + 1, y) || g(x - 1, y) || g(x, y + 1) || g(x, y - 1)) &&
-          !(o.ouvre || []).some(q => (x - q[0]) ** 2 + (y - q[1]) ** 2 <= q[2] ** 2)) this.px(x, y, o.cerne || NOIR);
+          !(o.ouvre || []).some(q => (lx(x) - q[0]) ** 2 + (ly(y) - q[1]) ** 2 <= q[2] ** 2)) this.pose(x, y, o.cerne || NOIR);
         continue;
       }
       let t = 1;
       if (o.boucles) {
-        const s = formes[v - 1], k = ((x - s[1]) + (y - s[2])) / s[3];
-        t = k > .75 ? 2 : k < -.95 ? 0 : 1;
+        const s = formes[v - 1], q = ((lx(x) - s[1]) + (ly(y) - s[2])) / s[3];
+        t = q > .75 ? 2 : q < -.95 ? 0 : 1;
         if (!g(x + 1, y) || !g(x, y + 1)) t = 2;
       } else {
         if (!g(x + 1, y) || !g(x, y + 1) || !g(x + 2, y + 1)) t = 2;
+        if (k > 1.2 && (!g(x + 3, y + 2) || !g(x + 1, y + 3))) t = 2;
         if (o.metal && !g(x - 2, y - 1) && g(x - 1, y)) t = 0;
         if (o.metal && !g(x + 1, y + 1)) t = 3;
       }
       if (o.plis) t += o.plis(x, y);
-      this.px(x, y, pal[Math.max(0, Math.min(3, t + n))]);
+      this.pose(x, y, pal[Math.max(0, Math.min(3, t + n))]);
     }
   }
   // relief : pixels isolés ajoutés à la main
@@ -66,7 +69,7 @@ class Toile {
 
 // ---------- poses ----------
 // angles en degrés : 0 = vers le bas, 90 = devant, 180 = vers le haut
-const BASE = { y: 0, pen: 0, jA: [18, 2], jR: [-16, -24], bA: [28, 84], bR: [-14, 6], arme: 164, tete: [0, 0], lueur: 0 };
+const BASE = { y: 0, pen: 0, jA: [18, 2], jR: [-16, -24], bA: [28, 84], bR: [-14, 6], arme: 164, tete: [0, 0], lueur: 0, av: 0, mord: 0, mal: 0, t: 0 }; // av : avancée, mord : gueule, mal : visage de douleur, t : phase
 const mix = (a, b, t) => {
   const o = {};
   for (const k in BASE) {
@@ -89,6 +92,10 @@ const FRAPPE = {
   arc: suite([{ bA: [84, 92], bR: [60, 92], arme: 178 }, { bA: [86, 92], bR: [-30, 80], arme: 178, pen: -4 }, { bA: [88, 92], bR: [-40, 60], arme: 178, pen: -3 },
     { bA: [80, 88], bR: [-20, 20], arme: 178 }, {}])
 };
+FRAPPE.morsure = suite([{ pen: -8, av: -5, mord: .3 }, { pen: -12, av: -8, mord: .6 }, { pen: 12, av: 13, mord: 1 }, { pen: 8, av: 9, mord: .1 }, {}]);
+// troisième coup de l'enchaînement : grand élan, jambe tendue, tout le poids du corps
+FRAPPE.lourd = suite([{ pen: -16, av: -4, bA: [-110, -170], bR: [60, 90], arme: 200, jA: [40, -20], jR: [-10, -30], mord: .5 }, { pen: -20, av: -5, bA: [-150, -190], bR: [70, 100], arme: 190, jA: [46, -24], jR: [-8, -24], mord: .8 },
+  { pen: 24, av: 9, bA: [72, 80], bR: [-70, -80], arme: 62, jA: [52, 10], jR: [-44, -56], mord: 1 }, { pen: 26, av: 10, bA: [40, 44], bR: [-70, -80], arme: 30, jA: [52, 10], jR: [-44, -56], mord: .2 }, { pen: 12, av: 4 }]);
 export const ANIMS = {
   repos: { fps: 5, images: boucle(6, a => ({ y: Math.sin(a) > .3 ? 1 : 0, bA: [28 + 3 * Math.sin(a), 84 + 3 * Math.sin(a)], bR: [-14 - 2 * Math.sin(a), 6] })) },
   marche: {
@@ -98,33 +105,40 @@ export const ANIMS = {
     })
   },
   attaque: { fps: 16, images: null },
+  lourd: { fps: 14, images: FRAPPE.lourd(6) },
+  // épuisé : plié en deux, mains basses, souffle court
+  fatigue: { fps: 7, images: boucle(8, a => ({ y: 2 + 2 * Math.sin(a), pen: 20 + 4 * Math.sin(a), tete: [2, 3 + Math.sin(a)], bA: [14, 40 + 4 * Math.sin(a)], bR: [16, 34], arme: 60, jA: [30, -6], jR: [-12, -34], mal: 1, mord: .4 })) },
+  // blessé : il traîne la jambe arrière
+  boite: { fps: 9, images: boucle(8, a => { const s = Math.sin(a), c = Math.cos(a); return { y: c > 0 ? 2 : 0, jA: [26 * s + 4, 26 * s - (c > 0 ? 26 * c : 4)], jR: [-12 * s - 6, -12 * s - 24], bA: [18, 56], bR: [34, 100], pen: 15 + 3 * c, tete: [1, 2], arme: 110, mal: 1 }; }) },
+  projete: { fps: 9, images: suite([{ pen: -46, tete: [-3, 2], bA: [100, 130], bR: [70, 110], jA: [70, 40], jR: [50, 20], arme: 120, mal: 1, mord: .8 }, { pen: -66, tete: [-3, 3], bA: [120, 150], bR: [90, 130], jA: [88, 60], jR: [70, 40], arme: 100, mal: 1, mord: .8 }])(4) },
   special: {
     fps: 9, images: suite([{ pen: -3, bA: [40, 60], bR: [20, 50], lueur: 1 }, { pen: -7, bA: [165, 178], bR: [-40, -60], arme: 180, lueur: 1, y: -1 },
       { pen: -8, bA: [168, 180], bR: [-50, -70], arme: 180, lueur: 1, y: -2 }, { pen: 7, bA: [92, 96], bR: [-50, -60], arme: 100, jA: [30, 6], jR: [-28, -36], lueur: 1 }, { bA: [70, 80], arme: 120, lueur: 1 }])(6)
   },
   esquive: { fps: 10, images: suite([{ pen: 24, jA: [55, -10], jR: [-35, -70], bA: [-40, -30], bR: [-50, -40], arme: 120 }, { pen: 16, jA: [40, 0], jR: [-30, -50], bA: [-30, -10], bR: [-40, -20], arme: 130 }])(3) },
-  touche: { fps: 8, images: suite([{ pen: -14, tete: [-2, 1], bA: [40, 70], bR: [30, 60], arme: 150, jA: [24, 10], jR: [-6, -20] }, {}])(2) },
-  etourdi: { fps: 4, images: boucle(4, a => ({ pen: 5 + 5 * Math.sin(a), tete: [2 * Math.sin(a), 2], bA: [0, 4], bR: [-4, 0], arme: 160 })) },
+  touche: { fps: 8, images: suite([{ pen: -26, av: -4, tete: [-4, 1], bA: [70, 110], bR: [50, 90], arme: 140, jA: [34, 14], jR: [2, -20], mal: 1, mord: .7 }, { pen: -18, av: -3, tete: [-3, 2], bA: [50, 90], bR: [40, 80], arme: 150, jA: [28, 10], jR: [-2, -22], mal: 1 }])(3) },
+  etourdi: { fps: 4, images: boucle(4, a => ({ mal: 1, pen: 5 + 5 * Math.sin(a), tete: [2 * Math.sin(a), 2], bA: [0, 4], bR: [-4, 0], arme: 160 })) },
   victoire: { fps: 6, images: boucle(4, a => ({ bA: [168, 176], bR: [-150, -168], arme: 180, y: Math.sin(a) > 0 ? 1 : 0, tete: [0, -1] })) },
-  ko: { fps: 9, images: suite([{ pen: -16, tete: [-2, 1], bA: [60, 90], bR: [40, 70] }, { pen: -30, tete: [-2, 2], bA: [90, 110], bR: [60, 90], jA: [40, 10], jR: [20, -10] }])(4) }
+  ko: { fps: 9, images: suite([{ mal: 1, mord: 1, pen: -16, tete: [-2, 1], bA: [60, 90], bR: [40, 70] }, { mal: 1, mord: .6, pen: -30, tete: [-2, 2], bA: [90, 110], bR: [60, 90], jA: [40, 10], jR: [20, -10] }])(4) }
 };
 
 // ---------- personnage ----------
-function dessine(ap, P, tourne = 0) {
-  const T = new Toile(), peau = rampe(ap.peau), chev = rampe(ap.cheveux), tis = rampe(ap.tissu), sec = rampe(ap.second), met = rampe(ap.metal), cuir = rampe(ap.cuir || '#7a4a26');
+function dessine(ap, P, usure = 0) {
+  const T = new Toile(ap.echelle || 1); if (ap.forme) { CORPS[ap.forme](T, ap, P, usure); return T; }
+  const nu = ap.tenue === 'drape' || ap.tenue === 'pagne', peau = rampe(ap.peau), chev = rampe(ap.cheveux), tis = rampe(ap.tissu), sec = rampe(ap.second), met = rampe(ap.metal), cuir = rampe(ap.cuir || '#7a4a26');
   const F = ap.silhouette === 'f', fort = ap.silhouette === 'fort', long = ap.tenue === 'peplos';
   const e = fort ? 1 : 0;
   // pieds au sol
   const cu = 11, ti = 10, h0 = [0, 0];
   const gA = bout(h0, cu, P.jA[0]), pA = bout(gA, ti, P.jA[1]), gR = bout(h0, cu, P.jR[0]), pR = bout(gR, ti, P.jR[1]);
-  const bassin = [PX, PY - 2 - Math.max(pA[1], pR[1])], add = (a, b) => [a[0] + b[0], a[1] + b[1]];
+  const bassin = [PX + P.av, PY - 2 - Math.max(pA[1], pR[1])], add = (a, b) => [a[0] + b[0], a[1] + b[1]];
   const hA = add(bassin, [-1, 0]), hR = add(bassin, [2, 0]);
   const haut = (x, y) => { const a = rad(P.pen); return [bassin[0] + x * Math.cos(a) - y * Math.sin(a), bassin[1] + P.y + x * Math.sin(a) + y * Math.cos(a)]; };
   const epA = haut(-4 - e, -14), epR = haut(5 + e, -14), cou = haut(1, -17);
   const coA = bout(epA, 8, P.bA[0]), maA = bout(coA, 8, P.bA[1]), coR = bout(epR, 8, P.bR[0]), maR = bout(coR, 8, P.bR[1]);
   const tete = add(haut(2, -26), P.tete), tx = Math.round(tete[0]), ty = Math.round(tete[1]);
   const at = (x, y) => [tx + x, ty + y];
-  const r = F ? 2.5 : 3 + e * .6;
+  const r = ap.os ? 1.7 : F ? 2.5 : 3 + e * .6;
 
   // cape et ailes, derrière
   if (ap.cape) {
@@ -132,18 +146,21 @@ function dessine(ap, P, tourne = 0) {
     T.piece([['p', [haut(-6, -16), haut(4, -16), haut(-1, 4), [bassin[0] - 5 - v * .5, PY - 9], [bassin[0] - 16 - v, PY - 10], haut(-11, -2)]]], sec, { plis: (x, y) => (x + (y >> 3)) % 5 === 0 ? 1 : 0 });
   }
   if (ap.ailes) for (const [ox, n] of [[-4, 1], [0, 0]])
-    T.piece([['p', [haut(-4 + ox, -13), haut(-13 + ox, -25), haut(-24 + ox, -27), haut(-21 + ox, -20), haut(-23 + ox, -15), haut(-17 + ox, -11), haut(-18 + ox, -6), haut(-9 + ox, -5)]]], rampe('#eef3fb'), { sombre: n, plis: (x, y) => (x + y) % 5 === 0 ? 1 : 0 });
+    T.piece([['p', [haut(-4 + ox, -13), haut(-13 + ox, -25), haut(-24 + ox, -27), haut(-21 + ox, -20), haut(-23 + ox, -15), haut(-17 + ox, -11), haut(-18 + ox, -6), haut(-9 + ox, -5)]]], rampe(ap.plumage || '#eef3fb'), { sombre: n, plis: (x, y) => (x + y) % 5 === 0 ? 1 : 0 });
   if (ap.coiffure === 'longue') T.piece([['c', tx - 8, ty + 2, 5], ['c', tx - 9, ty + 8, 4.5], ['c', tx - 9, ty + 13, 4], ['c', tx - 10, ty + 18, 3]], chev, { boucles: 1, sombre: 1 });
 
   // bras arrière (et bouclier)
   const manche = ap.tenue === 'cuirasse' ? met : tis;
   T.piece([['k', ...epR, r, ...coR, r - .3], ['k', ...coR, r - .3, ...maR, r - .6], ['c', ...maR, r - .1]], peau, { sombre: 1 });
-  if (!F && ap.tenue !== 'drape') T.piece([['k', ...epR, r + 1, ...bout(epR, 4, P.bR[0]), r + 1]], manche, { sombre: 1 });
+  if (!F && !nu) T.piece([['k', ...epR, r + 1, ...bout(epR, 4, P.bR[0]), r + 1]], manche, { sombre: 1 });
 
   // jambes
   const jambe = (h, g, p, n) => {
     const G = add(h, g), B = add(h, p);
-    T.piece([['k', ...h, 4 + e * .5, ...G, 3.4], ['k', ...G, 3.3, B[0], B[1] - 1, 2.4]], peau, { sombre: n });
+    T.piece([['k', ...h, ap.os ? 2 : 4 + e * .5, ...G, ap.os ? 1.8 : 3.4], ['k', ...G, ap.os ? 1.8 : 3.3, B[0], B[1] - 1, ap.os ? 1.5 : 2.4]], ap.jambes === 'fourrure' ? chev : peau, { sombre: n });
+    if (ap.jambes === 'fourrure') { T.piece([['p', [[B[0] - 3, B[1] - 2], [B[0] + 3, B[1] - 2], [B[0] + 5, B[1] + 3], [B[0] - 3, B[1] + 3]]]], rampe('#3a3030'), { sombre: n }); return; }
+    if (ap.jambes === 'serres') { for (const q of [-4, 2, 7]) T.piece([['k', B[0], B[1] - 1, 1.2, B[0] + q, B[1] + 2, 1]], rampe('#e8b440'), { sombre: n }); return; }
+    if (ap.jambes === 'nues') { T.piece([['p', [[B[0] - 4, B[1] - 2], [B[0] + 2, B[1] - 2], [B[0] + 7, B[1] + 1], [B[0] + 7, B[1] + 3], [B[0] - 4, B[1] + 3]]]], peau, { sombre: n }); return; }
     if (ap.bottes === 'jambieres') T.piece([['k', G[0], G[1] + 1, 3.4, B[0], B[1] - 2, 2.6]], met, { sombre: n, metal: 1 });
     // sandale : semelle et lanières
     T.piece([['p', [[B[0] - 4, B[1] - 2], [B[0] + 2, B[1] - 2], [B[0] + 7, B[1] + 1], [B[0] + 7, B[1] + 3], [B[0] - 4, B[1] + 3]]]], cuir, { sombre: n });
@@ -151,7 +168,10 @@ function dessine(ap, P, tourne = 0) {
     if (ap.bottes !== 'jambieres') T.pts([[-2, -4], [-1, -5], [0, -4], [1, -5], [2, -4], [-1, -8], [0, -7], [1, -8], [2, -7]].map(q => add(q, B)), cuir[Math.min(3, 1 + n)]);
     if (ap.bottes === 'ailees') T.piece([['p', [[B[0] - 4, B[1] - 1], [B[0] - 9, B[1] - 8], [B[0] - 8, B[1] - 3], [B[0] - 10, B[1] - 3], [B[0] - 5, B[1] + 1]]]], rampe('#f4f7ff'), {});
   };
-  jambe(hR, gR, pR, 1); jambe(hA, gA, pA, 0);
+  if (ap.jambes === 'serpent') { // longue queue enroulée
+    const o = Math.sin(P.jA[0] * .05) * 3, q = []; for (let i = 0; i <= 22; i++) { const t = i / 22; q.push([bassin[0] - 2 + Math.sin(t * 5.2 + .4) * (5 + t * 13) - t * 10 + o * t, bassin[1] + Math.min(1, t * 2.1) * (PY - 4 - bassin[1]), 6.4 - t * 5]); }
+    T.piece(q.slice(0, -1).map((a, i) => ['k', ...a, ...q[i + 1]]).reverse(), peau, { plis: (x, y) => (x + y * 2) % 6 === 0 ? 1 : 0 });
+  } else { jambe(hR, gR, pR, 1); jambe(hA, gA, pA, 0); }
 
   // jupe / robe
   const plis = (x, y) => (x * 2 + (y >> 2)) % 7 < 2 ? 1 : 0;
@@ -177,7 +197,11 @@ function dessine(ap, P, tourne = 0) {
   const torse = [['p', F ? [haut(-6, -16), haut(6, -16), haut(7, -11), haut(5, -5), haut(6, 0), haut(-6, 0), haut(-5, -5), haut(-7, -11)]
     : [haut(-8 - e, -15), haut(-5, -17), haut(6, -17), haut(8 + e, -14), haut(7 + e, -6), haut(6, 0), haut(-6, 0), haut(-7 - e, -6)]]];
   T.piece([['k', ...haut(1, -16), 3, ...haut(1, -19), 3]], peau, { sombre: 1 });
-  if (ap.tenue === 'cuirasse') {
+  if (ap.tenue === 'pagne') {
+    T.piece(torse, peau);
+    if (ap.os) { for (const y of [-14, -12, -10, -8]) for (let x = -5; x <= 5; x++) if (x !== 0) T.px(...haut(x, y), NOIR); }
+    else T.pts([[1, -12], [1, -11], [1, -10], [0, -9], [-1, -9], [-2, -9], [-3, -10], [2, -9], [3, -9], [4, -9], [5, -10], [1, -7], [1, -6], [1, -5], [-3, -6], [4, -6], [-2, -4], [3, -4]].map(q => haut(...q)), peau[2]);
+  } else if (ap.tenue === 'cuirasse') {
     T.piece(torse, met, { metal: 1 });
     const l = (a, c) => T.pts(a.map(q => haut(...q)), c);
     l([[1, -13], [1, -12], [1, -11], [1, -10], [0, -9], [-1, -9], [-2, -9], [-3, -10], [2, -9], [3, -9], [4, -9], [5, -10], [1, -7], [1, -6], [1, -5], [-3, -6], [4, -6], [-2, -4], [3, -4]], met[2]);
@@ -199,6 +223,8 @@ function dessine(ap, P, tourne = 0) {
 
   arme(T, ap, maA, P.arme, maR);
 
+  if (ap.tete) TETES[ap.tete](T, at, { P, ap, peau, chev, met, tx, ty });
+  else {
   // tête
   const bc = l => l.map(([x, y, q]) => ['c', tx + x, ty + y, q]);
   const dome = [[-8, 3, 3], [-9, -1, 3.4], [-8, -5, 3.6], [-5, -8, 3.8], [-1, -9, 4], [3, -9, 3.8], [6, -7, 3.4]];
@@ -206,12 +232,16 @@ function dessine(ap, P, tourne = 0) {
   T.piece([['e', tx - 1, ty - 2, 9, 8.5]], chev, { sombre: 1 });
   T.piece([['p', [at(-5, -8), at(8, -8), at(9.5, -5), at(9.5, 4), at(8, 7), at(6, 8.5), at(0, 8.5), at(-4, 5), at(-6, 1)]]], peau, {});
   T.pts([at(-3, 5), at(-2, 6), at(-1, 6), at(-1, 7), at(0, 7), at(1, 7), at(-4, 3), at(-4, 4)], peau[2]);
+  if (P.mal > .5) { // paupières serrées, sourcils en colère, dents
+    T.pts([at(1, -2), at(2, -1), at(3, 0), at(2, 1), at(1, 1), at(7, 0), at(8, -1), at(8, 1)], NOIR); T.pts([at(1, -4), at(2, -4), at(3, -3), at(4, -2), at(7, -3), at(8, -4)], F ? NOIR : chev[3]);
+  } else {
   // yeux, sourcils, nez, bouche
   const oeil = P.lueur > .5 ? hex(ap.aura) : ap.yeux ? hex(ap.yeux) : [53, 52, 51], bl = P.lueur > .5 ? [255, 255, 255] : oeil;
   T.pts([at(2, -1), at(3, -1), at(2, 0), at(3, 0), at(2, 1), at(3, 1)], oeil);
   T.pts([at(7, -1), at(7, 0), at(7, 1)], P.lueur > .5 ? oeil : [20, 16, 14]);
   if (P.lueur > .5) T.pts([at(2, 0), at(7, 0)], bl); else T.pts([at(3, -1)], [235, 238, 245]);
   T.pts(F ? [at(1, -2), at(2, -3), at(3, -3), at(4, -2), at(7, -3), at(8, -2)] : [at(1, -3), at(2, -3), at(3, -3), at(4, -3), at(7, -3), at(8, -3)], F ? NOIR : chev[3]);
+  }
   T.pts([at(6, 2), at(6, 3), at(5, 3)], peau[2]);
   T.pts([at(4, 5), at(5, 5), at(6, 5)], F ? [186, 74, 70] : peau[3]);
   // barbe
@@ -222,6 +252,7 @@ function dessine(ap, P, tourne = 0) {
     T.piece(bc([[-4, 4, 1.8], [-2, 7, 2.2], [8, 6, 1.5], [1, 8, 2.4], [4, 8, 2.4], [7, 8, 1.8]]), chev, { boucles: 1 });
     T.pts([at(3, 4), at(4, 4), at(5, 4), at(6, 4), at(7, 4)], chev[2]); T.pts([at(4, 5), at(5, 5), at(6, 5)], peau[3]);
   }
+  if (P.mal > .5) { T.pts([at(3, 4), at(4, 4), at(5, 4), at(6, 4), at(7, 4), at(3, 5), at(7, 5), at(3, 6), at(4, 7), at(5, 7), at(6, 7), at(7, 6)], [70, 20, 24]); T.pts([at(4, 5), at(5, 5), at(6, 5)], [250, 246, 235]); T.pts([at(4, 6), at(5, 6), at(6, 6)], [170, 50, 54]); }
   // oreille
   if (!casq) { T.piece([['e', tx - 5, ty + 1, 2, 2.6]], peau, {}); T.pts([at(-5, 1), at(-5, 2)], peau[3]); }
   // cheveux
@@ -262,19 +293,32 @@ function dessine(ap, P, tourne = 0) {
     if (!ferme && F) T.piece(bc([[-9, 9, 3], [-9, 14, 2.6], [-9, 18, 2]]), chev, { boucles: 1 });
   }
 
+  }
+  if (usure) blessures(T, { at, haut, peau, usure, gA: add(hA, gA), gR: add(hR, gR), coA, monstre: !!ap.tete });
   // bouclier (bras arrière, visible devant le torse)
   if (ap.bouclier) {
     const [bx, by] = [maR[0] + 3, maR[1] - 1];
     T.piece([['e', bx, by, 8, 10]], met, { metal: 1 }); T.piece([['e', bx, by, 5, 7]], sec, { metal: 1 }); T.piece([['c', bx, by, 2]], rampe('#f0b93a'), { metal: 1 });
   }
   // bras avant
-  T.piece([['k', ...epA, r + .2, ...coA, r], ['k', ...coA, r, ...maA, r - .5], ['c', ...maA, r]], peau, { ouvre: ap.tenue === 'drape' ? [[epA[0], epA[1] - 1, 4]] : [] });
+  T.piece([['k', ...epA, r + .2, ...coA, r], ['k', ...coA, r, ...maA, r - .5], ['c', ...maA, r]], peau, { ouvre: nu ? [[epA[0], epA[1] - 1, 4]] : [] });
   T.pts([[maA[0] + 1, maA[1]], [maA[0] + 1, maA[1] + 1]], peau[2]);
   if (ap.tenue === 'cuirasse') T.piece([['k', ...epA, r + 1.6, ...bout(epA, 4, P.bA[0]), r + 1.2]], met, { metal: 1 });
-  else if (ap.tenue !== 'drape') T.piece([['k', ...epA, r + .9, ...bout(epA, F ? 2 : 4, P.bA[0]), r + .8]], tis, { ouvre: [[epA[0], epA[1], 4]] });
-  else T.piece([['k', epA[0], epA[1] - 1, r + .4, ...bout(epA, 1, 0), r + .4]], tis, { ouvre: [[epA[0] + 2, epA[1] + 1, 5]] });
+  else if (!nu) T.piece([['k', ...epA, r + .9, ...bout(epA, F ? 2 : 4, P.bA[0]), r + .8]], tis, { ouvre: [[epA[0], epA[1], 4]] });
+  else if (ap.tenue === 'drape') T.piece([['k', epA[0], epA[1] - 1, r + .4, ...bout(epA, 1, 0), r + .4]], tis, { ouvre: [[epA[0] + 2, epA[1] + 1, 5]] });
   if (ap.brassards !== false) { const a = mix2(coA, maA, .45), b = mix2(coA, maA, .75); T.piece([['k', ...a, r - .3, ...b, r - .3]], met, { contour: false, metal: 1 }); }
-  return T.d;
+  return T;
+}
+// marques du combat : égratignures et poussière, puis bleus, plaies et bandages
+function blessures(T, { at, haut, peau, usure, gA, gR, coA, monstre }) {
+  const R = [176, 38, 34], r2 = [122, 22, 26], bleu = [124, 82, 128], terre = [104, 84, 62], h = l => l.map(q => haut(...q));
+  if (!monstre) { T.pts([at(5, 1), at(4, 2)], R); T.pts([at(0, 3), at(-1, 4)], terre); }
+  T.pts(h([[-4, -12], [-3, -11], [-2, -10], [-1, -9]]), R); T.pts(h([[-3, -12], [-2, -11]]), r2); T.pts([[gA[0] + 1, gA[1]], [gA[0] + 2, gA[1] + 1], [gA[0], gA[1] + 1]], R); T.pts([[coA[0] - 1, coA[1]], [coA[0], coA[1] + 1]], terre);
+  if (usure > 1) {
+    if (!monstre) { T.pts([at(1, 2), at(2, 2), at(3, 2), at(2, 3)], bleu); T.pts([at(5, -4), at(5, -3), at(6, -2), at(6, -1), at(6, 0)], R); T.pts([at(7, 6), at(7, 7), at(7, 8)], R); }
+    T.pts(h([[2, -13], [3, -12], [4, -11], [5, -10], [3, -13], [4, -12], [5, -11], [-5, -6], [-4, -5], [-3, -6], [-2, -5]]), R); T.pts(h([[4, -10], [5, -9], [-4, -4]]), r2);
+    T.pts([[gR[0], gR[1]], [gR[0] + 1, gR[1] + 1], [gR[0] + 1, gR[1] + 2], [gA[0] + 1, gA[1] + 3], [gA[0] + 1, gA[1] + 4], [gA[0], gA[1] + 5]], R); T.pts([[coA[0], coA[1] - 2], [coA[0] + 1, coA[1] - 1], [coA[0] + 2, coA[1]]], R);
+  }
 }
 const mix2 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 
@@ -293,6 +337,8 @@ function arme(T, ap, m, ang, m2) {
     case 'massue': T.piece([['k', ...q(-4), 1.3, ...q(19), 4.2]], bois, { plis: (x, y) => (x * 3 + y * 5) % 11 === 0 ? 1 : 0 }); break;
     case 'caducee': manche(-9, 15, or); poly([[13, -1], [18, -8], [15, -7], [13, -8], [11, -1]], rampe('#f4f7ff'), {}); poly([[13, 1], [18, 8], [15, 7], [13, 8], [11, 1]], rampe('#f4f7ff'), {});
       for (let i = 0; i < 12; i++) T.px(...q(i, Math.sin(i * .9) * 3), [70, 150, 90]); break;
+    case 'hache': manche(-12, 20); poly([[10, -2], [9, -11], [16, -8], [21, -11], [20, -2]], fer); poly([[10, 2], [9, 11], [16, 8], [21, 11], [20, 2]], fer); break;
+    case 'griffes': for (const w of [-2.5, 0, 2.5]) poly([[1, w - 1], [8, w], [1, w + 1]], rampe('#f4ead0'), {}); break;
     case 'sceptre': manche(-16, 20, or); T.piece([['c', ...q(22), 3.4]], aura, { metal: 1 }); break;
     case 'miroir': manche(-3, 5, or); T.piece([['c', ...q(10), 5]], or, { metal: 1 }); T.piece([['c', ...q(10), 3]], rampe('#cfe9ff'), { metal: 1 }); break;
     case 'arc': {
@@ -309,51 +355,40 @@ function arme(T, ap, m, ang, m2) {
   }
 }
 
-function enCanvas(d, w = LARG, h = HAUT) {
-  const c = document.createElement('canvas'); c.width = w; c.height = h;
-  c.getContext('2d').putImageData(new ImageData(d, w, h), 0, 0); return c;
-}
+const enCanvas = T => { const c = document.createElement('canvas'); c.width = T.W; c.height = T.H; c.getContext('2d').putImageData(new ImageData(T.d, T.W, T.H), 0, 0); return c; };
 const cache = new Map();
-// renvoie { anim: { fps, images:[canvas] } } ; chaque animation n'est calculée qu'à la première demande
-export function planche(perso) {
-  if (cache.has(perso.id)) return cache.get(perso.id);
-  const ap = perso.apparence, out = {};
+const paresseux = fs => { const a = new Array(fs.length); fs.forEach((f, i) => { let v; Object.defineProperty(a, i, { enumerable: true, get: () => v || (v = f()) }); }); return a; };
+// renvoie { anim: { fps, images:[canvas] }, ox, oy, k } ; chaque image n'est calculée qu'à la première demande. usure : 0 indemne, 1 marqué, 2 en piteux état
+export function planche(perso, usure = 0) {
+  const cle = perso.id + usure; if (cache.has(cle)) return cache.get(cle);
+  const ap = perso.apparence, k = ap.echelle || 1, out = { k, ox: Math.round(PX * k), oy: Math.round(PY * k) };
   for (const n in ANIMS) {
-    let im;
-    Object.defineProperty(out, n, {
-      enumerable: true, get() {
-        if (im) return im;
-        const poses = n === 'attaque' ? FRAPPE[ap.frappe || 'taille'](6) : ANIMS[n].images;
-        const images = poses.map(p => enCanvas(dessine(ap, p)));
-        if (n === 'ko') {
-          // chute : on finit couché
-          const src = images[images.length - 1];
-          for (const a of [-50, -90]) {
-            const c = document.createElement('canvas'); c.width = LARG; c.height = HAUT; const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
-            g.translate(PX + 22, PY - (a === -90 ? 6 : 3)); g.rotate(rad(a === -90 ? -62 : -32)); g.drawImage(src, -PX, -PY); images.push(c);
-          }
-        }
-        return im = { fps: ANIMS[n].fps, images };
-      }
-    });
+    const poses = n === 'attaque' ? FRAPPE[ap.frappe || 'taille'](6) : n === 'lourd' && ap.frappe === 'morsure' ? FRAPPE.morsure(6) : ANIMS[n].images, fs = poses.map((p, i) => () => enCanvas(dessine(ap, { ...p, t: i / poses.length }, usure)));
+    const a = { fps: ANIMS[n].fps }; a.images = paresseux(n !== 'ko' ? fs : [...fs, ...[-32, -62].map((d, i) => () => { // chute : on finit couché
+      const s = a.images[poses.length - 1], c = document.createElement('canvas'); c.width = s.width; c.height = s.height; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.translate(out.ox + 22 * k, out.oy - (i ? 6 : 3) * k); g.rotate(rad(d)); g.drawImage(s, -out.ox, -out.oy); return c;
+    })]); out[n] = a;
   }
-  cache.set(perso.id, out); return out;
+  cache.set(cle, out); return out;
+}
+// calcule les images d'avance, par petites tranches, pour ne pas saccader pendant le combat
+export function prechauffe(perso) {
+  const f = []; for (const u of [0, 1, 2]) { const p = planche(perso, u); for (const n in ANIMS) for (let i = 0; i < p[n].images.length; i++) f.push(() => p[n].images[i]); }
+  const pas = () => { const t = performance.now(); while (f.length && performance.now() - t < 6) f.shift()(); if (f.length) setTimeout(pas, 12); }; pas();
 }
 // petit lecteur pour les fiches : anime un <canvas>
-export function anime(canvas, perso, nom = 'repos') {
-  canvas.width = 84; canvas.height = 92; const g = canvas.getContext('2d'); let cours = nom, t0 = performance.now(), fini = null, vif = true;
+export function anime(canvas, perso, nom = 'repos', usure = 0) {
+  const p = planche(perso, usure), w = canvas.width = Math.ceil(84 * p.k), h = canvas.height = Math.ceil(92 * p.k), g = canvas.getContext('2d'), dx = -(p.ox - 38 * p.k | 0), dy = -(p.oy - 88 * p.k | 0); let cours = nom, t0 = performance.now(), fini = null, vif = true;
   const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const pas = t => {
     if (!vif) return;
-    const a = planche(perso)[cours]; let i = Math.max(0, Math.floor((t - t0) / 1000 * a.fps));
-    if (fini && i >= a.images.length) { cours = nom; t0 = t; fini = null; i = 0; }
-    g.clearRect(0, 0, 84, 92); g.drawImage(planche(perso)[cours].images[calme && !fini ? 0 : i % planche(perso)[cours].images.length], -(PX - 38), -(PY - 88));
-    requestAnimationFrame(pas);
+    const a = p[cours]; let i = Math.max(0, Math.floor((t - t0) / 1000 * a.fps)), b = a;
+    if (fini && i >= a.images.length) { cours = nom; t0 = t; fini = null; i = 0; b = p[cours]; }
+    g.clearRect(0, 0, w, h); g.drawImage(b.images[calme && !fini ? 0 : i % b.images.length], dx, dy); requestAnimationFrame(pas);
   };
   requestAnimationFrame(pas);
   return { joue(n) { cours = n; t0 = performance.now(); fini = true; }, stop() { vif = false; } };
 }
 export const portrait = (perso, n = 'repos', i = 0) => {
-  const c = document.createElement('canvas'); c.width = 84; c.height = 92;
-  c.getContext('2d').drawImage(planche(perso)[n].images[i], -(PX - 38), -(PY - 88)); return c;
+  const p = planche(perso), c = document.createElement('canvas'); c.width = Math.ceil(84 * p.k); c.height = Math.ceil(92 * p.k);
+  c.getContext('2d').drawImage(p[n].images[i], -(p.ox - 38 * p.k | 0), -(p.oy - 88 * p.k | 0)); return c;
 };

@@ -1,0 +1,489 @@
+[
+  {
+    "id": "spartoi",
+    "nom": "Spartoi",
+    "type": "monstre",
+    "titre": "Né des dents du dragon",
+    "domaine": "Soldat squelette",
+    "palette": {
+      "fond": "#2b3342",
+      "principal": "#7c8ba0",
+      "eclat": "#e8f6ff",
+      "metal": "#c9d3df"
+    },
+    "stats": {
+      "force": 7,
+      "defense": 4,
+      "vitesse": 6,
+      "vie": 6,
+      "faveur": 5
+    },
+    "croissance": [
+      "force",
+      "vie",
+      "defense",
+      "vitesse",
+      "faveur"
+    ],
+    "hitbox": {
+      "largeur": 16,
+      "hauteur": 50,
+      "profondeur": 10
+    },
+    "special": {
+      "nom": "Moisson d'os",
+      "type": "projectile",
+      "nombre": 3,
+      "eventail": 34,
+      "vitesse": 230,
+      "degats": 10,
+      "taille": 6,
+      "visuel": "os",
+      "texte": "Il lance trois os tranchants."
+    },
+    "son": "squelette",
+    "apparence": {
+      "peau": "#ece4cf",
+      "cheveux": "#ece4cf",
+      "tissu": "#6b2f2a",
+      "second": "#a3261c",
+      "metal": "#8d949e",
+      "cuir": "#5c3018",
+      "silhouette": "m",
+      "frappe": "taille",
+      "aura": "#7fe8ff",
+      "tenue": "pagne",
+      "os": true,
+      "tete": "crane",
+      "jambes": "nues",
+      "crete": "#a3261c",
+      "arme": "epee",
+      "bouclier": true,
+      "brassards": false
+    }
+  },
+  {
+    "id": "harpie",
+    "nom": "Harpie",
+    "type": "monstre",
+    "titre": "La voleuse de vent",
+    "domaine": "Fille de Thaumas",
+    "palette": {
+      "fond": "#2c2350",
+      "principal": "#7a5fb8",
+      "eclat": "#e9dcff",
+      "metal": "#e8b440"
+    },
+    "stats": {
+      "force": 7,
+      "defense": 4,
+      "vitesse": 9,
+      "vie": 7,
+      "faveur": 6
+    },
+    "croissance": [
+      "force",
+      "vie",
+      "defense",
+      "vitesse",
+      "faveur"
+    ],
+    "hitbox": {
+      "largeur": 18,
+      "hauteur": 52,
+      "profondeur": 10
+    },
+    "special": {
+      "nom": "Piqué des tempêtes",
+      "type": "saut",
+      "rayon": 38,
+      "delai": 0.7,
+      "degats": 22,
+      "recul": 170,
+      "visuel": "pegase",
+      "texte": "Elle monte en flèche puis s'abat, serres en avant."
+    },
+    "son": "harpie",
+    "apparence": {
+      "peau": "#d8b59a",
+      "cheveux": "#5a3f86",
+      "tissu": "#5a3f86",
+      "second": "#8a4a26",
+      "metal": "#e8b440",
+      "cuir": "#5c3018",
+      "silhouette": "m",
+      "frappe": "taille",
+      "aura": "#cdb4ff",
+      "tenue": "pagne",
+      "tete": "harpie",
+      "jambes": "serres",
+      "ailes": true,
+      "plumage": "#8a70c4",
+      "arme": "griffes",
+      "brassards": false
+    }
+  },
+  {
+    "id": "meduse",
+    "nom": "Méduse",
+    "type": "monstre",
+    "titre": "Le regard qui pétrifie",
+    "domaine": "La Gorgone",
+    "palette": {
+      "fond": "#123d2c",
+      "principal": "#3f9a5a",
+      "eclat": "#d6ffd0",
+      "metal": "#c9b04a"
+    },
+    "stats": {
+      "force": 5,
+      "defense": 5,
+      "vitesse": 4,
+      "vie": 5,
+      "faveur": 6
+    },
+    "croissance": [
+      "force",
+      "vie",
+      "defense",
+      "vitesse",
+      "faveur"
+    ],
+    "hitbox": {
+      "largeur": 20,
+      "hauteur": 56,
+      "profondeur": 12
+    },
+    "special": {
+      "nom": "Regard de pierre",
+      "type": "rayon",
+      "portee": 170,
+      "largeur": 28,
+      "duree": 0.45,
+      "degats": 14,
+      "effet": "petrifie",
+      "duree_effet": 1.4,
+      "visuel": "gorgone",
+      "texte": "Croiser ses yeux, c'est devenir statue."
+    },
+    "son": "meduse",
+    "apparence": {
+      "peau": "#8fbf7a",
+      "cheveux": "#5f9a4a",
+      "tissu": "#3f6f4a",
+      "second": "#3f6f4a",
+      "metal": "#c9b04a",
+      "cuir": "#4a3a20",
+      "silhouette": "m",
+      "frappe": "arc",
+      "aura": "#8dffb0",
+      "tenue": "cuirasse",
+      "tete": "gorgone",
+      "jambes": "serpent",
+      "arme": "arc",
+      "echelle": 1.1
+    }
+  },
+  {
+    "id": "minotaure",
+    "nom": "Minotaure",
+    "type": "monstre",
+    "titre": "Le maître du Labyrinthe",
+    "domaine": "Crète",
+    "palette": {
+      "fond": "#3f1710",
+      "principal": "#a8441f",
+      "eclat": "#ffd09a",
+      "metal": "#b8742c"
+    },
+    "stats": {
+      "force": 9,
+      "defense": 5,
+      "vitesse": 6,
+      "vie": 8,
+      "faveur": 5
+    },
+    "croissance": [
+      "force",
+      "vie",
+      "defense",
+      "vitesse",
+      "faveur"
+    ],
+    "hitbox": {
+      "largeur": 26,
+      "hauteur": 66,
+      "profondeur": 14
+    },
+    "special": {
+      "nom": "Charge du Labyrinthe",
+      "type": "ruee",
+      "vitesse": 410,
+      "duree": 0.5,
+      "degats": 25,
+      "recul": 250,
+      "effet": "etourdi",
+      "duree_effet": 0.7,
+      "visuel": "taureau",
+      "texte": "Il baisse les cornes et traverse l'arène."
+    },
+    "son": "taureau",
+    "apparence": {
+      "peau": "#b07850",
+      "cheveux": "#4a2a1c",
+      "tissu": "#a3261c",
+      "second": "#8a4a26",
+      "metal": "#b8742c",
+      "cuir": "#5c3018",
+      "silhouette": "fort",
+      "frappe": "taille",
+      "aura": "#ff6a2e",
+      "tenue": "pagne",
+      "tete": "taureau",
+      "jambes": "fourrure",
+      "arme": "hache",
+      "echelle": 1.25
+    }
+  },
+  {
+    "id": "cyclope",
+    "nom": "Cyclope",
+    "type": "monstre",
+    "titre": "Le berger géant",
+    "domaine": "Fils de Poséidon",
+    "palette": {
+      "fond": "#2f3a1c",
+      "principal": "#7f8f3f",
+      "eclat": "#f3f0b8",
+      "metal": "#8a5a2e"
+    },
+    "stats": {
+      "force": 9,
+      "defense": 6,
+      "vitesse": 3,
+      "vie": 9,
+      "faveur": 4
+    },
+    "croissance": [
+      "force",
+      "vie",
+      "defense",
+      "vitesse",
+      "faveur"
+    ],
+    "hitbox": {
+      "largeur": 30,
+      "hauteur": 82,
+      "profondeur": 16
+    },
+    "special": {
+      "nom": "Rocher de Polyphème",
+      "type": "projectile",
+      "nombre": 1,
+      "vitesse": 190,
+      "degats": 28,
+      "taille": 17,
+      "recul": 280,
+      "visuel": "roc",
+      "texte": "Il arrache un rocher et le jette."
+    },
+    "son": "cyclope",
+    "apparence": {
+      "peau": "#c99a6a",
+      "cheveux": "#4a3524",
+      "tissu": "#8a6a3c",
+      "second": "#8a4a26",
+      "metal": "#b8742c",
+      "cuir": "#5c3018",
+      "silhouette": "fort",
+      "frappe": "taille",
+      "aura": "#ffe27a",
+      "tenue": "pagne",
+      "tete": "cyclope",
+      "jambes": "nues",
+      "arme": "massue",
+      "echelle": 1.5
+    }
+  },
+  {
+    "id": "talos",
+    "nom": "Talos",
+    "type": "monstre",
+    "titre": "Le géant de bronze",
+    "domaine": "Gardien de la Crète",
+    "palette": {
+      "fond": "#3d2408",
+      "principal": "#b8742c",
+      "eclat": "#ffd98a",
+      "metal": "#e8a64a"
+    },
+    "stats": {
+      "force": 9,
+      "defense": 10,
+      "vitesse": 2,
+      "vie": 10,
+      "faveur": 4
+    },
+    "croissance": [
+      "force",
+      "vie",
+      "defense",
+      "vitesse",
+      "faveur"
+    ],
+    "hitbox": {
+      "largeur": 30,
+      "hauteur": 80,
+      "profondeur": 16
+    },
+    "special": {
+      "nom": "Étreinte de bronze fondu",
+      "type": "zone",
+      "cible": "soi",
+      "rayon": 74,
+      "delai": 0.6,
+      "degats": 24,
+      "effet": "brulure",
+      "puissance": 10,
+      "visuel": "lave",
+      "texte": "L'ichor brûlant jaillit de ses veines."
+    },
+    "son": "talos",
+    "apparence": {
+      "peau": "#c9823a",
+      "cheveux": "#8a4f1c",
+      "tissu": "#7a4519",
+      "second": "#8a4a26",
+      "metal": "#c9823a",
+      "cuir": "#7a4519",
+      "silhouette": "fort",
+      "frappe": "taille",
+      "aura": "#ff9a3c",
+      "tenue": "cuirasse",
+      "tete": "talos",
+      "jambes": "nues",
+      "arme": "marteau",
+      "echelle": 1.45
+    }
+  },
+  {
+    "id": "cerbere",
+    "nom": "Cerbère",
+    "type": "monstre",
+    "titre": "Le gardien des Enfers",
+    "domaine": "Chien d'Hadès",
+    "palette": {
+      "fond": "#1c1020",
+      "principal": "#6a2f5a",
+      "eclat": "#ffb27a",
+      "metal": "#c9d3df"
+    },
+    "stats": {
+      "force": 8,
+      "defense": 5,
+      "vitesse": 7,
+      "vie": 8,
+      "faveur": 5
+    },
+    "croissance": [
+      "force",
+      "vie",
+      "defense",
+      "vitesse",
+      "faveur"
+    ],
+    "hitbox": {
+      "largeur": 40,
+      "hauteur": 60,
+      "profondeur": 18
+    },
+    "special": {
+      "nom": "Triple brasier",
+      "type": "projectile",
+      "nombre": 3,
+      "eventail": 40,
+      "vitesse": 210,
+      "degats": 12,
+      "taille": 10,
+      "effet": "brulure",
+      "puissance": 6,
+      "visuel": "flamme",
+      "texte": "Ses trois gueules crachent le feu ensemble."
+    },
+    "son": "cerbere",
+    "apparence": {
+      "peau": "#5a4658",
+      "cheveux": "#2c1f30",
+      "tissu": "#8a4a26",
+      "second": "#8a4a26",
+      "metal": "#b8742c",
+      "cuir": "#5c3018",
+      "silhouette": "fort",
+      "frappe": "morsure",
+      "aura": "#ff5a2e",
+      "forme": "cerbere",
+      "arme": "griffes",
+      "echelle": 1.35
+    }
+  },
+  {
+    "id": "hydre",
+    "nom": "Hydre de Lerne",
+    "type": "monstre",
+    "titre": "Cinq têtes, une seule faim",
+    "domaine": "Marais de Lerne",
+    "palette": {
+      "fond": "#0f2f33",
+      "principal": "#2f8f7a",
+      "eclat": "#d6ff8a",
+      "metal": "#d8432f"
+    },
+    "stats": {
+      "force": 8,
+      "defense": 6,
+      "vitesse": 3,
+      "vie": 10,
+      "faveur": 5
+    },
+    "croissance": [
+      "force",
+      "vie",
+      "defense",
+      "vitesse",
+      "faveur"
+    ],
+    "hitbox": {
+      "largeur": 44,
+      "hauteur": 76,
+      "profondeur": 20
+    },
+    "special": {
+      "nom": "Pluie de venin",
+      "type": "projectile",
+      "nombre": 5,
+      "eventail": 70,
+      "vitesse": 200,
+      "degats": 10,
+      "taille": 8,
+      "effet": "brulure",
+      "puissance": 7,
+      "visuel": "venin",
+      "texte": "Chaque tête crache son poison."
+    },
+    "son": "hydre",
+    "apparence": {
+      "peau": "#3f8f7a",
+      "cheveux": "#b8d27a",
+      "tissu": "#8a4a26",
+      "second": "#8a4a26",
+      "metal": "#b8742c",
+      "cuir": "#5c3018",
+      "silhouette": "fort",
+      "frappe": "morsure",
+      "aura": "#ffe24a",
+      "forme": "hydre",
+      "arme": "griffes",
+      "echelle": 1.45
+    }
+  }
+]
