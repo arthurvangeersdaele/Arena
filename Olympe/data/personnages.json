@@ -523,7 +523,7 @@
     "stats": {
       "force": 6,
       "defense": 4,
-      "vitesse": 8,
+      "vitesse": 7,
       "vie": 5,
       "faveur": 7
     },
@@ -545,7 +545,7 @@
       "nombre": 3,
       "eventail": 16,
       "vitesse": 330,
-      "degats": 12,
+      "degats": 10,
       "taille": 5,
       "visuel": "fleche",
       "texte": "Trois flèches d'argent très rapides."
@@ -606,7 +606,7 @@
       "force": 7,
       "defense": 5,
       "vitesse": 9,
-      "vie": 6,
+      "vie": 7,
       "faveur": 7
     },
     "croissance": [
@@ -637,7 +637,7 @@
         "element": "vent",
         "texte": "Il frappe de tous les côtés à la fois.",
         "nombre": 7,
-        "degats": 6.5
+        "degats": 7.5
       },
       {
         "nom": "Les quatre vents",
@@ -1426,5 +1426,171 @@
     },
     "decor": "ocean",
     "cadrage": 270
+  },
+  {
+    "id": "persephone",
+    "nom": "Perséphone",
+    "empreinte": "581510484d23b96bf0c63078440ff27d",
+    "nom_reel": "",
+    "type": "dieu",
+    "titre": "Reine des Enfers",
+    "domaine": "Le printemps et les morts",
+    "palette": {
+      "fond": "#4a0c1c",
+      "principal": "#c41c30",
+      "eclat": "#ffb0b8",
+      "metal": "#f0b93a"
+    },
+    "stats": {
+      "force": 6,
+      "defense": 5,
+      "vitesse": 6,
+      "vie": 6,
+      "faveur": 8
+    },
+    "croissance": [
+      "faveur",
+      "vitesse",
+      "force",
+      "vie",
+      "defense"
+    ],
+    "hitbox": {
+      "largeur": 16,
+      "hauteur": 50,
+      "profondeur": 10
+    },
+    "decor": "foret",
+    "cadrage": 455,
+    "special": {
+      "nom": "Grenades !",
+      "type": "grenades",
+      "nombre": 3,
+      "degats": 9,
+      "rayon": 28,
+      "texte": "Elle lance trois grenades bien mûres. Le fruit, oui. Elles explosent quand même."
+    },
+    "speciaux_suivants": [
+      {
+        "nom": "Le verger miné",
+        "type": "mines",
+        "element": "jus",
+        "nombre": 6,
+        "degats": 17,
+        "rayon": 34,
+        "duree_mine": 9,
+        "texte": "Elle sème des mines rouges autour de toi. Ne marche pas sur les fruits."
+      },
+      {
+        "nom": "Le dernier printemps",
+        "type": "atomique",
+        "element": "jus",
+        "degats": 5,
+        "final": 42,
+        "texte": "Une seule graine tombe du ciel. Puis le nuage monte."
+      }
+    ],
+    "son": "grenade",
+    "apparence": {
+      "peau": "#f6d0b8",
+      "cheveux": "#3a1a1e",
+      "coiffure": "longue",
+      "tenue": "peplos",
+      "tissu": "#c41c30",
+      "second": "#8f0f22",
+      "metal": "#f0b93a",
+      "cuir": "#7a4a26",
+      "silhouette": "f",
+      "arme": "grenade",
+      "frappe": "taille",
+      "jet": "grenade",
+      "coiffe": "fleurs",
+      "aura": "#ff8a94"
+    }
+  },
+  {
+    "id": "hades",
+    "nom": "Hadès",
+    "empreinte": "69d4f60734cfa7cc0b4f6518f8b9563e",
+    "nom_reel": "",
+    "type": "dieu",
+    "titre": "Seigneur des Enfers",
+    "domaine": "Les morts et les richesses",
+    "palette": {
+      "fond": "#160826",
+      "principal": "#6c2eb4",
+      "eclat": "#d8b4ff",
+      "metal": "#b9a2d6"
+    },
+    "stats": {
+      "force": 7,
+      "defense": 7,
+      "vitesse": 5,
+      "vie": 7,
+      "faveur": 7
+    },
+    "croissance": [
+      "force",
+      "faveur",
+      "defense",
+      "vie",
+      "vitesse"
+    ],
+    "hitbox": {
+      "largeur": 18,
+      "hauteur": 52,
+      "profondeur": 10
+    },
+    "decor": "enfers",
+    "cadrage": 320,
+    "special": {
+      "nom": "Les mains des damnés",
+      "type": "zone",
+      "cible": "adversaire",
+      "rayon": 36,
+      "delai": 0.5,
+      "degats": 32,
+      "effet": "etourdi",
+      "duree": 1,
+      "visuel": "mains",
+      "texte": "Les morts percent le sol et refusent de te lâcher."
+    },
+    "speciaux_suivants": [
+      {
+        "nom": "La terre se déchire",
+        "type": "faille",
+        "element": "enfer",
+        "degats": 54,
+        "effet": "etourdi",
+        "duree_effet": 0.8,
+        "texte": "Une faille court jusqu'à toi. Ce qui en sort a faim."
+      },
+      {
+        "nom": "Les portes des Enfers",
+        "type": "cataclysme",
+        "element": "enfer",
+        "degats": 9,
+        "final": 30,
+        "texte": "Il ouvre les portes. Toutes les âmes sortent en même temps."
+      }
+    ],
+    "son": "hades",
+    "apparence": {
+      "peau": "#cfc3d6",
+      "cheveux": "#1f1a2a",
+      "coiffure": "longue",
+      "barbe": "longue",
+      "tenue": "chiton",
+      "tissu": "#2c1c44",
+      "second": "#6c2eb4",
+      "metal": "#b9a2d6",
+      "cuir": "#3a2c4c",
+      "silhouette": "fort",
+      "arme": "bident",
+      "frappe": "estoc",
+      "coiffe": "sombre",
+      "cape": true,
+      "aura": "#b06cff"
+    }
   }
 ]

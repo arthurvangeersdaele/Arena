@@ -418,5 +418,65 @@
       }
     },
     "effet": "Ulysse court plus vite, Poséidon frappe plus fort."
+  },
+  {
+    "entre": [
+      "hades",
+      "persephone"
+    ],
+    "annonce": "Scène de ménage",
+    "repliques": {
+      "hades": "Tu rentres déjà chez ta mère ?",
+      "persephone": "Six grains de grenade. Je vais te les rendre un par un."
+    },
+    "bonus": {
+      "hades": {
+        "defense": 1.1
+      },
+      "persephone": {
+        "degats": 1.12
+      }
+    },
+    "effet": "Hadès encaisse mieux, Perséphone frappe plus fort."
+  },
+  {
+    "entre": [
+      "orphee",
+      "hades"
+    ],
+    "annonce": "Le pacte brisé",
+    "repliques": {
+      "orphee": "Je suis revenu la chercher.",
+      "hades": "Je t'avais dit de ne pas te retourner."
+    },
+    "bonus": {
+      "orphee": {
+        "faveur": 1.2
+      },
+      "hades": {
+        "degats": 1.1
+      }
+    },
+    "effet": "Orphée gagne la faveur plus vite, Hadès frappe plus fort."
+  },
+  {
+    "entre": [
+      "zeus",
+      "hades"
+    ],
+    "annonce": "Le partage du monde",
+    "repliques": {
+      "zeus": "Le ciel est à moi.",
+      "hades": "Tout le monde finit chez moi."
+    },
+    "bonus": {
+      "zeus": {
+        "degats": 1.1
+      },
+      "hades": {
+        "degats": 1.1
+      }
+    },
+    "effet": "Les deux frères frappent plus fort."
   }
 ]

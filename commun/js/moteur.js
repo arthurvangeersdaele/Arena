@@ -1,7 +1,8 @@
 // Règles du combat. Ne touche jamais à la page : il reçoit des commandes et prévient par ev(type, données).
-import { planche, prechauffe } from './sprites.js?v=11';
-import * as FX from './effets.js?v=11';
-import * as DV from './divins.js?v=11';
+import { planche, prechauffe } from './sprites.js?v=12';
+import * as FX from './effets.js?v=12';
+import * as DV from './divins.js?v=12';
+import * as MT from './matiere.js?v=12';
 // chaque jeu fournit son decor.js ; la page le transmet ici avant de créer un combat
 let D, CENTRE, RAYONS, COLONNES, ARBRES, fond, colonne, arbre, L, H;
 export const regleDecor = d => { D = d; ({ CENTRE, RAYONS, COLONNES, ARBRES, fond, colonne, arbre, L, H } = d); };
@@ -99,7 +100,7 @@ export class Combat {
   }
   special(j) {
     const s = j.spe, n0 = j.niv || 1; this.specJ = j;
-    if (n0 > 1) { this.gerbe(j, j.p.palette.eclat, 40, 140); this.specFin = this.t + DV.lance(this, j, s); return; } this.specFin = this.t + (s.delai || .4) + .35;
+    if (n0 > 1 || s.type === 'grenades') { this.gerbe(j, j.p.palette.eclat, 40, 140); this.specFin = this.t + DV.lance(this, j, s); return; } this.specFin = this.t + (s.delai || .4) + .35;
     const a = this.autre(j), duEffet = s.duree_effet ?? s.duree, col = j.p.palette, o = { effet: s.effet, duree: duEffet, puissance: s.puissance, recul: s.recul, special: true };
     const vers = a ? Math.atan2((a.y - j.y) / APLAT, a.x - j.x) : j.dir > 0 ? 0 : Math.PI; const E = e => (this.ent.push({ t: 0, y: 999, ...e, j }), e);
     this.gerbe(j, col.eclat, 24, 100);
@@ -107,7 +108,7 @@ export class Combat {
       const saut = s.type === 'saut', soi = s.cible === 'soi', z = { x: soi || !a ? j.x : a.x, y: soi || !a ? j.y : a.y }; if (!a && !soi) { z.x = j.x + j.dir * 80; }
       if (saut) { j.etat = 'saut'; j.te = s.delai; j.dep = { x: j.x, y: j.y }; j.arr = z; j.duree = s.delai; j.invul = s.delai; }
       E({ ...z, type: 'cible', fin: s.delai, r: s.rayon, c: col.principal, maj(e) { if (saut && a && e.t < e.fin * .6) { e.x += (a.x - e.x) * .06; e.y += (a.y - e.y) * .06; j.arr = e; } }, apres: e => {
-        this.secousse = 8; this.eclat = .7; this.lignes = .25; this.mot(e, s.visuel === 'foudre' ? 'foudre' : 'sol', 1.5, 78); if (s.visuel !== 'notes') this.trace(e.x, e.y, s.rayon * .7, ['foudre', 'lave'].includes(s.visuel) ? 'brule' : 'sol'); this.ent.push({ type: 'boum', t: 0, fin: s.visuel === 'foudre' ? .8 : .6, x: e.x, y: e.y, r: s.rayon, v: s.visuel, j, deco: true }); this.ev('impact', s.visuel);
+        this.secousse = 8; this.eclat = .7; this.lignes = .25; this.mot(e, s.visuel === 'foudre' ? 'foudre' : 'sol', 1.5, 78); if (s.visuel !== 'notes') this.trace(e.x, e.y, s.rayon * .7, ['foudre', 'lave', 'mains'].includes(s.visuel) ? 'brule' : 'sol'); this.ent.push({ type: 'boum', t: 0, fin: { foudre: .8, lave: 1.1, sol: .95, mains: 1.25, notes: 1.1, pegase: .8 }[s.visuel] || .6, x: e.x, y: e.y, r: s.rayon, v: s.visuel, j, deco: true }); this.ev('impact', s.visuel);
         if (a && dist(a, e) < s.rayon + 6) { if (this.blesse(a, s.degats, j, { ...o, ox: e.x, oy: e.y, contact: false }) === true && s.soin) j.pv = Math.min(j.pvMax, j.pv + s.soin); }
         this.frappeColonne(e.x, e.y, s.rayon * .8, j);
       } });
@@ -122,8 +123,10 @@ export class Combat {
     } else if (s.type === 'ruee') { j.etat = 'ruee'; j.te = s.duree; j.invul = s.duree; j.an = vers; j.fait = false; j.opt = o; }
     else if (s.type === 'bouclier') j.bouclier = s.duree;
     else if (s.type === 'renfort') j.renfort = s.duree;
-    else if (s.type === 'teleport' && a) { this.gerbe(j, '#ffffff', 30, 120); j.x = a.x - a.dir * 26; j.y = a.y; this.contient(j); j.dir = a.x > j.x ? 1 : -1; this.gerbe(j, col.eclat, 30, 120); this.anime(j, 'attaque'); if (dist(j, a) < 60) this.blesse(a, s.degats, j, o); }
+    else if (s.type === 'teleport' && a) { const x0 = j.x, y0 = j.y; this.gerbe(j, '#ffffff', 30, 120); j.x = a.x - a.dir * 26; j.y = a.y; this.contient(j); j.dir = a.x > j.x ? 1 : -1; this.gerbe(j, col.eclat, 30, 120); this.anime(j, 'attaque'); for (let k = 0; k < 6; k++) this.fantome({ ...j, x: x0 + (j.x - x0) * k / 6, y: y0 + (j.y - y0) * k / 6 }, '#dff0ff', .25 + k * .07); for (const [x, y, d] of [[x0, y0, .7], [j.x, j.y, .9]]) this.ent.push({ type: 'divin', forme: 'eclat', x, y, t: 0, fin: d, r: 26, k: .8, E: DV.ELEM.vent, el: 'vent', j, g: x | 0, deco: true }); if (dist(j, a) < 60) this.blesse(a, s.degats, j, o); }
   }
+  // petite grenade qui éclate, boule de feu qui explose
+  eclos(e) { const el = { grenade: 'jus', flamme: 'feu', venin: 'venin', coeur: 'rose' }[e.v]; if (el && this.scene) this.ent.push(e.v === 'grenade' ? { type: 'divin', forme: 'jus', x: e.x, y: e.y, t: 0, fin: .42, r: e.gros ? 17 : 12, k: e.gros ? .7 : .45, E: DV.ELEM.jus, el, j: e.j, g: Math.random() * 999 | 0, deco: true } : { type: 'divin', forme: 'eclat', x: e.x, y: e.y, t: 0, fin: .6, r: 24, k: .9, E: el === 'rose' ? DV.ELEM.rose : DV.ELEM.feu, el, j: e.j, g: Math.random() * 999 | 0, deco: true }); }
   tir(j, an, o) { this.ent.push({ type: 'tir', t: 0, j, x: j.x + Math.cos(an) * 18, y: j.y + Math.sin(an) * 10, an, ...o, deja: false }); }
 
   // ---------- avance d'un pas ----------
@@ -177,7 +180,7 @@ export class Combat {
     if (j.etat === 'projete') { const u = 1 - Math.max(0, j.te) / j.vol; j.z = Math.sin(u * Math.PI) * 24; if (j.te <= 0) { j.z = 0; j.etat = 'libre'; this.gerbe(j, '#cdbb9f', 14, 70, 2); this.secousse = Math.max(this.secousse, 2); } this.contient(j); return; }
     if (j.etat === 'saut') { const u = 1 - Math.max(0, j.te) / j.duree; j.x = j.dep.x + (j.arr.x - j.dep.x) * u; j.y = j.dep.y + (j.arr.y - j.dep.y) * u; j.z = Math.sin(u * Math.PI) * 95; if (j.te <= 0) { j.z = 0; j.etat = 'libre'; } this.contient(j); return; }
     if (j.etat === 'ruee') {
-      const s = j.spe; j.x += Math.cos(j.an) * s.vitesse * dt; j.y += Math.sin(j.an) * s.vitesse * APLAT * dt; this.anime(j, 'attaque'); if (j.ta > .2) j.ta = .2; if ((this.t * 40 | 0) % 2) this.fantome(j, j.p.palette.eclat);
+      const s = j.spe; j.x += Math.cos(j.an) * s.vitesse * dt; j.y += Math.sin(j.an) * s.vitesse * APLAT * dt; this.anime(j, 'attaque'); if (j.ta > .2) j.ta = .2; if ((this.t * 40 | 0) % 2) { this.fantome(j, j.p.palette.eclat); if (this.scene) this.ent.push({ type: 'divin', forme: s.visuel === 'feu' ? 'trainee' : 'poudre', x: j.x, y: j.y, t: 0, fin: s.visuel === 'feu' ? .9 : .55, g: Math.random() * 99, j, E: DV.ELEM.feu, el: 'feu', deco: true }); }
       this.gerbe(j, s.visuel === 'feu' ? (Math.random() < .5 ? '#ff7a2e' : '#ffd24a') : '#cdbb9f', 4, 40, 8);
       if (!j.fait && a && dist(j, a) < 30) { j.fait = true; this.blesse(a, s.degats, j, j.opt); } const nb = this.colonnes.filter(c => c.pv > 0 && dist(j, c) < 24); if (nb.length && !j.col) { j.col = true; this.abime(nb[0], j, 3); }
       if (j.te <= 0) { j.etat = 'libre'; j.col = false; } this.contient(j); return;
@@ -185,12 +188,12 @@ export class Combat {
     if (j.etat === 'divin') { if (j.te <= 0) j.etat = 'libre'; return; }
     if (j.etat === 'special') { if (!j.lance && j.te <= .22) { j.lance = true; this.ev('special', j); this.special(j); if (j.etat !== 'special') return; } if (j.te <= 0) j.etat = 'libre'; this.contient(j); return; }
     if (j.etat === 'attaque') {
-      const lourd = j.suite === 3, frappe = j.p.apparence.frappe, ec = j.p.apparence.echelle || 1;
+      const jet = j.p.apparence.jet, lourd = j.suite === 3, frappe = j.p.apparence.frappe, ec = j.p.apparence.echelle || 1;
       if (!j.lance && j.te <= (lourd ? .24 : .2)) {
-        j.lance = true; const arc = frappe === 'arc', m = { x: j.x + j.dir * 22 * ec, y: j.y }, por = ((PORTEE[j.p.apparence.arme] || 35) + (lourd ? 8 : 0)) * (frappe === 'morsure' ? 1.5 : 1 + (ec - 1) * .8);
+        j.lance = true; const arc = frappe === 'arc' || !!jet, m = { x: j.x + j.dir * 22 * ec, y: j.y }, por = ((PORTEE[j.p.apparence.arme] || 35) + (lourd ? 8 : 0)) * (frappe === 'morsure' ? 1.5 : 1 + (ec - 1) * .8);
         // traînée de l'arme : l'attaque se lit même de loin
-        this.ent.push({ type: 'lame', t: 0, fin: lourd ? .26 : .17, j, deco: true, forme: arc ? 'arc' : frappe === 'estoc' && !lourd ? 'estoc' : 'taille', r: por * (lourd ? 1.12 : .92), a0: j.suite === 2 ? -10 : lourd ? 215 : 165, a1: j.suite === 2 ? 150 : lourd ? 5 : 20, z: 27 * ec, x: j.x, y: j.y + .4, c: [j.p.palette.eclat, j.p.palette.principal] });
-        if (arc) this.tir(j, a ? Math.atan2((a.y - j.y) / APLAT, a.x - j.x) : j.dir > 0 ? 0 : Math.PI, { vit: lourd ? 380 : 300, deg: lourd ? 5 : 3.4, r: lourd ? 5 : 3, v: 'trait', gros: lourd, o: { recul: lourd ? 130 : 60 }, fin: .5 });
+        if (!jet) this.ent.push({ type: 'lame', t: 0, fin: lourd ? .26 : .17, j, deco: true, forme: arc ? 'arc' : frappe === 'estoc' && !lourd ? 'estoc' : 'taille', r: por * (lourd ? 1.12 : .92), a0: j.suite === 2 ? -10 : lourd ? 215 : 165, a1: j.suite === 2 ? 150 : lourd ? 5 : 20, z: 27 * ec, x: j.x, y: j.y + .4, c: [j.p.palette.eclat, j.p.palette.principal] });
+        if (arc) this.tir(j, a ? Math.atan2((a.y - j.y) / APLAT, a.x - j.x) : j.dir > 0 ? 0 : Math.PI, { vit: lourd ? 380 : 300, deg: lourd ? 5 : 3.4, r: lourd ? 5 : 3, v: jet || 'trait', gros: lourd, o: { recul: lourd ? 130 : 60 }, fin: .5 });
         else if (a && Math.abs(a.y - j.y) < (j.p.hitbox.profondeur + a.p.hitbox.profondeur) / 2 + 8 && (a.x - j.x) * j.dir > -8 && (a.x - j.x) * j.dir < por + a.p.hitbox.largeur / 2 && a.z < 30) this.blesse(a, lourd ? 12.5 : 7.6, j, { lourd, recul: lourd ? 210 : 70 });
         if (!arc) this.frappeColonne(m.x, m.y, 14 * ec, lourd ? j : j); if (lourd && !arc) { this.secousse = Math.max(this.secousse, 3); this.gerbe(m, '#cdbb9f', 10, 80, 2); }
       }
@@ -203,7 +206,7 @@ export class Combat {
     if (a && a.etat !== 'ko') j.dir = a.x >= j.x ? 1 : -1; else if (mx) j.dir = Math.sign(mx);
     const occupe = this.t < this.specFin && this.specJ !== j; if (S && j.faveur >= 100 && occupe) j.tampon = 3; // le mouvement adverse est en cours : le mien partira juste après
     if ((S || j.tampon > 0) && j.faveur >= 100 && !occupe) { this.invoque(j); return; }
-    if (A && !j.reload) { j.suite = j.tSuite > 0 ? j.suite % 3 + 1 : 1; j.tSuite = .85; j.souffle = Math.max(0, j.souffle - (j.suite === 3 ? 13 : 7)); j.etat = 'attaque'; j.te = j.suite === 3 ? .44 : .34; j.reload = (j.p.apparence.arme === 'arc' ? .72 : .46) - j.st.vitesse * .006; j.lance = false; j.anim = ''; this.anime(j, j.suite === 3 ? 'lourd' : 'attaque'); this.ev('attaque', j); return; }
+    if (A && !j.reload) { j.suite = j.tSuite > 0 ? j.suite % 3 + 1 : 1; j.tSuite = .85; j.souffle = Math.max(0, j.souffle - (j.suite === 3 ? 13 : 7)); j.etat = 'attaque'; j.te = j.suite === 3 ? .44 : .34; j.reload = (j.p.apparence.arme === 'arc' || j.p.apparence.jet ? .72 : .46) - j.st.vitesse * .006; j.lance = false; j.anim = ''; this.anime(j, j.suite === 3 ? 'lourd' : 'attaque'); this.ev('attaque', j); return; }
     if (Q && !j.reEsq) { j.souffle = Math.max(0, j.souffle - 15); j.etat = 'esquive'; j.te = .24; j.reEsq = .95; j.invul = .26; const q = Math.hypot(mx, my); j.ex = q ? mx / q : -j.dir; j.ey = q ? my / q : 0; this.anime(j, 'esquive'); this.ev('esquive', j); this.gerbe(j, '#e4e9f1', 6, 40, 4); return; }
     const v = j.vit * (las ? .88 : 1); j.x += mx * v * dt; j.y += my * v * APLAT * dt; this.contient(j); this.anime(j, n > .15 ? (las ? 'boite' : 'marche') : las ? 'fatigue' : 'repos');
   }
@@ -214,13 +217,13 @@ export class Combat {
       const a = e.j && this.autre(e.j);
       if (e.guide && a) { const v = Math.atan2((a.y - e.y) / APLAT, a.x - e.x); let q = v - e.an; q = Math.atan2(Math.sin(q), Math.cos(q)); e.an += borne(q, -2.2 * dt, 2.2 * dt); }
       e.x += Math.cos(e.an) * e.vit * dt; e.y += Math.sin(e.an) * e.vit * APLAT * dt;
-      if (Math.random() < .5 && e.v !== 'trait') this.part.push({ x: e.x, y: e.y, z: 20 + hasard(-e.r, e.r), vx: 0, vy: 0, vz: 0, t: .35, c: e.j.p.palette.eclat, s: 1 });
+      if (Math.random() < .5 && e.v !== 'trait' && e.v !== 'grenade') this.part.push({ x: e.x, y: e.y, z: 20 + hasard(-e.r, e.r), vx: 0, vy: 0, vz: 0, t: .35, c: e.j.p.palette.eclat, s: 1 });
       if (a && !e.deja && dist(a, e) < e.r + a.p.hitbox.largeur / 2 && a.z < 30) {
         const r = this.blesse(a, e.deg, e.j, { ...e.o, ox: e.x - Math.cos(e.an) * 20, oy: e.y - Math.sin(e.an) * 10, contact: false });
-        if (r === 'pare') { e.j = a; e.an += Math.PI; e.t = 0; return; } if (r) { e.deja = true; if (!e.perce) e.mort = true; }
+        if (r === 'pare') { e.j = a; e.an += Math.PI; e.t = 0; return; } if (r) { e.deja = true; if (!e.perce) e.mort = true; this.eclos(e); }
       }
-      for (const c of this.colonnes) if (c.pv > 0 && !e.col && dist(c, e) < e.r + 10) { e.col = true; if (e.v !== 'trait') this.abime(c, e.j); if (!e.perce) e.mort = true; }
-      if (e.t > e.fin || e.x < -30 || e.x > L + 30) e.mort = true; return;
+      for (const c of this.colonnes) if (c.pv > 0 && !e.col && dist(c, e) < e.r + 10) { e.col = true; if (e.v !== 'trait') this.abime(c, e.j); if (!e.perce) e.mort = true; this.eclos(e); }
+      if (e.t > e.fin && e.v === 'grenade') this.eclos(e); if (e.t > e.fin || e.x < -30 || e.x > L + 30) e.mort = true; return;
     }
     e.maj?.(e, dt); if (e.t >= e.fin) { e.mort = true; if (e.apres && this.mode !== 'fini') e.apres(e); }
   }
@@ -272,7 +275,7 @@ export class Combat {
     const a = this.j[0], b = this.j[1]; if (this.lignes > 0 && !calme) { const f = this.focus && this.mode === 'fini' ? this.focus : a && b ? { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } : a; if (f) FX.lignesVitesse(sortie, ...ecran(f.x, f.y - 28), Math.min(1, this.lignes * 4), T, this.mode === 'fini' ? '#ffffff' : 'rgba(11,16,36,.82)'); }
     if (this.eclat > 0 && !calme) { sortie.fillStyle = `rgba(255,250,232,${this.eclat * .3})`; sortie.fillRect(0, 0, W, Hs); }
     for (const m of this.mots) { const u = m.t / m.fin, q = (u < .15 ? 1.7 - u * 4.6 : 1 + u * .12) * m.gros; sortie.save(); sortie.translate(...ecran(m.x, m.y - u * 10)); sortie.rotate(m.rot); sortie.scale(q, q); sortie.globalAlpha = u > .75 ? (1 - u) * 4 : 1; sortie.font = `54px ${this.police}`; sortie.textAlign = 'center'; FX.ecrit(sortie, m.txt, 0, 0, 54); sortie.restore(); }
-    if (this.bande) { const p = planche(this.bande.j.p), im = p.special.images; FX.bandeau(sortie, this.bande, im[0], p, this.police); }
+    if (this.bande) { DV.prepare(this, this.bande); const p = planche(this.bande.j.p), im = p.special.images; FX.bandeau(sortie, this.bande, im[0], p, this.police); }
     if (this.duel) DV.dessineDuel(sortie, this.duel, T, this.police, this.aides);
   }
   dessineJ(g, j, T) {
@@ -283,12 +286,13 @@ export class Combat {
       const c = [j.p.palette.principal, j.p.palette.eclat, '#ffffff']; const nf = 12 + 14 * (j.faveur / 100 | 0); for (let k = 0; k < nf; k++) { const u = (T * 1.5 + k * .0385 * 7) % 1, b = k * 2.4, q = (13 + 5 * ec) * (1 - u * .45); g.fillStyle = c[k % 3]; g.fillRect(j.x + Math.cos(b) * q | 0, j.y + Math.sin(b) * 5 - u * 58 * ec | 0, 2, 5 * (1 - u) + 1 | 0); }
     }
     if (j.invul > 0 && j.etat === 'libre' && (T * 20 | 0) % 2) return;
+    if (j.renfort > 0) MT.aura(g, j.x, j.y, 17, 70, T, MT.P.or, Math.min(1, j.renfort * 2)); if (j.etat === 'saut' && j.spe.visuel === 'pegase') MT.pegase(g, j.x, j.y - j.z + 20, j.dir, T); if (j.etat === 'ruee' && j.spe.visuel === 'taureau' && this.bestiaire?.minotaure) { const q = planche(this.bestiaire.minotaure); MT.lueur(g, j.x, j.y - 40, 80, 'rgb(74,204,166)', .8); MT.statue(g, q.attaque.images[2], q.ox, q.oy, j.x - j.dir * 6, j.y, 1.15, j.dir, MT.P.ames, T, { a: .8, bas: .25 }); } if (j.etat === 'ruee' && j.spe.visuel === 'feu') MT.boule(g, j.x + j.dir * 8, j.y - 26, 15, Math.cos(j.an), Math.sin(j.an) * APLAT, T, MT.P.feu, 2);
     const tr = j.flash > 0 ? hasard(-2, 2) : j.entrave?.nom === 'etourdi' ? Math.sin(T * 40) * .6 : 0; g.save(); g.translate(Math.round(j.x + tr), Math.round(j.y - j.z)); g.scale(j.dir, 1);
     const halo = j.faveur >= 100 && !ko ? FX.teinte(im, j.p.palette.eclat) : null; if (halo) for (const [a, b] of [[1, 0], [-1, 0], [0, -1]]) g.drawImage(halo, -p.ox + a, -p.oy + b);
     g.drawImage(j.flash > .05 ? FX.teinte(im, '#ffffff', .92) : j.flash > 0 ? FX.teinte(im, '#e0403a', .5) : j.entrave?.nom === 'petrifie' ? FX.teinte(im, '#a9a39a', .78) : j.renfort > 0 ? FX.teinte(im, '#ffd24a', .32) : im, -p.ox, -p.oy); g.restore();
     if (j.las && !ko && this.mode === 'combat') { const u = T * 1.4 % 1; g.fillStyle = `rgba(255,255,255,${.8 - u * .8})`; const x = j.x + j.dir * (14 * ec + u * 12), y = j.y - 36 * ec - u * 5; g.fillRect(x | 0, y | 0, 4, 3); g.fillRect(x + 2 | 0, y - 2 | 0, 3, 3); } // souffle court
     const ty = j.y - j.z - 66 * ec;
-    if (j.bouclier > 0) for (let k = 0; k < 3; k++) anneau(g, j.x, j.y - 26, 26 + k * 2, 32 + k * 2, ['#ffffff', '#f0b93a', '#fff3c9'][k], k ? T : undefined);
+    if (j.bouclier > 0) MT.egide(g, j.x, j.y - 27, 34, T, Math.min(1, j.bouclier * 3));
     if (j.entrave) { const e = j.entrave.nom; if (e === 'etourdi') for (let k = 0; k < 4; k++) { const b = T * 5 + k * 1.57; etoile(g, j.x + Math.cos(b) * 13, ty + Math.sin(b) * 4, '#ffd24a'); } if (e === 'endormi') for (let k = 0; k < 3; k++) { const u = (T * .7 + k * .33) % 1; zed(g, j.x + 6 + u * 12, ty + 4 - u * 16, '#f3e6ff'); } }
     if (j.charme > 0) for (let k = 0; k < 2; k++) coeur(g, j.x + Math.cos(T * 4 + k * 3.1) * 12, ty + Math.sin(T * 8 + k) * 2, 3, '#ff7faa');
   }
@@ -309,26 +313,29 @@ const EFFETS = {
   choc(g, e) { FX.choc(g, e.x, e.y - e.z, e, e.t / e.fin); },
   tir(g, e, T) {
     const x = e.x, y = e.y - 24, P = e.j.p.palette, c = Math.cos(e.an), s = Math.sin(e.an) * APLAT; ombre(g, x, e.y, Math.min(12, e.r));
-    if (e.v === 'trait' || e.v === 'fleche') { for (let i = -9; i < 7; i++) { g.fillStyle = i > 3 ? '#ffffff' : i < -6 ? P.principal : e.v === 'fleche' ? P.eclat : '#8a5a2e'; g.fillRect(x + c * i | 0, y + s * i | 0, 2, i > 3 || i < -6 || e.v === 'fleche' ? 2 : 1); } }
-    else if (e.v === 'roc') { const q = T * 9; for (const [k, c] of [[e.r + 1, '#2b251f'], [e.r, '#8a7a66'], [e.r - 4, '#b3a189']]) { g.fillStyle = c; for (let j = -k; j < k; j++) { const w = Math.sqrt(k * k - j * j) * (.88 + .12 * Math.sin(j * .7 + q)); g.fillRect(x - w - (k < e.r ? 2 : 0) | 0, y + j - (k < e.r ? 2 : 0) | 0, w * 2, 1); } } g.fillStyle = '#5c5044'; for (let k = 0; k < 4; k++) g.fillRect(x + Math.cos(q + k * 1.6) * e.r * .5 | 0, y + Math.sin(q + k * 1.6) * e.r * .5 | 0, 4, 2); }
-    else if (e.v === 'os') { const q = T * 16, a = Math.cos(q), b = Math.sin(q); for (const [w, c] of [[4, '#2b251f'], [2, '#ece4cf']]) { g.fillStyle = c; for (let i = -8; i <= 8; i++) g.fillRect(x + a * i - w / 2 | 0, y + b * i - w / 2 | 0, w, w); for (const i of [-8, 8]) for (const k of [-2, 2]) g.fillRect(x + a * i - b * k - w / 2 - .5 | 0, y + b * i + a * k - w / 2 - .5 | 0, w + 1, w + 1); } }
-    else if (e.v === 'flamme' || e.v === 'venin') { const p = e.v === 'flamme' ? ['#7a1f0c', '#ff6a1e', '#ffc93c', '#fff6c8'] : ['#23401a', '#5f9a2a', '#b8e04a', '#f4ffc0']; for (let t = 5; t >= 0; t--) { const R = e.r * (1 - t * .13), X = x - c * t * 6, Y = y - s * t * 6 + Math.sin(T * 24 + t) * 1.6; p.forEach((q, i) => { const r = R * (1 - i * .24) - (i ? 0 : -1); if (r <= 0 || (t > 3 && i > 2)) return; g.fillStyle = q; for (let j = -r; j < r; j++) { const w = Math.sqrt(r * r - j * j); g.fillRect(X - w | 0, Y + j | 0, w * 2, 1); } }); } }
-    else if (e.v === 'coeur') { coeur(g, x, y, e.r + 1, '#7a2a4e'); coeur(g, x, y, e.r - 1, '#ff7faa'); g.fillStyle = '#ffe3ec'; g.fillRect(x - 6 | 0, y - 6 | 0, 3, 3); }
-    else if (e.v === 'plume') { for (let i = -8; i < 8; i++) { const w = i > 2 ? 5 - Math.abs(i - 5) : 1; g.fillStyle = i > 2 ? '#1c93a8' : '#5f8a3c'; for (let k = -w; k <= w; k++) g.fillRect(x + c * i - s * k | 0, y + s * i + c * k | 0, 1, 1); } g.fillStyle = '#f0b93a'; g.fillRect(x + c * 5 - 1 | 0, y + s * 5 - 1 | 0, 3, 3); g.fillStyle = '#274f9e'; g.fillRect(x + c * 5 | 0, y + s * 5 | 0, 1, 1); }
-    else if (e.v === 'vague') for (let k = -20; k <= 20; k++) { const h = (34 - Math.abs(k) * .9) * Math.min(1, e.t * 5), bx = x + k * .25 * -Math.sign(c || 1) | 0, by = e.y + k * .7 | 0; for (let i = 0; i < 16; i++) { const hh = h * Math.sin(Math.min(1, (16 - i) / 9) * 1.57) + Math.sin(T * 14 + k * .5 + i) * 1.5; g.fillStyle = i < 2 ? '#eafaff' : i < 6 ? '#a6ecff' : i < 11 ? '#3f9bd4' : '#1673b8'; g.fillRect(bx - (i - 6) * Math.sign(c || 1), by - hh | 0, 1, i < 2 ? 4 : Math.max(1, hh)); } }
+    const n = Math.hypot(c, s), an = Math.atan2(s, c);
+    if (e.v === 'trait') MT.projectile(g, x + c * 8, y + s * 8, an, 'fleche', MT.P.or, T, false, e.gros ? 24 : 19);
+    else if (e.v === 'fleche') { const lune = e.j.p.son === 'lune'; MT.lueur(g, x, y, 26, lune ? 'rgb(190,215,255)' : 'rgb(190,240,255)', .9); if (lune) for (let i = 0; i < 18; i++) { const b = (i / 17 - .5) * 2.6, R = 11 + i % 2; g.fillStyle = i % 3 ? '#dfeaff' : '#98b4f0'; g.fillRect(x + c / n * Math.cos(b) * R - s / n * Math.sin(b) * R | 0, y + s / n * Math.cos(b) * R + c / n * Math.sin(b) * R | 0, 2, 2); } else for (let i = 0; i < 46; i++) { const b = i * .5 - T * 30, R = 3 + i * .16; g.fillStyle = i % 3 ? '#c8def2' : '#ffffff'; g.fillRect(x - c / n * i - s / n * Math.sin(b) * R | 0, y - s / n * i + c / n * Math.sin(b) * R | 0, 2, 1); } MT.projectile(g, x + c * 10, y + s * 10, an, 'fleche', lune ? MT.P.argent : MT.P.or, T, true, 28); }
+    else if (e.v === 'grenade') { const u = Math.min(1, e.t / e.fin); MT.grenade(g, x, y - Math.sin(u * Math.PI) * 15 + u * u * 14, e.gros ? 6.5 : 5, T * 15); }
+    else if (e.v === 'roc') { for (let i = 1; i < 4; i++) MT.polyedre(g, x - c * i * 11 + Math.sin(i * 5) * 5, y - s * i * 11 + Math.cos(i * 7 + T * 4) * 5, 3.4 - i * .6, T * 7 + i, T * 6, i); MT.polyedre(g, x, y, e.r + 1, T * 8, T * 6 * Math.sign(c || 1), 3); }
+    else if (e.v === 'os') { const q = T * 16, a = Math.cos(q), b = Math.sin(q); for (const [w, k, d] of [[5, '#2b251f', 0], [3, '#ada284', 0], [1, '#f7f3e4', -1]]) { g.fillStyle = k; for (let i = -9; i <= 9; i++) g.fillRect(x + a * i - w / 2 + d | 0, y + b * i - w / 2 + d | 0, w, w); for (const i of [-9, 9]) for (const m of [-2.4, 2.4]) g.fillRect(x + a * i - b * m - w / 2 + d | 0, y + b * i + a * m - w / 2 + d | 0, w + 1, w + 1); } }
+    else if (e.v === 'flamme' || e.v === 'venin') MT.boule(g, x, y, e.r * .8, c, s, T, e.v === 'flamme' ? MT.P.feu : MT.P.venin, e.j.i + 3);
+    else if (e.v === 'coeur') MT.coeur(g, x, y, e.r * .82, T, c / n, s / n);
+    else if (e.v === 'plume') { MT.lueur(g, x, y, 18, 'rgb(90,230,200)', .6); MT.plume(g, x + c * 10, y + s * 10, an + Math.sin(T * 16 + e.an * 9) * .16, 27); for (let i = 0; i < 6; i++) { const q = (T * 2.5 + i / 6) % 1; g.fillStyle = i % 2 ? '#7ee6b8' : '#ffd24a'; g.fillRect(x - c * (20 + q * 26) + Math.sin(i * 9) * 5 | 0, y - s * (20 + q * 26) + Math.cos(i * 7) * 4 | 0, 1, 1); } }
+    else if (e.v === 'vague') MT.vague(g, x, e.y + 5, Math.sign(c || 1), 46 * Math.min(1, .25 + e.t * 3.5), 54, T, 1, 1);
   },
   rayon(g, e, T) {
-    const u = e.t / e.fin, c = Math.cos(e.an), s = Math.sin(e.an) * APLAT, y0 = e.y - 24, med = e.v === 'meduse' || e.v === 'gorgone', k = Math.sin(Math.min(1, u * 1.3) * Math.PI);
-    for (let i = 14; i < e.por * Math.min(1, u * 5); i++) { const w = (med ? e.lar * (.2 + i / e.por) * .6 : e.lar * .75) * k + Math.sin(i * .3 - T * 40) * 1.5; const x = e.x + c * i, y = y0 + s * i; if (med && (i + (T * 60 | 0)) % 6 > 2) continue; for (const [q, col] of med ? [[1, '#2f9c5a'], [.6, '#8dffb0'], [.2, '#eafff0']] : [[1, '#eca21c'], [.65, '#ffe27a'], [.3, '#ffffff']]) { g.fillStyle = col; g.fillRect(x | 0, y - w * q | 0, 1, Math.max(1, w * q * 2)); } }
-    if (e.v === 'meduse') { const x = e.x + c * 20 | 0, y = y0 | 0; g.fillStyle = '#0b0907'; g.fillRect(x - 7, y - 8, 14, 15); g.fillStyle = '#7fae7a'; g.fillRect(x - 5, y - 5, 10, 11); g.fillStyle = '#f7ffb0'; g.fillRect(x - 3, y - 2, 2, 2); g.fillRect(x + 2, y - 2, 2, 2); g.fillStyle = '#b03030'; g.fillRect(x - 1, y + 3, 3, 1); for (let i = -3; i <= 3; i++) for (let n = 0; n < 7; n++) { g.fillStyle = n === 6 ? '#b03030' : '#3f8a4a'; g.fillRect(x + i * 2.4 + Math.sin(n * .9 + T * 10 + i) * 2 | 0, y - 7 - n, 2, 1); } }
+    const u = e.t / e.fin, c = Math.cos(e.an), s = Math.sin(e.an) * APLAT, y0 = e.y - 24, med = e.v === 'meduse' || e.v === 'gorgone', k = Math.sin(Math.min(1, u * 1.25 + .12) * Math.PI) ** .6, X = e.x + c * 16, Y = y0 + s * 16;
+    MT.rayon(g, X, Y, c, s, e.por * Math.min(1, u * 5 + .1) - 12, e.lar * (med ? .95 : .8), k, T, med ? MT.P.venin : MT.P.soleil, med); if (e.v === 'meduse') MT.tete(g, X + c * 4, Y + 2, T, 1); else if (!med) MT.soleilBouche(g, X, Y, 9 * k + 2, T);
   },
   boum(g, e, T) {
     const u = e.t / e.fin, x = e.x, y = e.y, r = e.r, v = e.v;
     if (v === 'foudre') FX.foudre(g, e, T);
-    else if (v === 'lave') for (let k = 0; k < 26; k++) { const a = k * 2.4, q = r * Math.sqrt((k + 1) / 26), h = Math.sin(Math.min(1, u * 1.2 + k % 3 * .1) * Math.PI) * (16 + k % 4 * 8), px = x + Math.cos(a) * q, py = y + Math.sin(a) * q * APLAT; for (const [w, c, f] of [[5, '#8c2a0c', 1], [3, '#ff7a2e', .85], [1, '#ffe27a', .6]]) { g.fillStyle = c; g.fillRect(px - w / 2 | 0, py - h * f | 0, w, h * f | 0); } }
-    else if (v === 'sol') { for (let k = 0; k < 3; k++) anneau(g, x, y, r * Math.min(1.1, u * 1.6 - k * .15 + .1), r * APLAT * Math.min(1.1, u * 1.6 - k * .15 + .1), ['#4d4234', '#cdbb9f', '#ffe2a0'][k]); for (let k = 0; k < 18; k++) { const a = k * .35, q = r * Math.min(1, u * 1.8), h = Math.sin(Math.min(1, u * 1.4) * 3.14) * 12; g.fillStyle = k % 2 ? '#a89478' : '#77674f'; g.fillRect(x + Math.cos(a) * q - 2 | 0, y + Math.sin(a) * q * APLAT - h | 0, 5, h | 0); } }
-    else if (v === 'pegase') { for (let k = 0; k < 3; k++) anneau(g, x, y, r * u * (1.2 - k * .2), r * APLAT * u * (1.2 - k * .2), ['#7f9ce6', '#ffffff', '#cfdcff'][k]); for (let k = 0; k < 14; k++) { const a = k * .45, q = r * u * 1.2; g.fillStyle = '#ffffff'; g.fillRect(x + Math.cos(a) * q | 0, y + Math.sin(a) * q * APLAT - Math.sin(u * 3) * 24 | 0, 3, 2); } }
-    else if (v === 'notes') { anneau(g, x, y, r * u, r * APLAT * u, '#d9a8ff'); anneau(g, x, y, r * u * .7, r * APLAT * u * .7, '#f0b93a'); for (let k = 0; k < 9; k++) { const a = k * .7 + u * 2, q = r * u, px = x + Math.cos(a) * q | 0, py = y + Math.sin(a) * q * APLAT - 20 - Math.sin(T * 6 + k) * 4 | 0; g.fillStyle = k % 2 ? '#f3e6ff' : '#f0b93a'; g.fillRect(px, py, 3, 2); g.fillRect(px + 2, py - 6, 1, 7); g.fillRect(px + 3, py - 6, 2, 1); } }
+    else if (v === 'lave') { MT.flaque(g, x, y, r * Math.min(1, u * 5), T, MT.P.lave, 1, Math.min(1, (1 - u) * 3)); const l = []; for (let k = 0; k < 8; k++) { const a = k * 2.4 + 1, q = k ? r * (.35 + .5 * Math.sqrt(k / 8)) : 0; l.push([x + Math.cos(a) * q, y + Math.sin(a) * q * APLAT, k]); } l.sort((a, b) => a[1] - b[1]); for (const [X, Y, k] of l) { const w = u * 1.35 - k * .045; if (w > 0 && w < 1) MT.geyser(g, X, Y, k ? 11 : 19, k ? 46 + k % 3 * 12 : 96, w, T + k, MT.P.lave, k); } }
+    else if (v === 'sol') { const l = []; for (let k = 0; k < 3; k++) { const n = [1, 6, 11][k]; for (let i = 0; i < n; i++) { const a = i / n * 6.283 + k, q = r * k * .42; l.push([x + Math.cos(a) * q, y + Math.sin(a) * q * APLAT, u * 1.5 - k * .16, k * 20 + i, a]); } } l.sort((a, b) => a[1] - b[1]); for (const [X, Y, w, n, a] of l) if (w > 0 && w < 1 && n) { const h = (26 - (n / 20 | 0) * 5 + MT.h1(n) * 12) * Math.min(1, w * 7) * (w > .6 ? (1 - w) / .4 : 1); if (h > 3) { g.save(); g.beginPath(); g.rect(0, 0, 640, Y + 1); g.clip(); MT.polyedre(g, X + Math.cos(a) * h * .2, Y - h * .4, h * .55, n, n * 2, n, MT.P.pierre, .6, 1.6, Math.cos(a) * .5); g.restore(); } } MT.nuage(g, x, y + 3, r * 1.1, u, T, MT.P.terre, 2); MT.debris(g, x, y, r * .9, u, 4, MT.P.pierre, 12, 1.2); }
+    else if (v === 'pegase') { MT.nuage(g, x, y + 3, r * 1.3, u, T, MT.P.terre, 2); MT.nuage(g, x, y, r * 1.1, Math.min(1, u * 1.3), T, MT.P.vent, 6); for (let k = 0; k < 14; k++) { const a = k * .45, q = r * u * 1.6; g.globalAlpha = Math.min(1, (1 - u) * 3); MT.projectile(g, x + Math.cos(a) * q, y + Math.sin(a) * q * APLAT - Math.sin(u * 3) * 34 * MT.h1(k), a + u * 6, 'fleche', MT.P.argent, T, false, 10); g.globalAlpha = 1; } }
+    else if (v === 'mains') { const l = []; for (let k = 0; k < 9; k++) { const a = k / 9 * 6.283 + .4, q = k % 2 ? r * .82 : r * .5; l.push([x + Math.cos(a) * q, y + Math.sin(a) * q * APLAT, k, a]); } g.fillStyle = 'rgba(8,3,15,.75)'; for (let j = -r * APLAT; j < r * APLAT; j++) { const w = Math.sqrt(1 - (j / (r * APLAT)) ** 2) * r * Math.min(1, u * 6, (1 - u) * 4); g.fillRect(x - w | 0, y + j | 0, w * 2 | 0, 1); } MT.lueur(g, x, y, r * 2, 'rgb(149,80,224)', .9 * Math.min(1, (1 - u) * 3), .6); l.sort((a, b) => a[1] - b[1]); for (const [X, Y, k, a] of l) { if (k % 3 === 0) MT.flamme(g, X * .7 + x * .3, Y + 2, 9, 40 * Math.sin(u * 3.14), T + k, MT.P.enfer, k); MT.main(g, X, Y + 3, 52 + k % 3 * 9, Math.sin(Math.min(1, u * 1.08 + .04) * 3.14) ** .45, Math.min(1, Math.max(0, u * 4 - .6)), k, k % 2 ? MT.P.ames : MT.P.enfer, -Math.cos(a) * .42 * Math.min(1, u * 4)); } }
+    else if (v === 'notes') MT.notes(g, x, y, r, u, T);
   }
 };
 
@@ -341,13 +348,13 @@ export class Ordi {
     if (c.duel) { this.m = (this.m || 0) + dt; const p = .5 / (4.2 + (1 - this.n.reac) * 4.6); return { attaque: this.m % (p * 2) < p }; } // martèle plus ou moins vite
     if (c.bande) { if (c.bande !== this.vu) { this.vu = c.bande; this.rep = c.bande.j !== j && j.faveur >= 100 && Math.random() < this.n.esq * .8 ? .3 : -1; } return { special: this.rep > 0 && c.bande.t > this.rep }; }
     this.k = { ...this.k, attaque: false, special: false, esquive: false }; if ((this.t -= dt) > 0) return this.k;
-    const N = this.n; this.t = N.reac * hasard(.7, 1.3); const k = this.k = { x: 0, y: 0 }, arc = j.p.apparence.arme === 'arc', por = arc ? 150 : (PORTEE[j.p.apparence.arme] || 35) + 2, dx = a.x - j.x, dy = a.y - j.y, d = dist(a, j);
+    const N = this.n; this.t = N.reac * hasard(.7, 1.3); const k = this.k = { x: 0, y: 0 }, arc = j.p.apparence.arme === 'arc' || !!j.p.apparence.jet, por = arc ? 150 : (PORTEE[j.p.apparence.arme] || 35) + 2, dx = a.x - j.x, dy = a.y - j.y, d = dist(a, j);
     // danger proche : on s'écarte
-    const peril = c.ent.find(e => (e.type === 'cible' && e.j !== j && dist(j, e) < e.r + 12) || (e.type === 'tir' && e.j !== j && dist(j, e) < 70));
+    const peril = c.ent.find(e => (e.type === 'cible' && e.j !== j && dist(j, e) < e.r + 12) || (e.forme === 'mine' && e.j !== j && dist(j, e) < 34 && Math.random() < .5) || (e.type === 'tir' && e.j !== j && dist(j, e) < 70));
     if (peril && Math.random() < N.esq) { const tir = peril.type === 'tir'; k.x = tir ? 0 : Math.sign(j.x - peril.x || 1); k.y = tir ? (j.y > CENTRE[1] ? -1 : 1) : Math.sign(j.y - peril.y); k.esquive = tir || peril.fin - peril.t < .4; return k; }
     if (Math.random() < N.erreur) { k.x = Math.sign(dx) * (Math.random() < .5 ? 1 : 0); k.y = hasard(-1, 1); return k; }
     this.vise ||= 1 + Math.random() * j.nSpe | 0; const nv = Math.min(j.nSpe, j.faveur / 100 | 0), s = j.sp[Math.max(0, nv - 1)];
-    if (nv >= this.vise || (nv && j.pv < j.pvMax * .3)) { const p = { pluie: 320, tourbillon: 200, onde: 150, assaut: 260, invocation: 300, cataclysme: 999, zone: s.cible === 'soi' ? s.rayon * .8 : 999, projectile: 190, rayon: s.portee * .8, ruee: 120, bouclier: 60, renfort: 120, teleport: 260, saut: 260 }[s.type]; if (d < p && !a.invul) { k.special = true; this.vise = 0; return k; } }
+    if (nv >= this.vise || (nv && j.pv < j.pvMax * .3)) { const p = { pluie: 320, tourbillon: 200, onde: 150, assaut: 260, invocation: 300, cataclysme: 999, grenades: 230, mines: 999, atomique: 999, faille: 250, zone: s.cible === 'soi' ? s.rayon * .8 : 999, projectile: 190, rayon: s.portee * .8, ruee: 120, bouclier: 60, renfort: 120, teleport: 260, saut: 260 }[s.type]; if (d < p && !a.invul) { k.special = true; this.vise = 0; return k; } }
     if (c.ambro && j.pv < j.pvMax * .7 && dist(j, c.ambro) < 170) { k.x = Math.sign(c.ambro.x - j.x); k.y = borne((c.ambro.y - j.y) / 10, -1, 1); return k; }
     if (a.renfort > 0 || a.bouclier > 0) { k.x = -Math.sign(dx); k.y = this.cote; return k; }
     if (Math.random() < .1) this.cote *= -1;

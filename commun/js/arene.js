@@ -1,13 +1,13 @@
 // Page arène : saisie des codes, claviers et manettes, déroulé du combat, résultats.
-import { init, D, $, el, entete, champCode, etat, niveau, stats, STATS, rivalite, finCombat, resultatMatch, tournoi, qr, lienGain, teinte, telephone, nbSpeciaux, lieuDe, prenom } from './commun.js?v=11';
-import { ciel } from './ciel.js?v=11';
-import { Combat, Ordi, regleDecor } from './moteur.js?v=11';
-import { anime } from './sprites.js?v=11';
-import * as son from './son.js?v=11';
-import { surveille, enVeille } from './attente.js?v=11';
-import { finale } from './finale.js?v=11';
+import { init, D, $, el, entete, champCode, etat, niveau, stats, STATS, rivalite, finCombat, resultatMatch, tournoi, qr, lienGain, teinte, telephone, nbSpeciaux, lieuDe, prenom } from './commun.js?v=12';
+import { ciel } from './ciel.js?v=12';
+import { Combat, Ordi, regleDecor } from './moteur.js?v=12';
+import { anime } from './sprites.js?v=12';
+import * as son from './son.js?v=12';
+import { surveille, enVeille } from './attente.js?v=12';
+import { finale } from './finale.js?v=12';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); }
-const { DECORS } = await import(new URL('decors.js?v=11', location.href));
+const { DECORS } = await import(new URL('decors.js?v=12', location.href));
 let lieu = 0, choisi = false; regleDecor(DECORS[0]);
 const Q = new URLSearchParams(location.search), match = /^\d-\d$/.test(Q.get('tournoi') || '') ? Q.get('tournoi').split('-').map(Number) : null;
 await entete(match ? 'tournoi' : 'arene');
@@ -21,8 +21,8 @@ const C = new Combat(D.config, (t, d) => {
   if (t === 'combo') { majCombo(d); return; }
   if (t === 'touche') joue(C.gel > .1 ? 'lourd' : 'touche', d.p.apparence.silhouette !== 'f'); else if (t === 'attaque') joue('attaque', d.p.apparence.arme);
   else if (t === 'invoque' || t === 'entree') { if (t === 'invoque' && C.bande) joue('bandeau'); joue('perso', d.p.son); } else if (t === 'finManche') { joue('ko'); finManche?.(d); }
-  else if (t === 'impact') joue(d === 'foudre' ? 'foudre' : 'impact');
-  else if (['cataclysme', 'duel', 'martele', 'duelGagne', 'pare', 'esquive', 'faveur', 'menace', 'foudre', 'fissure', 'colonne', 'ambroisie', 'boit'].includes(t)) joue(t);
+  else if (t === 'impact') joue(d === 'foudre' ? 'foudre' : 'impact', d);
+  else if (['atomique', 'mine', 'mains', 'cataclysme', 'duel', 'martele', 'duelGagne', 'pare', 'esquive', 'faveur', 'menace', 'foudre', 'fissure', 'colonne', 'ambroisie', 'boit'].includes(t)) joue(t, typeof d === 'string' ? d : undefined);
 }); C.bestiaire = D.parId; C.prepare();
 
 // ---------- commandes ----------

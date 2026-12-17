@@ -64,6 +64,10 @@ Police : déposer le fichier dans `fonts/`, puis changer `nom` et `fichier` dans
 - `attente_apres` (secondes) : délai sans activité avant l'écran d'attente de l'ordinateur. Il s'ouvre aussi avec le bouton du haut.
 - Le grand final se lance après la finale du tournoi. « Revoir le grand final » le rejoue depuis la page Tournoi.
 
+## Dessin des attaques
+
+`commun/js/matiere.js` calcule chaque matière pixel par pixel (eau, feu, lave, pierre, lumière, vent, âmes, nuage atomique…). Chaque image n'est calculée qu'une fois puis gardée en mémoire ; celles d'un grand mouvement se préparent pendant le gros plan. Les types de mouvements sont dans `commun/js/divins.js` : `pluie`, `tourbillon`, `onde`, `assaut`, `invocation`, `grenades`, `mines`, `faille`, `atomique`, `cataclysme`.
+
 ## Après une modification du code
 
 Lancer `python3 outils/version.py` avant de publier, pour que les navigateurs ne mélangent pas anciens et nouveaux fichiers. Inutile pour `planning.txt` et `data/*.json`.

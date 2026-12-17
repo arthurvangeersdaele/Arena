@@ -1,6 +1,6 @@
 // Dessine les personnages pixel par pixel, à partir du champ "apparence" de personnages.json.
 // Aucun fichier image : corps articulé + cheveux, barbe, tenue, coiffe et arme interchangeables.
-import { TETES, CORPS } from './monstres.js?v=11';
+import { TETES, CORPS } from './monstres.js?v=12';
 export const LARG = 112, HAUT = 100, PX = 50, PY = 90; // taille d'une image et position des pieds
 export const NOIR = [11, 9, 7];
 
@@ -273,6 +273,11 @@ function dessine(ap, P, usure = 0) {
     T.piece([['p', [at(-9, -5), at(-10, -11), at(-6, -8), at(-4, -14), at(-1, -9), at(2, -15), at(4, -9), at(8, -13), at(9, -6), at(0, -4)]]], or, { metal: 1 });
     T.pts([at(2, -8), at(2, -9), at(-4, -8), at(6, -8)], hex(ap.aura));
   }
+  if (ap.coiffe === 'fleurs') { // couronne de fleurs et de grains de grenade
+    for (let x = -10; x <= 9; x++) T.px(...at(x, -5 - Math.round((1 - (x / 10) ** 2) * 2)), [58, 110, 52]);
+    for (const [x, y, c] of [[-9, -5, '#ffffff'], [-5, -8, '#e23548'], [-1, -9, '#ffe3ec'], [3, -9, '#c41c30'], [7, -7, '#ffffff']]) { T.piece([['c', tx + x, ty + y, 2.5]], rampe(c), {}); T.px(...at(x, y), [255, 210, 90]); } }
+  if (ap.coiffe === 'sombre') { // couronne de fer noir aux longues pointes
+    const f = rampe('#5c4a74'); T.piece([['p', [at(-10, -3), at(-12, -15), at(-7, -9), at(-5, -20), at(-1, -10), at(3, -22), at(5, -10), at(10, -17), at(10, -4), at(0, -6)]]], f, { metal: 1 }); T.pts([at(-5, -9), at(-5, -8), at(1, -9), at(1, -8), at(7, -8), at(7, -7)], hex(ap.aura)); T.pts([at(-11, -13), at(-5, -18), at(3, -20), at(9, -15)], [214, 196, 240]); }
   if (ap.coiffe === 'bandeau') for (let x = -9; x <= 9; x++) { const y = -5 - Math.round((1 - (x / 9) ** 2) * 1.5); T.px(...at(x, y), met[1]); T.px(...at(x, y + 1), met[2]); }
   if (ap.coiffe === 'pilos') { const f = rampe('#b5894e'); T.piece([['p', [at(-10, -4), at(-9, -10), at(-4, -17), at(0, -19), at(4, -17), at(9, -10), at(10, -5), at(0, -6)]]], f, {}); T.piece([['p', [at(-11, -3), at(-11, -6), at(0, -8), at(11, -6), at(11, -3), at(0, -5)]]], rampe('#8a6234'), {}); }
   if (ap.coiffe === 'petase') {
@@ -331,6 +336,8 @@ function arme(T, ap, m, ang, m2) {
   switch (ap.arme) {
     case 'foudre': poly([[-17, 0], [-6, 5], [-6, 1], [7, 5], [5, 0], [23, 1], [6, -6], [8, -2], [-6, -5], [-4, -1]], rampe('#ffe36b'), {}); break;
     case 'trident': manche(-16, 18, or); poly([[17, -5], [26, -6], [26, -4], [20, -3], [20, -1], [28, 0], [20, 1], [20, 3], [26, 4], [26, 6], [17, 5]], or); break;
+    case 'bident': manche(-18, 18, rampe('#4a3a5e')); poly([[16, -6], [18, -7], [30, -4], [20, -4], [19, 0], [20, 4], [30, 4], [18, 7], [16, 6]], rampe('#c9b6ea')); T.piece([['c', ...q(16), 2.2]], aura, { metal: 1 }); break;
+    case 'grenade': { const c = q(5), k = rampe('#c41c30'); T.piece([['p', [q(8, -3), q(13, -4), q(11, -1.5), q(13.5, 0), q(11, 1.5), q(13, 4), q(8, 3)]]], rampe('#e8743a'), {}); T.piece([['c', ...c, 5]], k, { metal: 1 }); T.pts([[c[0] - 2, c[1] - 2], [c[0] - 1, c[1] - 3]], [255, 200, 190]); break; }
     case 'lance': manche(-18, 20); poly([[19, -2.5], [23, -3], [30, 0], [23, 3], [19, 2.5]], fer); break;
     case 'epee': manche(-3, 2, or, 1.2); poly([[2, -4], [4, -4], [4, 4], [2, 4]], or); poly([[4, -2], [17, -2], [21, 0], [17, 2], [4, 2]], fer); break;
     case 'harpe': manche(-3, 2, or, 1.2); poly([[3, -2], [13, -2], [16, -7], [18, -2], [21, 0], [17, 2], [3, 2]], fer); break;
