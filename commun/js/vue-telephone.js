@@ -1,11 +1,11 @@
 // Téléphone : un portail, puis la fiche du joueur. Rien ne défile et rien ne mène ailleurs.
-import { D, $, el, etat, niveau, cadre, stats, STATS, titre, aSucces, nbSpeciaux, prenom, teinte, nettoie, identifie, emballe, recoit, session, surChangement } from './commun.js?v=14';
-import { ciel } from './ciel.js?v=14';
-import { scene } from './scene.js?v=14';
-import { speciaux } from './divins.js?v=14';
-import * as son from './son.js?v=14';
-import * as X from './scanner.js?v=14';
-import * as P from './planning.js?v=14';
+import { D, $, el, etat, niveau, cadre, stats, STATS, titre, aSucces, nbSpeciaux, prenom, teinte, nettoie, identifie, emballe, recoit, session, surChangement } from './commun.js?v=15';
+import { ciel } from './ciel.js?v=15';
+import { scene } from './scene.js?v=15';
+import { speciaux } from './divins.js?v=15';
+import * as son from './son.js?v=15';
+import * as X from './scanner.js?v=15';
+import * as P from './planning.js?v=15';
 const icone = s => { const n = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); n.setAttribute('viewBox', '0 0 8 8'); n.setAttribute('shape-rendering', 'crispEdges'); n.setAttribute('aria-hidden', 'true'); n.innerHTML = `<path d="${s.icone.flatMap((l, y) => [...l].map((c, x) => c === '#' ? `M${x} ${y}h1v1h-1z` : '')).join('')}"/>`; return n; };
 const INFO = ['...##...', '...##...', '........', '..###...', '...##...', '...##...', '..####..', '........'], SCAN = ['###..###', '#......#', '#.####.#', '..#..#..', '..#..#..', '#.####.#', '#......#', '###..###'], LAURIER = ['.#....#.', '##....##', '.##..##.', '#.#..#.#', '##.##.##', '.##..##.', '..####..', '...##...'];
 export async function ouvre() {
@@ -65,9 +65,9 @@ export async function ouvre() {
   function feuille(t, ...c) { const pg = page, muette = !!$('.t-planning'); ferme(); page = pg; const b = el('button', { class: 'bouton', onclick: ferme }, 'Fermer'), v = el('div', { class: 'voile', onclick: e => e.target === v && ferme() }, el('section', { class: 'panneau feuille-t', role: 'dialog', 'aria-modal': 'true', 'aria-label': t }, el('h2', {}, t), ...c, b)); A.append(v); b.focus({ preventScroll: true }); if (!muette) son.joue('tic'); }
   // scanner intégré : la récompense arrive dans cette fiche, sans ouvrir d'autre onglet
   function scanne() {
-    const etatScan = el('p', { role: 'status' }, 'Autorise la caméra pour scanner.'), video = el('video', { class: 't-video', playsinline: '', muted: '', autoplay: '' }); video.muted = true;
-    feuille('Scanner', el('div', { class: 't-viseur' }, video), etatScan); if (!X.possible()) { etatScan.textContent = "Ce navigateur ne donne pas accès à la caméra. Ouvre le site dans Safari ou Chrome."; return; }
-    const moi = cam = X.camera(video, async t => {
+    const etatScan = el('p', { role: 'status' }, 'Autorise la caméra pour scanner.'), video = el('video', { class: 't-video', playsinline: '', muted: '', disablepictureinpicture: '', disableremoteplayback: '', tabindex: -1, 'aria-hidden': 'true' }), vue = el('canvas', { class: 't-vue', width: 8, height: 8, role: 'img', 'aria-label': 'Image de la caméra' }); video.muted = true; video.controls = false;
+    feuille('Scanner', el('div', { class: 't-viseur' }, video, vue), etatScan); if (!X.possible()) { etatScan.textContent = "Ce navigateur ne donne pas accès à la caméra. Ouvre le site dans Safari ou Chrome."; return; }
+    const moi = cam = X.camera(video, vue, async t => {
       const l = X.lien(t); if (!l) { etatScan.textContent = "Ce QR code ne vient pas du jeu."; return; } if (cam !== moi) return; navigator.vibrate?.(60); ferme(); son.demarre();
       if (l.c) { await carte(nettoie(l.c)); if (!s) return portail('Cette carte ne correspond à aucun personnage.'); if (gain) await applique(gain); return fiche(); }
       if (!s) { gain = l.g; return portail(''); } await applique(l.g); fiche();
