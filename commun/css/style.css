@@ -214,7 +214,7 @@ h2,h3{--e:.07em}
 .rond{border:15px solid transparent;border-image:var(--pix-feu) 60 fill/15px/0 stretch;background:none;border-radius:0;box-shadow:none}
 .t-lauriers .oui,.t-neufs .oui,.t-spe .oui,.grosse.oui,.t-planning .suivant{border:5px solid transparent;border-image:var(--pix-platOr) 60 fill/5px/0 stretch;background:none;border-radius:0;box-shadow:none}
 .t-lauriers .non,.t-spe .non,.grosse.non,.t-notes,.t-code{border:5px solid transparent;border-image:var(--pix-plat) 60 fill/5px/0 stretch;background:none;border-radius:0;box-shadow:none}
-.panneau{filter:drop-shadow(0 6px 0 rgba(16,32,60,.28))}.bouton:hover,.rond:hover{background:none;filter:brightness(1.07)}.bouton:active,.rond:active,.t-suite:active{background:none;box-shadow:none;translate:0 2px}.pc .match .bouton,.pc .seize .match .bouton{border-image:none;background:var(--c-or)}
+.panneau{filter:drop-shadow(0 6px 0 rgba(16,32,60,.28))}.bouton:hover,.rond:hover{background:none;filter:brightness(1.07)}.bouton:active,.rond:active,.t-suite:active{background:none;box-shadow:none}.bouton:active,.t-suite:active{translate:0 2px}.rond:active{filter:brightness(.82)}.pc .match .bouton,.pc .seize .match .bouton{border-image:none;background:var(--c-or)}
 .bouton,button.bouton{padding:0 .75rem .1rem}.panneau{padding:.75rem .95rem}.mode{padding:0 0 .6rem}.mode canvas{border-bottom:3px solid var(--c-encre)}
 /* fiche par-dessus la scène */
 .t-scene{grid-area:heros;border:0;background:none;padding:0;min-height:0;min-width:0;touch-action:none;cursor:pointer;outline-offset:-6px}
@@ -250,3 +250,5 @@ h2,h3{--e:.07em}
 /* fin d'un entraînement : pas de récompense, donc deux panneaux compacts et centrés */
 .resultat.sans-gain{grid-template-rows:auto auto auto auto;align-content:center;gap:1.4rem}.resultat.sans-gain .deux{grid-template-rows:auto}.resultat.sans-gain .deux>.panneau{grid-template-rows:auto;padding:1rem 1.5rem}.resultat.sans-gain .haut{align-items:center;justify-content:center;gap:1.5rem}.resultat.sans-gain .haut canvas{height:min(15rem,34vh)}.resultat.sans-gain .haut h2{font-size:2.6rem}.resultat.sans-gain .haut p{font-size:1.3rem}.note-entr{justify-self:center;margin:0;padding:.1rem 1rem}
 .en-duel .hud,.en-duel .annonce{visibility:hidden}
+/* le bouton d'information ne bouge jamais sous le doigt, et sa zone sensible déborde un peu */
+.rond{touch-action:manipulation}.rond::before{content:'';position:absolute;inset:-22px}.rond svg{pointer-events:none}

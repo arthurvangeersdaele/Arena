@@ -1,5 +1,5 @@
 // Chargement des données, thème, sauvegarde et petits outils communs à toutes les pages.
-import qrcode from './qrcode.mjs?v=12';
+import qrcode from './qrcode.mjs?v=13';
 const racine = new URL('.', location.href); // dossier du jeu ouvert (Olympe/, ...)
 const lire = n => fetch(new URL(`data/${n}.json`, racine), { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(n); return r.json(); });
 export const D = {};
@@ -175,10 +175,10 @@ export function champCode(input, suite) {
   input.addEventListener('input', async () => { input.value = nettoie(input.value); const moi = ++n; if (input.value.length < 6) return; const code = input.value; input.setAttribute('aria-busy', 'true'); const r = await identifie(code); if (moi === n) { input.removeAttribute('aria-busy'); suite(r && { ...r, code }); } });
 }
 export async function entete(page) {
-  const { estMuet, coupe, demarre, volume, regleVolume } = await import('./son.js?v=12');
+  const { estMuet, coupe, demarre, volume, regleVolume } = await import('./son.js?v=13');
   const b = el('button', { type: 'button', class: 'son', 'aria-pressed': String(!estMuet()), onclick() { demarre(); coupe(!estMuet()); maj(); } }), maj = () => { b.textContent = estMuet() ? 'Son coupé' : 'Son activé'; b.setAttribute('aria-pressed', String(!estMuet())); }; maj();
   const glis = (n, t) => { const i = el('input', { type: 'range', min: 0, max: 100, value: Math.round(volume(n) * 100), 'aria-label': `Volume : ${t}`, oninput() { demarre(); regleVolume(n, i.value / 100); }, onchange: () => i.blur() }); return el('label', { class: 'glissiere' }, t, i); };
-  const veille = el('button', { type: 'button', class: 'son', async onclick() { veille.blur(); demarre(); (await import('./attente.js?v=12')).attente(); } }, "Écran d'attente");
+  const veille = el('button', { type: 'button', class: 'son', async onclick() { veille.blur(); demarre(); (await import('./attente.js?v=13')).attente(); } }, "Écran d'attente");
   const liens = [['../', 'Tous les jeux', 'jeux'], ['./', D.config.jeu.nom, 'accueil'], ['arene.html', '1v1', 'arene'], ['tournoi.html', 'Tournoi', 'tournoi'], ['scoreboard.html', 'Scoreboard', 'scoreboard']];
   document.body.prepend(el('header', { class: 'entete' }, el('nav', { 'aria-label': 'Pages' }, liens.map(([h, t, p]) => el('a', { href: h, 'aria-current': p === page ? 'page' : null }, t))), el('div', { class: 'sons' }, veille, glis('musique', 'Musique'), glis('effets', 'Combat'), b)));
 }

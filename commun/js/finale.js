@@ -1,13 +1,13 @@
 // Grand final du tournoi : le podium sort de terre, le champion tombe du ciel, la couronne descend, l'Olympe fête.
-import { D, el, prenom } from './commun.js?v=12';
-import { planche } from './sprites.js?v=12';
-import { joue, ambiance } from './son.js?v=12';
+import { D, el, prenom } from './commun.js?v=13';
+import { planche } from './sprites.js?v=13';
+import { joue, ambiance } from './son.js?v=13';
 const doux = u => 1 - (1 - Math.max(0, Math.min(1, u))) ** 3, OR = ['#ffd24a', '#fff2b0', '#e0992a', '#9cc44a', '#ffffff'];
 const COURONNE = ['..g...............g..', '.gGg.............gGg.', 'gGg.g...........g.gGg', 'gg.gGg.........gGg.gg', '.gGgg.gg.....gg.ggGg.', '..ggGgGgg.o.ggGgGgg..', '....gggGggoggGggg....', '.......gg.o.gg.......'];
 // t : tournoi terminé. Renvoie une promesse tenue quand l'écran est fermé.
 export async function finale(t, calme, bouton = 'Continuer') {
   const der = t.tours.at(-1)[0], champ = D.parId[t.champion], second = D.parId[der[0] === t.champion ? der[1] : der[0]], tiers = t.tours.length > 1 ? t.tours.at(-2).map(m => D.parId[m[0] === m[2] ? m[1] : m[0]]) : [];
-  const { DECORS, feux } = await import(new URL('decors.js?v=12', location.href)), dec = DECORS.find(d => d.id === 'nuages') || DECORS[0];
+  const { DECORS, feux } = await import(new URL('decors.js?v=13', location.href)), dec = DECORS.find(d => d.id === 'nuages') || DECORS[0];
   const c = el('canvas', { width: 1280, height: 720, 'aria-hidden': 'true' }), dit = el('p', { class: 'f-dit', role: 'status' }), titre = el('div', { class: 'f-titre' }), suite = el('button', { class: 'bouton', type: 'button' }, bouton), O = el('div', { class: 'finale' }, el('div', { class: 'f-scene' }, c, titre, dit), suite); suite.hidden = true; document.body.append(O); ambiance(null);
   const g = c.getContext('2d'), sol = dec.fond(), BASE = 306, M = [{ p: champ, x: 320, h: 84, l: 92, rang: '1', t: 8.2 }, { p: second, x: 222, h: 56, l: 84, rang: '2', t: 3.8 }, ...tiers.map((p, i) => ({ p, x: i ? 504 : 418, h: 34, l: 78, rang: '3', t: 1.2 }))]; if (tiers.length > 1) M.forEach(m => m.x -= 43);
   // sommet de la tête du champion, pour poser la couronne
