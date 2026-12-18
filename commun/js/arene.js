@@ -1,13 +1,13 @@
 // Page arène : saisie des codes, claviers et manettes, déroulé du combat, résultats.
-import { init, D, $, el, entete, champCode, etat, niveau, stats, STATS, rivalite, finCombat, resultatMatch, tournoi, qr, lienGain, teinte, telephone, nbSpeciaux, lieuDe, prenom } from './commun.js?v=13';
-import { ciel } from './ciel.js?v=13';
-import { Combat, Ordi, regleDecor } from './moteur.js?v=13';
-import { anime } from './sprites.js?v=13';
-import * as son from './son.js?v=13';
-import { surveille, enVeille } from './attente.js?v=13';
-import { finale } from './finale.js?v=13';
+import { init, D, $, el, entete, champCode, etat, niveau, stats, STATS, rivalite, finCombat, resultatMatch, tournoi, qr, lienGain, teinte, telephone, nbSpeciaux, lieuDe, prenom } from './commun.js?v=14';
+import { ciel } from './ciel.js?v=14';
+import { Combat, Ordi, regleDecor } from './moteur.js?v=14';
+import { anime } from './sprites.js?v=14';
+import * as son from './son.js?v=14';
+import { surveille, enVeille } from './attente.js?v=14';
+import { finale } from './finale.js?v=14';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); }
-const { DECORS } = await import(new URL('decors.js?v=13', location.href));
+const { DECORS } = await import(new URL('decors.js?v=14', location.href));
 let lieu = 0, choisi = false; regleDecor(DECORS[0]);
 const Q = new URLSearchParams(location.search), match = /^\d-\d$/.test(Q.get('tournoi') || '') ? Q.get('tournoi').split('-').map(Number) : null;
 await entete(match ? 'tournoi' : 'arene');
@@ -134,6 +134,8 @@ function prepare() { // retour à l'échauffement
   enCombat = false; pause = false; finManche = null; C.mode = 'libre'; C.orageCible = 0; son.pluie(0); if (C.img) C.img.traces.getContext('2d').clearRect(0, 0, 640, 360); C.ent = []; C.ambro = null; C.bonus = {}; C.releve(); dit(); hud.classList.add('cache'); document.body.classList.remove('combat'); $('#res').classList.add('cache'); $('#jeu').classList.remove('cache'); son.ambiance('calme');
   C.j.forEach((j, i) => j && C.place(i, j.p, stats(j.p, niveau(etat(j.p.id).xp)), nSpe(i, niveau(etat(j.p.id).xp)))); majSources();
 }
+// rien ne défile : si un bilan est très long, son texte rétrécit jusqu'à tenir dans sa place
+const ajuste = () => { for (const t of document.querySelectorAll('#res .textes')) for (let k = 1.2; k > .5; k -= .05) { t.style.fontSize = `${k}rem`; if (t.scrollHeight <= t.clientHeight + 1) break; } }; addEventListener('resize', ajuste);
 async function resultats(g, bil, champ) {
   enCombat = false; C.mode = 'libre'; son.ambiance(null); document.body.classList.remove('combat'); const liens = await Promise.all(C.j.map((j, i) => bil && cles[i] ? lienGain(j.p.id, cles[i]) : null)); $('#jeu').classList.add('cache'); const R = $('#res'); R.classList.remove('cache'); scrollTo(0, 0);
   const perd = !bil && source[g].startsWith('ordi') && !source[1 - g].startsWith('ordi'), p = C.j[g].p, anims = [];
@@ -142,14 +144,14 @@ async function resultats(g, bil, champ) {
     s.append(el('div', { class: 'haut' }, cv, el('div', {}, el('h2', {}, j.p.nom, prenom(j.p)), el('p', {}, gg ? 'Victoire' : 'Défaite'), b ? el('p', { class: 'gain' }, `+${b.gain + (champ && gg ? champ.gain : 0)} points d'expérience`) : null)));
     if (b) {
       const l = [], a = stats(j.p, b.avant), z = stats(j.p, fin.apres); if (fin.apres > b.avant) l.push(`Niveau ${fin.apres} atteint : ${Object.keys(STATS).filter(k => z[k] > a[k]).map(k => `${STATS[k]} +${z[k] - a[k]}`).join(', ')}`);
-      for (let k = nbSpeciaux(b.avant); k < nbSpeciaux(fin.apres); k++) l.push(`Nouveau mouvement spécial : ${C.j[i].sp[k].nom}`);
-      for (const n of [...b.neufs, ...(champ && gg ? champ.neufs : [])]) l.push(`Nouveau laurier : ${n.nom}`); if (l.length) s.append(el('ul', {}, l.map(t => el('li', {}, t)))); if (!b.ok) s.append(el('p', { class: 'erreur' }, 'Ce navigateur bloque la sauvegarde. Scanne le QR code pour ne pas la perdre.'));
-      if (liens[i]) s.append(el('div', { class: 'recompense' }, qr(liens[i], `QR code de ${j.p.nom}`), el('p', {}, `${j.p.nom}, scanne ce code avec ton téléphone pour mettre ta fiche à jour. Il ne fonctionne que pour toi.`)));
+      const liste = (un, des, t) => t.length && l.push(`${t.length > 1 ? des : un} : ${t.join(', ')}`); liste('Nouveau mouvement spécial', 'Nouveaux mouvements spéciaux', C.j[i].sp.slice(nbSpeciaux(b.avant), nbSpeciaux(fin.apres)).map(x => x.nom));
+      liste('Nouveau laurier', 'Nouveaux lauriers', [...b.neufs, ...(champ && gg ? champ.neufs : [])].map(n => n.nom)); const t = el('div', { class: 'textes' }, l.length ? el('ul', {}, l.map(t => el('li', {}, t))) : ''); if (!b.ok) t.append(el('p', { class: 'erreur' }, 'Ce navigateur bloque la sauvegarde. Scanne le QR code pour ne pas la perdre.'));
+      if (liens[i]) t.append(el('p', {}, `${j.p.nom}, touche « Scanner » sur ta fiche et vise ce code. Il ne fonctionne que pour toi.`)); s.append(el('div', { class: 'recompense' }, liens[i] ? qr(liens[i], `QR code de ${j.p.nom}`) : '', t));
     } return s;
   };
   const x = bloc(g), y = bloc(1 - g); y.classList.add('attend');
   const suite = match ? [el('a', { class: 'bouton', href: 'tournoi.html?retour=1' }, 'Retour au tournoi')] : [el('button', { class: 'bouton', onclick() { prepare(); combattre(); } }, 'Revanche'), el('button', { class: 'bouton discret', onclick: () => { [0, 1].forEach(k => { if (source[k].startsWith('ordi')) source[k] = k ? 'droite' : 'gauche'; vide(k); }); prepare(); camp[0].inp.focus(); } }, 'Nouveau duel')];
-  R.classList.toggle('sans-gain', !bil); R.replaceChildren(el('h1', {}, champ ? `${p.nom} est champion !` : perd ? `${C.j[1 - g].p.nom} est vaincu` : `${p.nom} l'emporte`), el('div', { class: 'deux' }, x, y), bil ? '' : el('p', { class: 'panneau note-entr' }, "C'était un entraînement : les fiches ne changent pas."), el('div', { class: 'rangee' }, suite)); anims.forEach(f => f());
+  R.classList.toggle('sans-gain', !bil); R.replaceChildren(el('h1', {}, champ ? `${p.nom} est champion !` : perd ? `${C.j[1 - g].p.nom} est vaincu` : `${p.nom} l'emporte`), el('div', { class: 'deux' }, x, y), bil ? '' : el('p', { class: 'panneau note-entr' }, "C'était un entraînement : les fiches ne changent pas."), el('div', { class: 'rangee' }, suite)); ajuste(); anims.forEach(f => f());
   if (!champ) joue(perd ? 'defaite' : 'victoire'); const d = champ ? 1200 : 2700, j0 = jeton;
   setTimeout(() => { y.classList.remove('attend'); y.classList.add('arrive'); if (j0 === jeton && !perd) joue('defaite'); }, d);
   if (bil?.some(b => b.neufs.length)) setTimeout(() => j0 === jeton && joue('laurier'), d + 2200); if (bil?.some(b => b.apres > b.avant)) setTimeout(() => j0 === jeton && joue('niveau'), d + 3100);

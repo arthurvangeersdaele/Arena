@@ -25,6 +25,8 @@ Pour tester sur son ordinateur : `python3 -m http.server` dans ce dossier, puis 
 ## Téléphone et ordinateur
 Même adresse pour tous. Sur téléphone : le portail, puis la fiche du joueur, sans défilement. Sur ordinateur : 1v1, tournoi, scoreboard. Pour tester l'autre vue : `?appareil=telephone` ou `?appareil=ordinateur`.
 
+Bouton « Scanner » de la fiche (et « Scanner ma carte » sur le portail) : `commun/js/scanner.js` lit les QR codes du jeu avec la caméra, dans la page. L'image n'est pas envoyée. Un QR code étranger au jeu est ignoré. La caméra demande le HTTPS et l'autorisation du navigateur.
+
 Déconnexion sur téléphone : menu, Mon code, garder le doigt deux secondes sur le code.
 
 ## Régler un jeu (dans son dossier)
@@ -88,4 +90,4 @@ Modifier `Olympe/planning.txt` directement sur GitHub (crayon, puis « Commit ch
 L'ordinateur garde la progression de tous. Scoreboard, Organisation : exporter, importer, cartes à imprimer.
 
 ## Licences
-Polices Caesar Dressing et Jersey 20 (SIL Open Font License). QR codes : `qrcode-generator` de Kazuhiko Arase (MIT). Dessins et sons générés par le code.
+Polices Caesar Dressing et Jersey 20 (SIL Open Font License). QR codes : `qrcode-generator` de Kazuhiko Arase (MIT). Lecture : `jsQR` de Cosmo Wolfe (Apache 2.0), dans `commun/js/jsqr.mjs`. Dessins et sons générés par le code.

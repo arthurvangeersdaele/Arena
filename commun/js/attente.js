@@ -1,8 +1,8 @@
 // Écran d'attente de l'ordinateur central : les personnages défilent, avec le classement, le prochain combat et le planning.
 // Il s'ouvre seul quand personne ne touche à rien, ou avec « Écran d'attente » en haut. N'importe quelle touche le ferme.
-import { D, el, etat, niveau, tournoi, qr, prenom } from './commun.js?v=13';
-import { planche } from './sprites.js?v=13';
-import { suis, etatPlanning, dans, heure, maintenant } from './planning.js?v=13';
+import { D, el, etat, niveau, tournoi, qr, prenom } from './commun.js?v=14';
+import { planche } from './sprites.js?v=14';
+import { suis, etatPlanning, dans, heure, maintenant } from './planning.js?v=14';
 let ouvert = null; export const enVeille = () => !!ouvert;
 const hasard = (a, b) => a + Math.random() * (b - a), tete = p => { const P = planche(p), c = el('canvas', { width: 24, height: 24, 'aria-hidden': 'true' }); c.getContext('2d').drawImage(P.repos.images[0], -(P.ox - 10), -(P.oy - 58)); return c; };
 const qui = p => el('span', { class: 'a-qui' }, tete(p), el('span', {}, el('b', {}, p.nom), prenom(p)));
@@ -21,7 +21,7 @@ const PANNEAUX = [
 ];
 
 export async function attente() {
-  if (ouvert) return; const { DECORS } = await import(new URL('decors.js?v=13', location.href)); if (ouvert) return;
+  if (ouvert) return; const { DECORS } = await import(new URL('decors.js?v=14', location.href)); if (ouvert) return;
   const c = el('canvas', { 'aria-hidden': 'true' }), carte = el('div', { class: 'a-carte', 'aria-live': 'off' }), h = el('time', {}), ev = el('div', { class: 'a-ev' }), O = el('div', { class: 'attente', role: 'dialog', 'aria-label': "Écran d'attente" }, c, el('h1', {}, D.config.jeu.nom), carte, el('div', { class: 'a-bas' }, h, ev, el('span', {}, 'Appuie sur une touche pour jouer')));
   document.body.append(O); document.body.classList.add('veille'); const g = c.getContext('2d'), fond = el('canvas', { width: 640, height: 360 }), f = fond.getContext('2d'); let dec, sol, num = Math.random() * DECORS.length | 0, vif = true, av = 0, tp = 0, plan = [], verrou;
   const change = () => { dec = DECORS[num++ % DECORS.length]; sol = el('canvas', { width: 640, height: 360 }); const q = sol.getContext('2d'), z = []; q.drawImage(dec.fond(), 0, 0); dec.COLONNES.forEach(([x, y], i) => { if (y < 230) z.push([y, dec.colonne(i), x - 23, y - 86]); }); dec.ARBRES.forEach(([r, s, x, y]) => { const a = dec.arbre(r, s); if (y < 230) z.push([y, a, x - (a.width >> 1), y - a.height + 3]); }); z.sort((a, b) => a[0] - b[0]).forEach(([, i, x, y]) => q.drawImage(i, x, y)); };
