@@ -93,3 +93,9 @@ L'ordinateur garde la progression de tous. Scoreboard, Organisation : exporter, 
 
 ## Licences
 Polices Caesar Dressing et Jersey 20 (SIL Open Font License). QR codes : `qrcode-generator` de Kazuhiko Arase (MIT). Lecture : `jsQR` de Cosmo Wolfe (Apache 2.0), dans `commun/js/jsqr.mjs`. Dessins et sons générés par le code.
+
+## Réglages et verrouillage
+
+Réglages : `commun/js/reglages.js` (son, musique, commandes, effets, écran d'attente, cadenas) avec les icônes de `commun/js/icones.js`.
+
+Mode verrouillé : le cadenas ouvre `verrou.html`, qui affiche la page dans un cadre et garde le plein écran d'une page à l'autre. Quatre chiffres pour entrer, les mêmes pour sortir, avec le cadenas en haut à droite. Code oublié : ajouter `?deverrouille` à l'adresse.

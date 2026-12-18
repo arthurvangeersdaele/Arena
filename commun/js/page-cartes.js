@@ -1,9 +1,9 @@
-import { init, D, $, el, entete, etat, niveau, cadre, teinte, qr, lienCode, identifie, empreinte, nettoie, telephone, prenom } from './commun.js?v=47';
-import { encadre } from './tableau.js?v=47';
-import { ciel } from './ciel.js?v=47';
-import { planche } from './sprites.js?v=47';
+import { init, D, $, el, entete, etat, niveau, cadre, teinte, qr, lienCode, identifie, empreinte, nettoie, telephone, prenom } from './commun.js?v=52';
+import { encadre } from './tableau.js?v=52';
+import { ciel } from './ciel.js?v=52';
+import { planche } from './sprites.js?v=52';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); } await entete('cartes'); ciel();
-const { DECORS, toujoursJour } = await import(new URL('decors.js?v=47', location.href)); toujoursJour();
+const { DECORS, toujoursJour } = await import(new URL('decors.js?v=52', location.href)); toujoursJour();
 // le personnage en grand devant son décor
 // carte légendaire : rayons d'or, couronne de laurier et poussière d'or derrière le personnage
 const OR = ['#7a4e12', '#b07a1e', '#d9a12e', '#f0bf45', '#f9d976', '#fdeeb4', '#fffbe6'], orfevre = p => {

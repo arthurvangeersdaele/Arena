@@ -1,7 +1,7 @@
-import { init, D, $, el, entete, etat, niveau, cadre, titre, aSucces, teinte, exporte, importe, efface, surChangement, telephone, prenom } from './commun.js?v=47';
-import { surveille } from './attente.js?v=47';
-import { ciel } from './ciel.js?v=47';
-import { anime, planche, PX, PY } from './sprites.js?v=47';
+import { init, D, $, el, entete, etat, niveau, cadre, titre, aSucces, teinte, exporte, importe, efface, surChangement, telephone, prenom } from './commun.js?v=52';
+import { surveille } from './attente.js?v=52';
+import { ciel } from './ciel.js?v=52';
+import { anime, planche, PX, PY } from './sprites.js?v=52';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); } await entete('scoreboard'); ciel();
 const R = $('#p'); R.classList.add('scoreboard'); const zone = el('div', { class: 'classement' }), msg = el('p', { role: 'status' }); let an = [], page = 0; const PAR = 18;
 const tete = p => { const c = el('canvas', { class: 'tete-p', width: 24, height: 24, 'aria-hidden': 'true' }); c.getContext('2d').drawImage(planche(p).repos.images[0], -(planche(p).ox - 10), -Math.round(planche(p).oy - 58 * planche(p).k)); return c; };

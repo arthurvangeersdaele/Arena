@@ -1,13 +1,15 @@
 // Page arène : saisie des codes, claviers et manettes, déroulé du combat, résultats.
-import { base, init, D, $, el, entete, champCode, etat, niveau, stats, STATS, rivalite, finCombat, resultatMatch, tournoi, qr, lienGain, teinte, telephone, nbSpeciaux, lieuDe, prenom } from './commun.js?v=47';
-import { ciel } from './ciel.js?v=47';
-import { Combat, Ordi, regleDecor } from './moteur.js?v=47';
-import { anime } from './sprites.js?v=47';
-import * as son from './son.js?v=47';
-import { surveille, enVeille } from './attente.js?v=47';
-import { finale } from './finale.js?v=47';
+import { base, init, D, $, el, entete, champCode, etat, niveau, stats, STATS, rivalite, finCombat, resultatMatch, tournoi, qr, lienGain, teinte, telephone, nbSpeciaux, lieuDe, prenom } from './commun.js?v=52';
+import { ciel } from './ciel.js?v=52';
+import { Combat, Ordi, regleDecor } from './moteur.js?v=52';
+import { anime } from './sprites.js?v=52';
+import * as son from './son.js?v=52';
+import { surveille, enVeille } from './attente.js?v=52';
+import { reglages, commandes, effetsDoux } from './reglages.js?v=52';
+import { icone } from './icones.js?v=52';
+import { finale } from './finale.js?v=52';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); }
-const { DECORS } = await import(new URL('decors.js?v=47', location.href));
+const { DECORS } = await import(new URL('decors.js?v=52', location.href));
 let lieu = 0, choisi = false; regleDecor(DECORS[0]);
 const Q = new URLSearchParams(location.search), match = /^\d-\d$/.test(Q.get('tournoi') || '') ? Q.get('tournoi').split('-').map(Number) : null;
 const ecran = Q.has('ecran') && !match; if (ecran) document.body.classList.add('ecran'); else await entete(match ? 'tournoi' : 'arene');
@@ -15,7 +17,7 @@ let soiree = null; // en mode écran, le poste d'accueil décide qui combat (voi
 const T = D.config.touches, g = $('#c').getContext('2d'), joue = son.joue;
 if (match && tournoi.lit()?.tours[match[0]]?.[match[1]]?.[2]) location.replace('tournoi.html');
 // effets complets ou doux (sans secousses ni flashs) : au choix sur la page, quel que soit le réglage de l'ordinateur
-let calme = (() => { try { return (localStorage.getItem('arena.effets') ?? (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'doux' : 'complets')) === 'doux'; } catch { return false; } })();
+let calme = effetsDoux(); addEventListener('reglages', () => calme = effetsDoux());
 const source = ['gauche', 'droite'], ordi = [null, null]; let enFete = false, finManche = null, pause = false, enCombat = false, temps = 0; const cles = [null, null];
 
 const C = new Combat(D.config, (t, d) => {
@@ -52,10 +54,10 @@ const camp = [0, 1].map(i => {
   fam.onchange = () => { fam.blur(); const p = tousP.find(x => famille(x) === fam.value && x.id !== C.j[1 - i]?.p.id); adv.replaceChildren(); remplit(p); place(i, p); }; remplit(D.monstres[0]);
   adv.onchange = () => { adv.blur(); if (adv.value === C.j[1 - i]?.p.id) { if (C.j[i]) adv.value = C.j[i].p.id; err.textContent = "Ce personnage est déjà dans l'arène."; return; } place(i, D.parId[adv.value]); };
   champCode(inp, r => entre(i, r)); sel.onchange = () => { if (source[1 - i] === sel.value && !sel.value.startsWith('ordi')) { source[1 - i] = source[i]; } source[i] = sel.value; ordi[i] = null; sel.blur(); majSources(); if (source[i].startsWith('ordi')) { if (!C.j[i] || cles[i]) place(i, monstreLibre(i)); majSources(); } else if (C.j[i] && !cles[i]) vide(i); };
-  return { inp, err, h, sel, aide, adv, remplit, n: el('div', { class: `camp camp${i + 1}` }, h, el('div', { class: 'choix-perso' }, inp, el('div', { class: 'adversaires' }, fam, adv)), err, sel, aide) };
+  return { inp, err, h, sel, aide, adv, remplit, n: el('div', { class: `camp camp${i + 1}` }, h, el('div', { class: 'choix-perso' }, inp, el('div', { class: 'adversaires' }, fam, adv)), err, el('div', { class: 'commande' }, icone('manette'), sel), aide) };
 });
 const go = el('button', { class: 'bouton', type: 'button', disabled: '', onclick: () => combattre() }, 'Combattre'), info = el('p', { class: 'note' });
-$('#camps').append(camp[0].n, el('div', { class: 'centre' }, el('span', { class: 'vs', 'aria-hidden': 'true' }, 'VS'), go, info, el('button', { class: 'lien', type: 'button', onclick(e) { calme = !calme; try { localStorage.setItem('arena.effets', calme ? 'doux' : 'complets'); } catch { } e.target.textContent = `Effets ${calme ? 'doux' : 'complets'}`; } }, `Effets ${calme ? 'doux' : 'complets'}`)), camp[1].n);
+$('#camps').append(camp[0].n, el('div', { class: 'centre' }, el('span', { class: 'vs', 'aria-hidden': 'true' }, 'VS'), go, info), camp[1].n);
 // choix du décor, avec les flèches de chaque côté
 const nomLieu = el('span', { role: 'status' }), vaLieu = (n, main) => { lieu = (n + DECORS.length) % DECORS.length; choisi ||= !!main; C.changeDecor(DECORS[lieu]); C.prepare(); nomLieu.textContent = DECORS[lieu].nom; if (main) joue('choix'); };
 const fleche = (d, t) => { const b = el('button', { type: 'button', class: 'fleche', 'aria-label': t, onclick() { vaLieu(lieu + d, 1); this.blur(); } }); b.innerHTML = `<svg viewBox="0 0 11 17" shape-rendering="crispEdges" aria-hidden="true"${d > 0 ? ' style="transform:scaleX(-1)"' : ''}><path fill="#10203c" d="M7 0h4v17h-4v-1h-1v-1h-1v-1h-1v-1h-1v-1h-1v-1h-1v-1h-1v-3h1v-1h1v-1h1v-1h1v-1h1v-1h1v-1h1z"/><path fill="#ffd24a" d="M8 1h2v15h-2v-1h-1v-1h-1v-1h-1v-1h-1v-1h-1v-1h-1v-1h-1v-1h1v-1h1v-1h1v-1h1v-1h1v-1h1v-1h1z"/><path fill="#e0992a" d="M2 9h8v7h-2v-1h-1v-1h-1v-1h-1v-1h-1v-1h-1v-1h-1z"/></svg>`; return b; };
@@ -65,7 +67,7 @@ function majSources() {
   camp.forEach((c, i) => {
     if (!o.some(x => x[0] === source[i])) source[i] = i ? 'droite' : 'gauche';
     const o2 = source[i].startsWith('ordi'); c.n.classList.toggle('machine', o2); c.sel.replaceChildren(...(match ? o.filter(x => !x[0].startsWith('ordi')) : o).map(([v, t]) => el('option', { value: v }, t))); c.sel.value = source[i]; const t = T[source[i]]?.libelle;
-    c.aide.textContent = t ? `Bouger : ${t[0]}. Attaque : ${t[1]}. Spécial : ${t[2]}. Esquive : ${t[3]}.` : source[i].startsWith('pad') ? 'Attaque : A. Spécial : Y. Esquive : B. Pause : Start.' : `${C.j[i]?.p.titre || 'Choisis un adversaire'}. L'entraînement ne change pas les fiches.`; c.inp.disabled = !!match; if (o2 && C.j[i]) c.remplit(C.j[i].p);
+    c.aide.replaceChildren(t ? commandes(t) : source[i].startsWith('pad') ? commandes(['Stick', 'A', 'Y', 'B']) : `${C.j[i]?.p.titre || 'Choisis un adversaire'}. L'entraînement ne change pas les fiches.`); c.inp.disabled = !!match; if (o2 && C.j[i]) c.remplit(C.j[i].p);
   }); etatCentre();
 }
 function etatCentre() {
@@ -97,7 +99,7 @@ const dit = t => ann.replaceChildren(...(t ? [el('div', { class: 'gros' }, t)] :
 let boiteP = null;
 function metPause(v) {
   if (v === pause) return; pause = v; boiteP?.remove(); boiteP = null; son.ambiance(v ? 'calme' : 'combat');
-  if (v) { const r = el('button', { class: 'bouton', onclick: () => metPause(false) }, 'Reprendre'); boiteP = el('div', { class: 'boite' }, el('h2', {}, 'Pause'), r, el('button', { class: 'bouton discret', onclick() { metPause(false); jeton++; finManche?.(null); prepare(); } }, 'Abandonner le combat')); $('#scene').append(boiteP); r.focus(); }
+  if (v) { const r = el('button', { class: 'bouton', onclick: () => metPause(false) }, 'Reprendre'); boiteP = el('div', { class: 'boite' }, el('h2', {}, 'Pause'), r, el('button', { class: 'bouton discret', onclick() { metPause(false); jeton++; finManche?.(null); prepare(); } }, 'Abandonner le combat'), reglages(['son', 'musique', 'manette', 'effets', ...(document.documentElement.classList.contains('verrou') && !ecran ? ['cadenas'] : [])])); $('#scene').append(boiteP); r.focus(); }
 }
 // deux personnages qui se connaissent : chacun dit sa réplique, dans une bulle de son côté. Attaque, Entrée ou un clic passe à la suite.
 async function oracle(r) {
@@ -183,5 +185,5 @@ if (!ecran) surveille({ occupe: () => enCombat || enFete, delai: () => $('#res')
 ciel(); majSources(); son.ambiance('calme');
 if (match) { const t = tournoi.lit(), m = t?.tours[match[0]]?.[match[1]]; if (!m?.[0] || !m[1]) location.replace('tournoi.html'); else [0, 1].forEach(i => { cles[i] = t.cles[m[i]]; place(i, D.parId[m[i]]); }); }
 if (!match && !ecran) camp[0].inp.focus(); requestAnimationFrame(tour);
-if (ecran) soiree = (await import('./ecran.js?v=47')).ouvre({ C, source, cles, ordi, place, vide, combattre, prepare, metPause, commande, T, majSources, enPause: () => pause, enCombat: () => enCombat, touche(code, b) { if (code === 'Escape') { if (b && enCombat) metPause(!pause); } else if (b) bas.add(code); else bas.delete(code); }, relache: () => bas.clear() });
+if (ecran) soiree = (await import('./ecran.js?v=52')).ouvre({ C, source, cles, ordi, place, vide, combattre, prepare, metPause, commande, T, majSources, enPause: () => pause, enCombat: () => enCombat, touche(code, b) { if (code === 'Escape') { if (b && enCombat) metPause(!pause); } else if (b) bas.add(code); else bas.delete(code); }, relache: () => bas.clear() });
 window.arena = { C, source, combattre }; // pratique pour régler le jeu depuis la console

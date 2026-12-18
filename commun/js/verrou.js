@@ -1,31 +1,52 @@
-// Mode verrouillé : plein écran, sans la barre du site ni les boutons d'organisation. Se quitte avec un code, en gardant le doigt ou la souris deux secondes dans le coin en haut à gauche.
-// C'est une protection contre les curieux, pas un coffre-fort : elle vit dans ce navigateur et vaut pour toutes les fenêtres du jeu sur cet ordinateur.
+// Mode verrouillé. La page choisie s'affiche dans un cadre (verrou.html) qui garde le plein écran d'une page à l'autre, sans la barre d'onglets.
+// Le cadenas, en haut à droite, demande quatre chiffres pour sortir. C'est une protection contre les curieux, pas un coffre-fort : elle vit dans ce navigateur.
+import { icone } from './icones.js?v=52';
 const CLE = 'arena.verrou', H = document.documentElement, lit = () => { try { return JSON.parse(localStorage.getItem(CLE)); } catch { return null; } };
 export const verrouille = () => !!lit();
 const el = (t, a = {}, ...e) => { const n = document.createElement(t); for (const k in a) k.startsWith('on') ? n.addEventListener(k.slice(2), a[k]) : n.setAttribute(k, a[k]); n.append(...e); return n; };
 const empreinte = async c => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('verrou:' + c)))].map(v => v.toString(16).padStart(2, '0')).join('');
-let pose = false, voile = null, boite = null, rates = 0, libre = 0;
-const plein = async () => { try { await H.requestFullscreen(); await navigator.keyboard?.lock?.(); } catch { } }; // clavier gardé : Échap ne fait plus sortir d'un simple appui
-function dialogue(titre, texte, bouton, suite) {
-  boite?.remove(); const i = el('input', { type: 'password', inputmode: 'numeric', maxlength: '8', autocomplete: 'off', class: 'vr-code', 'aria-label': 'Code de verrouillage' }), err = el('p', { class: 'erreur', role: 'alert' });
-  const ferme = () => { boite?.remove(); boite = null; }, f = el('form', { class: 'panneau', async onsubmit(e) { e.preventDefault(); const r = await suite(i.value.trim()); if (r) { err.textContent = r; i.select(); } else ferme(); } }, el('h2', {}, titre), el('p', {}, texte), i, err, el('div', { class: 'rangee' }, el('button', { class: 'bouton' }, bouton), el('button', { class: 'bouton discret', type: 'button', onclick: ferme }, 'Annuler')));
-  i.oninput = () => { i.value = i.value.replace(/\D/g, ''); err.textContent = ''; }; boite = el('div', { class: 'vr-boite', role: 'dialog', 'aria-modal': 'true', 'aria-label': titre }, f); for (const t of ['keydown', 'keyup']) boite.addEventListener(t, e => { if (e.key === 'Escape' && t === 'keydown') ferme(); e.stopPropagation(); }); document.body.append(boite); i.focus();
+export const plein = async () => { try { await H.requestFullscreen(); await navigator.keyboard?.lock?.(); } catch { } }; // clavier gardé : Échap ne fait plus sortir d'un simple appui
+export const peutPlein = () => document.fullscreenEnabled;
+let boite = null, rates = 0, libre = 0;
+
+// quatre chiffres, au clavier ou sur le pavé. « valide » renvoie un message si ça ne va pas.
+export function code({ titre, texte, montre, bouton, valide, annule }) {
+  boite?.remove(); const retour = document.activeElement, i = el('input', { type: montre ? 'text' : 'password', inputmode: 'numeric', maxlength: '4', autocomplete: 'off', 'aria-label': 'Code à quatre chiffres' }), cases = [0, 1, 2, 3].map(() => el('span', {})), err = el('p', { class: 'erreur', role: 'alert' }), ok = bouton && el('button', { class: 'bouton', disabled: '' }, bouton);
+  const ferme = () => { boite?.remove(); boite = null; retour?.focus?.(); }, quitte = () => { ferme(); annule?.(); }, maj = () => { i.value = i.value.replace(/\D/g, '').slice(0, 4); cases.forEach((c, k) => { const v = i.value[k]; c.textContent = v ? montre ? v : '●' : ''; c.className = k === i.value.length ? 'ici' : ''; }); if (ok) ok.disabled = i.value.length < 4; };
+  let occupe = false; const va = async () => { if (occupe || i.value.length < 4) return; occupe = true; const r = await valide(i.value); occupe = false; if (r) { err.textContent = r; i.value = ''; maj(); f.classList.remove('non'); void f.offsetWidth; f.classList.add('non'); i.focus(); } else ferme(); };
+  const tape = t => { if (t === 'efface') i.value = i.value.slice(0, -1); else if (i.value.length < 4) i.value += t; i.dispatchEvent(new Event('input')); i.focus(); };
+  const pave = el('div', { class: 'vr-pave' }, ...[1, 2, 3, 4, 5, 6, 7, 8, 9, '', 0, 'efface'].map(t => t === '' ? el('span') : el('button', { type: 'button', tabindex: '-1', 'aria-label': t === 'efface' ? 'Effacer' : String(t), onclick: () => tape(String(t)) }, t === 'efface' ? icone('efface') : String(t))));
+  const f = el('form', { class: 'panneau', onsubmit(e) { e.preventDefault(); va(); } }, icone(montre ? 'ouvert' : 'cadenas'), el('h2', {}, titre), el('p', {}, ...[texte].flat()), el('div', { class: 'vr-cases' }, ...cases, i), err, pave, el('div', { class: 'rangee' }, ...(ok ? [ok] : []), el('button', { class: 'bouton discret', type: 'button', onclick: quitte }, 'Annuler')));
+  i.oninput = () => { maj(); if (i.value) err.textContent = ''; if (!ok && i.value.length === 4) va(); };
+  boite = el('div', { class: 'vr-boite', role: 'dialog', 'aria-modal': 'true', 'aria-label': titre }, f); for (const t of ['keydown', 'keyup']) boite.addEventListener(t, e => { if (e.key === 'Escape' && t === 'keydown') quitte(); if (e.key === 'Tab' && t === 'keydown') { const l = [i, ...f.querySelectorAll('.rangee button:not(:disabled)')], k = l.indexOf(document.activeElement); e.preventDefault(); l[(k + (e.shiftKey ? -1 : 1) + l.length) % l.length].focus(); } e.stopPropagation(); }); boite.addEventListener('pointerdown', e => { if (!e.target.closest('button,input')) { e.preventDefault(); i.focus(); } }); document.body.append(boite); maj(); i.focus();
 }
-export const demande = () => dialogue('Verrouiller', "Choisis un code de 4 à 8 chiffres. Pour déverrouiller : garde la souris appuyée deux secondes dans le coin en haut à gauche, puis tape ce code.", 'Verrouiller', async c => { if (c.length < 4) return 'Il faut au moins quatre chiffres.'; localStorage.setItem(CLE, JSON.stringify({ h: await empreinte(c) })); applique(); await plein(); rappel(); });
-const ouvre = () => dialogue('Déverrouiller', 'Tape le code choisi au verrouillage.', 'Déverrouiller', async c => { if (Date.now() < libre) return `Trop d'essais. Attends ${Math.ceil((libre - Date.now()) / 1000)} secondes.`; if (await empreinte(c) !== lit()?.h) { if (++rates >= 5) { rates = 0; libre = Date.now() + 30000; } return "Ce n'est pas le bon code."; } rates = 0; localStorage.removeItem(CLE); applique(); navigator.keyboard?.unlock?.(); if (document.fullscreenElement) document.exitFullscreen().catch(() => { }); });
-// sorti du plein écran : un clic ou une touche y ramène. Le planning reste lisible, les joueurs n'y touchent pas.
-function rappel() {
-  const faut = verrouille() && !document.fullscreenElement && document.fullscreenEnabled && !document.body.classList.contains('plein') && !document.querySelector('.ec-seuil'); if (!faut) { voile?.remove(); voile = null; return; }
-  if (!voile) document.body.append(voile = el('button', { class: 'vr-voile', type: 'button' }, 'Clique pour continuer'));
+export const choisit = (fait, annule) => code({ titre: 'Verrouiller', montre: true, texte: ["Choisis quatre chiffres. Pour sortir, clique sur le cadenas en haut à droite et retape-les."], bouton: 'Verrouiller', annule, async valide(c) { const p = plein(); localStorage.setItem(CLE, JSON.stringify({ h: await empreinte(c) })); await p; applique(); fait?.(); } });
+export const retire = (fait, annule) => code({ titre: 'Déverrouiller', texte: 'Tape tes quatre chiffres.', annule, async valide(c) {
+  if (Date.now() < libre) return `Trop d'essais. Attends ${Math.ceil((libre - Date.now()) / 1000)} secondes.`; if (await empreinte(c) !== lit()?.h) { if (++rates >= 5) { rates = 0; libre = Date.now() + 30000; return "Trop d'essais. Attends 30 secondes."; } return "Ce n'est pas le bon code."; }
+  rates = 0; localStorage.removeItem(CLE); navigator.keyboard?.unlock?.(); if (document.fullscreenElement) await document.exitFullscreen().catch(() => { }); applique(); fait?.(); } });
+
+// sorti du plein écran par mégarde : un grand bouton y ramène
+let voile = null; export const couvert = () => !!voile;
+export function couvre(oui, sortie) {
+  if (!oui) { voile?.remove(); voile = null; return; } if (voile) return; const b = el('button', { class: 'bouton', type: 'button', onclick: plein }, 'Reprendre');
+  voile = el('div', { class: 'vr-voile', role: 'dialog', 'aria-label': 'Écran verrouillé' }, el('div', {}, icone('cadenas'), el('h2', {}, 'Écran verrouillé'), b, el('button', { class: 'vr-lien', type: 'button', onclick: () => retire(sortie) }, 'Déverrouiller'))); document.body.append(voile); b.focus();
 }
-function applique() { const v = verrouille(); H.classList.toggle('verrou', v); if (!v) { voile?.remove(); voile = null; } dispatchEvent(new Event('verrou')); }
-export function installe() {
-  if (pose) return; pose = true; if (new URLSearchParams(location.search).has('deverrouille')) localStorage.removeItem(CLE); // code oublié : ajouter ?deverrouille à l'adresse
-  let m; const coin = el('div', { class: 'vr-coin', 'aria-hidden': 'true', onpointerdown() { m = setTimeout(ouvre, 2000); }, oncontextmenu: e => e.preventDefault() }); for (const t of ['pointerup', 'pointerleave', 'pointercancel']) coin.addEventListener(t, () => clearTimeout(m)); document.body.append(coin);
-  addEventListener('storage', e => { if (e.key === CLE || e.key === null) { applique(); rappel(); } }); document.addEventListener('fullscreenchange', rappel);
-  addEventListener('pointerdown', e => { if (verrouille() && !document.fullscreenElement && !e.target.closest('.vr-coin,.vr-boite,.ec-seuil')) plein(); }, true);
-  addEventListener('keydown', e => { if (!verrouille() || e.target.closest?.('.vr-boite')) return; if (e.code === 'F5' || (e.ctrlKey || e.metaKey) && ['KeyR', 'KeyW', 'KeyT', 'KeyN', 'KeyL', 'KeyP', 'KeyS', 'KeyU'].includes(e.code)) e.preventDefault(); if (voile && e.key !== 'Escape') plein(); }, true);
+export function raccourcis() { // les touches qui quittent ou rechargent la page ne font rien
+  addEventListener('keydown', e => { if (verrouille() && (e.code === 'F5' || (e.ctrlKey || e.metaKey) && ['KeyR', 'KeyW', 'KeyT', 'KeyN', 'KeyL', 'KeyP', 'KeyS', 'KeyU'].includes(e.code))) e.preventDefault(); }, true);
   addEventListener('contextmenu', e => verrouille() && e.preventDefault(), true);
+}
+export const surChange = f => addEventListener('storage', e => { if (e.key === CLE || e.key === null) { applique(); f?.(); } });
+export function applique() { H.classList.toggle('verrou', verrouille()); dispatchEvent(new Event('verrou')); }
+export const oublie = () => { if (new URLSearchParams(location.search).has('deverrouille')) localStorage.removeItem(CLE); }; // code oublié : ajouter ?deverrouille à l'adresse
+
+// ---------- côté pages ----------
+const cadre = (() => { try { return parent !== window && /\/verrou\.html$/.test(parent.location.pathname); } catch { return false; } })(), ici = () => `verrou.html?p=${encodeURIComponent(location.pathname.split('/').pop() + location.search)}`;
+export const demande = () => cadre ? parent.dispatchEvent(new Event('cadenas')) : verrouille() ? retire() : location.assign(ici());
+let pose = false;
+export function installe() {
+  if (pose) return; pose = true; oublie(); const ecran = document.body.classList.contains('ecran'); if (verrouille() && !cadre && !ecran) { location.replace(ici()); return; }
+  const suit = () => { if (verrouille() && !cadre && !ecran) location.replace(ici()); else if (ecran) couvre(verrouille() && peutPlein() && !document.fullscreenElement && !document.querySelector('.ec-seuil')); };
+  surChange(suit); document.addEventListener('fullscreenchange', suit); raccourcis();
   addEventListener('click', e => { const a = e.target.closest?.('a[href]'); if (a && verrouille() && !/tournoi/.test(a.getAttribute('href'))) { e.preventDefault(); e.stopPropagation(); } }, true); // on reste sur la page choisie ; seul un tournoi circule entre ses écrans
-  applique(); rappel();
+  applique(); suit();
 }
