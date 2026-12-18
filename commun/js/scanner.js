@@ -12,7 +12,7 @@ export function camera(video, vue, vu) {
   const c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true });
   const stop = () => { fini = true; clearTimeout(minuteur); cancelAnimationFrame(trame); flux?.getTracks().forEach(t => t.stop()); video.srcObject = null; };
   const pret = (async () => {
-    const jsQR = import('./jsqr.mjs?v=16'); jsQR.catch(() => { }); flux = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } } });
+    const jsQR = import('./jsqr.mjs?v=17'); jsQR.catch(() => { }); flux = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } } });
     if (fini) return stop(); video.srcObject = flux; await video.play().catch(() => { }); affiche(); const lis = (await jsQR).default; let tour = 0;
     const pas = () => {
       if (fini) return; const w = video.videoWidth, h = video.videoHeight;

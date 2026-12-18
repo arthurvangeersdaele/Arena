@@ -218,7 +218,7 @@
         "nom": "L'appel du Cyclope",
         "type": "invocation",
         "element": "eau",
-        "texte": "Son fils géant surgit des flots et charge.",
+        "texte": "Son fils géant surgit des flots et combat à ses côtés.",
         "creature": "cyclope",
         "degats": 42,
         "nombre": 1
@@ -383,7 +383,7 @@
         "nom": "L'armée des Spartoi",
         "type": "invocation",
         "element": "feu",
-        "texte": "Trois guerriers nés des dents du dragon chargent ensemble.",
+        "texte": "Trois guerriers nés des dents du dragon encerclent l'adversaire.",
         "creature": "spartoi",
         "degats": 17,
         "nombre": 3
@@ -803,7 +803,7 @@
         "nom": "Le réveil de Talos",
         "type": "invocation",
         "element": "lave",
-        "texte": "Le géant de bronze s'anime et charge.",
+        "texte": "Le géant de bronze s'anime et frappe, le temps d'un combat.",
         "creature": "talos",
         "degats": 42,
         "nombre": 1
@@ -974,7 +974,7 @@
         "nom": "Le reflet de Méduse",
         "type": "invocation",
         "element": "ames",
-        "texte": "L'ombre de la Gorgone traverse l'arène et pétrifie.",
+        "texte": "L'ombre de la Gorgone rôde, frappe et pétrifie.",
         "creature": "meduse",
         "degats": 48,
         "nombre": 1,
@@ -1307,7 +1307,7 @@
         "nom": "Le gardien apprivoisé",
         "type": "invocation",
         "element": "ames",
-        "texte": "Cerbère répond à la lyre et charge.",
+        "texte": "Cerbère répond à la lyre et mord à belles dents.",
         "creature": "cerbere",
         "degats": 50,
         "nombre": 1
@@ -1392,7 +1392,7 @@
         "nom": "La ruse du Cyclope",
         "type": "invocation",
         "element": "pierre",
-        "texte": "Polyphème, aveuglé, charge droit devant lui.",
+        "texte": "Polyphème, aveuglé, cogne sur tout ce qui approche.",
         "creature": "cyclope",
         "degats": 34,
         "nombre": 1

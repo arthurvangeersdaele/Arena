@@ -1,7 +1,7 @@
-import { init, D, $, el, entete, etat, niveau, cadre, titre, aSucces, teinte, exporte, importe, efface, surChangement, telephone, prenom } from './commun.js?v=16';
-import { surveille } from './attente.js?v=16';
-import { ciel } from './ciel.js?v=16';
-import { anime, planche, PX, PY } from './sprites.js?v=16';
+import { init, D, $, el, entete, etat, niveau, cadre, titre, aSucces, teinte, exporte, importe, efface, surChangement, telephone, prenom } from './commun.js?v=17';
+import { surveille } from './attente.js?v=17';
+import { ciel } from './ciel.js?v=17';
+import { anime, planche, PX, PY } from './sprites.js?v=17';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); } await entete('scoreboard'); ciel();
 const R = $('#p'); R.classList.add('scoreboard'); const zone = el('div', { class: 'classement' }), msg = el('p', { role: 'status' }); let an = [];
 const tete = p => { const c = el('canvas', { class: 'tete-p', width: 24, height: 24, 'aria-hidden': 'true' }); c.getContext('2d').drawImage(planche(p).repos.images[0], -(PX - 10), -(PY - 58)); return c; };
