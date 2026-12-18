@@ -1,3 +1,4 @@
+import { lueur } from './matiere.js?v=16';
 // Effets de mise en scène : arcs de frappe, impacts, éclairs, lignes de vitesse, bandeau de coup spécial.
 const al = (a, b) => a + Math.random() * (b - a), ENCRE = '#0b1024';
 const graine = n => { let s = (n * 7919 + 13) % 2147483647 || 1; return () => (s = s * 16807 % 2147483647) / 2147483647; };
@@ -36,17 +37,16 @@ const trace = (g, p, w, c) => { g.fillStyle = c; for (let i = 1; i < p.length; i
 export function foudre(g, e, T) {
   const { x, y } = e, t = e.t; if (!e.ecl || (t * 24 | 0) !== e.pas) { e.pas = t * 24 | 0; e.ecl = creeEclair(x, y, (x * 13 + e.pas * 101) | 0); if (e.double === undefined) e.double = Math.random() < .6; }
   const vif = t < .09 || (t > .14 && t < .34) || (e.double && t > .42 && t < .5);
-  if (vif) { // lumière au sol, puis l'arc : bleu, clair, blanc
-    g.globalCompositeOperation = 'lighter'; for (const [r, a] of [[130, .10], [84, .14], [46, .22]]) { g.fillStyle = `rgba(110,170,255,${a})`; for (let j = -r * .5; j < r * .5; j++) { const w = Math.sqrt(1 - (j / (r * .5)) ** 2) * r; g.fillRect(x - w | 0, y + j | 0, w * 2, 1); } } g.globalCompositeOperation = 'source-over';
-    for (const [p] of e.ecl.b) { trace(g, p, 3, '#3f7fe6'); trace(g, p, 1, '#dff2ff'); } trace(g, e.ecl.t, 11, '#2b56c8'); trace(g, e.ecl.t, 7, '#74b6ff'); trace(g, e.ecl.t, 3, '#ffffff');
-    choc(g, x, y - 3, { r: 22, g: e.pas, lourd: 1, c: ['#bfe6ff', '#4f8ef0'] }, .2);
+  if (vif) { // un arc fin et presque blanc ; la lumière vient du halo autour et du sol éclairé
+    lueur(g, x, y, 150, 'rgb(166,184,228)', .6, .5); lueur(g, x, y - 4, 46, 'rgb(240,238,230)', .9, .6); const t0 = e.ecl.t; for (let i = 0; i < t0.length; i += 3) lueur(g, t0[i][0], t0[i][1], 34, 'rgb(130,152,212)', .3);
+    const ga = g.globalAlpha; g.globalAlpha = ga * .4; trace(g, t0, 8, '#5f74a8'); g.globalAlpha = ga * .75; for (const [p] of e.ecl.b) trace(g, p, 2, '#7f92c0'); g.globalAlpha = ga; for (const [p] of e.ecl.b) trace(g, p, 1, '#dde2e8'); trace(g, t0, 4, '#a9bbe0'); trace(g, t0, 2, '#fbfaf4');
   }
   arcs(g, x, y, e.r * (.6 + t * 1.6), T, Math.max(0, 1 - t / e.fin), 9);
 }
 // petits arcs électriques qui courent sur le sol
-export function arcs(g, x, y, r, T, v, n) { const R = graine((T * 18 | 0) + (x | 0)); for (let i = 0; i < n * v; i++) { const a = R() * 6.283, d = r * (.3 + R() * .4), b = a + R() - .5; trace(g, ligne(R, x + Math.cos(a) * d, y + Math.sin(a) * d * .5, x + Math.cos(b) * r, y + Math.sin(b) * r * .5, 7), 1, i % 2 ? '#ffffff' : '#8fc8ff'); } }
+export function arcs(g, x, y, r, T, v, n) { const R = graine((T * 18 | 0) + (x | 0)); for (let i = 0; i < n * v; i++) { const a = R() * 6.283, d = r * (.3 + R() * .4), b = a + R() - .5; trace(g, ligne(R, x + Math.cos(a) * d, y + Math.sin(a) * d * .5, x + Math.cos(b) * r, y + Math.sin(b) * r * .5, 7), 1, i % 2 ? '#f6f5ee' : '#9fb2da'); } }
 // nuée noire qui se forme avant l'impact
-export function nuee(g, x, u, T) { const n = 7; for (let i = 0; i < n; i++) { const r = (8 + i * 5 % 9) * Math.min(1, u * 1.8), X = x + (i - 3) * 11 * (2 - u), Y = 12 + i * 7 % 10; for (const [k, c] of [[0, '#1b2140'], [-3, '#39426e']]) { g.fillStyle = c; for (let j = -r; j < r * .7; j++) { const w = Math.sqrt(Math.max(0, r * r - j * j)); g.fillRect(X - w + k * .4 | 0, Y + j + k | 0, w * 2 + k, 1); } } } if (u > .45 && Math.sin(T * 47) > .2) { const R = graine(T * 30 | 0); trace(g, ligne(R, x + (R() - .5) * 40, 22, x + (R() - .5) * 26, 40 + u * 60, 10), 1, '#bfe0ff'); } }
+export function nuee(g, x, u, T) { const n = 7; for (let i = 0; i < n; i++) { const r = (8 + i * 5 % 9) * Math.min(1, u * 1.8), X = x + (i - 3) * 11 * (2 - u), Y = 12 + i * 7 % 10; for (const [k, c] of [[0, '#1f232b'], [-3, '#3f454f']]) { g.fillStyle = c; for (let j = -r; j < r * .7; j++) { const w = Math.sqrt(Math.max(0, r * r - j * j)); g.fillRect(X - w + k * .4 | 0, Y + j + k | 0, w * 2 + k, 1); } } } if (u > .45 && Math.sin(T * 47) > .2) { const R = graine(T * 30 | 0); trace(g, ligne(R, x + (R() - .5) * 40, 22, x + (R() - .5) * 26, 40 + u * 60, 10), 1, '#dfe4ea'); } }
 
 // fissures et brûlures qui restent au sol
 export function marque(g, x, y, r, type) { const R = graine(x * 31 + y * 17 | 0); if (type === 'brule') { for (const [k, c] of [[1, 'rgba(30,24,30,.30)'], [.65, 'rgba(22,16,22,.42)']]) { g.fillStyle = c; for (let j = -r * .5 * k; j < r * .5 * k; j++) { const w = Math.sqrt(1 - (j / (r * .5 * k)) ** 2) * r * k * (.85 + R() * .3); g.fillRect(x - w | 0, y + j | 0, w * 2, 1); } } } else { g.fillStyle = 'rgba(40,30,26,.28)'; for (let j = -r * .22; j < r * .22; j++) { const w = Math.sqrt(1 - (j / (r * .22)) ** 2) * r * .5; g.fillRect(x - w | 0, y + j | 0, w * 2, 1); } }
