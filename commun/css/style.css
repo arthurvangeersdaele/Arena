@@ -305,3 +305,10 @@ h2,h3{--e:.07em}
 .verrou .entete,.verrou .orga,.verrou .scoreboard>details,.verrou .pg-outils{display:none!important}.pc.verrou body{grid-template-rows:minmax(0,1fr)}.vr-coin{position:fixed;left:0;top:0;width:70px;height:70px;z-index:75;display:none;touch-action:none}.verrou .vr-coin{display:block}
 .vr-boite{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:rgba(10,18,40,.8);cursor:auto}.vr-boite form{display:grid;gap:.6rem;max-width:34rem;text-align:center;justify-items:center;padding:.4rem 1.2rem .8rem}.vr-code{font-size:2rem;text-align:center;letter-spacing:.3em;width:8em}
 .vr-voile{position:fixed;inset:0;z-index:70;border:0;font:400 9vh/1 var(--police-titre);color:#ffd24a;background:rgba(10,18,40,.93);cursor:pointer}
+/* légendes */
+.carte.or{background:linear-gradient(135deg,#b07a1e,#f9d976 30%,#fff3c4 46%,#e2ac36 62%,#f9d976 82%,#b07a1e);background-clip:padding-box;color:#4a2c06}.carte.or .bas{background:linear-gradient(100deg,#d9a12e,#fdeeb4 42%,#f0bf45 70%,#d9a12e)!important}.carte.or.dos{color:#4a2c06}.carte.or.dos .qr{border:1mm solid #7a4e12}.carte .rang{display:block;font-size:3.7mm;line-height:1}.carte.or:not(.dos) .bas{padding:.6mm 1.5mm}.carte.or h3{-webkit-text-stroke:0}
+.cartes .series{gap:.35rem!important}.series .bouton{padding:0 .5rem .05rem!important}.series [aria-pressed=true]{background:var(--c-or)}.cartes .liste small{opacity:.65}
+.scores .legende td{background:linear-gradient(90deg,#fdeeb4,#f6d06a)}
+.legende-tel .t-fiche>header,.legende-tel .t-stats,.legende-tel .t-lauriers{filter:drop-shadow(0 5px 0 rgba(94,58,10,.55)) sepia(.55) saturate(2.4) hue-rotate(-6deg)}.legende-tel .t-niveau{font-weight:400}
+.carte .rang{font-size:3.4mm;margin-bottom:1.6mm}.carte.or:not(.dos) .bas{justify-content:center}.carte.or:not(.dos) h3{font-size:6.6mm;line-height:.9}
+.cartes .series .bouton{font-size:.8rem;min-height:0!important;height:1.7rem!important;line-height:1!important;display:inline-flex;align-items:center;padding:0 .4rem .2rem!important}

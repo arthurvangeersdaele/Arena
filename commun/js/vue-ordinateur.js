@@ -1,13 +1,13 @@
 // Accueil sur ordinateur : choix du mode de jeu.
-import { D, $, el, entete, etat } from './commun.js?v=39';
-import { surveille } from './attente.js?v=39';
-import { ciel } from './ciel.js?v=39';
-import { planche, PX, PY } from './sprites.js?v=39';
-import { joue } from './son.js?v=39';
+import { D, $, el, entete, etat } from './commun.js?v=43';
+import { surveille } from './attente.js?v=43';
+import { ciel } from './ciel.js?v=43';
+import { planche, PX, PY } from './sprites.js?v=43';
+import { joue } from './son.js?v=43';
 export async function ouvre() {
-  await entete('accueil'); ciel(); surveille(); document.body.classList.add('ordi'); const P = D.personnages, calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  await entete('accueil'); ciel(); surveille(); document.body.classList.add('ordi'); const P = D.modeles, calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const q = new URLSearchParams(location.search), venuDuQR = q.has('g') || q.has('c');
-  const cl = [...P].sort((a, b) => etat(b.id).xp - etat(a.id).xp), [A, B] = D.rivalites[0].entre.map(i => D.parId[i]);
+  const cl = P.filter(p => !p.legende).sort((a, b) => etat(b.id).xp - etat(a.id).xp), [A, B] = D.rivalites[0].entre.map(i => D.parId[i]);
   const pose = (g, p, x, y, t, sens = 1, n = 'repos') => { const a = planche(p)[n], i = calme ? 0 : (t * a.fps + x | 0) % a.images.length; g.save(); g.translate(x, y); g.scale(sens, 1); g.drawImage(a.images[i], -planche(p).ox, -planche(p).oy); g.restore(); };
   const marche = (g, x, y, w, h) => { g.fillStyle = D.theme.couleurs.encre; g.fillRect(x - 1, y - 1, w + 2, h + 2); g.fillStyle = D.theme.couleurs.marbre; g.fillRect(x, y, w, h); g.fillStyle = D.theme.couleurs.argent; g.fillRect(x, y + 4, w, h); };
   const SCENES = {

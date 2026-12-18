@@ -41,6 +41,8 @@ Déconnexion sur téléphone : menu, Mon code, garder le doigt deux secondes sur
 | `data/sauvegarde.json` | progression de départ, visible partout |
 
 Ajouter les nouveaux personnages à la fin de la liste, sans changer l'ordre ni les `id`.
+
+Plusieurs joueurs pour un même personnage : `empreintes_bis` contient les empreintes des codes suivants. Chacun ouvre un joueur distinct (`zeus_2`, `zeus_3`), avec sa fiche, sa progression et une variante de couleurs ; les attaques, les sons et les rivalités sont ceux du modèle. `legende: true` marque une carte dorée : niveau maximal dès le départ, hors concours au classement, `base` désigne le personnage du mythe.
 Police : déposer le fichier dans `fonts/`, puis changer `nom` et `fichier` dans `data/theme.json`.
 
 ## Mise en scène

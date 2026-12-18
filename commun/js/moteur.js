@@ -1,11 +1,11 @@
 // Règles du combat. Ne touche jamais à la page : il reçoit des commandes et prévient par ev(type, données).
-import { planche, prechauffe } from './sprites.js?v=39';
-import * as FX from './effets.js?v=39';
-import * as DV from './divins.js?v=39';
-import * as LG from './legendes.js?v=39';
-import * as MS from './mises.js?v=39';
-import * as LB from './labyrinthe.js?v=39';
-import * as MT from './matiere.js?v=39';
+import { planche, prechauffe } from './sprites.js?v=43';
+import * as FX from './effets.js?v=43';
+import * as DV from './divins.js?v=43';
+import * as LG from './legendes.js?v=43';
+import * as MS from './mises.js?v=43';
+import * as LB from './labyrinthe.js?v=43';
+import * as MT from './matiere.js?v=43';
 // chaque jeu fournit son decor.js ; la page le transmet ici avant de créer un combat
 let D, CENTRE, RAYONS, COLONNES, ARBRES, fond, colonne, arbre, L, H;
 export const regleDecor = d => { D = d; ({ CENTRE, RAYONS, COLONNES, ARBRES, fond, colonne, arbre, L, H } = d); };
@@ -291,6 +291,7 @@ export class Combat {
       const c = [j.p.palette.principal, j.p.palette.eclat, '#ffffff']; const nf = 12 + 14 * (j.faveur / 100 | 0); for (let k = 0; k < nf; k++) { const u = (T * 1.5 + k * .0385 * 7) % 1, b = k * 2.4, q = (13 + 5 * ec) * (1 - u * .45); g.fillStyle = c[k % 3]; g.fillRect(j.x + Math.cos(b) * q | 0, j.y + Math.sin(b) * 5 - u * 58 * ec | 0, 2, 5 * (1 - u) + 1 | 0); }
     }
     if (j.invul > 0 && j.etat === 'libre' && (T * 20 | 0) % 2) return;
+    if (j.p.legende && j.etat !== 'ko') { MT.lueur(g, j.x, j.y - 24 - j.z, 46, 'rgb(246,208,106)', .42 + .1 * Math.sin(T * 3)); for (let i = 0; i < 7; i++) { const u = (T * .55 + i / 7) % 1, a = i * 2.4 + T; g.globalAlpha = (1 - u) * .95; g.fillStyle = i % 2 ? '#fdeeb4' : '#f0b93a'; g.fillRect(j.x + Math.cos(a) * 17 | 0, j.y - j.z - u * 58 | 0, 2, 2); } g.globalAlpha = 1; }
     if (j.renfort > 0) MT.aura(g, j.x, j.y, 17, 70, T, MT.P.or, Math.min(1, j.renfort * 2)); if (j.etat === 'saut' && j.spe.visuel === 'pegase') MT.pegase(g, j.x, j.y - j.z + 20, j.dir, T); if (j.etat === 'ruee' && j.spe.visuel === 'taureau' && this.bestiaire?.minotaure) { const q = planche(this.bestiaire.minotaure); MT.lueur(g, j.x, j.y - 40, 80, 'rgb(130,200,180)', .7); MT.statue(g, q.attaque.images[2], q.ox, q.oy, j.x - j.dir * 6, j.y, 1.15, j.dir, MT.P[j.p.matiere + 'S'] || MT.P.ames, T, { a: .85, bas: .25 }); } if (j.etat === 'ruee' && j.spe.visuel === 'feu') MT.boule(g, j.x + j.dir * 8, j.y - 26, 15, Math.cos(j.an), Math.sin(j.an) * APLAT, T, MT.P[j.p.matiere] || MT.P.feu, 2);
     const tr = j.flash > 0 ? hasard(-2, 2) : j.entrave?.nom === 'etourdi' ? Math.sin(T * 40) * .6 : 0; g.save(); g.translate(Math.round(j.x + tr), Math.round(j.y - j.z)); g.scale(j.dir, 1);
     const halo = j.faveur >= 100 && !ko ? FX.teinte(im, j.p.palette.eclat) : null; if (halo) for (const [a, b] of [[1, 0], [-1, 0], [0, -1]]) g.drawImage(halo, -p.ox + a, -p.oy + b);

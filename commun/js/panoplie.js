@@ -27,6 +27,7 @@ export const ARMES = {
   hydrie(h) { h.poly([[0, -4], [8, -6], [13, -2], [16, -3], [16, 3], [13, 2], [8, 6], [0, 4]], h.r('#a9542b'), {}); },
   colis(h) { h.poly([[1, -6], [13, -6], [13, 6], [1, 6]], h.r('#b98a58'), {}); h.poly([[6, -6], [8, -6], [8, 6], [6, 6]], h.r('#d8763a'), { contour: false }); },
   molette(h) { h.manche(-6, 14, h.r(FE), 1.4); h.poly([[13, -4], [20, -5], [20, -2], [16, 0], [20, 2], [20, 5], [13, 4]], h.r(FE)); },
+  rose(h) { h.manche(-12, 16, h.r('#4f7a3c'), .8); for (const [l, w] of [[-4, 2], [2, -2], [8, 2]]) h.poly([[l - 1, 0], [l + 1, w * 1.6], [l + 2, 0]], h.r('#3b5a2c'), {}); rond(h, 18, 0, 4.2, '#d94f78'); rond(h, 18.6, -.6, 2.2, '#f09ab4', { contour: false }); },
   baguette(h) { h.poly([[-6, -2], [20, -2.4], [23, 0], [20, 2.4], [-6, 2]], h.r('#d49a52'), {}); for (const l of [0, 6, 12]) h.poly([[l, -1.6], [l + 3, 1.6], [l + 2, 1.8], [l - 1, -1.4]], h.r('#f5deb4'), { contour: false }); }
 };
 // c = { T, at(x, y), tx, ty, r(hex), ap, P }
@@ -43,6 +44,7 @@ export const COIFFES = {
   montagne(c) { for (const [x, h, w] of [[-7, -17, 5], [6, -16, 5], [0, -22, 6]]) { p(c, [[x - w, -5], [x, h], [x + w, -5]], '#75624e'); p(c, [[x - 2, h + 5], [x, h], [x + 2, h + 5]], '#f0f0ea', { contour: false }); } feuil(c, [[-9, -4], [-4, -6], [3, -6], [9, -5]], '#78964c'); },
   diademe(c) { for (let x = -9; x <= 9; x++) { const y = -5 - Math.round((1 - (x / 9) ** 2) * 1.5); c.T.px(...c.at(x, y), c.r(OR)[1]); c.T.px(...c.at(x, y + 1), c.r(OR)[2]); } p(c, [[0, -7], [3, -13], [6, -7]], OR, { metal: 1 }); c.T.piece([['c', c.tx + 3, c.ty - 8, 1.6]], c.r(c.ap.aura), {}); },
   coquille(c) { for (const [x, y, r] of [[-7, -6, 2.6], [-2, -9, 3], [4, -9, 2.6], [8, -6, 2]]) c.T.piece([['c', c.tx + x, c.ty + y, r]], c.r(x % 2 ? '#e8d9cf' : '#d99a8c'), { metal: 1 }); },
+  royale(c) { for (let x = -9; x <= 9; x++) { const y = -5 - Math.round((1 - (x / 9) ** 2) * 1.5); c.T.px(...c.at(x, y + 1), c.r(OR)[2]); } for (const [x, h] of [[-7, -13], [-2, -17], [3, -19], [8, -14]]) p(c, [[x - 2.6, -6], [x, h], [x + 2.6, -6]], OR, { metal: 1 }); for (const [x, y, k] of [[-9, -4, '#e88aa8'], [-5, -7, '#fbf3ee'], [0, -8, '#d94f78'], [5, -8, '#fbf3ee'], [9, -5, '#e88aa8']]) { c.T.piece([['c', c.tx + x, c.ty + y, 2.7]], c.r(k), {}); c.T.px(...c.at(x, y), c.r(OR)[0]); } },
   velo(c) { p(c, [[-11, -3], [-10, -10], [-5, -15], [3, -15], [9, -11], [11, -4], [0, -5]], '#e0b63c', { metal: 1 }); for (const x of [-5, 0, 5]) p(c, [[x - 1, -8], [x, -13], [x + 1.6, -8]], '#3a3326', { contour: false }); c.T.pts([c.at(-5, 2), c.at(-4, 4), c.at(-2, 6), c.at(0, 8)], [40, 34, 26]); },
   soudure(c) { p(c, [[-9, -8], [9, -9], [9, -5], [-9, -4]], '#4a3526'); for (const x of [2, 8]) { c.T.piece([['c', c.tx + x, c.ty - 7, 3]], c.r('#b5894e'), { metal: 1 }); c.T.piece([['c', c.tx + x, c.ty - 7, 1.7]], c.r('#4f7f86'), { contour: false }); } },
   toque(c) { p(c, [[-8, -4], [-9, -10], [8, -11], [8, -5]], '#f2efe6'); for (const [x, y, r] of [[-7, -15, 5], [0, -18, 6], [7, -15, 5]]) c.T.piece([['c', c.tx + x, c.ty + y, r]], c.r('#fbf9f2'), {}); p(c, [[-8, -10], [8, -11], [6, -16], [-6, -16]], '#fbf9f2', { contour: false }); }

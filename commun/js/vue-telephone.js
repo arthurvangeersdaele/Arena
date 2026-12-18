@@ -1,11 +1,11 @@
 // Téléphone : un portail, puis la fiche du joueur. Rien ne défile et rien ne mène ailleurs.
-import { qr, lienCode, D, $, el, etat, niveau, cadre, stats, STATS, titre, aSucces, nbSpeciaux, prenom, teinte, nettoie, identifie, emballe, recoit, session, surChangement } from './commun.js?v=39';
-import { ciel } from './ciel.js?v=39';
-import { scene } from './scene.js?v=39';
-import { speciaux } from './divins.js?v=39';
-import * as son from './son.js?v=39';
-import * as X from './scanner.js?v=39';
-import * as P from './planning.js?v=39';
+import { qr, lienCode, D, $, el, etat, niveau, cadre, stats, STATS, titre, aSucces, nbSpeciaux, prenom, teinte, nettoie, identifie, emballe, recoit, session, surChangement } from './commun.js?v=43';
+import { ciel } from './ciel.js?v=43';
+import { scene } from './scene.js?v=43';
+import { speciaux } from './divins.js?v=43';
+import * as son from './son.js?v=43';
+import * as X from './scanner.js?v=43';
+import * as P from './planning.js?v=43';
 const icone = s => { const n = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); n.setAttribute('viewBox', '0 0 8 8'); n.setAttribute('shape-rendering', 'crispEdges'); n.setAttribute('aria-hidden', 'true'); n.innerHTML = `<path d="${s.icone.flatMap((l, y) => [...l].map((c, x) => c === '#' ? `M${x} ${y}h1v1h-1z` : '')).join('')}"/>`; return n; };
 const INFO = ['...##...', '...##...', '........', '..###...', '...##...', '...##...', '..####..', '........'], SCAN = ['###..###', '#......#', '#.####.#', '..#..#..', '..#..#..', '#.####.#', '#......#', '###..###'], LAURIER = ['.#....#.', '##....##', '.##..##.', '#.#..#.#', '##.##.##', '.##..##.', '..####..', '...##...'];
 export async function ouvre() {
@@ -32,11 +32,11 @@ export async function ouvre() {
     A.className = 't-portail'; A.replaceChildren(el('h1', {}, D.config.jeu.nom), el('form', { class: 'panneau', onsubmit(e) { e.preventDefault(); va(); } }, el('label', { for: 'code' }, gain ? 'Entre ton code pour recevoir ta récompense' : 'Entre ton code'), inp, err, el('button', { class: 'bouton' }, 'Ouvrir ma fiche'), X.possible() ? el('button', { type: 'button', class: 'bouton discret t-scan', onclick: scanne }, icone({ icone: SCAN }), 'Scanner ma carte') : ''));
   }
   function fiche() {
-    cam?.stop(); cam = null; const p = D.parId[s.id], e = etat(p.id), n = niveau(e.xp), S = D.config.seuils_niveau, max = n >= S.length, av = max ? 1 : (e.xp - S[n - 1]) / (S[n] - S[n - 1]), st = stats(p, n), k = cadre(n); teinte(document.body, p); document.title = p.nom; montre = emballe(e); heros?.stop();
+    cam?.stop(); cam = null; const p = D.parId[s.id], e = etat(p.id), n = niveau(e.xp), S = D.config.seuils_niveau, max = n >= S.length, av = max ? 1 : (e.xp - S[n - 1]) / (S[n] - S[n - 1]), st = stats(p, n), k = cadre(n); teinte(document.body, p); document.body.classList.toggle('legende-tel', !!p.legende); document.title = p.nom; montre = emballe(e); heros?.stop();
     const cad = el('button', { class: 't-scene', 'aria-label': `${p.nom}, touche pour voir son mouvement spécial`, onclick() { if (!heros.touche()) return; heros.joue('special'); son.joue('perso', p.son); } });
     const barre = el('i', { style: `width:${av * 100}%` });
     A.className = 't-fiche'; A.replaceChildren(
-      el('header', {}, el('h1', {}, p.nom), el('p', {}, titre(p, e)), el('b', { class: 't-niveau', 'data-cadre': k }, prenom(p),  icone({ icone: LAURIER }), `Niveau ${n}`), el('div', { class: 'jauge', role: 'img', 'aria-label': max ? 'Niveau maximal' : `Encore ${S[n] - e.xp} points avant le niveau ${n + 1}` }, barre)),
+      el('header', {}, el('h1', {}, p.legende ? D.parId[p.base].nom : p.nom), el('p', {}, titre(p, e)), el('b', { class: 't-niveau', 'data-cadre': k }, prenom(p),  icone({ icone: LAURIER }), `Niveau ${n}`), el('div', { class: 'jauge', role: 'img', 'aria-label': max ? 'Niveau maximal' : `Encore ${S[n] - e.xp} points avant le niveau ${n + 1}` }, barre)),
       el('button', { class: 't-suite', onclick: () => planning() }), cad,
       el('dl', { class: 't-stats' }, Object.keys(STATS).map(c => el('div', {}, el('dt', {}, STATS[c]), el('dd', {}, String(st[c]), st[c] > p.stats[c] ? el('sup', {}, `+${st[c] - p.stats[c]}`) : null)))),
       el('section', { class: 't-lauriers', 'aria-label': 'Accomplissements' }, D.succes.map(u => { const o = aSucces(e, u.id); return el('button', { class: o ? 'oui' : 'non', 'aria-label': `${u.nom}, ${o ? 'obtenu' : 'à obtenir'}`, onclick: () => feuille(u.nom, el('div', { class: 'grosse ' + (o ? 'oui' : 'non') }, icone(u)), el('p', {}, u.texte), el('p', { class: 'note' }, o ? `Obtenu. Donne le titre « ${u.titre} ».` : 'Pas encore obtenu.')) }, icone(u)); })),

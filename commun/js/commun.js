@@ -1,5 +1,5 @@
 // Chargement des données, thème, sauvegarde et petits outils communs à toutes les pages.
-import qrcode from './qrcode.mjs?v=39';
+import qrcode from './qrcode.mjs?v=43';
 const racine = new URL('.', location.href); // dossier du jeu ouvert (Olympe/, ...)
 const lire = n => fetch(new URL(`data/${n}.json`, racine), { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(n); return r.json(); });
 export const D = {};
@@ -16,6 +16,10 @@ export const telephone = (() => {
   return navigator.userAgentData?.mobile || /Mobi|iPhone|iPod|Android.+Mobile/i.test(navigator.userAgent) || (matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600);
 })();
 // deuxième écran branché (bureau étendu) ? Sans lui, la file d'attente n'existe pas : ni lien, ni caméra.
+const tourneTeinte = (h, deg, sat, lum) => { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255), M = Math.max(...c), m = Math.min(...c), l = (M + m) / 2, d = M - m; let H = d ? (M === c[0] ? (c[1] - c[2]) / d + 6 : M === c[1] ? (c[2] - c[0]) / d + 2 : (c[0] - c[1]) / d + 4) * 60 : 30, S = d ? d / (1 - Math.abs(2 * l - 1)) : 0; H = (H + deg) % 360; S = Math.min(1, S * sat); const L = Math.max(.06, Math.min(.95, l * lum)), q = n => { const k = (n + H / 30) % 12; return Math.round(255 * (L - S * Math.min(L, 1 - L) * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, '0'); }; return '#' + q(0) + q(8) + q(4); };
+// même personnage, autre costume : II en teintes nocturnes, III dans la couleur opposée
+function variante(p, empreinte, n) { const f = n === 2 ? h => tourneTeinte(h, 35, .85, .74) : h => tourneTeinte(h, 165, .8, 1.02), a = { ...p.apparence }; for (const k of ['tissu', 'second', 'plumage', 'crete', 'voile', 'ecaille', 'grecque', 'degrade']) if (typeof a[k] === 'string') a[k] = f(a[k]); if (n === 3 && a.tenue === 'cuirasse') a.metal = '#b9c3d0'; return { ...p, id: `${p.id}_${n}`, modele: p.id, nom: `${p.nom} ${['', '', 'II', 'III', 'IV', 'V'][n]}`, nom_reel: '', numero: n, empreinte, apparence: a, palette: { ...p.palette, fond: f(p.palette.fond), principal: f(p.palette.principal) } }; }
+export const base = id => { const p = D.parId[id]; return p?.base || p?.modele || id; }; // le personnage du mythe derrière un joueur ou une légende
 export const deuxEcrans = () => !telephone && screen.isExtended === true;
 export const surEcrans = f => { try { screen.addEventListener?.('change', f); } catch { } let a = deuxEcrans(); setInterval(() => { const b = deuxEcrans(); if (a !== b) { a = b; f(); } }, 2000); };
 export async function init() {
@@ -28,6 +32,8 @@ export async function init() {
     document.body.prepend(el('p', { class: 'alerte' }, location.protocol === 'file:' ? "Le site doit être ouvert depuis GitHub Pages ou un petit serveur local : le navigateur refuse de lire les fichiers JSON en double-cliquant sur la page." : `Un fichier de données est introuvable ou mal écrit : ${e.message}`));
     throw e;
   }
+  // un personnage peut avoir plusieurs codes : chacun ouvre un joueur à part entière, avec sa fiche, sa progression et une variante de couleurs
+  D.modeles = D.personnages; D.personnages = D.modeles.flatMap(p => [p, ...(p.empreintes_bis || []).map((e, i) => variante(p, e, i + 2))]);
   // joueurs.txt, modifiable à la main : « Zeus - Thomas »
   const simple = t => t.normalize('NFD').replace(/[^a-z]/gi, '').toLowerCase(), qui = await fetch(new URL(`joueurs.txt?v=${Date.now()}`, racine), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').catch(() => '');
   for (const l of qui.split(/\r?\n/)) { const m = /^\s*([^#\-–—:=]+?)\s*[-–—:=]\s*(.*?)\s*$/.exec(l), p = m && D.personnages.find(p => simple(p.nom) === simple(m[1])); if (p) p.nom_reel = m[2].slice(0, 24); }
@@ -65,13 +71,15 @@ export function deballe(s) {
   return Object.fromEntries(s.split('.').map((v, i) => [CHAMPS[i], parseInt(v, 36)]));
 }
 const meilleur = (a, b) => !a ? b : !b ? a : b.xp > a.xp ? b : a;
-export const etat = code => ({ ...(meilleur(deballe(tout()[code]), deballe(D.partage.joueurs?.[code])) || VIDE()) });
+export const etat = code => plancher(code, { ...(meilleur(deballe(tout()[code]), deballe(D.partage.joueurs?.[code])) || VIDE()) });
+// les légendes commencent au niveau maximal
+function plancher(code, e) { if (D.parId?.[code]?.legende) e.xp = Math.max(e.xp, D.config.seuils_niveau.at(-1)); return e; }
 export function enregistre(code, e) { const t = tout(); t[code] = emballe(e); navigator.storage?.persist?.().catch(() => { }); return ecrireTout(t); }
 export function fusionne(code, texte) {
   const n = deballe(texte); if (!n || !D.parId[code]) return false;
   if (n.xp > etat(code).xp) { enregistre(code, n); return true; } return false;
 }
-export const exporte = () => ({ _aide: D.partage._aide, date: new Date().toISOString(), joueurs: Object.fromEntries(D.personnages.map(p => [p.id, etat(p.id)]).filter(([, e]) => e.xp).map(([c, e]) => [c, emballe(e)])) });
+export const exporte = () => ({ _aide: D.partage._aide, date: new Date().toISOString(), joueurs: Object.fromEntries(D.personnages.map(p => [p.id, etat(p.id)]).filter(([c, e]) => e.xp && (e.combats || e.tournois)).map(([c, e]) => [c, emballe(e)])) });
 export const importe = o => Object.entries(o?.joueurs || {}).filter(([c, s]) => fusionne(c, s)).length;
 export const efface = () => { memoire = {}; try { localStorage.removeItem(CLE()); localStorage.removeItem(CLE_T()); } catch { } };
 export const surChangement = f => addEventListener('storage', e => { if (e.key === CLE() || e.key === null) f(); });
@@ -85,7 +93,7 @@ export const nbSpeciaux = n => D.config.niveaux_speciaux.filter(x => n >= x).len
 export const lieuDe = p => p.decor || 'pantheon';
 export const aSucces = (e, id) => !!(e.succes & 1 << D.succes.findIndex(s => s.id === id));
 const ORDRE = ['champion', 'pantheon', 'tueur_de_dieu', 'invaincu', 'intouchable', 'retour_des_enfers', 'rivalite', 'colere_divine', 'briseur', 'ambroisie', 'foudroye', 'premiere_victoire'];
-export const titre = (p, e) => { const id = ORDRE.find(i => aSucces(e, i)); return id ? D.succes.find(s => s.id === id).titre : 'Aspirant'; };
+export const titre = (p, e) => { if (p.legende) return 'Légende'; const id = ORDRE.find(i => aSucces(e, i)); return id ? D.succes.find(s => s.id === id).titre : 'Aspirant'; };
 const bits = n => n.toString(2).replaceAll('0', '').length;
 function donne(code, e, gain, ids) {
   const avant = etat(code), neufs = [];
@@ -103,7 +111,7 @@ export function finCombat(j, rival) {
     if (m.colonnes >= 3) ids.push('briseur');
     if (m.parfait) ids.push('intouchable');
     if (m.gagne) {
-      e.victoires++; e.serie++; e.record = Math.max(e.record, e.serie); { const n = D.personnages.indexOf(adv); if (n >= 0 && Math.floor(e.battus / 2 ** n) % 2 === 0) e.battus += 2 ** n; } // nombre à virgule exact jusqu'à 53 personnages, là où « 1 << n » s'arrête à 31
+      e.victoires++; e.serie++; e.record = Math.max(e.record, e.serie); { const n = D.modeles.findIndex(m => m.id === base(adv.id)); if (n >= 0 && Math.floor(e.battus / 2 ** n) % 2 === 0) e.battus += 2 ** n; } // nombre à virgule exact jusqu'à 53 personnages, là où « 1 << n » s'arrête à 31
       ids.push('premiere_victoire');
       if (e.serie >= 5) ids.push('invaincu');
       if (p.type === 'demi-dieu' && adv.type === 'dieu') ids.push('tueur_de_dieu');
@@ -171,18 +179,18 @@ export function resultatMatch(r, m, code) {
 
 // ---------- éléments de page ----------
 export const prenom = p => p.nom_reel ? el('small', { class: 'prenom' }, p.nom_reel) : null;
-export const rivalite = (a, b) => D.rivalites.find(r => r.entre.includes(a) && r.entre.includes(b));
+export const rivalite = (x, y) => { const a = base(x), b = base(y); return a === b ? undefined : D.rivalites.find(r => r.entre.includes(a) && r.entre.includes(b)); };
 // champ masqué : sur un écran partagé, personne ne doit lire le code du voisin. suite({p, cle}) ou suite(null)
 export function champCode(input, suite) {
   let n = 0;
   input.addEventListener('input', async () => { input.value = nettoie(input.value); const moi = ++n; if (input.value.length < 6) return; const code = input.value; input.setAttribute('aria-busy', 'true'); const r = await identifie(code); if (moi === n) { input.removeAttribute('aria-busy'); suite(r && { ...r, code }); } });
 }
 export async function entete(page) {
-  const V = await import('./verrou.js?v=39'); const cadenas = el('button', { type: 'button', class: 'son', onclick() { cadenas.blur(); V.demande(); } }, 'Verrouiller');
-  const { estMuet, coupe, demarre, volume, regleVolume } = await import('./son.js?v=39');
+  const V = await import('./verrou.js?v=43'); const cadenas = el('button', { type: 'button', class: 'son', onclick() { cadenas.blur(); V.demande(); } }, 'Verrouiller');
+  const { estMuet, coupe, demarre, volume, regleVolume } = await import('./son.js?v=43');
   const b = el('button', { type: 'button', class: 'son', 'aria-pressed': String(!estMuet()), onclick() { demarre(); coupe(!estMuet()); maj(); } }), maj = () => { b.textContent = estMuet() ? 'Son coupé' : 'Son activé'; b.setAttribute('aria-pressed', String(!estMuet())); }; maj();
   const glis = (n, t) => { const i = el('input', { type: 'range', min: 0, max: 100, value: Math.round(volume(n) * 100), 'aria-label': `Volume : ${t}`, oninput() { demarre(); regleVolume(n, i.value / 100); }, onchange: () => i.blur() }); return el('label', { class: 'glissiere' }, t, i); };
-  const veille = el('button', { type: 'button', class: 'son', async onclick() { veille.blur(); demarre(); (await import('./attente.js?v=39')).attente(); } }, "Écran d'attente");
+  const veille = el('button', { type: 'button', class: 'son', async onclick() { veille.blur(); demarre(); (await import('./attente.js?v=43')).attente(); } }, "Écran d'attente");
   const liens = [['../', 'Tous les jeux', 'jeux'], ['./', D.config.jeu.nom, 'accueil'], ['arene.html', '1v1', 'arene'], ['tournoi.html', 'Tournoi', 'tournoi'], ['scoreboard.html', 'Scoreboard', 'scoreboard'], ['file.html', "File d'attente", 'file'], ['planning.html', 'Planning', 'planning']];
   document.body.prepend(el('header', { class: 'entete' }, el('nav', { 'aria-label': 'Pages' }, liens.map(([h, t, p]) => el('a', { href: h, class: p === 'file' && !deuxEcrans() ? 'cache' : null, 'data-p': p, 'aria-current': p === page ? 'page' : null }, t))), el('div', { class: 'sons' }, cadenas, veille, glis('musique', 'Musique'), glis('effets', 'Combat'), b)));
   V.installe(); surEcrans(() => $('.entete [data-p=file]').classList.toggle('cache', !deuxEcrans()));

@@ -1,7 +1,7 @@
 // Dessine les personnages pixel par pixel, à partir du champ "apparence" de personnages.json.
 // Aucun fichier image : corps articulé + cheveux, barbe, tenue, coiffe et arme interchangeables.
-import { TETES, CORPS } from './monstres.js?v=39';
-import { ARMES, COIFFES } from './panoplie.js?v=39';
+import { TETES, CORPS } from './monstres.js?v=43';
+import { ARMES, COIFFES } from './panoplie.js?v=43';
 const RR = new Map(), rp = h => { if (!RR.has(h)) RR.set(h, rampe(h)); return RR.get(h); };
 export const LARG = 112, HAUT = 100, PX = 50, PY = 90; // taille d'une image et position des pieds
 export const NOIR = [11, 9, 7];
@@ -199,9 +199,12 @@ function dessine(ap, P, usure = 0) {
   if (long) {
     const av = bassin[0] + Math.max(pA[0], pR[0]), ar = bassin[0] + Math.min(pA[0], pR[0]);
     T.piece([['p', [haut(-6, -6), haut(6, -6), [bassin[0] + 8 + ecart * .4, bassin[1] + 8], [Math.max(av + 3, bassin[0] + 8), PY - 4], [Math.min(ar - 4, bassin[0] - 8), PY - 4], [bassin[0] - 9 + recul * .4, bassin[1] + 8]]]], tis, { plis });
+    const teint = (f) => { for (let Y = Math.round((bassin[1] - PY) * T.k) + T.oy - 4; Y < T.H; Y++) for (let X = 0; X < T.W; X++) { const i = (Y * T.W + X) * 4; if (!T.d[i + 3]) continue; const t = tis.findIndex(c => Math.abs(c[0] - T.d[i]) < 2 && Math.abs(c[1] - T.d[i + 1]) < 2 && Math.abs(c[2] - T.d[i + 2]) < 2); if (t < 0) continue; const c = f(X, Y, t, (Y - T.oy) / T.k + PY, (X - T.ox) / T.k + PX); if (c) { T.d[i] = c[0]; T.d[i + 1] = c[1]; T.d[i + 2] = c[2]; } } };
+    if (ap.degrade) { const dg = rampe(ap.degrade); teint((X, Y, t, y) => { const u = Math.max(0, Math.min(1, (y - (PY - 25)) / 20)), q = Math.floor(u * 5 + ((X + Y) % 2 ? .5 : 0)) / 5; return tis[t].map((v, i) => v + (dg[t][i] - v) * Math.min(1, q)); }); } // dégradé tramé vers le bas de la robe
+    if (ap.grecque) { const gr = hex(ap.grecque), M = ['####', '#..#', '#.##', '#...']; teint((X, Y, t, y, x) => { const a = Math.round(y) - (PY - 13); return a === -2 || a === 5 || (a >= 0 && a < 4 && M[a][((Math.round(x) % 5) + 5) % 5] === '#') ? gr : null; }); }
     const y = PY - 6; for (let x = Math.ceil(Math.min(ar - 3, bassin[0] - 7)); x < Math.max(av + 2, bassin[0] + 7); x++) T.px(x, y, x % 3 ? met[1] : met[2]);
   } else {
-    const L = ap.tenue === 'cuirasse' ? 7 : 9;
+    const L = ap.tenue === 'cuirasse' ? 7 : ap.dessous ? 12 : 9; if (ap.dessous) T.piece([['p', [haut(-6 - e, -4), haut(6 + e, -4), [bassin[0] + 10 + ecart * .7, bassin[1] + 17], [bassin[0] - 10 + recul * .7, bassin[1] + 17]]]], rampe(ap.dessous), { plis });
     const jupe = [['p', [haut(-6 - e, -5), haut(6 + e, -5), [bassin[0] + 8 + ecart * .6, bassin[1] + L], [bassin[0] - 8 + recul * .6, bassin[1] + L]]]];
     if (ap.tenue === 'cuirasse') {
       T.piece(jupe, cuir, { plis: x => x % 4 === 0 ? 2 : 0 });
@@ -298,7 +301,7 @@ function dessine(ap, P, usure = 0) {
     for (let x = -10; x <= 9; x++) T.px(...at(x, -5 - Math.round((1 - (x / 10) ** 2) * 2)), [58, 110, 52]);
     for (const [x, y, c] of [[-9, -5, '#ffffff'], [-5, -8, '#e23548'], [-1, -9, '#ffe3ec'], [3, -9, '#c41c30'], [7, -7, '#ffffff']]) { T.piece([['c', tx + x, ty + y, 2.5]], rampe(c), {}); T.px(...at(x, y), [255, 210, 90]); } }
   if (ap.coiffe === 'sombre') { // couronne de fer noir aux longues pointes
-    const f = rampe('#5c4a74'); T.piece([['p', [at(-10, -3), at(-12, -15), at(-7, -9), at(-5, -20), at(-1, -10), at(3, -22), at(5, -10), at(10, -17), at(10, -4), at(0, -6)]]], f, { metal: 1 }); T.pts([at(-5, -9), at(-5, -8), at(1, -9), at(1, -8), at(7, -8), at(7, -7)], hex(ap.aura)); T.pts([at(-11, -13), at(-5, -18), at(3, -20), at(9, -15)], [214, 196, 240]); }
+    const f = rampe(ap.couronne || '#5c4a74'); T.piece([['p', [at(-10, -3), at(-12, -15), at(-7, -9), at(-5, -20), at(-1, -10), at(3, -22), at(5, -10), at(10, -17), at(10, -4), at(0, -6)]]], f, { metal: 1 }); T.pts([at(-5, -9), at(-5, -8), at(1, -9), at(1, -8), at(7, -8), at(7, -7)], hex(ap.aura)); T.pts([at(-11, -13), at(-5, -18), at(3, -20), at(9, -15)], [214, 196, 240]); }
   if (ap.coiffe === 'bandeau') for (let x = -9; x <= 9; x++) { const y = -5 - Math.round((1 - (x / 9) ** 2) * 1.5); T.px(...at(x, y), met[1]); T.px(...at(x, y + 1), met[2]); }
   if (ap.coiffe === 'pilos') { const f = rampe('#b5894e'); T.piece([['p', [at(-10, -4), at(-9, -10), at(-4, -17), at(0, -19), at(4, -17), at(9, -10), at(10, -5), at(0, -6)]]], f, {}); T.piece([['p', [at(-11, -3), at(-11, -6), at(0, -8), at(11, -6), at(11, -3), at(0, -5)]]], rampe('#8a6234'), {}); }
   if (ap.coiffe === 'petase') {
@@ -336,6 +339,8 @@ function dessine(ap, P, usure = 0) {
   else if (!nu) T.piece([['k', ...epA, r + .9, ...bout(epA, F ? 2 : 4, P.bA[0]), r + .8]], tis, { ouvre: [[epA[0], epA[1], 4]] });
   else if (ap.tenue === 'drape') T.piece([['k', epA[0], epA[1] - 1, r + .4, ...bout(epA, 1, 0), r + .4]], tis, { ouvre: [[epA[0] + 2, epA[1] + 1, 5]] });
   if (ap.brassards !== false) { const a = mix2(coA, maA, .45), b = mix2(coA, maA, .75); T.piece([['k', ...a, r - .3, ...b, r - .3]], met, { contour: false, metal: 1 }); }
+  if (ap.tatouage) { const tt = hex(ap.tatouage); for (const [a, b, c] of [[epR, coR, maR], [epA, coA, maA]]) for (let i = 2; i < 17; i++) { const t = i / 17, p = t < .5 ? mix2(a, b, t * 2) : mix2(b, c, t * 2 - 1), o = Math.sin(i * 1.15 + P.t * 2) * 1.7; if (i % 5 !== 4) { T.px(p[0] + o, p[1], tt); if (i % 3 === 0) T.px(p[0] + o + (o > 0 ? -1 : 1), p[1] - 1, tt); } } } // volutes de fumée
+  if (ap.mainOs) { const os = rampe(ap.mainOs), s = haut(-5, -17); T.piece([['k', s[0] - 5, s[1] - 1.5, 1.3, s[0] - 2, s[1] - 1, 1.7], ['c', s[0], s[1] - .4, 2.7]], os, { metal: 1 }); for (const [x, y] of [[-2.6, 5.6], [.2, 6.8], [3, 6.2], [5.4, 3.6]]) { T.piece([['k', s[0] + x * .55, s[1] + 1, .9, s[0] + x, s[1] + y * .6, .9], ['k', s[0] + x, s[1] + y * .6, .9, s[0] + x + .2, s[1] + y, .6]], os, {}); T.px(s[0] + x, s[1] + y * .6, NOIR); } } // main de squelette posée sur l'épaule, phalange par phalange
   return T;
 }
 // marques du combat : égratignures et poussière, puis bleus, plaies et bandages

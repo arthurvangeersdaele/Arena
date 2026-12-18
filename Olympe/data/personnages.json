@@ -85,7 +85,11 @@
         },
         "decor": "nuages",
         "cadrage": 300,
-        "famille": "Olympiens"
+        "famille": "Olympiens",
+        "empreintes_bis": [
+            "2c574874d36c93cd2f67d8364b4c784e",
+            "07a3aee9a3d42f6f183581e9c21e88b0"
+        ]
     },
     {
         "id": "hera",
@@ -169,7 +173,11 @@
         "decor": "pantheon",
         "cadrage": 320,
         "matiere": "plume",
-        "famille": "Olympiens"
+        "famille": "Olympiens",
+        "empreintes_bis": [
+            "9a992d3b4b062313c83c40c41621e6bc",
+            "7ee2e14bb4bf1e701a2a4d5c6dbdb4b7"
+        ]
     },
     {
         "id": "poseidon",
@@ -254,7 +262,11 @@
         },
         "decor": "ocean",
         "cadrage": 470,
-        "famille": "Olympiens"
+        "famille": "Olympiens",
+        "empreintes_bis": [
+            "87451aede4bdb34151fba35118961e21",
+            "147f72ebe3fc5d816fc922fe28281d3b"
+        ]
     },
     {
         "id": "athena",
@@ -338,7 +350,11 @@
         "decor": "pantheon",
         "cadrage": 250,
         "matiere": "chouette",
-        "famille": "Olympiens"
+        "famille": "Olympiens",
+        "empreintes_bis": [
+            "5a5acfba708c2d5860416ba5f842180e",
+            "b7d8b05f86f72eaaf2c40e77e990b8cf"
+        ]
     },
     {
         "id": "ares",
@@ -429,7 +445,11 @@
         "decor": "enfers",
         "cadrage": 470,
         "matiere": "sang",
-        "famille": "Olympiens"
+        "famille": "Olympiens",
+        "empreintes_bis": [
+            "5e3a299c1d05491d8e5854369bdb306d",
+            "c70305a480ef5de58c668eab89aff0ee"
+        ]
     },
     {
         "id": "apollon",
@@ -513,7 +533,11 @@
         },
         "decor": "nuages",
         "cadrage": 360,
-        "famille": "Olympiens"
+        "famille": "Olympiens",
+        "empreintes_bis": [
+            "1cf03c49530c0a5f0cf22ee5577b035c",
+            "0f7088659af4dd8a205e7c12d9dbc4b0"
+        ]
     },
     {
         "id": "artemis",
@@ -596,7 +620,11 @@
         },
         "decor": "foret",
         "cadrage": 320,
-        "famille": "Olympiens"
+        "famille": "Olympiens",
+        "empreintes_bis": [
+            "0b5d7fa6445a0155a109cbe0e8d124d1",
+            "121fd62ab3c2685adb6ad2e29c8ac8d4"
+        ]
     },
     {
         "id": "hermes",
@@ -677,7 +705,11 @@
         },
         "decor": "nuages",
         "cadrage": 130,
-        "famille": "Olympiens"
+        "famille": "Olympiens",
+        "empreintes_bis": [
+            "1fa126ee16a06d5a1fa3c968635ae692",
+            "9807b511f96e5873a0509494b540b82a"
+        ]
     },
     {
         "id": "aphrodite",
@@ -763,7 +795,11 @@
         },
         "decor": "ocean",
         "cadrage": 110,
-        "famille": "Olympiens"
+        "famille": "Olympiens",
+        "empreintes_bis": [
+            "330420b3ef4ca7e733dd2d6c7697872a",
+            "e0aa97985c6ec2dc555959b925eaad1b"
+        ]
     },
     {
         "id": "hephaistos",
@@ -850,7 +886,11 @@
         },
         "decor": "enfers",
         "cadrage": 250,
-        "famille": "Olympiens"
+        "famille": "Olympiens",
+        "empreintes_bis": [
+            "f6e29e351f16f1e748e03923a33aff88",
+            "f0537054d5b0e101ffa21367e1e3f8c7"
+        ]
     },
     {
         "id": "heracles",
@@ -939,7 +979,11 @@
         "decor": "foret",
         "cadrage": 170,
         "matiere": "nemee",
-        "famille": "Héros"
+        "famille": "Héros",
+        "empreintes_bis": [
+            "f64c9a313535386ae87e0184078dceb1",
+            "71c1f57e28c7e5bcb2a53c2a01055883"
+        ]
     },
     {
         "id": "persee",
@@ -1024,7 +1068,11 @@
         "decor": "pantheon",
         "cadrage": 430,
         "matiere": "miroir",
-        "famille": "Héros"
+        "famille": "Héros",
+        "empreintes_bis": [
+            "d7cf07de53a9261be200f62adb83e8dd",
+            "994de6e4eadb2020d9df98c206f1e4a5"
+        ]
     },
     {
         "id": "achille",
@@ -1108,7 +1156,11 @@
         "decor": "pantheon",
         "cadrage": 540,
         "matiere": "heros",
-        "famille": "Héros"
+        "famille": "Héros",
+        "empreintes_bis": [
+            "8b19ee5da3cbe87c74fdbe73c96780b5",
+            "fa4a5eb231a5dfdb2284e9f74818fce1"
+        ]
     },
     {
         "id": "thesee",
@@ -1194,7 +1246,11 @@
         "decor": "pantheon",
         "cadrage": 160,
         "matiere": "dedale",
-        "famille": "Héros"
+        "famille": "Héros",
+        "empreintes_bis": [
+            "b11e997c03880d150fe01bcad91d445f",
+            "632c4ee88bf54bde6984899dd23c3691"
+        ]
     },
     {
         "id": "bellerophon",
@@ -1276,7 +1332,11 @@
         "decor": "nuages",
         "cadrage": 480,
         "matiere": "astre",
-        "famille": "Héros"
+        "famille": "Héros",
+        "empreintes_bis": [
+            "e9db75705286ee9c9a9e8ad96bb8bbbe",
+            "08e6b3f0f615545c58d8ce2d2ce39bf5"
+        ]
     },
     {
         "id": "orphee",
@@ -1364,7 +1424,11 @@
         "decor": "enfers",
         "cadrage": 150,
         "matiere": "lyre",
-        "famille": "Héros"
+        "famille": "Héros",
+        "empreintes_bis": [
+            "234bb1ac40051b490d8f208b8dabc9aa",
+            "0a05f5b3040782ee02d59d3cf63b65b9"
+        ]
     },
     {
         "id": "ulysse",
@@ -1451,7 +1515,11 @@
         "decor": "ocean",
         "cadrage": 270,
         "matiere": "ithaque",
-        "famille": "Héros"
+        "famille": "Héros",
+        "empreintes_bis": [
+            "5b986b18e1840990092cea13864c20a9",
+            "361c276c5f1e8c5bae5baed41f4b6d89"
+        ]
     },
     {
         "id": "persephone",
@@ -1533,7 +1601,11 @@
             "coiffe": "fleurs",
             "aura": "#ff8a94"
         },
-        "famille": "Olympiens"
+        "famille": "Olympiens",
+        "empreintes_bis": [
+            "9f765359db8084ebce5e0420a0df7919",
+            "9e4a8a8bc2ff45b3084425b68f78dcba"
+        ]
     },
     {
         "id": "hades",
@@ -1619,7 +1691,11 @@
             "cape": true,
             "aura": "#b06cff"
         },
-        "famille": "Olympiens"
+        "famille": "Olympiens",
+        "empreintes_bis": [
+            "d95f9dbe81a25eee714171dec33a3d41",
+            "f1bad45c467a7db87acd1e6f8db210c5"
+        ]
     },
     {
         "id": "chronos",
@@ -1716,7 +1792,11 @@
         "decor": "pantheon",
         "cadrage": 300,
         "matiere": "temps",
-        "famille": "Dieux anciens"
+        "famille": "Dieux anciens",
+        "empreintes_bis": [
+            "290ce11449ead93225c21235c609fcba",
+            "935fa4f1fa977c9cdf891e5cb59a4037"
+        ]
     },
     {
         "id": "hestia",
@@ -1804,7 +1884,11 @@
         },
         "decor": "pantheon",
         "cadrage": 260,
-        "matiere": "hestia"
+        "matiere": "hestia",
+        "empreintes_bis": [
+            "e0dfd31ce9a7e72551d79ad1b2d9813a",
+            "85f6ecfc0fb5dbcd86d60f67944ef701"
+        ]
     },
     {
         "id": "demeter",
@@ -1892,7 +1976,11 @@
         },
         "decor": "foret",
         "cadrage": 300,
-        "matiere": "demeter"
+        "matiere": "demeter",
+        "empreintes_bis": [
+            "f7ba94b8891729f36492cc75c30810a7",
+            "547ffc4c95f2c60ca668d754e8498132"
+        ]
     },
     {
         "id": "dionysos",
@@ -1978,7 +2066,11 @@
         },
         "decor": "foret",
         "cadrage": 320,
-        "matiere": "dionysos"
+        "matiere": "dionysos",
+        "empreintes_bis": [
+            "94a365f154301badd56813ece08c4ca1",
+            "7421c96bbc339fd32ee744ca76027169"
+        ]
     },
     {
         "id": "eros",
@@ -2071,7 +2163,11 @@
         },
         "decor": "nuages",
         "cadrage": 300,
-        "matiere": "eros"
+        "matiere": "eros",
+        "empreintes_bis": [
+            "8ab9d4582f56e35e529de8817666f5ad",
+            "f14ca33a52e90912307c9bc4d5a3730c"
+        ]
     },
     {
         "id": "hecate",
@@ -2160,7 +2256,11 @@
         },
         "decor": "enfers",
         "cadrage": 300,
-        "matiere": "hecate"
+        "matiere": "hecate",
+        "empreintes_bis": [
+            "ec64d82556248a1778c948d7732becf9",
+            "5eb5b471dee7930c3bcd804ee258aed7"
+        ]
     },
     {
         "id": "nyx",
@@ -2251,7 +2351,11 @@
         },
         "decor": "nuages",
         "cadrage": 320,
-        "matiere": "nyx"
+        "matiere": "nyx",
+        "empreintes_bis": [
+            "888d570a077937a9bf834162dba8febd",
+            "02d96f60a14b8cb8cb6997d8608734c8"
+        ]
     },
     {
         "id": "hypnos",
@@ -2342,7 +2446,11 @@
         },
         "decor": "nuages",
         "cadrage": 290,
-        "matiere": "hypnos"
+        "matiere": "hypnos",
+        "empreintes_bis": [
+            "a9f7409a2e5429f138f23913b0548c40",
+            "5a0c5ea657e50d86ea7179162af26c2c"
+        ]
     },
     {
         "id": "thanatos",
@@ -2432,7 +2540,11 @@
         },
         "decor": "enfers",
         "cadrage": 330,
-        "matiere": "thanatos"
+        "matiere": "thanatos",
+        "empreintes_bis": [
+            "804a4aa44eff9976d6c3b1d861158101",
+            "6edae857905aa411c17a69a321ea6200"
+        ]
     },
     {
         "id": "nemesis",
@@ -2521,7 +2633,11 @@
         },
         "decor": "pantheon",
         "cadrage": 330,
-        "matiere": "nemesis"
+        "matiere": "nemesis",
+        "empreintes_bis": [
+            "bb2b91244dd8b99c6c632cbe00971518",
+            "d8d95ed7a5f9f165082b12b0619721ed"
+        ]
     },
     {
         "id": "nike",
@@ -2609,7 +2725,11 @@
         },
         "decor": "nuages",
         "cadrage": 340,
-        "matiere": "nike"
+        "matiere": "nike",
+        "empreintes_bis": [
+            "b627a4a5cb93e5456a759dfaa1a39afb",
+            "c2da2ed52618f38a89ce2c8aa88c9863"
+        ]
     },
     {
         "id": "iris",
@@ -2696,7 +2816,11 @@
         },
         "decor": "nuages",
         "cadrage": 310,
-        "matiere": "iris"
+        "matiere": "iris",
+        "empreintes_bis": [
+            "63957563b8ab2933efbdb842184165b7",
+            "9e353e728fca0b3c7c0d1cf90480e3e1"
+        ]
     },
     {
         "id": "pan",
@@ -2785,7 +2909,11 @@
         },
         "decor": "foret",
         "cadrage": 280,
-        "matiere": "pan"
+        "matiere": "pan",
+        "empreintes_bis": [
+            "8df06a952f814def3c1873fba91ce895",
+            "dfffd7f0652e0e22d4300bd10adc8cdc"
+        ]
     },
     {
         "id": "asclepios",
@@ -2873,7 +3001,11 @@
         },
         "decor": "pantheon",
         "cadrage": 280,
-        "matiere": "asclepios"
+        "matiere": "asclepios",
+        "empreintes_bis": [
+            "e9d5e36c5de6b8b06aafbb756b7c312e",
+            "1d58eeca7a999fd71bc2a11c838962dc"
+        ]
     },
     {
         "id": "gaia",
@@ -2957,7 +3089,11 @@
         },
         "decor": "foret",
         "cadrage": 330,
-        "matiere": "gaia"
+        "matiere": "gaia",
+        "empreintes_bis": [
+            "460b815639d881b1f20279c93f971df3",
+            "c17a3f2e5d1f4e4f4ec98b4289e3d2a8"
+        ]
     },
     {
         "id": "cronos",
@@ -3049,7 +3185,11 @@
         },
         "decor": "enfers",
         "cadrage": 310,
-        "matiere": "cronos"
+        "matiere": "cronos",
+        "empreintes_bis": [
+            "50d67659a45755279fc460a5e5a2c41b",
+            "19a65f45544a6f56c64f62669addf3ce"
+        ]
     },
     {
         "id": "promethee",
@@ -3135,7 +3275,11 @@
         },
         "decor": "enfers",
         "cadrage": 350,
-        "matiere": "promethee"
+        "matiere": "promethee",
+        "empreintes_bis": [
+            "8712130614907692c84f913028a30844",
+            "b86ead7f15c97673a2dad5d2c8ee7766"
+        ]
     },
     {
         "id": "atlas",
@@ -3222,7 +3366,11 @@
         },
         "decor": "nuages",
         "cadrage": 330,
-        "matiere": "atlas"
+        "matiere": "atlas",
+        "empreintes_bis": [
+            "eb7e600a016ba775bffe39abbc73170b",
+            "da1f4d0dcb2527951b1d7b0346b9eb85"
+        ]
     },
     {
         "id": "socrate",
@@ -3313,7 +3461,11 @@
         },
         "decor": "pantheon",
         "cadrage": 270,
-        "matiere": "socrate"
+        "matiere": "socrate",
+        "empreintes_bis": [
+            "a844e4fe63b108cd0c02f8b9a173dd10",
+            "88e9b391b09097355fe3a4779afce174"
+        ]
     },
     {
         "id": "platon",
@@ -3402,7 +3554,11 @@
         },
         "decor": "pantheon",
         "cadrage": 330,
-        "matiere": "platon"
+        "matiere": "platon",
+        "empreintes_bis": [
+            "61909d462efb7c90fe09f919075bb469",
+            "8e3e01b8ffece86a0a8aab338159e9f6"
+        ]
     },
     {
         "id": "aristote",
@@ -3487,7 +3643,11 @@
         },
         "decor": "foret",
         "cadrage": 340,
-        "matiere": "aristote"
+        "matiere": "aristote",
+        "empreintes_bis": [
+            "27ea393393f66c334a6da01d6bc8815b",
+            "7846c09c83bfbfcb90c65d82501343f2"
+        ]
     },
     {
         "id": "diogene",
@@ -3577,7 +3737,11 @@
         },
         "decor": "ocean",
         "cadrage": 260,
-        "matiere": "diogene"
+        "matiere": "diogene",
+        "empreintes_bis": [
+            "ddb945609e00ac4b71a93442ef8e3e75",
+            "f8564a99db58d91b5c28323312f9e6b1"
+        ]
     },
     {
         "id": "pythagore",
@@ -3664,7 +3828,11 @@
         },
         "decor": "pantheon",
         "cadrage": 350,
-        "matiere": "pythagore"
+        "matiere": "pythagore",
+        "empreintes_bis": [
+            "c4cd758fdd94210148ee95c21ce14297",
+            "f92dddfdd5bc6441efd3c7101b7f3d3c"
+        ]
     },
     {
         "id": "epicure",
@@ -3753,7 +3921,11 @@
         },
         "decor": "foret",
         "cadrage": 300,
-        "matiere": "epicure"
+        "matiere": "epicure",
+        "empreintes_bis": [
+            "2c47144434d6075130ec5781373fb8ee",
+            "7afe6257bc6ce776c201373276db84b5"
+        ]
     },
     {
         "id": "heraclite",
@@ -3840,7 +4012,11 @@
         },
         "decor": "ocean",
         "cadrage": 330,
-        "matiere": "heraclite"
+        "matiere": "heraclite",
+        "empreintes_bis": [
+            "dff2eb2ad9797acfc3e89341b905b914",
+            "a91042971639184ecfbd04484eb9dd25"
+        ]
     },
     {
         "id": "archimede",
@@ -3925,7 +4101,11 @@
         },
         "decor": "ocean",
         "cadrage": 350,
-        "matiere": "archimede"
+        "matiere": "archimede",
+        "empreintes_bis": [
+            "fe94c8d04472ce634566426449aaa370",
+            "db4f78e7087041317abd745fa94790c9"
+        ]
     },
     {
         "id": "hypatie",
@@ -4013,7 +4193,11 @@
         },
         "decor": "nuages",
         "cadrage": 330,
-        "matiere": "hypatie"
+        "matiere": "hypatie",
+        "empreintes_bis": [
+            "5a6f80be03cf28c86a499a1830bcbaf4",
+            "20cba51225e9d41aa8d98a855d7fa4eb"
+        ]
     },
     {
         "id": "daidalos",
@@ -4100,7 +4284,11 @@
         },
         "decor": "ocean",
         "cadrage": 300,
-        "matiere": "daidalos"
+        "matiere": "daidalos",
+        "empreintes_bis": [
+            "cfa8c149109c9a0bf6ccc6054f09e4f8",
+            "cee47aa24816654a4de2b31c566c02a2"
+        ]
     },
     {
         "id": "icare",
@@ -4186,6 +4374,466 @@
         },
         "decor": "nuages",
         "cadrage": 320,
-        "matiere": "icare"
+        "matiere": "icare",
+        "empreintes_bis": [
+            "178c4aa767af625a0d39f08fbb81b082",
+            "c29440c8c598fadbbf2383895f32bbb4"
+        ]
+    },
+    {
+        "id": "or_aphrodite",
+        "nom": "Aphrodite d'or",
+        "empreinte": "225de0f05ffabc5b4f7d4246903f06f3",
+        "nom_reel": "",
+        "type": "dieu",
+        "titre": "La plus belle",
+        "domaine": "Amour et beauté",
+        "palette": {
+            "fond": "#6b1a38",
+            "principal": "#d4567c",
+            "eclat": "#fde3e6",
+            "metal": "#f0b93a"
+        },
+        "stats": {
+            "force": 6,
+            "defense": 7,
+            "vitesse": 7,
+            "vie": 7,
+            "faveur": 8
+        },
+        "croissance": [
+            "faveur",
+            "vie",
+            "vitesse",
+            "force",
+            "defense"
+        ],
+        "hitbox": {
+            "largeur": 16,
+            "hauteur": 50,
+            "profondeur": 10
+        },
+        "special": {
+            "nom": "Regard envoûtant",
+            "type": "projectile",
+            "nombre": 1,
+            "vitesse": 190,
+            "degats": 26,
+            "taille": 12,
+            "effet": "charme",
+            "duree": 2.4,
+            "guide": true,
+            "visuel": "coeur",
+            "texte": "Tu la regardes, et tes jambes ne t'obéissent plus."
+        },
+        "speciaux_suivants": [
+            {
+                "nom": "Pluie d'épines",
+                "type": "pluie",
+                "element": "cypris",
+                "objet": "epine",
+                "nombre": 8,
+                "degats": 10,
+                "rayon": 25,
+                "texte": "Huit épines de rose tombent au milieu des pétales."
+            },
+            {
+                "nom": "La rose hypnotique",
+                "type": "cataclysme",
+                "element": "cypris",
+                "debris": "epine",
+                "degats": 9,
+                "final": 30,
+                "effet": "charme",
+                "duree_effet": 2,
+                "texte": "Une rose géante éclôt, sa spirale hypnotise et ses épines frappent."
+            }
+        ],
+        "son": "or_aphrodite",
+        "apparence": {
+            "peau": "#f9d6c2",
+            "cheveux": "#e8a544",
+            "coiffure": "longue",
+            "tenue": "peplos",
+            "tissu": "#fbf6ee",
+            "second": "#e0b050",
+            "metal": "#e6b23e",
+            "cuir": "#7a4a26",
+            "silhouette": "f",
+            "arme": "rose",
+            "frappe": "taille",
+            "aura": "#ffb8cf",
+            "coiffe": "royale",
+            "degrade": "#ec86ab"
+        },
+        "decor": "ocean",
+        "cadrage": 110,
+        "famille": "Légendes",
+        "base": "aphrodite",
+        "legende": true,
+        "matiere": "cypris"
+    },
+    {
+        "id": "or_hades",
+        "nom": "Hadès d'or",
+        "empreinte": "ad56bf3a1f49b7ed828262a483059fe2",
+        "nom_reel": "",
+        "type": "dieu",
+        "titre": "Maître des morts et des chiens",
+        "domaine": "Les morts et les richesses",
+        "palette": {
+            "fond": "#26282e",
+            "principal": "#8d9097",
+            "eclat": "#ece8dc",
+            "metal": "#f0b93a"
+        },
+        "stats": {
+            "force": 7,
+            "defense": 7,
+            "vitesse": 5,
+            "vie": 7,
+            "faveur": 7
+        },
+        "croissance": [
+            "force",
+            "faveur",
+            "defense",
+            "vie",
+            "vitesse"
+        ],
+        "hitbox": {
+            "largeur": 18,
+            "hauteur": 52,
+            "profondeur": 10
+        },
+        "decor": "enfers",
+        "cadrage": 320,
+        "special": {
+            "nom": "Les mains des morts",
+            "type": "zone",
+            "cible": "adversaire",
+            "rayon": 36,
+            "delai": 0.5,
+            "degats": 32,
+            "effet": "etourdi",
+            "duree": 1,
+            "visuel": "mains",
+            "texte": "Les morts percent le sol et refusent de te lâcher."
+        },
+        "speciaux_suivants": [
+            {
+                "nom": "Le dresseur des Enfers",
+                "type": "invocation",
+                "element": "enfer",
+                "creatures": [
+                    "mort",
+                    "chien",
+                    "mort"
+                ],
+                "nombre": 3,
+                "degats": 32,
+                "texte": "Deux morts se relèvent, et son chien mord avec eux."
+            },
+            {
+                "nom": "Au pied, Cerbère !",
+                "type": "cataclysme",
+                "element": "enfer",
+                "bete": "cerbere",
+                "degats": 9,
+                "final": 30,
+                "texte": "Les portes s'ouvrent. Cerbère n'obéit qu'à lui."
+            }
+        ],
+        "son": "hades",
+        "apparence": {
+            "peau": "#d9bfae",
+            "cheveux": "#23222a",
+            "coiffure": "longue",
+            "barbe": "longue",
+            "tenue": "drape",
+            "tissu": "#969aa2",
+            "second": "#a3242c",
+            "metal": "#d9a53a",
+            "cuir": "#4a4c55",
+            "silhouette": "fort",
+            "arme": "bident",
+            "frappe": "estoc",
+            "coiffe": "sombre",
+            "cape": true,
+            "aura": "#f0c850",
+            "dessous": "#a3242c",
+            "couronne": "#6a6d76",
+            "mainOs": "#e6b23e",
+            "brassards": false,
+            "tatouage": "#4a4456"
+        },
+        "famille": "Légendes",
+        "base": "hades",
+        "legende": true
+    },
+    {
+        "id": "or_achille",
+        "nom": "Achille d'or",
+        "empreinte": "3cfa2fe22f4fe78007f698658292b2d4",
+        "nom_reel": "",
+        "type": "demi-dieu",
+        "titre": "Le meilleur des Achéens",
+        "domaine": "Fils de Thétis",
+        "palette": {
+            "fond": "#4a0f10",
+            "principal": "#c22a22",
+            "eclat": "#ffe3c9",
+            "metal": "#f0b93a"
+        },
+        "stats": {
+            "force": 7,
+            "defense": 4,
+            "vitesse": 8,
+            "vie": 5,
+            "faveur": 4
+        },
+        "croissance": [
+            "vitesse",
+            "vie",
+            "force",
+            "defense",
+            "faveur"
+        ],
+        "hitbox": {
+            "largeur": 16,
+            "hauteur": 50,
+            "profondeur": 10
+        },
+        "special": {
+            "nom": "Trempé dans le Styx",
+            "type": "renfort",
+            "duree": 3,
+            "degats": 0,
+            "multiplicateur": 1.35,
+            "visuel": "styx",
+            "texte": "Pendant trois secondes, il est invulnérable et frappe plus fort."
+        },
+        "speciaux_suivants": [
+            {
+                "nom": "Fureur de Troie",
+                "type": "assaut",
+                "element": "heros",
+                "texte": "Une suite de coups plus rapide que l'œil.",
+                "nombre": 8,
+                "degats": 6
+            },
+            {
+                "nom": "Les héros de Troie",
+                "type": "cataclysme",
+                "element": "heros",
+                "texte": "Les guerriers de Troie chargent une dernière fois derrière lui.",
+                "degats": 9,
+                "final": 30
+            }
+        ],
+        "son": "styx",
+        "apparence": {
+            "peau": "#e8b48c",
+            "cheveux": "#e0a83c",
+            "coiffure": "longue",
+            "tenue": "cuirasse",
+            "tissu": "#9e1f1a",
+            "second": "#8e1a16",
+            "metal": "#cf2f26",
+            "cuir": "#7a1512",
+            "silhouette": "m",
+            "arme": "lance",
+            "frappe": "estoc",
+            "aura": "#ffb08a",
+            "coiffe": "attique",
+            "crete": "#e0402e",
+            "cape": true,
+            "bottes": "jambieres",
+            "bouclier": true
+        },
+        "decor": "pantheon",
+        "cadrage": 540,
+        "matiere": "heros",
+        "famille": "Légendes",
+        "base": "achille",
+        "legende": true
+    },
+    {
+        "id": "or_hecate",
+        "nom": "Hécate d'or",
+        "empreinte": "a8ffbac883ac06170fd98fd59b19c35d",
+        "nom_reel": "",
+        "famille": "Légendes",
+        "type": "dieu",
+        "titre": "La reine des sorcières",
+        "domaine": "Magie et nuit",
+        "palette": {
+            "fond": "#4a1518",
+            "principal": "#cf5a52",
+            "eclat": "#fbe9e2",
+            "metal": "#f0b93a"
+        },
+        "stats": {
+            "force": 7,
+            "defense": 6,
+            "vitesse": 6,
+            "vie": 6,
+            "faveur": 8
+        },
+        "croissance": [
+            "faveur",
+            "force",
+            "defense",
+            "vitesse",
+            "vie"
+        ],
+        "hitbox": {
+            "largeur": 18,
+            "hauteur": 50,
+            "profondeur": 10
+        },
+        "special": {
+            "nom": "Torche jetée",
+            "type": "projectile",
+            "nombre": 1,
+            "eventail": 0,
+            "vitesse": 255,
+            "degats": 27,
+            "taille": 10,
+            "visuel": "objet",
+            "objet": "torche",
+            "texte": "Une torche tournoie, rouge comme sa robe.",
+            "grand": 1.3
+        },
+        "speciaux_suivants": [
+            {
+                "nom": "La meute des carrefours",
+                "type": "invocation",
+                "creature": "chien",
+                "nombre": 3,
+                "degats": 30,
+                "texte": "Trois chiens spectraux accourent, mordent et disparaissent.",
+                "element": "orhecateS"
+            },
+            {
+                "nom": "Les trois clés",
+                "type": "cataclysme",
+                "degats": 9,
+                "final": 30,
+                "texte": "Trois clés géantes tournent et ouvrent un carrefour sous ses pieds.",
+                "debris": "cle",
+                "element": "orhecate"
+            }
+        ],
+        "son": "hecate",
+        "apparence": {
+            "peau": "#cdb09c",
+            "cheveux": "#1c2a30",
+            "coiffure": "longue",
+            "tenue": "peplos",
+            "tissu": "#e27a70",
+            "second": "#f7ded6",
+            "metal": "#d9a53a",
+            "cuir": "#6b4526",
+            "silhouette": "f",
+            "arme": "torche",
+            "frappe": "taille",
+            "coiffe": "lunes",
+            "yeux": "#b8453e",
+            "cape": true,
+            "aura": "#ffd9cf",
+            "grecque": "#fffaf2"
+        },
+        "decor": "enfers",
+        "cadrage": 300,
+        "matiere": "orhecate",
+        "base": "hecate",
+        "legende": true
+    },
+    {
+        "id": "or_athena",
+        "nom": "Athéna d'or",
+        "empreinte": "6201abb34aab587571af4870649efbfe",
+        "nom_reel": "",
+        "type": "dieu",
+        "titre": "La stratège invaincue",
+        "domaine": "Sagesse et guerre juste",
+        "palette": {
+            "fond": "#3b4a66",
+            "principal": "#6f87ad",
+            "eclat": "#f3f7ff",
+            "metal": "#f0b93a"
+        },
+        "stats": {
+            "force": 6,
+            "defense": 7,
+            "vitesse": 5,
+            "vie": 6,
+            "faveur": 6
+        },
+        "croissance": [
+            "defense",
+            "vie",
+            "force",
+            "faveur",
+            "vitesse"
+        ],
+        "hitbox": {
+            "largeur": 16,
+            "hauteur": 50,
+            "profondeur": 10
+        },
+        "special": {
+            "nom": "Égide",
+            "type": "bouclier",
+            "duree": 2.4,
+            "degats": 15,
+            "visuel": "egide",
+            "texte": "Son bouclier renvoie les coups et les projectiles."
+        },
+        "speciaux_suivants": [
+            {
+                "nom": "Phalange céleste",
+                "type": "pluie",
+                "element": "lance",
+                "texte": "Les lances d'Athènes pleuvent en rang serré.",
+                "nombre": 7,
+                "degats": 9,
+                "rayon": 25
+            },
+            {
+                "nom": "Le vol de la chouette",
+                "type": "cataclysme",
+                "element": "chouette",
+                "texte": "La chouette sacrée, immense, plane puis fond sur l'arène.",
+                "degats": 9,
+                "final": 30
+            }
+        ],
+        "son": "egide",
+        "apparence": {
+            "peau": "#f4c7ae",
+            "cheveux": "#8a5a2e",
+            "coiffure": "longue",
+            "tenue": "cuirasse",
+            "tissu": "#eef2fa",
+            "second": "#d3261e",
+            "metal": "#e0b04a",
+            "cuir": "#8a5a2e",
+            "silhouette": "f",
+            "arme": "lance",
+            "frappe": "estoc",
+            "aura": "#ffe9a0",
+            "coiffe": "attique",
+            "crete": "#d3261e",
+            "bouclier": true,
+            "bottes": "jambieres"
+        },
+        "decor": "pantheon",
+        "cadrage": 250,
+        "matiere": "chouette",
+        "famille": "Légendes",
+        "base": "athena",
+        "legende": true
     }
 ]

@@ -1,18 +1,19 @@
 // Mouvements spéciaux de niveau 2 et 3, et duel de puissance. Données : "speciaux_suivants" dans personnages.json et monstres.json.
-import { planche } from './sprites.js?v=39';
-import * as FX from './effets.js?v=39';
-import * as LG from './legendes.js?v=39';
-import * as MT from './matiere.js?v=39';
-import * as MS from './mises.js?v=39';
-import * as LB from './labyrinthe.js?v=39';
-import { objet } from './objets.js?v=39';
-import { PJ } from './teintes.js?v=39';
+import { planche } from './sprites.js?v=43';
+import * as FX from './effets.js?v=43';
+import * as LG from './legendes.js?v=43';
+import * as MT from './matiere.js?v=43';
+import * as MS from './mises.js?v=43';
+import * as LB from './labyrinthe.js?v=43';
+import { objet } from './objets.js?v=43';
+import { PJ } from './teintes.js?v=43';
 const al = (a, b) => a + Math.random() * (b - a), APLAT = .55, TAU = 6.283;
 // façon dont chaque élément tombe pendant un cataclysme ; ses trois couleurs (sombre, moyenne, claire) viennent de sa matière
 const FORMES = { foudre: 'eclair', eau: 'vague', feu: 'meteore', lave: 'geyser', lumiere: 'pilier', soleil: 'pilier', lune: 'pilier', vent: 'cyclone', rose: 'cyclone', pierre: 'roc', ames: 'ame', etoile: 'meteore', venin: 'geyser', plume: 'plume', fleche: 'fleche', argent: 'fleche', lance: 'lance', os: 'os', enfer: 'ame', jus: 'grenade',
   sang: 'brandon', nemee: 'roc', nemeeS: 'roc', miroir: 'verre', heros: 'heros', dedale: 'pan', dedaleS: 'ame', astre: 'astre', lyre: 'note', lyreS: 'ame', ithaque: 'cyclone', ithaqueS: 'ame', chouette: 'duvet', charogne: 'duvet', temps: 'sablier', tempsS: 'ame' };
 export const SONS = { sang: 'feu', nemee: 'pierre', nemeeS: 'pierre', miroir: 'argent', heros: 'ames', dedale: 'pierre', dedaleS: 'ames', astre: 'etoile', lyre: 'ames', lyreS: 'ames', ithaque: 'vent', ithaqueS: 'ames', chouette: 'lance', charogne: 'lance', temps: 'argent', tempsS: 'argent' }; // bruit d'impact
 for (const id in PJ) { FORMES[id] = 'objet'; FORMES[id + 'S'] = 'ame'; SONS[id] = MS.STYLES[id]?.[1] || 'sol'; SONS[id + 'S'] = 'ames'; }
+const cle = p => p && (LG.FONDS[p.id] ? p.id : p.modele && LG.FONDS[p.modele] ? p.modele : p.base || p.modele || p.id); // scènes propres au personnage, sinon celles de son modèle
 const ton = c => '#' + c.slice(0, 3).map(v => v.toString(16).padStart(2, '0')).join('');
 export const ELEM = Object.fromEntries(Object.entries(FORMES).map(([e, f]) => { const p = MT.palette(e); return [e, [ton(p[2]), ton(p[4]), ton(p[6]), f]]; }));
 const VISUEL = { foudre: 'foudre', plume: 'plume', vague: 'eau', feu: 'feu', flamme: 'feu', helios: 'soleil', soleil: 'soleil', fleche: 'argent', coeur: 'rose', lave: 'lave', sol: 'pierre', roc: 'pierre', meduse: 'venin', gorgone: 'venin', venin: 'venin', notes: 'enfer', mains: 'enfer', grenade: 'jus', os: 'os', pegase: 'vent', serres: 'charogne', sablier: 'temps' };
@@ -39,7 +40,7 @@ export function lance(C, j, s) {
       if (u < .34) c1 = cible(); const s0 = cote * (k % 2 ? -1 : 1), w = u * u * (3 - 2 * u); j.dir = -s0; const X = c1.x + s0 * (74 - 148 * w), Y = c1.y + Math.sin(k * 2.2) * 12 * (1 - 2 * w) + 1, m = k === 0 ? Math.min(1, u * 3.4) : 1; j.x += (X - j.x) * m; j.y += (Y - j.y) * m; const z = 66 * Math.abs(Math.cos(Math.PI * u)) ** .75; j.z = k === 0 && u < .3 ? z * u / .3 : k === n - 1 && u > .5 ? Math.min(z, 34 * (1 - u) * 2) : z; const q = { x: j.x, y: j.y, z: 0 }; C.contient(q); j.x = q.x; j.y = q.y; j.anim = ''; C.anime(j, u > .3 && u < .62 ? (k === n - 1 ? 'lourd' : 'attaque') : 'esquive'); j.ta = u > .3 && u < .62 ? .1 + (u - .3) * .5 : .1; if (C.scene && (e.t * 50 | 0) % 2) C.fantome(j, E[2], .3);
       if (u >= .46 && fait < k) { fait = k; C.ev('attaque', j); C.ent.push({ type: 'lame', t: 0, fin: .2, j, deco: true, forme: 'taille', r: 48, a0: -10, a1: 180, z: 27, x: j.x, y: j.y + .4, c: [E[2], E[1]] }); for (let i = 0; i < 5; i++) C.ent.push({ type: 'divin', forme: 'plumette', x: j.x + al(-20, 20), y: j.y + al(-6, 6), h: al(20, 60), a: al(0, 6), t: 0, fin: al(.6, 1), E, el: s.element, j, deco: true }); frappe(j, 30, s.degats, { fin: k === n - 1, recul: k === n - 1 ? 240 : 20 }); C.frappeColonne(j.x, j.y, 18, j); } }, apres() { j.etat = 'libre'; j.z = 0; } }); return n * d + .5; }
     case 'invocation': { // la créature surgit, se bat quelques secondes aux côtés du lanceur, puis s'évapore
-      const pk = k => LG.CREATURES[s.creatures?.[k]] || (s.creature === 'soi' ? LG.double(j.p, s.teinte || j.p.palette.eclat) : MS.BETES[s.creature]), p = pk(0) || LG.CREATURES[s.creature] || C.bestiaire?.[s.creature], n = s.nombre || 1, dx = Math.cos(vers), dy = Math.sin(vers) * APLAT, max = n > 1 ? 2 : 3, gros = p?.apparence?.echelle || 1;
+      const pk = k => LG.CREATURES[s.creatures?.[k]] || MS.BETES[s.creatures?.[k]] || (s.creature === 'soi' ? LG.double(j.p, s.teinte || j.p.palette.eclat) : MS.BETES[s.creature]), p = pk(0) || LG.CREATURES[s.creature] || C.bestiaire?.[s.creature], n = s.nombre || 1, dx = Math.cos(vers), dy = Math.sin(vers) * APLAT, max = n > 1 ? 2 : 3, gros = p?.apparence?.echelle || 1;
       for (let k = 0; k < n; k++) { const w = (k - (n - 1) / 2) * 34, q = { x: j.x - dx * 30 - Math.sin(vers) * w, y: j.y - dy * 30 + Math.cos(vers) * w * APLAT, z: 0 }; C.contient(q);
         ajoute({ forme: 'bete', deco: true, p: pk(k) || p, x: q.x, y: q.y, dir: dx >= 0 ? 1 : -1, r: n > 1 ? 24 : 36, dep: .55 + k * .14, fin: 5.4 + k * .14, disp: 4.5 + k * .14, n: 0, pause: .1 + k * .25, anim: 'special', ta: 0, maj(e, dt) {
           e.ta += dt; if (e.t < e.dep) return; if (!e.lance) { e.lance = true; C.secousse = Math.max(C.secousse, 6); C.ev('impact', 'sol'); e.anim = 'repos'; e.ta = 0; }
@@ -56,14 +57,14 @@ export function lance(C, j, s) {
         C.ev('atomique', 'boum'); C.eclat = 2; C.secousse = 16; C.lignes = .5; C.trace(e.x, e.y, 110, 'brule'); C.trace(e.x, e.y, 60, 'brule'); C.mot(e, 'atome', 2.1, 120); C.divin = ajoute({ forme: 'champignon', x: e.x, y: e.y, fin: 3.4, n: 0, deco: true, onde: 0, maj(o, dt) { C.secousse = Math.max(C.secousse, 6 - o.t * 2); if (!o.coup) { o.coup = true; frappe(o, 112, s.final, { fin: true, recul: 330 }); for (const q of C.colonnes) C.abime(q, j, D(q, o) < 120 ? 3 : 1); } if (o.n < 4 && o.t > 1.15 + o.n * .5) { o.n++; if (a && a.etat !== 'ko' && D(a, o) < 170) { C.blesse(a, s.degats, j, { special: true, multi: true, contact: false, recul: 14, ox: o.x, oy: o.y }); C.gerbe(a, '#da7a66', 8, 60); } } }, apres() { C.divin = null; } }); } }); return 4.4; }
     case 'faille': { const dx = Math.cos(vers), dy = Math.sin(vers) * APLAT, n = 12; C.secousse = 7; C.ev('impact', 'pierre'); for (let k = 0; k < n; k++) { const p = { x: j.x + dx * (24 + k * 26) + (k % 2 ? 5 : -5) * Math.abs(dy), y: j.y + dy * (24 + k * 26) + (k % 2 ? 3 : -3) }; if (p.x < 20 || p.x > 620 || p.y < 130 || p.y > 335) break; ajoute({ forme: 'faille', ...p, an: Math.atan2(dy, dx), k, dep: .1 + k * .05, fin: 1.7 + k * .05, r: 24, maj(e) { if (e.t > e.dep && !e.vu) { e.vu = true; C.secousse = Math.max(C.secousse, 4); if (k % 3 === 0) C.ev('impact', 'enfer'); C.gerbe(e, E[1], 5, 90, 4); } if (e.vu && e.t < e.dep + .45 && a && !C.prise && D(a, e) < 23) { C.prise = true; C.ev('mains'); frappe(e, 24, s.degats, { fin: true, recul: 30 }); C.mainsSur = { j: a, t: C.t }; } for (const c of C.colonnes) if (e.vu && !e.col && c.pv > 0 && D(c, e) < 18) { e.col = true; C.abime(c, j, 2); } }, apres() { if (k === 0) C.prise = false; } }); } C.prise = false; return 1.5; }
     case 'cataclysme': {
-      C.divin = ajoute({ forme: 'geant', fin: 3.1, n: 0, deco: true, k: 0, maj(e, dt) {
+      C.divin = ajoute({ forme: 'geant', bete: C.bestiaire?.[s.bete], fin: 3.1, n: 0, deco: true, k: 0, maj(e, dt) {
         j.invul = Math.max(j.invul, .1); e.cible = e.t < 2.45 || !e.cible ? { ...cible() } : e.cible; C.secousse = Math.max(C.secousse, e.t > .6 ? 3.2 : 1.2); const f = E[3];
         while (e.t > .55 + e.k * .085 && e.t < 2.35) { e.k++; const p = { x: al(90, 550), y: al(150, 315) }; if (f === 'vague') { if (e.k % 3 === 0) impact(C, { ...p, E, el: s.element, j }, .7, true); } else tombe(p, 0, { delai: f === 'cyclone' ? .2 : .34, taille: al(.9, 1.5) }); }
         if (s.element === 'enfer' && e.t > .9 && a && a.etat !== 'ko') { a.x += (320 - a.x) * .5 * dt; a.y += (150 - a.y) * .35 * dt; }
         if (f === 'vague' && !e.mur && e.t > .7) { e.mur = true; ajoute({ forme: 'mur', x: j.dir > 0 ? -60 : 700, sens: j.dir, fin: 1.9, y: 400, deco: true, maj(m, d) { m.x += m.sens * 430 * d; } }); }
         if (e.n < 5 && e.t > .85 + e.n * .3) { e.n++; const c = cible(); tombe(c, s.degats, { delai: .2, r: 30, taille: 1.3 }); }
         if (!e.fini && e.t > 2.5) { e.fini = true; const c = cible(); C.eclat = .9; C.secousse = 14; C.lignes = .5; impact(C, { ...c, E, el: s.element, j }, 2.6); C.mot(c, 'sol', 2, 90); C.trace(c.x, c.y, 80, ['foudre', 'feu', 'sang', 'lave', 'soleil'].includes(s.element) ? 'brule' : 'sol'); frappe(c, 60, s.final, { fin: true, recul: 300 }); for (const q of C.colonnes) C.abime(q, j, 1); if (s.murs) C.murs = LB.pousse(j, s.murs); }
-      }, apres() { C.divin = null; } }); if (LG.FONDS[j.p.id]?.devant) ajoute({ forme: 'devant', fin: 3.1, deco: true, maj(e) { e.cible = C.divin?.cible; } }); C.ev('cataclysme', j); return 3.1;
+      }, apres() { C.divin = null; } }); if (LG.FONDS[cle(j.p)]?.devant) ajoute({ forme: 'devant', bete: C.bestiaire?.[s.bete], fin: 3.1, deco: true, maj(e) { e.cible = C.divin?.cible; } }); C.ev('cataclysme', j); return 3.1;
     }
   }
   return .6;
@@ -95,7 +96,7 @@ const Q = e => MT.palette(e.el === 'foudre' ? 'etoile' : e.el), OBJETS = { // ce
   os(g, e, u, T) { const Y = e.y - 6 - (1 - u) * 230, q = T * 14 + e.x, a = Math.cos(q), b = Math.sin(q); for (const [w, c, d] of [[6, '#1c1713', 0], [4, '#ada284', 0], [2, '#f7f3e4', -1]]) { g.fillStyle = c; for (let i = -12; i <= 12; i++) g.fillRect(e.x + a * i - w / 2 + d | 0, Y + b * i - w / 2 + d | 0, w, w); for (const i of [-12, 12]) for (const k of [-3, 3]) g.fillRect(e.x + a * i - b * k - w / 2 + d | 0, Y + b * i + a * k - w / 2 + d | 0, w + 1, w + 1); } }
 };
 // ce que la tornade emporte : or pour Hermès, plumes pour Bellérophon et la harpie, feuilles et embruns pour Ulysse
-const EMPORTE = { hermes: 'or', bellerophon: 'plumes', harpie: 'plumes', ulysse: 'feuilles' }, souffle = e => e.el === 'vent' ? EMPORTE[e.j?.p.id] || 'or' : e.el;
+const EMPORTE = { hermes: 'or', bellerophon: 'plumes', harpie: 'plumes', ulysse: 'feuilles' }, souffle = e => e.el === 'vent' ? EMPORTE[cle(e.j?.p)] || 'or' : e.el;
 const P = MT.P, OR3 = ['#6b4814', '#f0c860', '#fffbe8'];
 export const profondeur = e => ['geant', 'maitre', 'visee'].includes(e.forme) ? -1 : e.forme === 'devant' ? 900 : e.forme === 'envol' ? e.j.y + .5 : e.forme === 'mur' ? 999 : e.forme === 'onde' ? e.y - 60 : e.forme === 'faille' ? e.y - 3 : e.y + 1;
 export function dessine(g, e, T) {
@@ -134,7 +135,7 @@ export function dessine(g, e, T) {
   else if (e.forme === 'mine') { // à demi enterrée, elle clignote de plus en plus fort
     const c = e.chaud ? 1 : Math.max(0, Math.sin(T * 5 + e.g * 1.3)) ** 4, s = Math.min(1, e.t * 6); MT.lueur(g, x, y - 4, 20 + c * 14, 'rgb(229,76,76)', .35 + c * .65, .7); g.fillStyle = '#3a2422'; for (let i = 0; i < 26; i++) { const a = i / 26 * TAU; g.fillRect(x + Math.cos(a) * (8.5 + i % 3) | 0, y + Math.sin(a) * 4.5 | 0, 3, 2); } g.save(); g.beginPath(); g.rect(0, 0, 640, y + 2); g.clip(); MT.grenade(g, x, y - 3 * s, 7.5, Math.sin(e.g) * .3, false, c); g.restore(); g.fillStyle = c > .5 ? '#f6f6f6' : '#e65454'; g.fillRect(x - 1 | 0, y - 15 | 0, 2, 2); const R = 21; g.fillStyle = `rgba(232,93,93,${.35 + c * .5})`; for (let i = 0; i < 40; i++) { const a = i / 40 * TAU + T * .8; if (i % 4 < 2) g.fillRect(x + Math.cos(a) * R | 0, y + Math.sin(a) * R * APLAT | 0, 2, 1); } }
   else if (e.forme === 'visee') { const n = Math.sin(T * 34) > 0; for (const [r, d] of [[e.r * (1.7 - u * .7), 1], [e.r * .62, -1.6], [e.r * .2, 0]]) { g.fillStyle = n ? '#f6f6f6' : '#e65454'; for (let i = 0; i < r * 5; i++) { const a = i / (r * 5) * TAU; if (d && Math.sin(a * 6 + T * 6 * d) < 0) continue; g.fillRect(x + Math.cos(a) * r | 0, y + Math.sin(a) * r * APLAT | 0, 2, 2); } } const Y = y - 8 - (1 - u) ** 1.4 * 330; MT.lueur(g, x, Y, 30 + u * 30, 'rgb(231,99,84)', .9); g.globalAlpha = .5; g.fillStyle = '#ee978b'; g.fillRect(x - 1 | 0, Y - 80 | 0, 2, 76); g.globalAlpha = 1; MT.grenade(g, x, Y, 11, T * 4, false, n ? .5 : 0); }
-  else if (e.forme === 'devant') LG.FONDS[e.j.p.id].devant(g, e, T, Math.min(1, e.t * 2.6, (e.fin - e.t) * 3));
+  else if (e.forme === 'devant') LG.FONDS[cle(e.j.p)].devant(g, e, T, Math.min(1, e.t * 2.6, (e.fin - e.t) * 3));
   else if (e.forme === 'envol') { if (!e.j.p.apparence.ailes) LG.ailes(g, e.j.x, e.j.y - e.j.z - 6, e.j.dir, T, 1.15); }
   else if (e.forme === 'plumette') { g.globalAlpha = Math.min(1, (1 - u) * 2.5); LG.duvet(g, x + Math.sin(u * 8 + e.a) * 12, y - e.h * (1 - u * .9), e.a + Math.sin(u * 8) * .8, 15, p); g.globalAlpha = 1; }
   else if (e.forme === 'champignon') MT.champignon(g, x, y, e.t, T);
@@ -148,7 +149,7 @@ export function prepare(C, b) {
     if (cat) LG.prepare(b.j.p, l, g); MS.prepare(b.j.p, s, l, g);
     if (s.type === 'tourbillon') for (let i = 0; i < 24; i++) l.push(() => MT.cyclone(g, 0, 0, 37.8, 124, i / 18 + .01 - .39, 1, p, souffle({ el: s.element, j: b.j }), 3));
     if (s.type === 'invocation' && C.bestiaire?.[s.creature] && !LG.CREATURES[s.creature]) { const q = C.bestiaire[s.creature], Q = planche(q), o = { bas: f === 'vague' || f === 'ame' ? .28 : 0, coule: f === 'roc' ? 0 : f === 'vague' ? -70 : 60, dur: .36 }; for (const n of ['special', 'marche', 'attaque', 'repos', 'lourd']) for (const m of Q[n].images.keys()) for (const d of [b.j.dir, -b.j.dir]) for (let i = 0; i < 8; i += 4) l.push(() => MT.statue(g, Q[n].images[m], Q.ox, Q.oy, 0, 0, Z_BETE(q), d, p, i / 14 + .01, o)); }
-    if (s.creatures) for (const c of s.creatures) for (const [n, m] of [['repos', 6], ['marche', 8], ['attaque', 5], ['lourd', 6]]) for (let i = 0; i < m; i++) l.push(() => LG.imageAge(c.slice(8), n, i));
+    if (s.creatures?.[0].startsWith('chronos')) for (const c of s.creatures) for (const [n, m] of [['repos', 6], ['marche', 8], ['attaque', 5], ['lourd', 6]]) for (let i = 0; i < m; i++) l.push(() => LG.imageAge(c.slice(8), n, i));
     if (s.type === 'atomique') for (let i = 0; i < 24; i++) l.push(() => MT.tourmente(g, OPA(MT.P.jus, 1), i / 12, 1, { k: .5 }));
   } MT.avance(b.prep, 9);
 }
@@ -181,7 +182,7 @@ export function fondDivin(g, e, T) {
 g.globalAlpha = .34 * k; g.fillStyle = '#0d0f15'; g.fillRect(0, 88, 640, 272); g.globalAlpha = k; MT.lueur(g, 320, 236, 330, `rgb(${q[4].slice(0, 3)})`, .3, .42); g.globalAlpha = 1; MT.tourmente(g, opaque, T, k, { k: CIEL[f] || .5 });
   if (['soleil', 'lune', 'lumiere', 'etoile'].includes(e.el)) { g.globalAlpha = k; const r = 58 + e.t * 12; MT.lueur(g, 320, 84, r * 3, `rgb(${q[4].slice(0, 3)})`, 1); if (e.el === 'soleil') for (let i = 0; i < 14; i++) { const a = i / 14 * TAU + T * .3; g.fillStyle = E[i % 2 + 1]; FX.plein(g, [[320 + Math.cos(a - .1) * r, 84 + Math.sin(a - .1) * r], [320 + Math.cos(a) * r * (1.35 + .15 * Math.sin(T * 8 + i)), 84 + Math.sin(a) * r * (1.35 + .15 * Math.sin(T * 8 + i))], [320 + Math.cos(a + .1) * r, 84 + Math.sin(a + .1) * r]]); } MT.nappe(g, 320 - r, 84 - r, r * 2, r * 2, plein, (i, j) => { const X = (i - r) / r, Y = (j - r) / r, d = X * X + Y * Y; if (d > 1) return -1; const z = Math.sqrt(1 - d), n = MT.br(Math.asin(X) * 34 + T * 5, Math.asin(Y) * 34), m = MT.br(i * 1.1 + 30, j * 1.1); return e.el === 'lune' ? .3 + z * .45 - (m < .42 ? .16 : 0) + (n - .5) * .25 - X * .12 : .55 + z * .25 + (n - .5) * .5; }); g.globalAlpha = 1; }
   if (e.el === 'enfer') portes(g, e, T, k, q);
-  const L = LG.FONDS[e.j.p.id]; L?.dessine?.(g, e, T, k);
+  const L = LG.FONDS[cle(e.j.p)]; L?.dessine?.(g, e, T, k);
   if (!L?.seul) { const y = 222 + (1 - k) * 130, x = 320 - e.j.dir * (e.el === 'enfer' ? 150 : 34); MT.lueur(g, x, y - 110, 190, `rgb(${q[4].slice(0, 3)})`, .45 * k); MT.statue(g, im, p.ox, p.oy, x, y, Z, e.j.dir, plein, T, { a: .88 * k, dur: .33, coule: f === 'roc' ? 3 : f === 'vague' ? -60 : 45 }); }
   if (f === 'vague') for (let i = 0; i < 5; i++) MT.jaillit(g, 60 + i * 130, 236, 34, (T * .8 + i * .23) % 1, T, i + (T * .8 + i * .23 | 0), 1.5); if (f === 'geyser' && e.el === 'lave' || f === 'meteore' && e.el === 'feu' || f === 'brandon') for (let i = 0; i < 9; i++) MT.flamme(g, 20 + i * 75, 226, 30, 74 + i % 3 * 26, T + i, f === 'brandon' ? P.sang : MT.P.feu, i, { a: .8 * k });
   g.globalAlpha = k; for (let i = 0; i < 46; i++) { const u = (T * .7 + i * .137) % 1; g.fillStyle = E[1 + i % 2]; g.fillRect((i * 97 % 640) + Math.sin(T * 2 + i) * 8 | 0, 250 - u * 250 | 0, 2, 5); } g.globalAlpha = 1;
