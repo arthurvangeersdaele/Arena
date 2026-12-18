@@ -301,3 +301,7 @@ h2,h3{--e:.07em}
 .rg-options{background:var(--c-encre);color:#fff;padding:.2rem .9rem;gap:.3rem 1.6rem;font-size:.95rem}.rg-opt{display:flex;gap:.5rem;align-items:center;cursor:pointer}.rg-opt input{width:1.2rem;height:1.2rem;accent-color:#f0b93a}
 .t-monqr{display:grid;place-items:center}.t-monqr .qr{width:min(13em,36dvh);border:4px solid var(--c-or)}
 .regie.seul{display:grid;grid-template-columns:auto;place-content:center}.rg-sans{display:grid;gap:1rem;justify-items:center;text-align:center;max-width:44rem;padding:1rem 2rem!important}
+/* mode verrouillé */
+.verrou .entete,.verrou .orga,.verrou .scoreboard>details,.verrou .pg-outils{display:none!important}.pc.verrou body{grid-template-rows:minmax(0,1fr)}.vr-coin{position:fixed;left:0;top:0;width:70px;height:70px;z-index:75;display:none;touch-action:none}.verrou .vr-coin{display:block}
+.vr-boite{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:rgba(10,18,40,.8);cursor:auto}.vr-boite form{display:grid;gap:.6rem;max-width:34rem;text-align:center;justify-items:center;padding:.4rem 1.2rem .8rem}.vr-code{font-size:2rem;text-align:center;letter-spacing:.3em;width:8em}
+.vr-voile{position:fixed;inset:0;z-index:70;border:0;font:400 9vh/1 var(--police-titre);color:#ffd24a;background:rgba(10,18,40,.93);cursor:pointer}

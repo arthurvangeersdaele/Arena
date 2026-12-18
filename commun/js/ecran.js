@@ -1,8 +1,9 @@
 // L'arène en plein écran, pilotée par le poste d'accueil (page-file.js) : les deux fenêtres se parlent par un canal du navigateur.
-import { D, $, el, etat, niveau, prenom, rivalite, deuxEcrans, surEcrans } from './commun.js?v=37';
-import { anime } from './sprites.js?v=37';
-import * as son from './son.js?v=37';
-import { suis, etatPlanning, dans, heure } from './planning.js?v=37';
+import { D, $, el, etat, niveau, prenom, rivalite, deuxEcrans, surEcrans } from './commun.js?v=39';
+import { anime } from './sprites.js?v=39';
+import { installe } from './verrou.js?v=39';
+import * as son from './son.js?v=39';
+import { suis, etatPlanning, dans, heure } from './planning.js?v=39';
 export const canal = () => new BroadcastChannel(`${D.config.jeu.id}.soiree`);
 export function ouvre(A) {
   const ch = canal(), S = { appel: 90, scan: 40, ...D.config.soiree }, dit = (t, x = {}) => ch.postMessage({ de: 'ecran', t, ...x }); let etape = 'libre', ids = [], file = [], plan = [], fin = null, passe = false, depuis = Date.now(), tours = 0, reste = 0, films = [];
@@ -41,7 +42,7 @@ export function ouvre(A) {
   };
   setInterval(() => dit('vie', photo()), 1000); addEventListener('pagehide', () => dit('parti')); suis({ maj(l) { const c = JSON.stringify(l) !== JSON.stringify(plan); plan = l; if (c) libre(); }, change() { }, bientot() { } }); setInterval(libre, 30000); surEcrans(libre);
   // le navigateur exige un clic dans cette fenêtre pour le son et le plein écran
-  const seuil = el('button', { class: 'ec-seuil', onclick() { son.demarre(); document.documentElement.requestFullscreen?.().catch(() => { }); seuil.remove(); } }, el('b', {}, D.config.jeu.nom), el('span', {}, "Place cette fenêtre sur l'écran de l'arène, puis clique ici"), el('small', {}, 'pour activer le son et le plein écran')); document.body.append(seuil);
+  const seuil = el('button', { class: 'ec-seuil', onclick() { son.demarre(); document.documentElement.requestFullscreen?.().then(() => navigator.keyboard?.lock?.(['Escape'])).catch(() => { }); seuil.remove(); } }, el('b', {}, D.config.jeu.nom), el('span', {}, "Place cette fenêtre sur l'écran de l'arène, puis clique ici"), el('small', {}, 'pour activer le son et le plein écran')); document.body.append(seuil); installe();
   const veille = () => document.hidden || navigator.wakeLock?.request('screen').catch(() => { }); veille(); document.addEventListener('visibilitychange', veille); libre(); dit('etat', photo());
   return { resultat(g, gains) { fin = { g, gains }; } };
 }

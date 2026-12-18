@@ -1,13 +1,13 @@
 // Page arène : saisie des codes, claviers et manettes, déroulé du combat, résultats.
-import { init, D, $, el, entete, champCode, etat, niveau, stats, STATS, rivalite, finCombat, resultatMatch, tournoi, qr, lienGain, teinte, telephone, nbSpeciaux, lieuDe, prenom } from './commun.js?v=37';
-import { ciel } from './ciel.js?v=37';
-import { Combat, Ordi, regleDecor } from './moteur.js?v=37';
-import { anime } from './sprites.js?v=37';
-import * as son from './son.js?v=37';
-import { surveille, enVeille } from './attente.js?v=37';
-import { finale } from './finale.js?v=37';
+import { init, D, $, el, entete, champCode, etat, niveau, stats, STATS, rivalite, finCombat, resultatMatch, tournoi, qr, lienGain, teinte, telephone, nbSpeciaux, lieuDe, prenom } from './commun.js?v=39';
+import { ciel } from './ciel.js?v=39';
+import { Combat, Ordi, regleDecor } from './moteur.js?v=39';
+import { anime } from './sprites.js?v=39';
+import * as son from './son.js?v=39';
+import { surveille, enVeille } from './attente.js?v=39';
+import { finale } from './finale.js?v=39';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); }
-const { DECORS } = await import(new URL('decors.js?v=37', location.href));
+const { DECORS } = await import(new URL('decors.js?v=39', location.href));
 let lieu = 0, choisi = false; regleDecor(DECORS[0]);
 const Q = new URLSearchParams(location.search), match = /^\d-\d$/.test(Q.get('tournoi') || '') ? Q.get('tournoi').split('-').map(Number) : null;
 const ecran = Q.has('ecran') && !match; if (ecran) document.body.classList.add('ecran'); else await entete(match ? 'tournoi' : 'arene');
@@ -175,5 +175,5 @@ if (!ecran) surveille({ occupe: () => enCombat || enFete, delai: () => $('#res')
 ciel(); majSources(); son.ambiance('calme');
 if (match) { const t = tournoi.lit(), m = t?.tours[match[0]]?.[match[1]]; if (!m?.[0] || !m[1]) location.replace('tournoi.html'); else [0, 1].forEach(i => { cles[i] = t.cles[m[i]]; place(i, D.parId[m[i]]); }); }
 if (!match && !ecran) camp[0].inp.focus(); requestAnimationFrame(tour);
-if (ecran) soiree = (await import('./ecran.js?v=37')).ouvre({ C, source, cles, ordi, place, vide, combattre, prepare, metPause, commande, T, majSources, enPause: () => pause, enCombat: () => enCombat, touche(code, b) { if (code === 'Escape') { if (b && enCombat) metPause(!pause); } else if (b) bas.add(code); else bas.delete(code); }, relache: () => bas.clear() });
+if (ecran) soiree = (await import('./ecran.js?v=39')).ouvre({ C, source, cles, ordi, place, vide, combattre, prepare, metPause, commande, T, majSources, enPause: () => pause, enCombat: () => enCombat, touche(code, b) { if (code === 'Escape') { if (b && enCombat) metPause(!pause); } else if (b) bas.add(code); else bas.delete(code); }, relache: () => bas.clear() });
 window.arena = { C, source, combattre }; // pratique pour régler le jeu depuis la console
