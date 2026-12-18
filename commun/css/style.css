@@ -271,3 +271,9 @@ h2,h3{--e:.07em}
 .resultat .textes{justify-content:safe center}.resultat .textes>*{flex:none}
 .pc .scores{font-size:.86em}.pc .scores th,.pc .scores td{padding-left:.42rem;padding-right:.42rem}
 .pc .cartes>.reglages{padding:.1rem .4rem;font-size:.82em;line-height:1.15}.cartes .reglages .bouton{font-size:1.05em;padding:0 .4rem .05rem}.cartes .reglages .rangee{gap:.4rem;margin:.4rem 0 .5rem!important}.cartes .reglages details{margin-top:.2rem!important}.cartes .liste button{font-size:.95em}
+
+/* familles, pages du scoreboard et de la frise */
+.adversaires{display:flex;gap:.4rem;visibility:hidden;min-width:0}.machine .adversaires{visibility:visible}.adversaires select{flex:1;min-width:0;width:50%}
+.feuillets{display:flex;justify-content:flex-end;align-items:center;gap:.6rem;font-size:.86em}.feuillets button,.tourne{font:inherit;line-height:1;cursor:pointer;color:var(--c-encre);background:var(--c-or,#f0b93a);border:3px solid var(--c-encre);padding:.15rem .55rem}
+.frise{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:0 .6rem;padding:0 .6rem}.frise canvas{width:min(100%,calc(16dvh*8));justify-self:center}.frise p{grid-column:1/-1;margin-inline:-.6rem}
+@media screen{.pc .scores td{height:min(2.2rem,calc((100dvh - 19rem)/19))}.pc .cartes .liste{grid-template-columns:repeat(5,minmax(0,1fr));gap:.2rem}.pc .cartes .liste button{font-size:.78em;padding:0 .1rem .05rem;overflow:hidden;white-space:nowrap}}

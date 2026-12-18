@@ -84,7 +84,8 @@
             "coiffe": "laurier"
         },
         "decor": "nuages",
-        "cadrage": 300
+        "cadrage": 300,
+        "famille": "Olympiens"
     },
     {
         "id": "hera",
@@ -167,7 +168,8 @@
         },
         "decor": "pantheon",
         "cadrage": 320,
-        "matiere": "plume"
+        "matiere": "plume",
+        "famille": "Olympiens"
     },
     {
         "id": "poseidon",
@@ -251,7 +253,8 @@
             "coiffe": "bandeau"
         },
         "decor": "ocean",
-        "cadrage": 470
+        "cadrage": 470,
+        "famille": "Olympiens"
     },
     {
         "id": "athena",
@@ -334,7 +337,8 @@
         },
         "decor": "pantheon",
         "cadrage": 250,
-        "matiere": "chouette"
+        "matiere": "chouette",
+        "famille": "Olympiens"
     },
     {
         "id": "ares",
@@ -424,7 +428,8 @@
         },
         "decor": "enfers",
         "cadrage": 470,
-        "matiere": "sang"
+        "matiere": "sang",
+        "famille": "Olympiens"
     },
     {
         "id": "apollon",
@@ -507,7 +512,8 @@
             "coiffe": "laurier"
         },
         "decor": "nuages",
-        "cadrage": 360
+        "cadrage": 360,
+        "famille": "Olympiens"
     },
     {
         "id": "artemis",
@@ -589,7 +595,8 @@
             "coiffe": "bandeau"
         },
         "decor": "foret",
-        "cadrage": 320
+        "cadrage": 320,
+        "famille": "Olympiens"
     },
     {
         "id": "hermes",
@@ -669,7 +676,8 @@
             "bottes": "ailees"
         },
         "decor": "nuages",
-        "cadrage": 130
+        "cadrage": 130,
+        "famille": "Olympiens"
     },
     {
         "id": "aphrodite",
@@ -754,7 +762,8 @@
             "coiffe": "bandeau"
         },
         "decor": "ocean",
-        "cadrage": 110
+        "cadrage": 110,
+        "famille": "Olympiens"
     },
     {
         "id": "hephaistos",
@@ -840,7 +849,8 @@
             "coiffe": "bandeau"
         },
         "decor": "enfers",
-        "cadrage": 250
+        "cadrage": 250,
+        "famille": "Olympiens"
     },
     {
         "id": "heracles",
@@ -928,7 +938,8 @@
         },
         "decor": "foret",
         "cadrage": 170,
-        "matiere": "nemee"
+        "matiere": "nemee",
+        "famille": "Héros"
     },
     {
         "id": "persee",
@@ -1012,7 +1023,8 @@
         },
         "decor": "pantheon",
         "cadrage": 430,
-        "matiere": "miroir"
+        "matiere": "miroir",
+        "famille": "Héros"
     },
     {
         "id": "achille",
@@ -1095,7 +1107,8 @@
         },
         "decor": "pantheon",
         "cadrage": 540,
-        "matiere": "heros"
+        "matiere": "heros",
+        "famille": "Héros"
     },
     {
         "id": "thesee",
@@ -1180,7 +1193,8 @@
         },
         "decor": "pantheon",
         "cadrage": 160,
-        "matiere": "dedale"
+        "matiere": "dedale",
+        "famille": "Héros"
     },
     {
         "id": "bellerophon",
@@ -1261,7 +1275,8 @@
         },
         "decor": "nuages",
         "cadrage": 480,
-        "matiere": "astre"
+        "matiere": "astre",
+        "famille": "Héros"
     },
     {
         "id": "orphee",
@@ -1348,7 +1363,8 @@
         },
         "decor": "enfers",
         "cadrage": 150,
-        "matiere": "lyre"
+        "matiere": "lyre",
+        "famille": "Héros"
     },
     {
         "id": "ulysse",
@@ -1434,7 +1450,8 @@
         },
         "decor": "ocean",
         "cadrage": 270,
-        "matiere": "ithaque"
+        "matiere": "ithaque",
+        "famille": "Héros"
     },
     {
         "id": "persephone",
@@ -1515,7 +1532,8 @@
             "jet": "grenade",
             "coiffe": "fleurs",
             "aura": "#ff8a94"
-        }
+        },
+        "famille": "Olympiens"
     },
     {
         "id": "hades",
@@ -1600,7 +1618,8 @@
             "coiffe": "sombre",
             "cape": true,
             "aura": "#b06cff"
-        }
+        },
+        "famille": "Olympiens"
     },
     {
         "id": "chronos",
@@ -1696,6 +1715,2477 @@
         },
         "decor": "pantheon",
         "cadrage": 300,
-        "matiere": "temps"
+        "matiere": "temps",
+        "famille": "Dieux anciens"
+    },
+    {
+        "id": "hestia",
+        "nom": "Hestia",
+        "empreinte": "3681e332752e61fc501346b47fb050e3",
+        "nom_reel": "",
+        "famille": "Olympiens",
+        "type": "dieu",
+        "titre": "La gardienne du foyer",
+        "domaine": "Foyer et feu doux",
+        "palette": {
+            "fond": "#4a2413",
+            "principal": "#b5532a",
+            "eclat": "#f2dcb6",
+            "metal": "#b8763a"
+        },
+        "stats": {
+            "force": 6,
+            "defense": 8,
+            "vitesse": 5,
+            "vie": 8,
+            "faveur": 6
+        },
+        "croissance": [
+            "defense",
+            "vie",
+            "force",
+            "faveur",
+            "vitesse"
+        ],
+        "hitbox": {
+            "largeur": 18,
+            "hauteur": 50,
+            "profondeur": 10
+        },
+        "special": {
+            "nom": "Braises du foyer",
+            "type": "projectile",
+            "nombre": 3,
+            "eventail": 24,
+            "vitesse": 215,
+            "degats": 11,
+            "taille": 9,
+            "visuel": "objet",
+            "objet": "braise",
+            "texte": "Trois braises rougeoyantes sautent du foyer."
+        },
+        "speciaux_suivants": [
+            {
+                "nom": "Cercle de foyers",
+                "type": "pluie",
+                "objet": "atre",
+                "nombre": 7,
+                "degats": 10,
+                "rayon": 25,
+                "texte": "Des foyers tombent tout autour de l'adversaire.",
+                "element": "hestia"
+            },
+            {
+                "nom": "L'âtre du monde",
+                "type": "cataclysme",
+                "degats": 9,
+                "final": 30,
+                "texte": "Un âtre immense s'allume derrière l'arène et crache ses braises.",
+                "debris": "braise",
+                "element": "hestia"
+            }
+        ],
+        "son": "hestia",
+        "apparence": {
+            "peau": "#e2b08c",
+            "cheveux": "#6a3f2a",
+            "coiffure": "longue",
+            "tenue": "peplos",
+            "tissu": "#b5532a",
+            "second": "#f2dcb6",
+            "metal": "#d9a53a",
+            "cuir": "#6b4526",
+            "silhouette": "f",
+            "arme": "torche",
+            "frappe": "taille",
+            "coiffe": "voile",
+            "voile": "#8a3f22",
+            "aura": "#f2dcb6"
+        },
+        "decor": "pantheon",
+        "cadrage": 260,
+        "matiere": "hestia"
+    },
+    {
+        "id": "demeter",
+        "nom": "Déméter",
+        "empreinte": "944c6f174c38ac5a1c1659d0c42938d0",
+        "nom_reel": "",
+        "famille": "Olympiens",
+        "type": "dieu",
+        "titre": "La mère des moissons",
+        "domaine": "Terre nourricière",
+        "palette": {
+            "fond": "#2f4420",
+            "principal": "#6d8c3e",
+            "eclat": "#efe2b4",
+            "metal": "#d9a53a"
+        },
+        "stats": {
+            "force": 7,
+            "defense": 7,
+            "vitesse": 5,
+            "vie": 8,
+            "faveur": 6
+        },
+        "croissance": [
+            "vie",
+            "force",
+            "defense",
+            "faveur",
+            "vitesse"
+        ],
+        "hitbox": {
+            "largeur": 18,
+            "hauteur": 50,
+            "profondeur": 10
+        },
+        "special": {
+            "nom": "Coup de faucille",
+            "type": "projectile",
+            "nombre": 1,
+            "eventail": 0,
+            "vitesse": 300,
+            "degats": 27,
+            "taille": 11,
+            "visuel": "objet",
+            "objet": "faucille",
+            "texte": "Sa faucille tournoie jusqu'à l'adversaire.",
+            "grand": 1.3
+        },
+        "speciaux_suivants": [
+            {
+                "nom": "Gerbes liées",
+                "type": "pluie",
+                "objet": "ble",
+                "nombre": 7,
+                "degats": 10.5,
+                "rayon": 25,
+                "texte": "Des gerbes de blé s'abattent et l'emprisonnent.",
+                "element": "demeter"
+            },
+            {
+                "nom": "La grande moisson",
+                "type": "cataclysme",
+                "degats": 9,
+                "final": 30,
+                "texte": "Un champ de blé géant pousse, puis une faucille immense le fauche.",
+                "debris": "ble",
+                "element": "demeter"
+            }
+        ],
+        "son": "demeter",
+        "apparence": {
+            "peau": "#dba47c",
+            "cheveux": "#c98f3c",
+            "coiffure": "longue",
+            "tenue": "peplos",
+            "tissu": "#6d8c3e",
+            "second": "#e3c877",
+            "metal": "#d9a53a",
+            "cuir": "#6b4526",
+            "silhouette": "f",
+            "arme": "faucille",
+            "frappe": "taille",
+            "coiffe": "ble",
+            "aura": "#efe2b4"
+        },
+        "decor": "foret",
+        "cadrage": 300,
+        "matiere": "demeter"
+    },
+    {
+        "id": "dionysos",
+        "nom": "Dionysos",
+        "empreinte": "053767bbda075aa196be745b068ea0a9",
+        "nom_reel": "",
+        "famille": "Olympiens",
+        "type": "dieu",
+        "titre": "Le maître du vin",
+        "domaine": "Vigne, fête et folie",
+        "palette": {
+            "fond": "#341a3c",
+            "principal": "#74407c",
+            "eclat": "#d9bfe0",
+            "metal": "#d0a04a"
+        },
+        "stats": {
+            "force": 7,
+            "defense": 6,
+            "vitesse": 6,
+            "vie": 8,
+            "faveur": 6
+        },
+        "croissance": [
+            "vie",
+            "force",
+            "defense",
+            "vitesse",
+            "faveur"
+        ],
+        "hitbox": {
+            "largeur": 18,
+            "hauteur": 50,
+            "profondeur": 10
+        },
+        "special": {
+            "nom": "Jet de raisins",
+            "type": "projectile",
+            "nombre": 3,
+            "eventail": 26,
+            "vitesse": 235,
+            "degats": 10,
+            "taille": 10,
+            "visuel": "objet",
+            "objet": "grappe",
+            "texte": "Trois grappes bien mûres éclatent au contact."
+        },
+        "speciaux_suivants": [
+            {
+                "nom": "Vignes folles",
+                "type": "tourbillon",
+                "degats": 7.5,
+                "rayon": 36,
+                "texte": "Un tourbillon de vigne l'enlace et le secoue.",
+                "element": "dionysos"
+            },
+            {
+                "nom": "La grande vendange",
+                "type": "cataclysme",
+                "degats": 9,
+                "final": 30,
+                "texte": "Une amphore géante se vide et inonde l'arène.",
+                "debris": "grappe",
+                "element": "dionysos"
+            }
+        ],
+        "son": "dionysos",
+        "apparence": {
+            "peau": "#e0aa84",
+            "cheveux": "#4a2436",
+            "coiffure": "longue",
+            "tenue": "drape",
+            "tissu": "#74407c",
+            "second": "#d9bfe0",
+            "metal": "#d9a53a",
+            "cuir": "#6b4526",
+            "silhouette": "m",
+            "arme": "thyrse",
+            "frappe": "taille",
+            "coiffe": "vigne",
+            "barbe": "courte",
+            "aura": "#d9bfe0"
+        },
+        "decor": "foret",
+        "cadrage": 320,
+        "matiere": "dionysos"
+    },
+    {
+        "id": "eros",
+        "nom": "Éros",
+        "empreinte": "7392c6880620bf91513f39d42322e1b2",
+        "nom_reel": "",
+        "famille": "Dieux anciens",
+        "type": "dieu",
+        "titre": "L'archer des cœurs",
+        "domaine": "Amour",
+        "palette": {
+            "fond": "#6d2a34",
+            "principal": "#cf6f70",
+            "eclat": "#f9dcd6",
+            "metal": "#e0b050"
+        },
+        "stats": {
+            "force": 3,
+            "defense": 5,
+            "vitesse": 9,
+            "vie": 8,
+            "faveur": 8
+        },
+        "croissance": [
+            "vitesse",
+            "vie",
+            "faveur",
+            "defense",
+            "force"
+        ],
+        "hitbox": {
+            "largeur": 18,
+            "hauteur": 50,
+            "profondeur": 10
+        },
+        "special": {
+            "nom": "Flèche d'or",
+            "type": "projectile",
+            "nombre": 1,
+            "eventail": 0,
+            "vitesse": 290,
+            "degats": 16,
+            "taille": 10,
+            "visuel": "objet",
+            "objet": "coeur",
+            "texte": "Un cœur fléché qui suit sa cible et inverse ses commandes.",
+            "guide": true,
+            "effet": "charme",
+            "duree": 1.8,
+            "grand": 1.2
+        },
+        "speciaux_suivants": [
+            {
+                "nom": "Volée d'amour",
+                "type": "pluie",
+                "objet": "coeur",
+                "nombre": 8,
+                "degats": 9.5,
+                "rayon": 25,
+                "texte": "Huit cœurs fléchés pleuvent sur l'adversaire.",
+                "element": "eros"
+            },
+            {
+                "nom": "Coup de foudre",
+                "type": "cataclysme",
+                "degats": 9,
+                "final": 30,
+                "texte": "Une flèche-cœur géante balaye le ciel et frappe en plein cœur.",
+                "debris": "coeur",
+                "element": "eros"
+            }
+        ],
+        "son": "eros",
+        "apparence": {
+            "peau": "#f0c0a4",
+            "cheveux": "#d9a254",
+            "coiffure": "courte",
+            "tenue": "pagne",
+            "tissu": "#f9dcd6",
+            "second": "#cf6f70",
+            "metal": "#e0b050",
+            "cuir": "#6b4526",
+            "silhouette": "m",
+            "arme": "arc",
+            "frappe": "arc",
+            "ailes": true,
+            "plumage": "#fbeeea",
+            "coiffe": "roses",
+            "aura": "#f9dcd6"
+        },
+        "decor": "nuages",
+        "cadrage": 300,
+        "matiere": "eros"
+    },
+    {
+        "id": "hecate",
+        "nom": "Hécate",
+        "empreinte": "fcd1dc73d7a50cb45bad7fe941d30e1c",
+        "nom_reel": "",
+        "famille": "Dieux anciens",
+        "type": "dieu",
+        "titre": "La dame des carrefours",
+        "domaine": "Magie et nuit",
+        "palette": {
+            "fond": "#16222c",
+            "principal": "#3f7466",
+            "eclat": "#c3e4cc",
+            "metal": "#a8794a"
+        },
+        "stats": {
+            "force": 7,
+            "defense": 6,
+            "vitesse": 6,
+            "vie": 6,
+            "faveur": 8
+        },
+        "croissance": [
+            "faveur",
+            "force",
+            "defense",
+            "vitesse",
+            "vie"
+        ],
+        "hitbox": {
+            "largeur": 18,
+            "hauteur": 50,
+            "profondeur": 10
+        },
+        "special": {
+            "nom": "Torche jetée",
+            "type": "projectile",
+            "nombre": 1,
+            "eventail": 0,
+            "vitesse": 255,
+            "degats": 27,
+            "taille": 10,
+            "visuel": "objet",
+            "objet": "torche",
+            "texte": "Une torche au feu vert tournoie dans la nuit.",
+            "grand": 1.3
+        },
+        "speciaux_suivants": [
+            {
+                "nom": "La meute des carrefours",
+                "type": "invocation",
+                "creature": "chien",
+                "nombre": 3,
+                "degats": 30,
+                "texte": "Trois chiens spectraux accourent, mordent et disparaissent.",
+                "element": "hecateS"
+            },
+            {
+                "nom": "Les trois clés",
+                "type": "cataclysme",
+                "degats": 9,
+                "final": 30,
+                "texte": "Trois clés géantes tournent et ouvrent un carrefour sous ses pieds.",
+                "debris": "cle",
+                "element": "hecate"
+            }
+        ],
+        "son": "hecate",
+        "apparence": {
+            "peau": "#cdb09c",
+            "cheveux": "#1c2a30",
+            "coiffure": "longue",
+            "tenue": "peplos",
+            "tissu": "#2c4a48",
+            "second": "#c3e4cc",
+            "metal": "#d9a53a",
+            "cuir": "#6b4526",
+            "silhouette": "f",
+            "arme": "torche",
+            "frappe": "taille",
+            "coiffe": "lunes",
+            "yeux": "#8fd0a8",
+            "cape": true,
+            "aura": "#c3e4cc"
+        },
+        "decor": "enfers",
+        "cadrage": 300,
+        "matiere": "hecate"
+    },
+    {
+        "id": "nyx",
+        "nom": "Nyx",
+        "empreinte": "4160ec935f283f8c25e4cd53b549f914",
+        "nom_reel": "",
+        "famille": "Dieux anciens",
+        "type": "dieu",
+        "titre": "La Nuit",
+        "domaine": "Nuit primordiale",
+        "palette": {
+            "fond": "#101430",
+            "principal": "#34407e",
+            "eclat": "#c9cfea",
+            "metal": "#c2ad78"
+        },
+        "stats": {
+            "force": 7,
+            "defense": 6,
+            "vitesse": 6,
+            "vie": 6,
+            "faveur": 8
+        },
+        "croissance": [
+            "faveur",
+            "force",
+            "defense",
+            "vitesse",
+            "vie"
+        ],
+        "hitbox": {
+            "largeur": 18,
+            "hauteur": 50,
+            "profondeur": 10
+        },
+        "special": {
+            "nom": "Éclat de lune",
+            "type": "projectile",
+            "nombre": 2,
+            "eventail": 20,
+            "vitesse": 265,
+            "degats": 14,
+            "taille": 10,
+            "visuel": "objet",
+            "objet": "croissant",
+            "texte": "Deux croissants de lune tournoient dans le noir."
+        },
+        "speciaux_suivants": [
+            {
+                "nom": "Pluie de nuit",
+                "type": "pluie",
+                "objet": "croissant",
+                "nombre": 7,
+                "degats": 10,
+                "rayon": 25,
+                "texte": "La nuit tombe, croissant par croissant.",
+                "element": "nyx"
+            },
+            {
+                "nom": "Le char de la Nuit",
+                "type": "cataclysme",
+                "degats": 9,
+                "final": 30,
+                "texte": "Son char traverse le ciel et couvre l'arène d'un manteau d'étoiles.",
+                "debris": "croissant",
+                "element": "nyx"
+            }
+        ],
+        "son": "nyx",
+        "apparence": {
+            "peau": "#b9a6bc",
+            "cheveux": "#12142c",
+            "coiffure": "longue",
+            "tenue": "peplos",
+            "tissu": "#262e62",
+            "second": "#c9cfea",
+            "metal": "#d9a53a",
+            "cuir": "#6b4526",
+            "silhouette": "f",
+            "arme": "sceptre",
+            "frappe": "taille",
+            "coiffe": "voile",
+            "voile": "#1a1f48",
+            "aura": "#dfe3f6",
+            "ailes": true,
+            "plumage": "#2b3268",
+            "yeux": "#c9cfea"
+        },
+        "decor": "nuages",
+        "cadrage": 320,
+        "matiere": "nyx"
+    },
+    {
+        "id": "hypnos",
+        "nom": "Hypnos",
+        "empreinte": "705e03d3180481a2c90f6174c1edbbd4",
+        "nom_reel": "",
+        "famille": "Dieux anciens",
+        "type": "dieu",
+        "titre": "Le Sommeil",
+        "domaine": "Sommeil et rêves",
+        "palette": {
+            "fond": "#3a4660",
+            "principal": "#8089b4",
+            "eclat": "#e3e4f2",
+            "metal": "#a7aeb8"
+        },
+        "stats": {
+            "force": 6,
+            "defense": 6,
+            "vitesse": 6,
+            "vie": 7,
+            "faveur": 8
+        },
+        "croissance": [
+            "faveur",
+            "vie",
+            "force",
+            "defense",
+            "vitesse"
+        ],
+        "hitbox": {
+            "largeur": 18,
+            "hauteur": 50,
+            "profondeur": 10
+        },
+        "special": {
+            "nom": "Pavots endormeurs",
+            "type": "projectile",
+            "nombre": 1,
+            "eventail": 0,
+            "vitesse": 215,
+            "degats": 18,
+            "taille": 11,
+            "visuel": "objet",
+            "objet": "pavot",
+            "texte": "Un pavot plane vers sa cible et l'endort.",
+            "effet": "endormi",
+            "duree": 1.1,
+            "grand": 1.4
+        },
+        "speciaux_suivants": [
+            {
+                "nom": "Brume du Léthé",
+                "type": "tourbillon",
+                "degats": 7.5,
+                "rayon": 36,
+                "texte": "Une brume tournante lui ferme les paupières.",
+                "element": "hypnos"
+            },
+            {
+                "nom": "Le grand sommeil",
+                "type": "cataclysme",
+                "degats": 9,
+                "final": 30,
+                "texte": "Un oreiller de nuages géant s'abat sans un bruit.",
+                "debris": "pavot",
+                "effet": "endormi",
+                "duree_effet": 0.8,
+                "element": "hypnos"
+            }
+        ],
+        "son": "hypnos",
+        "apparence": {
+            "peau": "#d3b6a6",
+            "cheveux": "#cfd3e2",
+            "coiffure": "courte",
+            "tenue": "drape",
+            "tissu": "#8089b4",
+            "second": "#e3e4f2",
+            "metal": "#d9a53a",
+            "cuir": "#6b4526",
+            "silhouette": "m",
+            "arme": "pavots",
+            "frappe": "taille",
+            "coiffe": "tempes",
+            "plumage": "#e3e4f2",
+            "aura": "#b4637c"
+        },
+        "decor": "nuages",
+        "cadrage": 290,
+        "matiere": "hypnos"
+    },
+    {
+        "id": "thanatos",
+        "nom": "Thanatos",
+        "empreinte": "cd969fd5f5bb853864f686f13b81f539",
+        "nom_reel": "",
+        "famille": "Dieux anciens",
+        "type": "dieu",
+        "titre": "La Mort douce",
+        "domaine": "Trépas paisible",
+        "palette": {
+            "fond": "#2a2f38",
+            "principal": "#68788c",
+            "eclat": "#e4e2d6",
+            "metal": "#8b919a"
+        },
+        "stats": {
+            "force": 8,
+            "defense": 6,
+            "vitesse": 7,
+            "vie": 6,
+            "faveur": 6
+        },
+        "croissance": [
+            "force",
+            "vitesse",
+            "defense",
+            "vie",
+            "faveur"
+        ],
+        "hitbox": {
+            "largeur": 18,
+            "hauteur": 50,
+            "profondeur": 10
+        },
+        "special": {
+            "nom": "Lame du dernier soir",
+            "type": "projectile",
+            "nombre": 1,
+            "eventail": 0,
+            "vitesse": 340,
+            "degats": 27,
+            "taille": 10,
+            "visuel": "objet",
+            "objet": "epee",
+            "texte": "Une épée file droit et sans bruit.",
+            "perce": true,
+            "grand": 1.3
+        },
+        "speciaux_suivants": [
+            {
+                "nom": "Les papillons gris",
+                "type": "invocation",
+                "creature": "papillon",
+                "nombre": 3,
+                "degats": 31,
+                "texte": "Trois âmes papillons viennent frapper puis s'effacent.",
+                "element": "thanatosS"
+            },
+            {
+                "nom": "Les ailes du soir",
+                "type": "cataclysme",
+                "degats": 9,
+                "final": 30,
+                "texte": "Deux ailes immenses se referment sur l'arène.",
+                "debris": "papillon",
+                "element": "thanatos"
+            }
+        ],
+        "son": "thanatos",
+        "apparence": {
+            "peau": "#b9aca6",
+            "cheveux": "#22262e",
+            "coiffure": "longue",
+            "tenue": "tunique",
+            "tissu": "#39424f",
+            "second": "#8b919a",
+            "metal": "#8b919a",
+            "cuir": "#6b4526",
+            "silhouette": "m",
+            "arme": "epee",
+            "frappe": "taille",
+            "ailes": "grandes",
+            "plumage": "#4b5666",
+            "yeux": "#e4e2d6",
+            "aura": "#e4e2d6"
+        },
+        "decor": "enfers",
+        "cadrage": 330,
+        "matiere": "thanatos"
+    },
+    {
+        "id": "nemesis",
+        "nom": "Némésis",
+        "empreinte": "87ffcb543e624565b946f2b910315e6c",
+        "nom_reel": "",
+        "famille": "Dieux anciens",
+        "type": "dieu",
+        "titre": "La juste colère",
+        "domaine": "Équilibre et vengeance",
+        "palette": {
+            "fond": "#42141e",
+            "principal": "#8e3f4c",
+            "eclat": "#f0dccb",
+            "metal": "#c49a4e"
+        },
+        "stats": {
+            "force": 7,
+            "defense": 8,
+            "vitesse": 6,
+            "vie": 6,
+            "faveur": 6
+        },
+        "croissance": [
+            "defense",
+            "force",
+            "vitesse",
+            "vie",
+            "faveur"
+        ],
+        "hitbox": {
+            "largeur": 18,
+            "hauteur": 50,
+            "profondeur": 10
+        },
+        "special": {
+            "nom": "Roue du destin",
+            "type": "projectile",
+            "nombre": 1,
+            "eventail": 0,
+            "vitesse": 245,
+            "degats": 27,
+            "taille": 13,
+            "visuel": "objet",
+            "objet": "roue",
+            "texte": "Une roue lancée à pleine vitesse, qui ne s'arrête pas.",
+            "perce": true,
+            "recul": 200,
+            "grand": 1.1
+        },
+        "speciaux_suivants": [
+            {
+                "nom": "Choc en retour",
+                "type": "onde",
+                "degats": 12,
+                "texte": "Chaque coup qu'elle a reçu repart en trois ondes.",
+                "element": "nemesis"
+            },
+            {
+                "nom": "La pesée",
+                "type": "cataclysme",
+                "degats": 9,
+                "final": 30,
+                "texte": "Une balance géante penche, puis tombe du mauvais côté.",
+                "debris": "roue",
+                "element": "nemesis"
+            }
+        ],
+        "son": "nemesis",
+        "apparence": {
+            "peau": "#d6a284",
+            "cheveux": "#3a1a20",
+            "coiffure": "chignon",
+            "tenue": "peplos",
+            "tissu": "#8e3f4c",
+            "second": "#f0dccb",
+            "metal": "#d9a53a",
+            "cuir": "#6b4526",
+            "silhouette": "f",
+            "arme": "roue",
+            "frappe": "taille",
+            "coiffe": "diademe",
+            "aura": "#8e3f4c",
+            "ailes": true,
+            "plumage": "#c79a92"
+        },
+        "decor": "pantheon",
+        "cadrage": 330,
+        "matiere": "nemesis"
+    },
+    {
+        "id": "nike",
+        "nom": "Niké",
+        "empreinte": "0390236ee2acb12e6bd68861cc589d20",
+        "nom_reel": "",
+        "famille": "Dieux anciens",
+        "type": "dieu",
+        "titre": "La Victoire",
+        "domaine": "Triomphe",
+        "palette": {
+            "fond": "#3d5f7e",
+            "principal": "#8fbad3",
+            "eclat": "#fbf6e6",
+            "metal": "#e0b244"
+        },
+        "stats": {
+            "force": 7,
+            "defense": 5,
+            "vitesse": 10,
+            "vie": 5,
+            "faveur": 6
+        },
+        "croissance": [
+            "vitesse",
+            "force",
+            "faveur",
+            "defense",
+            "vie"
+        ],
+        "hitbox": {
+            "largeur": 18,
+            "hauteur": 50,
+            "profondeur": 10
+        },
+        "special": {
+            "nom": "Couronne lancée",
+            "type": "projectile",
+            "nombre": 1,
+            "eventail": 0,
+            "vitesse": 310,
+            "degats": 26,
+            "taille": 12,
+            "visuel": "objet",
+            "objet": "laurier",
+            "texte": "Sa couronne de laurier fend l'air en tournoyant.",
+            "grand": 1.1
+        },
+        "speciaux_suivants": [
+            {
+                "nom": "Piqués de la Victoire",
+                "type": "voltige",
+                "nombre": 3,
+                "degats": 21,
+                "texte": "Elle plonge trois fois, ailes déployées.",
+                "element": "nike"
+            },
+            {
+                "nom": "Le triomphe",
+                "type": "cataclysme",
+                "degats": 9,
+                "final": 30,
+                "texte": "Une couronne de laurier géante descend et l'enferme.",
+                "debris": "laurier",
+                "element": "nike"
+            }
+        ],
+        "son": "nike",
+        "apparence": {
+            "peau": "#f0c4a0",
+            "cheveux": "#8a5a2c",
+            "coiffure": "chignon",
+            "tenue": "peplos",
+            "tissu": "#fbf6e6",
+            "second": "#8fbad3",
+            "metal": "#d9a53a",
+            "cuir": "#6b4526",
+            "silhouette": "f",
+            "arme": "couronne",
+            "frappe": "taille",
+            "ailes": "grandes",
+            "plumage": "#f4f3ec",
+            "coiffe": "laurier",
+            "aura": "#fbf6e6"
+        },
+        "decor": "nuages",
+        "cadrage": 340,
+        "matiere": "nike"
+    },
+    {
+        "id": "iris",
+        "nom": "Iris",
+        "empreinte": "faed12ebf657a01963bc9c71791d2f62",
+        "nom_reel": "",
+        "famille": "Dieux anciens",
+        "type": "dieu",
+        "titre": "La messagère de l'arc-en-ciel",
+        "domaine": "Couleurs du ciel",
+        "palette": {
+            "fond": "#46566e",
+            "principal": "#9aa9c4",
+            "eclat": "#f2f1f4",
+            "metal": "#b9c1cc"
+        },
+        "stats": {
+            "force": 6,
+            "defense": 5,
+            "vitesse": 10,
+            "vie": 6,
+            "faveur": 6
+        },
+        "croissance": [
+            "vitesse",
+            "force",
+            "vie",
+            "faveur",
+            "defense"
+        ],
+        "hitbox": {
+            "largeur": 18,
+            "hauteur": 50,
+            "profondeur": 10
+        },
+        "special": {
+            "nom": "Pont de couleurs",
+            "type": "projectile",
+            "nombre": 2,
+            "eventail": 18,
+            "vitesse": 290,
+            "degats": 14,
+            "taille": 11,
+            "visuel": "objet",
+            "objet": "irisarc",
+            "texte": "Deux petits arcs-en-ciel bondissent vers l'adversaire."
+        },
+        "speciaux_suivants": [
+            {
+                "nom": "Sept couleurs",
+                "type": "assaut",
+                "nombre": 7,
+                "degats": 7,
+                "texte": "Elle saute de couleur en couleur et frappe sept fois.",
+                "element": "iris"
+            },
+            {
+                "nom": "L'arc du monde",
+                "type": "cataclysme",
+                "degats": 9,
+                "final": 30,
+                "texte": "Un arc-en-ciel géant enjambe l'arène et se déverse.",
+                "debris": "goutte",
+                "element": "iris"
+            }
+        ],
+        "son": "iris",
+        "apparence": {
+            "peau": "#e8b892",
+            "cheveux": "#7a4a30",
+            "coiffure": "longue",
+            "tenue": "peplos",
+            "tissu": "#f2f1f4",
+            "second": "#d58f5c",
+            "metal": "#d9a53a",
+            "cuir": "#6b4526",
+            "silhouette": "f",
+            "arme": "aiguiere",
+            "frappe": "taille",
+            "ailes": true,
+            "plumage": "#b8cfe0",
+            "coiffe": "diademe",
+            "aura": "#6fa3b0"
+        },
+        "decor": "nuages",
+        "cadrage": 310,
+        "matiere": "iris"
+    },
+    {
+        "id": "pan",
+        "nom": "Pan",
+        "empreinte": "1d932196eebf26deab7cb75c8b0a6fa7",
+        "nom_reel": "",
+        "famille": "Dieux anciens",
+        "type": "dieu",
+        "titre": "Le dieu des bergers",
+        "domaine": "Nature sauvage",
+        "palette": {
+            "fond": "#2b3a1e",
+            "principal": "#68763c",
+            "eclat": "#e2d6ae",
+            "metal": "#b99a56"
+        },
+        "stats": {
+            "force": 7,
+            "defense": 6,
+            "vitesse": 8,
+            "vie": 6,
+            "faveur": 6
+        },
+        "croissance": [
+            "vitesse",
+            "force",
+            "defense",
+            "vie",
+            "faveur"
+        ],
+        "hitbox": {
+            "largeur": 18,
+            "hauteur": 50,
+            "profondeur": 10
+        },
+        "special": {
+            "nom": "Notes sauvages",
+            "type": "projectile",
+            "nombre": 3,
+            "eventail": 24,
+            "vitesse": 245,
+            "degats": 10,
+            "taille": 9,
+            "visuel": "objet",
+            "objet": "syrinx",
+            "texte": "Sa flûte lance des sons qui cognent."
+        },
+        "speciaux_suivants": [
+            {
+                "nom": "Le troupeau",
+                "type": "invocation",
+                "creature": "chevre",
+                "nombre": 3,
+                "degats": 31,
+                "texte": "Trois chèvres chargent, cornes en avant.",
+                "element": "panS"
+            },
+            {
+                "nom": "La panique",
+                "type": "cataclysme",
+                "degats": 9,
+                "final": 30,
+                "texte": "Une syrinx géante souffle et personne ne reste debout.",
+                "debris": "syrinx",
+                "element": "pan"
+            }
+        ],
+        "son": "pan",
+        "apparence": {
+            "peau": "#b97f58",
+            "cheveux": "#3f2a1c",
+            "coiffure": "epis",
+            "tenue": "pagne",
+            "tissu": "#68763c",
+            "second": "#e2d6ae",
+            "metal": "#d9a53a",
+            "cuir": "#6b4526",
+            "silhouette": "m",
+            "arme": "syrinx",
+            "frappe": "taille",
+            "barbe": "longue",
+            "coiffe": "ocornes",
+            "jambes": "fourrure",
+            "fourrure": "#4d3826",
+            "aura": "#e2d6ae"
+        },
+        "decor": "foret",
+        "cadrage": 280,
+        "matiere": "pan"
+    },
+    {
+        "id": "asclepios",
+        "nom": "Asclépios",
+        "empreinte": "7dcb6594086d2ca6fa8ac5af619acacd",
+        "nom_reel": "",
+        "famille": "Dieux anciens",
+        "type": "dieu",
+        "titre": "Le guérisseur",
+        "domaine": "Médecine",
+        "palette": {
+            "fond": "#2c4a40",
+            "principal": "#74997f",
+            "eclat": "#e6f1e2",
+            "metal": "#d2a548"
+        },
+        "stats": {
+            "force": 6,
+            "defense": 7,
+            "vitesse": 5,
+            "vie": 9,
+            "faveur": 6
+        },
+        "croissance": [
+            "vie",
+            "defense",
+            "force",
+            "faveur",
+            "vitesse"
+        ],
+        "hitbox": {
+            "largeur": 18,
+            "hauteur": 50,
+            "profondeur": 10
+        },
+        "special": {
+            "nom": "Coup de bâton",
+            "type": "zone",
+            "cible": "adversaire",
+            "rayon": 32,
+            "delai": 0.48,
+            "degats": 27,
+            "visuel": "objet",
+            "objet": "baton",
+            "texte": "Son bâton frappe le sol et lui rend un peu de vie.",
+            "soin": 12,
+            "incline": 1
+        },
+        "speciaux_suivants": [
+            {
+                "nom": "Les serpents guérisseurs",
+                "type": "invocation",
+                "creature": "serpent",
+                "nombre": 2,
+                "degats": 31,
+                "texte": "Deux serpents sacrés sortent du sol et mordent.",
+                "element": "asclepiosS"
+            },
+            {
+                "nom": "Le serpent sacré",
+                "type": "cataclysme",
+                "degats": 9,
+                "final": 30,
+                "texte": "Un bâton géant se dresse, le serpent crache sa lumière.",
+                "debris": "baton",
+                "element": "asclepios"
+            }
+        ],
+        "son": "asclepios",
+        "apparence": {
+            "peau": "#dba884",
+            "cheveux": "#8a7a6a",
+            "coiffure": "courte",
+            "tenue": "drape",
+            "tissu": "#e6f1e2",
+            "second": "#74997f",
+            "metal": "#d9a53a",
+            "cuir": "#6b4526",
+            "silhouette": "m",
+            "arme": "serpent",
+            "frappe": "taille",
+            "barbe": "longue",
+            "coiffe": "bandeau",
+            "aura": "#e6f1e2"
+        },
+        "decor": "pantheon",
+        "cadrage": 280,
+        "matiere": "asclepios"
+    },
+    {
+        "id": "gaia",
+        "nom": "Gaïa",
+        "empreinte": "06c34609fcc5f7c5be70426543ade03f",
+        "nom_reel": "",
+        "famille": "Dieux anciens",
+        "type": "dieu",
+        "titre": "La Terre-mère",
+        "domaine": "Terre primordiale",
+        "palette": {
+            "fond": "#35291a",
+            "principal": "#75603a",
+            "eclat": "#d7c795",
+            "metal": "#b4713e"
+        },
+        "stats": {
+            "force": 8,
+            "defense": 9,
+            "vitesse": 3,
+            "vie": 9,
+            "faveur": 4
+        },
+        "croissance": [
+            "defense",
+            "vie",
+            "force",
+            "faveur",
+            "vitesse"
+        ],
+        "hitbox": {
+            "largeur": 20,
+            "hauteur": 56,
+            "profondeur": 10
+        },
+        "special": {
+            "nom": "Racines profondes",
+            "type": "zone",
+            "cible": "adversaire",
+            "rayon": 36,
+            "delai": 0.42,
+            "degats": 28,
+            "visuel": "sol",
+            "recul": 180,
+            "texte": "Des pointes de terre jaillissent sous l'adversaire."
+        },
+        "speciaux_suivants": [
+            {
+                "nom": "Le réveil du sol",
+                "type": "onde",
+                "degats": 12,
+                "texte": "Trois vagues de terre soulèvent tout.",
+                "element": "gaia"
+            },
+            {
+                "nom": "La montagne vivante",
+                "type": "cataclysme",
+                "degats": 9,
+                "final": 30,
+                "texte": "Une montagne à son visage se lève et fait pleuvoir ses rochers.",
+                "debris": "caillou",
+                "element": "gaia"
+            }
+        ],
+        "son": "gaia",
+        "apparence": {
+            "peau": "#a8794e",
+            "cheveux": "#4c5e2a",
+            "coiffure": "longue",
+            "tenue": "peplos",
+            "tissu": "#75603a",
+            "second": "#78964c",
+            "metal": "#d9a53a",
+            "cuir": "#6b4526",
+            "silhouette": "f",
+            "arme": "baton",
+            "frappe": "taille",
+            "coiffe": "montagne",
+            "echelle": 1.12,
+            "aura": "#d7c795"
+        },
+        "decor": "foret",
+        "cadrage": 330,
+        "matiere": "gaia"
+    },
+    {
+        "id": "cronos",
+        "nom": "Cronos",
+        "empreinte": "386e23ed04a677c09e57b707fb3b13b4",
+        "nom_reel": "",
+        "famille": "Dieux anciens",
+        "type": "dieu",
+        "titre": "Le roi des Titans",
+        "domaine": "Récoltes et règne ancien",
+        "palette": {
+            "fond": "#22242a",
+            "principal": "#5b5a58",
+            "eclat": "#dccba2",
+            "metal": "#a9b1ba"
+        },
+        "stats": {
+            "force": 9,
+            "defense": 7,
+            "vitesse": 5,
+            "vie": 7,
+            "faveur": 5
+        },
+        "croissance": [
+            "force",
+            "defense",
+            "vie",
+            "vitesse",
+            "faveur"
+        ],
+        "hitbox": {
+            "largeur": 20,
+            "hauteur": 56,
+            "profondeur": 10
+        },
+        "special": {
+            "nom": "Coup de faux",
+            "type": "projectile",
+            "nombre": 1,
+            "eventail": 0,
+            "vitesse": 280,
+            "degats": 28,
+            "taille": 12,
+            "visuel": "objet",
+            "objet": "faux",
+            "texte": "Sa faux tournoie et fauche tout.",
+            "grand": 1.35,
+            "perce": true
+        },
+        "speciaux_suivants": [
+            {
+                "nom": "Pierres recrachées",
+                "type": "pluie",
+                "objet": "caillou",
+                "nombre": 7,
+                "degats": 10.5,
+                "rayon": 25,
+                "texte": "Il recrache les pierres qu'on lui a fait avaler.",
+                "element": "cronos"
+            },
+            {
+                "nom": "La faux du Titan",
+                "type": "cataclysme",
+                "degats": 9,
+                "final": 30,
+                "texte": "Une faux géante tranche le ciel de part en part.",
+                "debris": "caillou",
+                "element": "cronos"
+            }
+        ],
+        "son": "cronos",
+        "apparence": {
+            "peau": "#b48e74",
+            "cheveux": "#5c5a56",
+            "coiffure": "longue",
+            "tenue": "drape",
+            "tissu": "#33363f",
+            "second": "#dccba2",
+            "metal": "#d9a53a",
+            "cuir": "#6b4526",
+            "silhouette": "fort",
+            "arme": "faux",
+            "frappe": "taille",
+            "barbe": "longue",
+            "coiffe": "couronne",
+            "aura": "#dccba2",
+            "yeux": "#dccba2",
+            "echelle": 1.12
+        },
+        "decor": "enfers",
+        "cadrage": 310,
+        "matiere": "cronos"
+    },
+    {
+        "id": "promethee",
+        "nom": "Prométhée",
+        "empreinte": "83b92bcac1f76a82db15fff9e869c4d3",
+        "nom_reel": "",
+        "famille": "Dieux anciens",
+        "type": "dieu",
+        "titre": "Le voleur de feu",
+        "domaine": "Feu et ruse",
+        "palette": {
+            "fond": "#5a2c12",
+            "principal": "#c47a2c",
+            "eclat": "#f8e2ac",
+            "metal": "#b5803e"
+        },
+        "stats": {
+            "force": 7,
+            "defense": 7,
+            "vitesse": 6,
+            "vie": 8,
+            "faveur": 5
+        },
+        "croissance": [
+            "vie",
+            "force",
+            "defense",
+            "vitesse",
+            "faveur"
+        ],
+        "hitbox": {
+            "largeur": 18,
+            "hauteur": 50,
+            "profondeur": 10
+        },
+        "special": {
+            "nom": "Le feu volé",
+            "type": "projectile",
+            "nombre": 2,
+            "eventail": 16,
+            "vitesse": 270,
+            "degats": 14,
+            "taille": 11,
+            "visuel": "objet",
+            "objet": "fenouil",
+            "texte": "Deux tiges de fenouil cachent des flammes."
+        },
+        "speciaux_suivants": [
+            {
+                "nom": "Les hommes d'argile",
+                "type": "invocation",
+                "creature": "argile",
+                "nombre": 3,
+                "degats": 31,
+                "texte": "Il façonne trois guerriers d'argile qui se battent pour lui.",
+                "element": "prometheeS"
+            },
+            {
+                "nom": "L'aigle du Caucase",
+                "type": "cataclysme",
+                "degats": 9,
+                "final": 30,
+                "texte": "L'aigle qui le tourmentait plonge, cette fois à son service.",
+                "debris": "fenouil",
+                "element": "promethee"
+            }
+        ],
+        "son": "promethee",
+        "apparence": {
+            "peau": "#c98f66",
+            "cheveux": "#5a2c18",
+            "coiffure": "epis",
+            "tenue": "pagne",
+            "tissu": "#c47a2c",
+            "second": "#f8e2ac",
+            "metal": "#d9a53a",
+            "cuir": "#6b4526",
+            "silhouette": "fort",
+            "arme": "fenouil",
+            "frappe": "taille",
+            "barbe": "courte",
+            "aura": "#f8e2ac"
+        },
+        "decor": "enfers",
+        "cadrage": 350,
+        "matiere": "promethee"
+    },
+    {
+        "id": "atlas",
+        "nom": "Atlas",
+        "empreinte": "b8829ec2cc6b494e22b55f1d75686cfb",
+        "nom_reel": "",
+        "famille": "Dieux anciens",
+        "type": "dieu",
+        "titre": "Le porteur du ciel",
+        "domaine": "Endurance",
+        "palette": {
+            "fond": "#27323f",
+            "principal": "#5f7c94",
+            "eclat": "#eef1f2",
+            "metal": "#a77c48"
+        },
+        "stats": {
+            "force": 9,
+            "defense": 9,
+            "vitesse": 3,
+            "vie": 9,
+            "faveur": 3
+        },
+        "croissance": [
+            "force",
+            "defense",
+            "vie",
+            "vitesse",
+            "faveur"
+        ],
+        "hitbox": {
+            "largeur": 21,
+            "hauteur": 59,
+            "profondeur": 10
+        },
+        "special": {
+            "nom": "Coup d'épaule",
+            "type": "zone",
+            "cible": "soi",
+            "rayon": 60,
+            "delai": 0.42,
+            "degats": 27,
+            "visuel": "sol",
+            "recul": 180,
+            "texte": "Il frappe le sol et tout se soulève autour de lui."
+        },
+        "speciaux_suivants": [
+            {
+                "nom": "Colonnes du ciel",
+                "type": "pluie",
+                "objet": "colonne",
+                "nombre": 7,
+                "degats": 10.5,
+                "rayon": 25,
+                "texte": "Les colonnes qui tenaient le ciel lui tombent dessus.",
+                "element": "atlas"
+            },
+            {
+                "nom": "L'Atlas s'effondre",
+                "type": "cataclysme",
+                "degats": 9,
+                "final": 30,
+                "texte": "La chaîne de montagnes qui porte son nom surgit et se referme.",
+                "debris": "pic",
+                "element": "atlas"
+            }
+        ],
+        "son": "atlas",
+        "apparence": {
+            "peau": "#b98c6c",
+            "cheveux": "#2c3743",
+            "coiffure": "courte",
+            "tenue": "pagne",
+            "tissu": "#5f7c94",
+            "second": "#eef1f2",
+            "metal": "#a77c48",
+            "cuir": "#6b4526",
+            "silhouette": "fort",
+            "arme": "aucune",
+            "frappe": "taille",
+            "barbe": "courte",
+            "echelle": 1.18,
+            "aura": "#eef1f2"
+        },
+        "decor": "nuages",
+        "cadrage": 330,
+        "matiere": "atlas"
+    },
+    {
+        "id": "socrate",
+        "nom": "Socrate",
+        "empreinte": "ae72817588e6b27aed6acb6c99122ee1",
+        "nom_reel": "",
+        "famille": "Philosophes",
+        "type": "philosophe",
+        "titre": "Celui qui sait qu'il ne sait rien",
+        "domaine": "Questions",
+        "palette": {
+            "fond": "#3f3222",
+            "principal": "#8c7757",
+            "eclat": "#f0e6cf",
+            "metal": "#b08642"
+        },
+        "stats": {
+            "force": 6,
+            "defense": 8,
+            "vitesse": 4,
+            "vie": 8,
+            "faveur": 7
+        },
+        "croissance": [
+            "defense",
+            "vie",
+            "faveur",
+            "force",
+            "vitesse"
+        ],
+        "hitbox": {
+            "largeur": 18,
+            "hauteur": 50,
+            "profondeur": 10
+        },
+        "special": {
+            "nom": "Question piquante",
+            "type": "projectile",
+            "nombre": 1,
+            "eventail": 0,
+            "vitesse": 240,
+            "degats": 24,
+            "taille": 12,
+            "visuel": "objet",
+            "objet": "point",
+            "texte": "Une question à laquelle on ne sait pas répondre. On reste bête.",
+            "effet": "etourdi",
+            "duree": 0.9,
+            "grand": 1.4
+        },
+        "speciaux_suivants": [
+            {
+                "nom": "Poissons-torpilles",
+                "type": "pluie",
+                "objet": "torpille",
+                "nombre": 7,
+                "degats": 10,
+                "rayon": 25,
+                "texte": "Platon le comparait à ce poisson : il paralyse ceux qu'il touche.",
+                "element": "socrate"
+            },
+            {
+                "nom": "La grande question",
+                "type": "cataclysme",
+                "degats": 9,
+                "final": 30,
+                "texte": "Un point d'interrogation géant s'écrase. Et toi, qu'en penses-tu ?",
+                "debris": "point",
+                "element": "socrate"
+            }
+        ],
+        "son": "socrate",
+        "apparence": {
+            "peau": "#d9a27e",
+            "cheveux": "#d8d2c4",
+            "coiffure": "chauve",
+            "tenue": "drape",
+            "tissu": "#f0e6cf",
+            "second": "#8c7757",
+            "metal": "#d9a53a",
+            "cuir": "#6b4526",
+            "silhouette": "m",
+            "arme": "coupe",
+            "frappe": "taille",
+            "barbe": "longue",
+            "jambes": "nues",
+            "aura": "#f0e6cf"
+        },
+        "decor": "pantheon",
+        "cadrage": 270,
+        "matiere": "socrate"
+    },
+    {
+        "id": "platon",
+        "nom": "Platon",
+        "empreinte": "3575562cfde9cad24487e9a487b77151",
+        "nom_reel": "",
+        "famille": "Philosophes",
+        "type": "philosophe",
+        "titre": "Le maître des Idées",
+        "domaine": "Idées et formes",
+        "palette": {
+            "fond": "#3d2c1c",
+            "principal": "#b0813a",
+            "eclat": "#f7e3b0",
+            "metal": "#d8aa46"
+        },
+        "stats": {
+            "force": 6,
+            "defense": 7,
+            "vitesse": 5,
+            "vie": 7,
+            "faveur": 8
+        },
+        "croissance": [
+            "faveur",
+            "defense",
+            "vie",
+            "force",
+            "vitesse"
+        ],
+        "hitbox": {
+            "largeur": 18,
+            "hauteur": 50,
+            "profondeur": 10
+        },
+        "special": {
+            "nom": "Solide parfait",
+            "type": "projectile",
+            "nombre": 1,
+            "eventail": 0,
+            "vitesse": 255,
+            "degats": 27,
+            "taille": 12,
+            "visuel": "objet",
+            "objet": "solide",
+            "texte": "Un dodécaèdre lancé avec une précision idéale.",
+            "grand": 1.3
+        },
+        "speciaux_suivants": [
+            {
+                "nom": "Les ombres de la caverne",
+                "type": "invocation",
+                "creature": "soi",
+                "nombre": 3,
+                "degats": 31,
+                "texte": "Trois ombres se détachent du mur et se battent.",
+                "teinte": "#1c130c",
+                "element": "platonS"
+            },
+            {
+                "nom": "Les cinq solides",
+                "type": "cataclysme",
+                "degats": 9,
+                "final": 30,
+                "texte": "Les cinq solides parfaits tournent dans le ciel puis tombent.",
+                "debris": "cube",
+                "element": "platon"
+            }
+        ],
+        "son": "platon",
+        "apparence": {
+            "peau": "#d6a27c",
+            "cheveux": "#8a7c6c",
+            "coiffure": "courte",
+            "tenue": "drape",
+            "tissu": "#f7e3b0",
+            "second": "#b0813a",
+            "metal": "#d9a53a",
+            "cuir": "#6b4526",
+            "silhouette": "fort",
+            "arme": "solide",
+            "frappe": "taille",
+            "barbe": "longue",
+            "coiffe": "bandeau",
+            "aura": "#f7e3b0"
+        },
+        "decor": "pantheon",
+        "cadrage": 330,
+        "matiere": "platon"
+    },
+    {
+        "id": "aristote",
+        "nom": "Aristote",
+        "empreinte": "6f59215e82f6e0f3ff01b1f8174959c4",
+        "nom_reel": "",
+        "famille": "Philosophes",
+        "type": "philosophe",
+        "titre": "Celui qui classe tout",
+        "domaine": "Logique et nature",
+        "palette": {
+            "fond": "#323a20",
+            "principal": "#7c8448",
+            "eclat": "#efe5c4",
+            "metal": "#c5a052"
+        },
+        "stats": {
+            "force": 7,
+            "defense": 7,
+            "vitesse": 5,
+            "vie": 7,
+            "faveur": 7
+        },
+        "croissance": [
+            "force",
+            "defense",
+            "vie",
+            "faveur",
+            "vitesse"
+        ],
+        "hitbox": {
+            "largeur": 18,
+            "hauteur": 50,
+            "profondeur": 10
+        },
+        "special": {
+            "nom": "Rouleau lancé",
+            "type": "projectile",
+            "nombre": 2,
+            "eventail": 18,
+            "vitesse": 255,
+            "degats": 14,
+            "taille": 11,
+            "visuel": "objet",
+            "objet": "rouleau",
+            "texte": "Deux traités bien épais."
+        },
+        "speciaux_suivants": [
+            {
+                "nom": "Syllogisme",
+                "type": "assaut",
+                "nombre": 6,
+                "degats": 7.5,
+                "texte": "Deux prémisses, une conclusion : six coups imparables.",
+                "element": "aristote"
+            },
+            {
+                "nom": "La bibliothèque",
+                "type": "cataclysme",
+                "degats": 9,
+                "final": 30,
+                "texte": "Deux bibliothèques géantes se referment sur l'adversaire.",
+                "debris": "rouleau",
+                "element": "aristote"
+            }
+        ],
+        "son": "aristote",
+        "apparence": {
+            "peau": "#dba884",
+            "cheveux": "#6a4c34",
+            "coiffure": "courte",
+            "tenue": "drape",
+            "tissu": "#efe5c4",
+            "second": "#7c8448",
+            "metal": "#d9a53a",
+            "cuir": "#6b4526",
+            "silhouette": "m",
+            "arme": "rouleau",
+            "frappe": "taille",
+            "barbe": "courte",
+            "aura": "#efe5c4"
+        },
+        "decor": "foret",
+        "cadrage": 340,
+        "matiere": "aristote"
+    },
+    {
+        "id": "diogene",
+        "nom": "Diogène",
+        "empreinte": "2eebc4e6066722c00eaff98eabd5d8ff",
+        "nom_reel": "",
+        "famille": "Philosophes",
+        "type": "philosophe",
+        "titre": "Le sage au tonneau",
+        "domaine": "Liberté",
+        "palette": {
+            "fond": "#4c2618",
+            "principal": "#a75f3c",
+            "eclat": "#e8cfa6",
+            "metal": "#b9794a"
+        },
+        "stats": {
+            "force": 7,
+            "defense": 6,
+            "vitesse": 7,
+            "vie": 7,
+            "faveur": 6
+        },
+        "croissance": [
+            "force",
+            "vitesse",
+            "vie",
+            "defense",
+            "faveur"
+        ],
+        "hitbox": {
+            "largeur": 18,
+            "hauteur": 50,
+            "profondeur": 10
+        },
+        "special": {
+            "nom": "Lanterne en plein jour",
+            "type": "projectile",
+            "nombre": 1,
+            "eventail": 0,
+            "vitesse": 270,
+            "degats": 24,
+            "taille": 11,
+            "visuel": "objet",
+            "objet": "lanterne",
+            "texte": "« Je cherche un homme. » Et il l'aveugle.",
+            "effet": "etourdi",
+            "duree": 0.8,
+            "grand": 1.3
+        },
+        "speciaux_suivants": [
+            {
+                "nom": "Les chiens du sage",
+                "type": "invocation",
+                "creature": "chien",
+                "nombre": 3,
+                "degats": 31,
+                "texte": "On le traitait de chien. Il en a trois.",
+                "element": "diogeneS"
+            },
+            {
+                "nom": "La jarre",
+                "type": "cataclysme",
+                "degats": 9,
+                "final": 30,
+                "texte": "Sa maison roule sur tout le monde.",
+                "debris": "jarre",
+                "element": "diogene"
+            }
+        ],
+        "son": "diogene",
+        "apparence": {
+            "peau": "#c48f68",
+            "cheveux": "#8c8478",
+            "coiffure": "epis",
+            "tenue": "pagne",
+            "tissu": "#8a6a4c",
+            "second": "#a75f3c",
+            "metal": "#d9a53a",
+            "cuir": "#6b4526",
+            "silhouette": "m",
+            "arme": "lanterne",
+            "frappe": "taille",
+            "barbe": "longue",
+            "jambes": "nues",
+            "aura": "#e8cfa6"
+        },
+        "decor": "ocean",
+        "cadrage": 260,
+        "matiere": "diogene"
+    },
+    {
+        "id": "pythagore",
+        "nom": "Pythagore",
+        "empreinte": "11482fdfd4c139eff69270622f9d1867",
+        "nom_reel": "",
+        "famille": "Philosophes",
+        "type": "philosophe",
+        "titre": "Le maître des nombres",
+        "domaine": "Nombres et musique",
+        "palette": {
+            "fond": "#1d3a66",
+            "principal": "#4678ad",
+            "eclat": "#eaf2f6",
+            "metal": "#dcae48"
+        },
+        "stats": {
+            "force": 6,
+            "defense": 7,
+            "vitesse": 6,
+            "vie": 7,
+            "faveur": 7
+        },
+        "croissance": [
+            "defense",
+            "vie",
+            "faveur",
+            "force",
+            "vitesse"
+        ],
+        "hitbox": {
+            "largeur": 18,
+            "hauteur": 50,
+            "profondeur": 10
+        },
+        "special": {
+            "nom": "Équerre volante",
+            "type": "projectile",
+            "nombre": 1,
+            "eventail": 0,
+            "vitesse": 300,
+            "degats": 27,
+            "taille": 12,
+            "visuel": "objet",
+            "objet": "equerre",
+            "texte": "Un angle droit, en plein dans l'adversaire.",
+            "grand": 1.35
+        },
+        "speciaux_suivants": [
+            {
+                "nom": "Cordes vibrantes",
+                "type": "onde",
+                "degats": 12,
+                "texte": "Trois ondes, dans un rapport parfaitement harmonieux.",
+                "element": "pythagore"
+            },
+            {
+                "nom": "Le théorème",
+                "type": "cataclysme",
+                "degats": 9,
+                "final": 30,
+                "texte": "Le triangle et ses trois carrés se dressent : la démonstration est brillante.",
+                "debris": "equerre",
+                "element": "pythagore"
+            }
+        ],
+        "son": "pythagore",
+        "apparence": {
+            "peau": "#d9a680",
+            "cheveux": "#d8dce0",
+            "coiffure": "courte",
+            "tenue": "drape",
+            "tissu": "#eaf2f6",
+            "second": "#4678ad",
+            "metal": "#d9a53a",
+            "cuir": "#6b4526",
+            "silhouette": "m",
+            "arme": "equerre",
+            "frappe": "taille",
+            "barbe": "longue",
+            "coiffe": "voile",
+            "voile": "#eaf2f6",
+            "aura": "#eaf2f6"
+        },
+        "decor": "pantheon",
+        "cadrage": 350,
+        "matiere": "pythagore"
+    },
+    {
+        "id": "epicure",
+        "nom": "Épicure",
+        "empreinte": "8de387e73952804cdbfb8a17912aac03",
+        "nom_reel": "",
+        "famille": "Philosophes",
+        "type": "philosophe",
+        "titre": "Le jardinier du bonheur",
+        "domaine": "Plaisir simple",
+        "palette": {
+            "fond": "#5a3426",
+            "principal": "#d98f6c",
+            "eclat": "#fbe6d2",
+            "metal": "#8aa05a"
+        },
+        "stats": {
+            "force": 6,
+            "defense": 6,
+            "vitesse": 6,
+            "vie": 9,
+            "faveur": 6
+        },
+        "croissance": [
+            "vie",
+            "force",
+            "defense",
+            "vitesse",
+            "faveur"
+        ],
+        "hitbox": {
+            "largeur": 18,
+            "hauteur": 50,
+            "profondeur": 10
+        },
+        "special": {
+            "nom": "Pain et amitié",
+            "type": "projectile",
+            "nombre": 2,
+            "eventail": 18,
+            "vitesse": 245,
+            "degats": 14,
+            "taille": 12,
+            "visuel": "objet",
+            "objet": "pain",
+            "texte": "Deux miches généreuses, et très dures.",
+            "soin": 4
+        },
+        "speciaux_suivants": [
+            {
+                "nom": "Pluie d'atomes",
+                "type": "pluie",
+                "objet": "atome",
+                "nombre": 7,
+                "degats": 10,
+                "rayon": 25,
+                "texte": "Tout est fait d'atomes. La preuve.",
+                "element": "epicure"
+            },
+            {
+                "nom": "Le Jardin",
+                "type": "cataclysme",
+                "degats": 9,
+                "final": 30,
+                "texte": "Son jardin pousse d'un coup et engloutit l'arène.",
+                "debris": "fleur",
+                "element": "epicure"
+            }
+        ],
+        "son": "epicure",
+        "apparence": {
+            "peau": "#dfae86",
+            "cheveux": "#7a5636",
+            "coiffure": "courte",
+            "tenue": "drape",
+            "tissu": "#f7ddc2",
+            "second": "#739a5c",
+            "metal": "#d9a53a",
+            "cuir": "#6b4526",
+            "silhouette": "m",
+            "arme": "coupe",
+            "frappe": "taille",
+            "barbe": "courte",
+            "coiffe": "vigne",
+            "aura": "#fbe6d2"
+        },
+        "decor": "foret",
+        "cadrage": 300,
+        "matiere": "epicure"
+    },
+    {
+        "id": "heraclite",
+        "nom": "Héraclite",
+        "empreinte": "2a91f2ef3c94e034a30c332a10371a0f",
+        "nom_reel": "",
+        "famille": "Philosophes",
+        "type": "philosophe",
+        "titre": "L'Obscur",
+        "domaine": "Changement",
+        "palette": {
+            "fond": "#1c3d58",
+            "principal": "#3f7fa2",
+            "eclat": "#e0efec",
+            "metal": "#b5824a"
+        },
+        "stats": {
+            "force": 7,
+            "defense": 6,
+            "vitesse": 8,
+            "vie": 6,
+            "faveur": 6
+        },
+        "croissance": [
+            "vitesse",
+            "force",
+            "defense",
+            "vie",
+            "faveur"
+        ],
+        "hitbox": {
+            "largeur": 18,
+            "hauteur": 50,
+            "profondeur": 10
+        },
+        "special": {
+            "nom": "Jamais le même flot",
+            "type": "projectile",
+            "nombre": 3,
+            "eventail": 26,
+            "vitesse": 235,
+            "degats": 10,
+            "taille": 11,
+            "visuel": "objet",
+            "objet": "hydrie",
+            "texte": "Trois flots, jamais deux fois pareils."
+        },
+        "speciaux_suivants": [
+            {
+                "nom": "Tout coule",
+                "type": "tourbillon",
+                "degats": 7.5,
+                "rayon": 36,
+                "texte": "Eau et feu tournent ensemble autour de lui.",
+                "element": "heraclite"
+            },
+            {
+                "nom": "Le fleuve",
+                "type": "cataclysme",
+                "degats": 9,
+                "final": 30,
+                "texte": "Un fleuve en crue monte sur l'arène, chargé de flammes.",
+                "debris": "hydrie",
+                "element": "heraclite"
+            }
+        ],
+        "son": "heraclite",
+        "apparence": {
+            "peau": "#cf9a76",
+            "cheveux": "#3a3c40",
+            "coiffure": "courte",
+            "tenue": "drape",
+            "tissu": "#3f7fa2",
+            "second": "#b5824a",
+            "metal": "#d9a53a",
+            "cuir": "#6b4526",
+            "silhouette": "m",
+            "arme": "hydrie",
+            "frappe": "taille",
+            "barbe": "longue",
+            "coiffe": "capuche",
+            "voile": "#2a5876",
+            "aura": "#e0efec"
+        },
+        "decor": "ocean",
+        "cadrage": 330,
+        "matiere": "heraclite"
+    },
+    {
+        "id": "archimede",
+        "nom": "Archimède",
+        "empreinte": "d11b536e22bb0cb88765a915fd3c97bc",
+        "nom_reel": "",
+        "famille": "Philosophes",
+        "type": "philosophe",
+        "titre": "L'inventeur de Syracuse",
+        "domaine": "Machines",
+        "palette": {
+            "fond": "#173c4e",
+            "principal": "#3d7f92",
+            "eclat": "#f1ead6",
+            "metal": "#c58246"
+        },
+        "stats": {
+            "force": 7,
+            "defense": 7,
+            "vitesse": 5,
+            "vie": 7,
+            "faveur": 7
+        },
+        "croissance": [
+            "force",
+            "defense",
+            "vie",
+            "faveur",
+            "vitesse"
+        ],
+        "hitbox": {
+            "largeur": 18,
+            "hauteur": 50,
+            "profondeur": 10
+        },
+        "special": {
+            "nom": "Coup de levier",
+            "type": "zone",
+            "cible": "adversaire",
+            "rayon": 34,
+            "delai": 0.48,
+            "degats": 30,
+            "visuel": "objet",
+            "objet": "levier",
+            "texte": "Donnez-lui un point d'appui.",
+            "incline": 1
+        },
+        "speciaux_suivants": [
+            {
+                "nom": "La vis sans fin",
+                "type": "tourbillon",
+                "degats": 7.5,
+                "rayon": 36,
+                "texte": "Une vis d'eau l'aspire et le recrache.",
+                "element": "archimede"
+            },
+            {
+                "nom": "Les miroirs ardents",
+                "type": "cataclysme",
+                "degats": 9,
+                "final": 30,
+                "texte": "Quatre miroirs géants concentrent le soleil sur une seule cible.",
+                "debris": "vis",
+                "element": "archimede"
+            }
+        ],
+        "son": "archimede",
+        "apparence": {
+            "peau": "#dba47c",
+            "cheveux": "#b9b2a6",
+            "coiffure": "courte",
+            "tenue": "drape",
+            "tissu": "#f1ead6",
+            "second": "#3d7f92",
+            "metal": "#d9a53a",
+            "cuir": "#6b4526",
+            "silhouette": "m",
+            "arme": "levier",
+            "frappe": "taille",
+            "barbe": "longue",
+            "aura": "#f1ead6"
+        },
+        "decor": "ocean",
+        "cadrage": 350,
+        "matiere": "archimede"
+    },
+    {
+        "id": "hypatie",
+        "nom": "Hypatie",
+        "empreinte": "b5500660b69f5205ac94698601343ec0",
+        "nom_reel": "",
+        "famille": "Philosophes",
+        "type": "philosophe",
+        "titre": "L'astronome d'Alexandrie",
+        "domaine": "Astres et mathématiques",
+        "palette": {
+            "fond": "#1c1f48",
+            "principal": "#6a63a2",
+            "eclat": "#ebe6f2",
+            "metal": "#cda45a"
+        },
+        "stats": {
+            "force": 6,
+            "defense": 6,
+            "vitesse": 7,
+            "vie": 6,
+            "faveur": 8
+        },
+        "croissance": [
+            "faveur",
+            "vitesse",
+            "force",
+            "defense",
+            "vie"
+        ],
+        "hitbox": {
+            "largeur": 18,
+            "hauteur": 50,
+            "profondeur": 10
+        },
+        "special": {
+            "nom": "Compas lancé",
+            "type": "projectile",
+            "nombre": 1,
+            "eventail": 0,
+            "vitesse": 305,
+            "degats": 26,
+            "taille": 12,
+            "visuel": "objet",
+            "objet": "compas",
+            "texte": "Un compas en bronze, pointe en avant.",
+            "grand": 1.35
+        },
+        "speciaux_suivants": [
+            {
+                "nom": "Orbites",
+                "type": "pluie",
+                "objet": "planete",
+                "nombre": 7,
+                "degats": 10,
+                "rayon": 25,
+                "texte": "Les planètes quittent leur orbite, une par une.",
+                "element": "hypatie"
+            },
+            {
+                "nom": "L'astrolabe",
+                "type": "cataclysme",
+                "degats": 9,
+                "final": 30,
+                "texte": "Un astrolabe géant s'aligne et lâche ses planètes.",
+                "debris": "planete",
+                "element": "hypatie"
+            }
+        ],
+        "son": "hypatie",
+        "apparence": {
+            "peau": "#c99670",
+            "cheveux": "#3a2430",
+            "coiffure": "chignon",
+            "tenue": "peplos",
+            "tissu": "#ebe6f2",
+            "second": "#6a63a2",
+            "metal": "#cda45a",
+            "cuir": "#6b4526",
+            "silhouette": "f",
+            "arme": "compas",
+            "frappe": "taille",
+            "coiffe": "bandeau",
+            "aura": "#ebe6f2"
+        },
+        "decor": "nuages",
+        "cadrage": 330,
+        "matiere": "hypatie"
+    },
+    {
+        "id": "daidalos",
+        "nom": "Dédale",
+        "empreinte": "43e1ffdac1bbe2b97d0a918972ba6052",
+        "nom_reel": "",
+        "famille": "Héros",
+        "type": "demi-dieu",
+        "titre": "L'architecte du Labyrinthe",
+        "domaine": "Invention",
+        "palette": {
+            "fond": "#24302e",
+            "principal": "#7d8a80",
+            "eclat": "#eee9da",
+            "metal": "#b87a3e"
+        },
+        "stats": {
+            "force": 7,
+            "defense": 8,
+            "vitesse": 5,
+            "vie": 7,
+            "faveur": 6
+        },
+        "croissance": [
+            "defense",
+            "force",
+            "vie",
+            "faveur",
+            "vitesse"
+        ],
+        "hitbox": {
+            "largeur": 18,
+            "hauteur": 50,
+            "profondeur": 10
+        },
+        "special": {
+            "nom": "Ciseaux du sculpteur",
+            "type": "projectile",
+            "nombre": 2,
+            "eventail": 16,
+            "vitesse": 280,
+            "degats": 15,
+            "taille": 11,
+            "visuel": "objet",
+            "objet": "ciseau",
+            "texte": "Deux ciseaux à bois, bien affûtés."
+        },
+        "speciaux_suivants": [
+            {
+                "nom": "Le Labyrinthe",
+                "type": "labyrinthe",
+                "degats": 12,
+                "tient": 8,
+                "texte": "Des murs poussent dans l'arène. Lui passe au travers, pas l'adversaire.",
+                "element": "daidalos"
+            },
+            {
+                "nom": "Le plan du maître",
+                "type": "cataclysme",
+                "degats": 9,
+                "final": 30,
+                "texte": "Son plan géant tourne dans le ciel, s'abat, et le Labyrinthe en sort.",
+                "debris": "ciseau",
+                "murs": 6,
+                "element": "daidalos"
+            }
+        ],
+        "son": "daidalos",
+        "apparence": {
+            "peau": "#cf9a74",
+            "cheveux": "#b9b4a8",
+            "coiffure": "courte",
+            "tenue": "tunique",
+            "tissu": "#7d8a80",
+            "second": "#eee9da",
+            "metal": "#b87a3e",
+            "cuir": "#6b4526",
+            "silhouette": "m",
+            "arme": "marteau",
+            "frappe": "taille",
+            "barbe": "longue",
+            "coiffe": "bandeau",
+            "aura": "#eee9da"
+        },
+        "decor": "ocean",
+        "cadrage": 300,
+        "matiere": "daidalos"
+    },
+    {
+        "id": "icare",
+        "nom": "Icare",
+        "empreinte": "d1bddada3a4f9cedb233886ead3facc4",
+        "nom_reel": "",
+        "famille": "Héros",
+        "type": "demi-dieu",
+        "titre": "Celui qui vola trop haut",
+        "domaine": "Audace",
+        "palette": {
+            "fond": "#6a3a1c",
+            "principal": "#d9a35a",
+            "eclat": "#fdf5e2",
+            "metal": "#e0a23c"
+        },
+        "stats": {
+            "force": 6,
+            "defense": 5,
+            "vitesse": 10,
+            "vie": 6,
+            "faveur": 6
+        },
+        "croissance": [
+            "vitesse",
+            "force",
+            "vie",
+            "faveur",
+            "defense"
+        ],
+        "hitbox": {
+            "largeur": 18,
+            "hauteur": 50,
+            "profondeur": 10
+        },
+        "special": {
+            "nom": "Plumes de cire",
+            "type": "projectile",
+            "nombre": 3,
+            "eventail": 26,
+            "vitesse": 280,
+            "degats": 10,
+            "taille": 9,
+            "visuel": "objet",
+            "objet": "plumecire",
+            "texte": "Trois plumes encore collantes."
+        },
+        "speciaux_suivants": [
+            {
+                "nom": "Trop près du soleil",
+                "type": "voltige",
+                "nombre": 3,
+                "degats": 21,
+                "texte": "Il monte, monte, puis pique trois fois.",
+                "element": "icare"
+            },
+            {
+                "nom": "La chute",
+                "type": "cataclysme",
+                "degats": 9,
+                "final": 30,
+                "texte": "Ses ailes immenses prennent feu et s'abattent sur l'arène.",
+                "debris": "plumecire",
+                "element": "icare"
+            }
+        ],
+        "son": "icare",
+        "apparence": {
+            "peau": "#eab890",
+            "cheveux": "#a9612c",
+            "coiffure": "epis",
+            "tenue": "tunique",
+            "tissu": "#fdf5e2",
+            "second": "#d9a35a",
+            "metal": "#d9963c",
+            "cuir": "#6b4526",
+            "silhouette": "m",
+            "arme": "aucune",
+            "frappe": "taille",
+            "ailes": "grandes",
+            "plumage": "#f6ecd2",
+            "aura": "#fdf5e2"
+        },
+        "decor": "nuages",
+        "cadrage": 320,
+        "matiere": "icare"
     }
 ]

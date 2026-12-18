@@ -1,6 +1,8 @@
 // Dessine les personnages pixel par pixel, à partir du champ "apparence" de personnages.json.
 // Aucun fichier image : corps articulé + cheveux, barbe, tenue, coiffe et arme interchangeables.
-import { TETES, CORPS } from './monstres.js?v=24';
+import { TETES, CORPS } from './monstres.js?v=33';
+import { ARMES, COIFFES } from './panoplie.js?v=33';
+const RR = new Map(), rp = h => { if (!RR.has(h)) RR.set(h, rampe(h)); return RR.get(h); };
 export const LARG = 112, HAUT = 100, PX = 50, PY = 90; // taille d'une image et position des pieds
 export const NOIR = [11, 9, 7];
 
@@ -163,10 +165,18 @@ function dessine(ap, P, usure = 0) {
   T.piece([['k', ...epR, r, ...coR, r - .3], ['k', ...coR, r - .3, ...maR, r - .6], ['c', ...maR, r - .1]], peau, { sombre: 1 });
   if (!F && !nu) T.piece([['k', ...epR, r + 1, ...bout(epR, 4, P.bR[0]), r + 1]], manche, { sombre: 1 });
 
+  if (ap.jambes === 'cheval') { // croupe, quatre jambes et queue : le buste humain sort du poitrail
+    const rob = rampe(ap.robe), cr = rampe(ap.cheveux), bx = bassin[0] - 2, by = PY - 20 + P.y * .5, a = P.jA[0], b = P.jR[0], sab = rampe('#3a3030'), pat = (x, w, n) => { const g = [x + Math.sin(rad(w)) * 9, by + 10], z = [x + Math.sin(rad(w)) * 15 - 1, PY - 1 - Math.max(0, Math.cos(rad(w * 3))) * Math.abs(w) * .06]; T.piece([['k', x, by + 1, 4.4, ...g, 2.7], ['k', ...g, 2.6, ...z, 1.9]], rob, { sombre: n }); T.piece([['p', [[z[0] - 2.4, z[1] - 1], [z[0] + 2.4, z[1] - 1], [z[0] + 3.6, z[1] + 3], [z[0] - 2.6, z[1] + 3]]]], sab, { sombre: n }); };
+    T.piece([0, 1, 2, 3, 4].map(i => ['c', bx - 31 - i * 1.6, by - 3 + i * 4.5 + Math.sin(P.t * 6.28 + i) * .8, 3.2 - i * .3]), cr, { boucles: 1 }); pat(bx - 22, b, 1); pat(bx + 5, -b * .8, 1); T.piece([['e', bx - 20, by - 1, 10, 8.5], ['e', bx - 8, by, 12, 7], ['e', bx + 3, by - 3, 8, 9], ['k', bx + 2, by - 4, 6, bassin[0], bassin[1] - 2, 6]], rob, {}); pat(bx - 25, a, 0); pat(bx + 2, -a * .8, 0);
+  } else if (ap.jambes === 'poisson') { // longue queue d'écailles et nageoire
+    const q = []; for (let i = 0; i <= 14; i++) { const t = i / 14; q.push([bassin[0] + Math.sin(t * 4 + P.t * 6.28) * 3 * t - t * t * 22, bassin[1] - 2 + Math.min(1, t * 1.5) * (PY - 3 - bassin[1]), 7 - t * 4.8]); } const e = q[14], s = Math.sin(P.t * 6.28) * 2; T.piece([['p', [[e[0] + 2, e[1] - 2], [e[0] - 9, e[1] - 12 + s], [e[0] - 18, e[1] - 12 + s], [e[0] - 11, e[1] - 2], [e[0] - 17, e[1] + 4], [e[0] - 5, e[1] + 3]]]], rampe(ap.second), { plis: (x, y) => (x + y) % 4 === 0 ? 1 : 0 }); T.piece(q.slice(0, -1).map((v, i) => ['k', ...v, ...q[i + 1]]).reverse(), rampe(ap.ecaille), { plis: (x, y) => (x + (y >> 1) * 2) % 5 === 0 ? 1 : 0 });
+  } else if (ap.jambes === 'serpents') { // deux queues de serpent
+    for (const [d, n] of [[8, 1], [-5, 0]]) { const q = []; for (let i = 0; i <= 18; i++) { const t = i / 18; q.push([bassin[0] + d * Math.min(1, t * 2) + Math.sin(t * 5.4 + d + P.t * 6.28 * (t > .4 ? 1 : 0)) * (2 + t * 9) - (d < 0 ? t * 14 : -t * 8), bassin[1] + Math.min(1, t * 1.9) * (PY - 3 - bassin[1]), 6.6 - t * 5]); } T.piece(q.slice(0, -1).map((v, i) => ['k', ...v, ...q[i + 1]]).reverse(), rampe(ap.ecaille), { sombre: n, plis: (x, y) => (x + y * 2) % 6 === 0 ? 1 : 0 }); }
+  }
   // jambes
   const jambe = (h, g, p, n) => {
     const G = add(h, g), B = add(h, p);
-    T.piece([['k', ...h, ap.os ? 2 : 4 + e * .5, ...G, ap.os ? 1.8 : 3.4], ['k', ...G, ap.os ? 1.8 : 3.3, B[0], B[1] - 1, ap.os ? 1.5 : 2.4]], ap.jambes === 'fourrure' ? chev : peau, { sombre: n });
+    T.piece([['k', ...h, ap.os ? 2 : 4 + e * .5, ...G, ap.os ? 1.8 : 3.4], ['k', ...G, ap.os ? 1.8 : 3.3, B[0], B[1] - 1, ap.os ? 1.5 : 2.4]], ap.jambes === 'fourrure' ? rampe(ap.fourrure || ap.cheveux) : ap.pantalon ? rampe(ap.pantalon) : peau, { sombre: n });
     if (ap.jambes === 'fourrure') { T.piece([['p', [[B[0] - 3, B[1] - 2], [B[0] + 3, B[1] - 2], [B[0] + 5, B[1] + 3], [B[0] - 3, B[1] + 3]]]], rampe('#3a3030'), { sombre: n }); return; }
     if (ap.jambes === 'serres') { for (const q of [-4, 2, 7]) T.piece([['k', B[0], B[1] - 1, 1.2, B[0] + q, B[1] + 2, 1]], rampe('#e8b440'), { sombre: n }); return; }
     if (ap.jambes === 'nues') { T.piece([['p', [[B[0] - 4, B[1] - 2], [B[0] + 2, B[1] - 2], [B[0] + 7, B[1] + 1], [B[0] + 7, B[1] + 3], [B[0] - 4, B[1] + 3]]]], peau, { sombre: n }); return; }
@@ -180,7 +190,7 @@ function dessine(ap, P, usure = 0) {
   if (ap.jambes === 'serpent') { // longue queue enroulée
     const o = Math.sin(P.jA[0] * .05) * 3, q = []; for (let i = 0; i <= 22; i++) { const t = i / 22; q.push([bassin[0] - 2 + Math.sin(t * 5.2 + .4) * (5 + t * 13) - t * 10 + o * t, bassin[1] + Math.min(1, t * 2.1) * (PY - 4 - bassin[1]), 6.4 - t * 5]); }
     T.piece(q.slice(0, -1).map((a, i) => ['k', ...a, ...q[i + 1]]).reverse(), peau, { plis: (x, y) => (x + y * 2) % 6 === 0 ? 1 : 0 });
-  } else { jambe(hR, gR, pR, 1); jambe(hA, gA, pA, 0); }
+  } else if (!['cheval', 'poisson', 'serpents'].includes(ap.jambes)) { jambe(hR, gR, pR, 1); jambe(hA, gA, pA, 0); }
 
   // jupe / robe
   const plis = (x, y) => (x * 2 + (y >> 2)) % 7 < 2 ? 1 : 0;
@@ -197,8 +207,8 @@ function dessine(ap, P, usure = 0) {
       T.piece(jupe, cuir, { plis: x => x % 4 === 0 ? 2 : 0 });
       for (let x = bassin[0] - 7; x < bassin[0] + 8; x++) if (x % 4 === 2) T.px(x + (recul + ecart) * .3, bassin[1] + L - 2, met[0]);
     } else {
-      T.piece(jupe, tis, { plis });
-      for (let x = Math.ceil(bassin[0] - 7 + recul * .6); x < bassin[0] + 7 + ecart * .6; x++) T.px(x, bassin[1] + L - 2, x % 3 ? met[1] : met[2]);
+      T.piece(jupe, ap.pantalon ? rampe(ap.tablier || ap.pantalon) : tis, { plis });
+      if (!ap.pantalon) for (let x = Math.ceil(bassin[0] - 7 + recul * .6); x < bassin[0] + 7 + ecart * .6; x++) T.px(x, bassin[1] + L - 2, x % 3 ? met[1] : met[2]);
     }
   }
 
@@ -206,7 +216,8 @@ function dessine(ap, P, usure = 0) {
   const torse = [['p', F ? [haut(-6, -16), haut(6, -16), haut(7, -11), haut(5, -5), haut(6, 0), haut(-6, 0), haut(-5, -5), haut(-7, -11)]
     : [haut(-8 - e, -15), haut(-5, -17), haut(6, -17), haut(8 + e, -14), haut(7 + e, -6), haut(6, 0), haut(-6, 0), haut(-7 - e, -6)]]];
   T.piece([['k', ...haut(1, -16), 3, ...haut(1, -19), 3]], peau, { sombre: 1 });
-  if (ap.tenue === 'pagne') {
+  if (ap.tenue === 'tshirt') { T.piece(torse, tis, { plis: (x, y) => (x * 2 + (y >> 2)) % 11 === 0 ? 1 : 0 }); T.pts([[0, -16], [1, -16], [2, -16], [3, -16]].map(q => haut(...q)), peau[2]); T.pts([[0, -13], [2, -13], [1, -12], [0, -11], [1, -11], [2, -11], [3, -11], [-1, -10], [3, -10]].map(q => haut(...q)), tis[3]); if (ap.tablier) T.piece([['p', [haut(-4, -11), haut(6, -11), haut(8, 1), haut(-6, 1)]]], rampe(ap.tablier), {}); }
+  else if (ap.tenue === 'pagne') {
     T.piece(torse, peau);
     if (ap.os) { for (const y of [-14, -12, -10, -8]) for (let x = -5; x <= 5; x++) if (x !== 0) T.px(...haut(x, y), NOIR); }
     else T.pts([[1, -12], [1, -11], [1, -10], [0, -9], [-1, -9], [-2, -9], [-3, -10], [2, -9], [3, -9], [4, -9], [5, -10], [1, -7], [1, -6], [1, -5], [-3, -6], [4, -6], [-2, -4], [3, -4]].map(q => haut(...q)), peau[2]);
@@ -238,7 +249,7 @@ function dessine(ap, P, usure = 0) {
   const bc = l => l.map(([x, y, q]) => ['c', tx + x, ty + y, q]);
   const dome = [[-8, 3, 3], [-9, -1, 3.4], [-8, -5, 3.6], [-5, -8, 3.8], [-1, -9, 4], [3, -9, 3.8], [6, -7, 3.4]];
   const casq = ['corinthien', 'attique'].includes(ap.coiffe);
-  T.piece([['e', tx - 1, ty - 2, 9, 8.5]], chev, { sombre: 1 });
+  const nuc = ap.coiffure === 'chauve' || ap.coiffure === 'rase'; T.piece([['e', tx - 1, ty - 2, 9, 8.5]], nuc ? peau : chev, { sombre: nuc ? 0 : 1 });
   T.piece([['p', [at(-5, -8), at(8, -8), at(9.5, -5), at(9.5, 4), at(8, 7), at(6, 8.5), at(0, 8.5), at(-4, 5), at(-6, 1)]]], peau, {});
   T.pts([at(-3, 5), at(-2, 6), at(-1, 6), at(-1, 7), at(0, 7), at(1, 7), at(-4, 3), at(-4, 4)], peau[2]);
   if (P.mal > .5) { // paupières serrées, sourcils en colère, dents
@@ -266,7 +277,8 @@ function dessine(ap, P, usure = 0) {
   if (!casq) { T.piece([['e', tx - 5, ty + 1, 2, 2.6]], peau, {}); T.pts([at(-5, 1), at(-5, 2)], peau[3]); }
   // cheveux
   if (!casq) {
-    if (ap.coiffure === 'epis') T.piece([['p', [at(-9, 5), at(-11, 0), at(-13, -3), at(-10, -5), at(-11, -10), at(-7, -10), at(-6, -14), at(-2, -11), at(2, -14), at(4, -11), at(9, -12), at(9, -8), at(12, -6), at(9, -3), at(7, -6), at(5, -3), at(3, -6), at(0, -4), at(-2, -6), at(-4, -2), at(-6, 0), at(-6, 4)]]], chev, {});
+    if (ap.coiffure === 'rase') { } else if (ap.coiffure === 'chauve') T.piece(bc([[-8, 2, 3], [-9, -1, 2.8], [-7, 5, 2.4]]), chev, { boucles: 1 });
+    else if (ap.coiffure === 'epis') T.piece([['p', [at(-9, 5), at(-11, 0), at(-13, -3), at(-10, -5), at(-11, -10), at(-7, -10), at(-6, -14), at(-2, -11), at(2, -14), at(4, -11), at(9, -12), at(9, -8), at(12, -6), at(9, -3), at(7, -6), at(5, -3), at(3, -6), at(0, -4), at(-2, -6), at(-4, -2), at(-6, 0), at(-6, 4)]]], chev, {});
     else if (ap.coiffure === 'chignon') {
       T.piece(bc([[-13, -6, 4], [-11, -9, 2.5]]), chev, { boucles: 1 });
       T.piece(bc([...dome, [8, -4, 2], [0, -6, 2.5], [5, -5, 2.2], [-6, -2, 2.4]]), chev, { boucles: 1 });
@@ -294,6 +306,8 @@ function dessine(ap, P, usure = 0) {
     T.piece([['e', tx - 1, ty - 9, 8, 6]], met, { metal: 1 }); T.piece([['e', tx, ty - 6, 13, 2.2]], met, { metal: 1 });
     T.piece([['p', [at(-5, -9), at(-9, -17), at(-4, -15), at(-1, -18), at(1, -9)]]], rampe('#f4f7ff'), {});
   }
+  if (COIFFES[ap.coiffe]) COIFFES[ap.coiffe]({ T, at, tx, ty, r: rp, ap, P });
+  if (ap.moustache) T.piece(bc([[3, 4, 1.7], [6, 4, 1.7], [1, 5, 1.2], [8, 5, 1]]), chev, {});
   if (ap.coiffe === 'lion') {
     const l = rampe('#c98a3c'), c = rampe('#8a4f22');
     T.piece(bc([[-9, 6, 4], [-11, 1, 4], [-11, -4, 4], [-9, 11, 3.6], [-8, -9, 4]]), c, { boucles: 1 });
@@ -342,6 +356,7 @@ function arme(T, ap, m, ang, m2) {
   const bois = rampe('#8a5a2e'), or = rampe('#f0b93a'), fer = rampe('#c9d3df'), aura = rampe(ap.aura);
   const manche = (a, b, p = bois, r = .9) => T.piece([['k', ...q(a), r, ...q(b), r]], p, {});
   const poly = (l, p, o = { metal: 1 }) => T.piece([['p', l.map(v => q(...v))]], p, o);
+  if (ARMES[ap.arme]) { ARMES[ap.arme]({ T, ap, q, manche, poly, r: rp }); return; }
   switch (ap.arme) {
     case 'foudre': poly([[-17, 0], [-6, 5], [-6, 1], [7, 5], [5, 0], [23, 1], [6, -6], [8, -2], [-6, -5], [-4, -1]], rampe('#ffe36b'), {}); break;
     case 'trident': manche(-16, 18, or); poly([[17, -5], [26, -6], [26, -4], [20, -3], [20, -1], [28, 0], [20, 1], [20, 3], [26, 4], [26, 6], [17, 5]], or); break;

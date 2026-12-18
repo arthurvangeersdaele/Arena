@@ -1,13 +1,13 @@
 // Page arène : saisie des codes, claviers et manettes, déroulé du combat, résultats.
-import { init, D, $, el, entete, champCode, etat, niveau, stats, STATS, rivalite, finCombat, resultatMatch, tournoi, qr, lienGain, teinte, telephone, nbSpeciaux, lieuDe, prenom } from './commun.js?v=24';
-import { ciel } from './ciel.js?v=24';
-import { Combat, Ordi, regleDecor } from './moteur.js?v=24';
-import { anime } from './sprites.js?v=24';
-import * as son from './son.js?v=24';
-import { surveille, enVeille } from './attente.js?v=24';
-import { finale } from './finale.js?v=24';
+import { init, D, $, el, entete, champCode, etat, niveau, stats, STATS, rivalite, finCombat, resultatMatch, tournoi, qr, lienGain, teinte, telephone, nbSpeciaux, lieuDe, prenom } from './commun.js?v=33';
+import { ciel } from './ciel.js?v=33';
+import { Combat, Ordi, regleDecor } from './moteur.js?v=33';
+import { anime } from './sprites.js?v=33';
+import * as son from './son.js?v=33';
+import { surveille, enVeille } from './attente.js?v=33';
+import { finale } from './finale.js?v=33';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); }
-const { DECORS } = await import(new URL('decors.js?v=24', location.href));
+const { DECORS } = await import(new URL('decors.js?v=33', location.href));
 let lieu = 0, choisi = false; regleDecor(DECORS[0]);
 const Q = new URLSearchParams(location.search), match = /^\d-\d$/.test(Q.get('tournoi') || '') ? Q.get('tournoi').split('-').map(Number) : null;
 await entete(match ? 'tournoi' : 'arene');
@@ -44,12 +44,14 @@ function commande(i, dt) {
 
 // ---------- panneaux des joueurs ----------
 const monstreLibre = i => D.monstres.find(m => m.id === 'minotaure' && m.id !== C.j[1 - i]?.p.id) || D.monstres.find(m => m.id !== C.j[1 - i]?.p.id);
+const tousP = [...D.monstres, ...D.personnages], famille = p => p.famille || 'Autres';
 const camp = [0, 1].map(i => {
   const inp = el('input', { class: 'code', maxlength: 6, spellcheck: 'false', placeholder: '••••••', 'aria-label': `Code du joueur ${i + 1}`, autocomplete: 'off' }), err = el('p', { class: 'erreur', role: 'alert' }), h = el('h2', { class: i ? 'b' : 'a' }, `Joueur ${i + 1}`), sel = el('select', { 'aria-label': `Commandes du joueur ${i + 1}` }), aide = el('p', { class: 'note' });
-  const adv = el('select', { class: 'adversaire', 'aria-label': `Adversaire du joueur ${2 - i}` }, [['Monstres', D.monstres], ['Dieux et demi-dieux', D.personnages]].map(([t, l]) => { const g = el('optgroup', { label: t }); g.append(...l.map(p => el('option', { value: p.id }, p.nom))); return g; }));
-  adv.onchange = () => { adv.blur(); if (adv.value === C.j[1 - i]?.p.id) { adv.value = C.j[i]?.p.id; err.textContent = "Ce personnage est déjà dans l'arène."; return; } place(i, D.parId[adv.value]); };
+  const adv = el('select', { class: 'adversaire', 'aria-label': `Adversaire du joueur ${2 - i}` }, ''), FAM = [...new Set(tousP.map(famille))], fam = el('select', { class: 'famille', 'aria-label': `Famille de l'adversaire du joueur ${2 - i}` }, FAM.map(t => el('option', {}, t))), remplit = p => { const t = famille(p); if (fam.value !== t || !adv.options.length) { fam.value = t; adv.replaceChildren(...tousP.filter(x => famille(x) === t).map(x => el('option', { value: x.id }, x.nom))); } adv.value = p.id; };
+  fam.onchange = () => { fam.blur(); const p = tousP.find(x => famille(x) === fam.value && x.id !== C.j[1 - i]?.p.id); adv.replaceChildren(); remplit(p); place(i, p); }; remplit(D.monstres[0]);
+  adv.onchange = () => { adv.blur(); if (adv.value === C.j[1 - i]?.p.id) { if (C.j[i]) adv.value = C.j[i].p.id; err.textContent = "Ce personnage est déjà dans l'arène."; return; } place(i, D.parId[adv.value]); };
   champCode(inp, r => entre(i, r)); sel.onchange = () => { if (source[1 - i] === sel.value && !sel.value.startsWith('ordi')) { source[1 - i] = source[i]; } source[i] = sel.value; ordi[i] = null; sel.blur(); majSources(); if (source[i].startsWith('ordi')) { if (!C.j[i] || cles[i]) place(i, monstreLibre(i)); majSources(); } else if (C.j[i] && !cles[i]) vide(i); };
-  return { inp, err, h, sel, aide, adv, n: el('div', { class: `camp camp${i + 1}` }, h, el('div', { class: 'choix-perso' }, inp, adv), err, sel, aide) };
+  return { inp, err, h, sel, aide, adv, remplit, n: el('div', { class: `camp camp${i + 1}` }, h, el('div', { class: 'choix-perso' }, inp, el('div', { class: 'adversaires' }, fam, adv)), err, sel, aide) };
 });
 const go = el('button', { class: 'bouton', type: 'button', disabled: '', onclick: () => combattre() }, 'Combattre'), info = el('p', { class: 'note' });
 $('#camps').append(camp[0].n, el('div', { class: 'centre' }, el('span', { class: 'vs', 'aria-hidden': 'true' }, 'VS'), go, info, el('button', { class: 'lien', type: 'button', onclick(e) { calme = !calme; try { localStorage.setItem('arena.effets', calme ? 'doux' : 'complets'); } catch { } e.target.textContent = `Effets ${calme ? 'doux' : 'complets'}`; } }, `Effets ${calme ? 'doux' : 'complets'}`)), camp[1].n);
@@ -62,7 +64,7 @@ function majSources() {
   camp.forEach((c, i) => {
     if (!o.some(x => x[0] === source[i])) source[i] = i ? 'droite' : 'gauche';
     const o2 = source[i].startsWith('ordi'); c.n.classList.toggle('machine', o2); c.sel.replaceChildren(...(match ? o.filter(x => !x[0].startsWith('ordi')) : o).map(([v, t]) => el('option', { value: v }, t))); c.sel.value = source[i]; const t = T[source[i]]?.libelle;
-    c.aide.textContent = t ? `Bouger : ${t[0]}. Attaque : ${t[1]}. Spécial : ${t[2]}. Esquive : ${t[3]}.` : source[i].startsWith('pad') ? 'Attaque : A. Spécial : Y. Esquive : B. Pause : Start.' : `${C.j[i]?.p.titre || 'Choisis un adversaire'}. L'entraînement ne change pas les fiches.`; c.inp.disabled = !!match; if (o2 && C.j[i]) c.adv.value = C.j[i].p.id;
+    c.aide.textContent = t ? `Bouger : ${t[0]}. Attaque : ${t[1]}. Spécial : ${t[2]}. Esquive : ${t[3]}.` : source[i].startsWith('pad') ? 'Attaque : A. Spécial : Y. Esquive : B. Pause : Start.' : `${C.j[i]?.p.titre || 'Choisis un adversaire'}. L'entraînement ne change pas les fiches.`; c.inp.disabled = !!match; if (o2 && C.j[i]) c.remplit(C.j[i].p);
   }); etatCentre();
 }
 function etatCentre() {
@@ -76,7 +78,7 @@ function entre(i, r) { // r vient du code saisi : le personnage et sa clé
 }
 const nSpe = (i, n) => source[i].startsWith('ordi') ? { mortel: 1, heros: 2, dieu: 3 }[source[i].slice(5)] : nbSpeciaux(n);
 function place(i, p) {
-  if (source[i].startsWith('ordi')) cles[i] = null; camp[i].err.textContent = ''; const n = niveau(etat(p.id).xp); C.place(i, p, stats(p, n), nSpe(i, n)); if (!choisi) { const m = (C.j.find(j => j?.p.type === 'monstre') || C.j[0] || C.j[1]).p, k = DECORS.findIndex(d => d.id === lieuDe(m)); if (k >= 0 && k !== lieu) vaLieu(k); } camp[i].h.replaceChildren(p.type === 'monstre' ? p.nom : `${p.nom}, niveau ${n}`, prenom(p) || ''); if (source[i].startsWith('ordi')) { camp[i].adv.value = p.id; camp[i].aide.textContent = `${p.titre}. L'entraînement ne change pas les fiches.`; } etatCentre();
+  if (source[i].startsWith('ordi')) cles[i] = null; camp[i].err.textContent = ''; const n = niveau(etat(p.id).xp); C.place(i, p, stats(p, n), nSpe(i, n)); if (!choisi) { const m = (C.j.find(j => j?.p.type === 'monstre') || C.j[0] || C.j[1]).p, k = DECORS.findIndex(d => d.id === lieuDe(m)); if (k >= 0 && k !== lieu) vaLieu(k); } camp[i].h.replaceChildren(p.type === 'monstre' ? p.nom : `${p.nom}, niveau ${n}`, prenom(p) || ''); if (source[i].startsWith('ordi')) { camp[i].remplit(p); camp[i].aide.textContent = `${p.titre}. L'entraînement ne change pas les fiches.`; } etatCentre();
 }
 addEventListener('gamepadconnected', majSources); addEventListener('gamepaddisconnected', e => { if (enCombat && source.includes(`pad${e.gamepad.index}`)) metPause(true); else majSources(); });
 

@@ -81,7 +81,8 @@
       "brassards": false
     },
     "decor": "enfers",
-    "cadrage": 320
+    "cadrage": 320,
+    "famille": "Créatures"
   },
   {
     "id": "harpie",
@@ -161,7 +162,8 @@
     },
     "decor": "enfers",
     "cadrage": 320,
-    "matiere": "charogne"
+    "matiere": "charogne",
+    "famille": "Créatures"
   },
   {
     "id": "meduse",
@@ -245,7 +247,8 @@
       "echelle": 1.1
     },
     "decor": "pantheon",
-    "cadrage": 320
+    "cadrage": 320,
+    "famille": "Créatures"
   },
   {
     "id": "minotaure",
@@ -325,7 +328,8 @@
       "echelle": 1.25
     },
     "decor": "pantheon",
-    "cadrage": 320
+    "cadrage": 320,
+    "famille": "Créatures"
   },
   {
     "id": "cyclope",
@@ -404,7 +408,8 @@
       "echelle": 1.5
     },
     "decor": "foret",
-    "cadrage": 320
+    "cadrage": 320,
+    "famille": "Créatures"
   },
   {
     "id": "talos",
@@ -488,7 +493,8 @@
       "echelle": 1.45
     },
     "decor": "enfers",
-    "cadrage": 320
+    "cadrage": 320,
+    "famille": "Créatures"
   },
   {
     "id": "cerbere",
@@ -572,7 +578,8 @@
       "echelle": 1.35
     },
     "decor": "enfers",
-    "cadrage": 320
+    "cadrage": 320,
+    "famille": "Créatures"
   },
   {
     "id": "hydre",
@@ -653,6 +660,274 @@
       "echelle": 1.45
     },
     "decor": "foret",
-    "cadrage": 320
+    "cadrage": 320,
+    "famille": "Créatures"
+  },
+  {
+    "id": "sirene",
+    "nom": "Sirène",
+    "famille": "Créatures",
+    "type": "monstre",
+    "titre": "La voix des récifs",
+    "domaine": "Chant et naufrages",
+    "palette": {
+      "fond": "#12374a",
+      "principal": "#2f7f88",
+      "eclat": "#dcefe8",
+      "metal": "#b9c6cf"
+    },
+    "stats": {
+      "force": 7,
+      "defense": 5,
+      "vitesse": 7,
+      "vie": 8,
+      "faveur": 7
+    },
+    "croissance": [
+      "vie",
+      "force",
+      "vitesse",
+      "faveur",
+      "defense"
+    ],
+    "hitbox": {
+      "largeur": 21,
+      "hauteur": 57,
+      "profondeur": 10
+    },
+    "special": {
+      "nom": "Chant qui attire",
+      "type": "projectile",
+      "nombre": 1,
+      "eventail": 0,
+      "vitesse": 200,
+      "degats": 24,
+      "taille": 12,
+      "visuel": "objet",
+      "objet": "goutte",
+      "texte": "Son chant suit sa proie et brouille ses gestes.",
+      "guide": true,
+      "effet": "charme",
+      "duree": 1.6,
+      "grand": 1.4
+    },
+    "speciaux_suivants": [
+      {
+        "nom": "Le chœur des sirènes",
+        "type": "invocation",
+        "creature": "soi",
+        "nombre": 3,
+        "degats": 32,
+        "texte": "Trois sœurs émergent et frappent en chœur.",
+        "element": "sireneS"
+      },
+      {
+        "nom": "Les écueils",
+        "type": "cataclysme",
+        "degats": 9,
+        "final": 30,
+        "texte": "Les récifs surgissent, un navire entier vient s'y briser.",
+        "debris": "goutte",
+        "element": "sirene"
+      }
+    ],
+    "son": "sirene",
+    "apparence": {
+      "peau": "#d9b49c",
+      "cheveux": "#2c6a6c",
+      "coiffure": "longue",
+      "tenue": "tunique",
+      "tissu": "#dcefe8",
+      "second": "#5aa5a0",
+      "metal": "#b9c6cf",
+      "cuir": "#6b4526",
+      "silhouette": "f",
+      "arme": "trident",
+      "frappe": "taille",
+      "jambes": "poisson",
+      "ecaille": "#2f7f88",
+      "coiffe": "coquille",
+      "echelle": 1.15,
+      "aura": "#dcefe8"
+    },
+    "decor": "ocean",
+    "cadrage": 320,
+    "matiere": "sirene"
+  },
+  {
+    "id": "chiron",
+    "nom": "Chiron",
+    "famille": "Créatures",
+    "type": "monstre",
+    "titre": "Le centaure sage",
+    "domaine": "Maître des héros",
+    "palette": {
+      "fond": "#3c2214",
+      "principal": "#8a5430",
+      "eclat": "#efe0c2",
+      "metal": "#b58a48"
+    },
+    "stats": {
+      "force": 6,
+      "defense": 7,
+      "vitesse": 8,
+      "vie": 7,
+      "faveur": 5
+    },
+    "croissance": [
+      "vitesse",
+      "defense",
+      "vie",
+      "force",
+      "faveur"
+    ],
+    "hitbox": {
+      "largeur": 22,
+      "hauteur": 60,
+      "profondeur": 10
+    },
+    "special": {
+      "nom": "Ruade",
+      "type": "zone",
+      "cible": "soi",
+      "rayon": 56,
+      "delai": 0.42,
+      "degats": 28,
+      "visuel": "sol",
+      "recul": 180,
+      "texte": "Il frappe des quatre sabots et tout vole."
+    },
+    "speciaux_suivants": [
+      {
+        "nom": "Flèches au galop",
+        "type": "pluie",
+        "objet": "fleche",
+        "nombre": 8,
+        "degats": 10,
+        "rayon": 25,
+        "texte": "Huit flèches, sans ralentir.",
+        "element": "chiron"
+      },
+      {
+        "nom": "La horde",
+        "type": "cataclysme",
+        "degats": 9,
+        "final": 30,
+        "texte": "Toute la horde des centaures traverse l'arène au galop.",
+        "debris": "fleche",
+        "element": "chiron"
+      }
+    ],
+    "son": "chiron",
+    "apparence": {
+      "peau": "#c8946c",
+      "cheveux": "#4a2c1a",
+      "coiffure": "longue",
+      "tenue": "pagne",
+      "tissu": "#8a5430",
+      "second": "#efe0c2",
+      "metal": "#b58a48",
+      "cuir": "#6b4526",
+      "silhouette": "m",
+      "arme": "arc",
+      "frappe": "arc",
+      "barbe": "longue",
+      "jambes": "cheval",
+      "robe": "#8a5430",
+      "coiffe": "laurier",
+      "echelle": 1.2,
+      "aura": "#efe0c2"
+    },
+    "decor": "foret",
+    "cadrage": 320,
+    "matiere": "chiron"
+  },
+  {
+    "id": "typhon",
+    "nom": "Typhon",
+    "famille": "Créatures",
+    "type": "monstre",
+    "titre": "Le père des monstres",
+    "domaine": "Tempêtes et volcans",
+    "palette": {
+      "fond": "#1c2220",
+      "principal": "#4c6a58",
+      "eclat": "#dccf7c",
+      "metal": "#80868a"
+    },
+    "stats": {
+      "force": 9,
+      "defense": 8,
+      "vitesse": 4,
+      "vie": 9,
+      "faveur": 6
+    },
+    "croissance": [
+      "force",
+      "vie",
+      "defense",
+      "faveur",
+      "vitesse"
+    ],
+    "hitbox": {
+      "largeur": 32,
+      "hauteur": 78,
+      "profondeur": 10
+    },
+    "special": {
+      "nom": "Queue de serpent",
+      "type": "zone",
+      "cible": "adversaire",
+      "rayon": 44,
+      "delai": 0.42,
+      "degats": 30,
+      "visuel": "sol",
+      "recul": 180,
+      "texte": "Ses queues jaillissent du sol sous l'adversaire."
+    },
+    "speciaux_suivants": [
+      {
+        "nom": "Souffle d'orage",
+        "type": "tourbillon",
+        "degats": 8.5,
+        "rayon": 36,
+        "texte": "Il souffle une tornade chargée de soufre.",
+        "element": "typhon"
+      },
+      {
+        "nom": "L'Etna",
+        "type": "cataclysme",
+        "degats": 9,
+        "final": 30,
+        "texte": "Le volcan sous lequel Zeus l'a enfermé se soulève et explose.",
+        "debris": "braise",
+        "element": "typhon"
+      }
+    ],
+    "son": "typhon",
+    "apparence": {
+      "peau": "#6f8a78",
+      "cheveux": "#2a3230",
+      "coiffure": "epis",
+      "tenue": "pagne",
+      "tissu": "#3a4a42",
+      "second": "#dccf7c",
+      "metal": "#80868a",
+      "cuir": "#6b4526",
+      "silhouette": "fort",
+      "arme": "griffes",
+      "frappe": "taille",
+      "jambes": "serpents",
+      "ecaille": "#3f5a4a",
+      "ailes": "grandes",
+      "plumage": "#33413c",
+      "barbe": "longue",
+      "yeux": "#ffb02e",
+      "aura": "#dccf7c",
+      "echelle": 1.55
+    },
+    "decor": "enfers",
+    "cadrage": 320,
+    "matiere": "typhon"
   }
 ]
