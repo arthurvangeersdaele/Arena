@@ -68,7 +68,7 @@ Police : déposer le fichier dans `fonts/`, puis changer `nom` et `fichier` dans
 
 ## Dessin des attaques
 
-`commun/js/matiere.js` calcule chaque matière pixel par pixel (eau, feu, lave, pierre, lumière, vent, âmes, nuage atomique…). Chaque image n'est calculée qu'une fois puis gardée en mémoire ; celles d'un grand mouvement se préparent pendant le gros plan. Les types de mouvements sont dans `commun/js/divins.js` : `pluie`, `tourbillon`, `onde`, `assaut`, `invocation`, `grenades`, `mines`, `faille`, `atomique`, `cataclysme`.
+`commun/js/matiere.js` calcule chaque matière pixel par pixel (eau, feu, lave, pierre, lumière, vent, âmes, nuage atomique…). Chaque image n'est calculée qu'une fois puis gardée en mémoire ; celles d'un grand mouvement se préparent pendant le gros plan. Les règles de création sont dans `CHARTE_ATTAQUES.md`. Les types de mouvements sont dans `commun/js/divins.js` : `pluie`, `tourbillon`, `onde`, `assaut`, `voltige`, `invocation`, `grenades`, `mines`, `faille`, `atomique`, `cataclysme`.
 
 ## Après une modification du code
 

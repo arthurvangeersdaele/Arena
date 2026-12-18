@@ -1,1596 +1,1605 @@
 [
-  {
-    "id": "zeus",
-    "nom": "Zeus",
-    "empreinte": "6d0fd5958401b33ffde9079f26a8b4e9",
-    "nom_reel": "",
-    "type": "dieu",
-    "titre": "Roi de l'Olympe",
-    "domaine": "Ciel et foudre",
-    "palette": {
-      "fond": "#123a7a",
-      "principal": "#2f7fe0",
-      "eclat": "#bfe6ff",
-      "metal": "#f0b93a"
-    },
-    "stats": {
-      "force": 8,
-      "defense": 6,
-      "vitesse": 6,
-      "vie": 7,
-      "faveur": 6
-    },
-    "croissance": [
-      "force",
-      "defense",
-      "vie",
-      "faveur",
-      "vitesse"
-    ],
-    "hitbox": {
-      "largeur": 20,
-      "hauteur": 50,
-      "profondeur": 10
-    },
-    "special": {
-      "nom": "Foudre de l'Olympe",
-      "type": "zone",
-      "cible": "adversaire",
-      "rayon": 34,
-      "delai": 0.42,
-      "degats": 34,
-      "effet": "etourdi",
-      "duree": 0.8,
-      "visuel": "foudre",
-      "texte": "La foudre tombe là où se tient l'adversaire et l'étourdit."
-    },
-    "speciaux_suivants": [
-      {
-        "nom": "Pluie d'éclairs",
-        "type": "pluie",
-        "element": "foudre",
-        "texte": "Sept éclairs poursuivent l'adversaire.",
-        "nombre": 7,
-        "degats": 11,
-        "rayon": 25
-      },
-      {
-        "nom": "Jugement du ciel",
-        "type": "cataclysme",
-        "element": "foudre",
-        "texte": "Zeus se dresse derrière l'arène et déchaîne tout l'orage.",
-        "degats": 9,
-        "final": 30,
-        "effet": "etourdi",
-        "duree_effet": 0.8
-      }
-    ],
-    "son": "tonnerre",
-    "apparence": {
-      "peau": "#f4c7ae",
-      "cheveux": "#e9edf5",
-      "coiffure": "longue",
-      "barbe": "longue",
-      "tenue": "drape",
-      "tissu": "#f4f7ff",
-      "second": "#2f6fc4",
-      "metal": "#e8b23c",
-      "cuir": "#7a4a26",
-      "silhouette": "fort",
-      "arme": "foudre",
-      "frappe": "taille",
-      "aura": "#8fdcff",
-      "cape": true,
-      "coiffe": "laurier"
-    },
-    "decor": "nuages",
-    "cadrage": 300
-  },
-  {
-    "id": "hera",
-    "nom": "Héra",
-    "empreinte": "2914c0d790186bd274231a0532b9c49a",
-    "nom_reel": "",
-    "type": "dieu",
-    "titre": "Reine des dieux",
-    "domaine": "Mariage et royauté",
-    "palette": {
-      "fond": "#14506b",
-      "principal": "#1c93a8",
-      "eclat": "#9ff0e4",
-      "metal": "#e8b23c"
-    },
-    "stats": {
-      "force": 6,
-      "defense": 6,
-      "vitesse": 6,
-      "vie": 6,
-      "faveur": 7
-    },
-    "croissance": [
-      "faveur",
-      "defense",
-      "force",
-      "vitesse",
-      "vie"
-    ],
-    "hitbox": {
-      "largeur": 16,
-      "hauteur": 50,
-      "profondeur": 10
-    },
-    "special": {
-      "nom": "Colère du paon",
-      "type": "projectile",
-      "nombre": 5,
-      "eventail": 46,
-      "vitesse": 190,
-      "degats": 9,
-      "taille": 6,
-      "visuel": "plume",
-      "texte": "Cinq plumes de paon partent en éventail."
-    },
-    "speciaux_suivants": [
-      {
-        "nom": "Les cent yeux d'Argos",
-        "type": "pluie",
-        "element": "plume",
-        "texte": "Les plumes du paon tombent comme des lames.",
-        "nombre": 7,
-        "degats": 11,
-        "rayon": 25
-      },
-      {
-        "nom": "Couronne de l'Olympe",
-        "type": "cataclysme",
-        "element": "lumiere",
-        "texte": "La reine fait descendre des piliers de lumière.",
-        "degats": 9,
-        "final": 30
-      }
-    ],
-    "son": "plumes",
-    "apparence": {
-      "peau": "#f6d0b8",
-      "cheveux": "#5a2f1c",
-      "coiffure": "chignon",
-      "tenue": "peplos",
-      "tissu": "#1f9aa8",
-      "second": "#274f9e",
-      "metal": "#e8b23c",
-      "cuir": "#7a4a26",
-      "silhouette": "f",
-      "arme": "sceptre",
-      "frappe": "taille",
-      "aura": "#5ff0d0",
-      "coiffe": "couronne"
-    },
-    "decor": "pantheon",
-    "cadrage": 320
-  },
-  {
-    "id": "poseidon",
-    "nom": "Poséidon",
-    "empreinte": "39b382ba4366a660976fe9d684cd4600",
-    "nom_reel": "",
-    "type": "dieu",
-    "titre": "Ébranleur du sol",
-    "domaine": "Mers et séismes",
-    "palette": {
-      "fond": "#0c3564",
-      "principal": "#1673b8",
-      "eclat": "#a6ecff",
-      "metal": "#c9d3df"
-    },
-    "stats": {
-      "force": 6,
-      "defense": 7,
-      "vitesse": 4,
-      "vie": 7,
-      "faveur": 5
-    },
-    "croissance": [
-      "defense",
-      "force",
-      "vie",
-      "faveur",
-      "vitesse"
-    ],
-    "hitbox": {
-      "largeur": 20,
-      "hauteur": 50,
-      "profondeur": 10
-    },
-    "special": {
-      "nom": "Raz-de-marée",
-      "type": "projectile",
-      "nombre": 1,
-      "vitesse": 165,
-      "degats": 20,
-      "taille": 20,
-      "recul": 260,
-      "perce": true,
-      "visuel": "vague",
-      "texte": "Une vague immense emporte tout sur son passage."
-    },
-    "speciaux_suivants": [
-      {
-        "nom": "L'appel du Cyclope",
-        "type": "invocation",
-        "element": "eau",
-        "texte": "Son fils géant surgit des flots et combat à ses côtés.",
-        "creature": "cyclope",
-        "degats": 42,
-        "nombre": 1
-      },
-      {
-        "nom": "Colère des abysses",
-        "type": "cataclysme",
-        "element": "eau",
-        "texte": "Un mur d'eau engloutit toute l'arène.",
-        "degats": 9,
-        "final": 30
-      }
-    ],
-    "son": "vague",
-    "apparence": {
-      "peau": "#e6b594",
-      "cheveux": "#3f7f96",
-      "coiffure": "longue",
-      "barbe": "longue",
-      "tenue": "drape",
-      "tissu": "#2a86b8",
-      "second": "#1c5c8c",
-      "metal": "#c9d3df",
-      "cuir": "#7a4a26",
-      "silhouette": "fort",
-      "arme": "trident",
-      "frappe": "estoc",
-      "aura": "#6fe3ff",
-      "coiffe": "bandeau"
-    },
-    "decor": "ocean",
-    "cadrage": 470
-  },
-  {
-    "id": "athena",
-    "nom": "Athéna",
-    "empreinte": "ca7dcacbbaad58a9943192cfc86e2f2d",
-    "nom_reel": "",
-    "type": "dieu",
-    "titre": "Stratège aux yeux pers",
-    "domaine": "Sagesse et guerre juste",
-    "palette": {
-      "fond": "#3b4a66",
-      "principal": "#6f87ad",
-      "eclat": "#f3f7ff",
-      "metal": "#f0b93a"
-    },
-    "stats": {
-      "force": 6,
-      "defense": 7,
-      "vitesse": 5,
-      "vie": 6,
-      "faveur": 6
-    },
-    "croissance": [
-      "defense",
-      "vie",
-      "force",
-      "faveur",
-      "vitesse"
-    ],
-    "hitbox": {
-      "largeur": 16,
-      "hauteur": 50,
-      "profondeur": 10
-    },
-    "special": {
-      "nom": "Égide",
-      "type": "bouclier",
-      "duree": 2.4,
-      "degats": 15,
-      "visuel": "egide",
-      "texte": "Son bouclier renvoie les coups et les projectiles."
-    },
-    "speciaux_suivants": [
-      {
-        "nom": "Phalange céleste",
-        "type": "pluie",
-        "element": "lance",
-        "texte": "Les lances d'Athènes pleuvent en rang serré.",
-        "nombre": 7,
-        "degats": 9,
-        "rayon": 25
-      },
-      {
-        "nom": "Victoire éclatante",
-        "type": "cataclysme",
-        "element": "lumiere",
-        "texte": "La déesse géante abat la lumière de la justice.",
-        "degats": 9,
-        "final": 30
-      }
-    ],
-    "son": "egide",
-    "apparence": {
-      "peau": "#f4c7ae",
-      "cheveux": "#8a5a2e",
-      "coiffure": "longue",
-      "tenue": "cuirasse",
-      "tissu": "#eef2fa",
-      "second": "#d9a22e",
-      "metal": "#d3dce8",
-      "cuir": "#8a5a2e",
-      "silhouette": "f",
-      "arme": "lance",
-      "frappe": "estoc",
-      "aura": "#ffe9a0",
-      "coiffe": "attique",
-      "crete": "#2f6fc4",
-      "bouclier": true,
-      "bottes": "jambieres"
-    },
-    "decor": "pantheon",
-    "cadrage": 250
-  },
-  {
-    "id": "ares",
-    "nom": "Arès",
-    "empreinte": "010fccd62f7130e53c753f20391a683f",
-    "nom_reel": "",
-    "type": "dieu",
-    "titre": "Fureur des batailles",
-    "domaine": "Guerre et carnage",
-    "palette": {
-      "fond": "#4d1210",
-      "principal": "#c4361f",
-      "eclat": "#ffc15a",
-      "metal": "#b8742c"
-    },
-    "stats": {
-      "force": 9,
-      "defense": 5,
-      "vitesse": 6,
-      "vie": 6,
-      "faveur": 4
-    },
-    "croissance": [
-      "force",
-      "vie",
-      "vitesse",
-      "defense",
-      "faveur"
-    ],
-    "hitbox": {
-      "largeur": 20,
-      "hauteur": 50,
-      "profondeur": 10
-    },
-    "special": {
-      "nom": "Charge ardente",
-      "type": "ruee",
-      "vitesse": 430,
-      "duree": 0.34,
-      "degats": 24,
-      "effet": "brulure",
-      "puissance": 8,
-      "visuel": "feu",
-      "texte": "Il traverse l'arène en flammes et brûle sa cible."
-    },
-    "speciaux_suivants": [
-      {
-        "nom": "L'armée des Spartoi",
-        "type": "invocation",
-        "element": "feu",
-        "texte": "Trois guerriers nés des dents du dragon encerclent l'adversaire.",
-        "creature": "spartoi",
-        "degats": 17,
-        "nombre": 3
-      },
-      {
-        "nom": "Le jour du carnage",
-        "type": "cataclysme",
-        "element": "feu",
-        "texte": "Le ciel de guerre crache des météores.",
-        "degats": 9,
-        "final": 30,
-        "effet": "brulure",
-        "puissance": 8
-      }
-    ],
-    "son": "guerre",
-    "apparence": {
-      "peau": "#d99f7c",
-      "cheveux": "#2a1a16",
-      "coiffure": "courte",
-      "barbe": "courte",
-      "tenue": "cuirasse",
-      "tissu": "#a3261c",
-      "second": "#a3261c",
-      "metal": "#b8742c",
-      "cuir": "#5c2416",
-      "silhouette": "fort",
-      "arme": "epee",
-      "frappe": "taille",
-      "aura": "#ff7a2e",
-      "coiffe": "corinthien",
-      "crete": "#d8321e",
-      "cape": true,
-      "bottes": "jambieres",
-      "yeux": "#8c1c10"
-    },
-    "decor": "enfers",
-    "cadrage": 470
-  },
-  {
-    "id": "apollon",
-    "nom": "Apollon",
-    "empreinte": "d76b95a8099b9ba43d9af55d16667b2d",
-    "nom_reel": "",
-    "type": "dieu",
-    "titre": "L'archer lumineux",
-    "domaine": "Soleil et musique",
-    "palette": {
-      "fond": "#7a4a08",
-      "principal": "#eca21c",
-      "eclat": "#fff0b0",
-      "metal": "#f7c948"
-    },
-    "stats": {
-      "force": 6,
-      "defense": 4,
-      "vitesse": 6,
-      "vie": 6,
-      "faveur": 8
-    },
-    "croissance": [
-      "faveur",
-      "vitesse",
-      "force",
-      "vie",
-      "defense"
-    ],
-    "hitbox": {
-      "largeur": 16,
-      "hauteur": 50,
-      "profondeur": 10
-    },
-    "special": {
-      "nom": "Rayon d'Hélios",
-      "type": "rayon",
-      "portee": 260,
-      "largeur": 13,
-      "duree": 0.55,
-      "degats": 26,
-      "visuel": "soleil",
-      "texte": "Un rayon de soleil balaye toute la ligne devant lui."
-    },
-    "speciaux_suivants": [
-      {
-        "nom": "Averse dorée",
-        "type": "pluie",
-        "element": "fleche",
-        "texte": "Des flèches de lumière tombent du soleil.",
-        "nombre": 8,
-        "degats": 9.5,
-        "rayon": 25
-      },
-      {
-        "nom": "Le char du Soleil",
-        "type": "cataclysme",
-        "element": "soleil",
-        "texte": "Le soleil descend sur l'arène.",
-        "degats": 9,
-        "final": 30,
-        "effet": "brulure",
-        "puissance": 8
-      }
-    ],
-    "son": "soleil",
-    "apparence": {
-      "peau": "#f2bf98",
-      "cheveux": "#f0b23a",
-      "coiffure": "courte",
-      "tenue": "drape",
-      "tissu": "#f4a92c",
-      "second": "#fff2c4",
-      "metal": "#f7c948",
-      "cuir": "#7a4a26",
-      "silhouette": "m",
-      "arme": "arc",
-      "frappe": "arc",
-      "aura": "#ffe27a",
-      "coiffe": "laurier"
-    },
-    "decor": "nuages",
-    "cadrage": 360
-  },
-  {
-    "id": "artemis",
-    "nom": "Artémis",
-    "empreinte": "c863ede7c3d1013c90a376ea3478d2c2",
-    "nom_reel": "",
-    "type": "dieu",
-    "titre": "La chasseresse",
-    "domaine": "Lune et nature sauvage",
-    "palette": {
-      "fond": "#24405c",
-      "principal": "#7f9fc4",
-      "eclat": "#f1f7ff",
-      "metal": "#c9d3df"
-    },
-    "stats": {
-      "force": 6,
-      "defense": 4,
-      "vitesse": 7,
-      "vie": 5,
-      "faveur": 7
-    },
-    "croissance": [
-      "vitesse",
-      "force",
-      "faveur",
-      "vie",
-      "defense"
-    ],
-    "hitbox": {
-      "largeur": 16,
-      "hauteur": 50,
-      "profondeur": 10
-    },
-    "special": {
-      "nom": "Flèches de lune",
-      "type": "projectile",
-      "nombre": 3,
-      "eventail": 16,
-      "vitesse": 330,
-      "degats": 10,
-      "taille": 5,
-      "visuel": "fleche",
-      "texte": "Trois flèches d'argent très rapides."
-    },
-    "speciaux_suivants": [
-      {
-        "nom": "Averse d'argent",
-        "type": "pluie",
-        "element": "argent",
-        "texte": "La chasseresse vide son carquois vers le ciel.",
-        "nombre": 8,
-        "degats": 9.5,
-        "rayon": 25
-      },
-      {
-        "nom": "Pleine lune",
-        "type": "cataclysme",
-        "element": "lune",
-        "texte": "La lune géante frappe de ses rayons.",
-        "degats": 9,
-        "final": 30
-      }
-    ],
-    "son": "lune",
-    "apparence": {
-      "peau": "#f6d0b8",
-      "cheveux": "#7a3f22",
-      "coiffure": "chignon",
-      "tenue": "chiton",
-      "tissu": "#8fb59a",
-      "second": "#dfe8f2",
-      "metal": "#c9d3df",
-      "cuir": "#7a4a26",
-      "silhouette": "f",
-      "arme": "arc",
-      "frappe": "arc",
-      "aura": "#dcecff",
-      "coiffe": "bandeau"
-    },
-    "decor": "foret",
-    "cadrage": 320
-  },
-  {
-    "id": "hermes",
-    "nom": "Hermès",
-    "empreinte": "aa65ba588ff04eff95c7193573236271",
-    "nom_reel": "",
-    "type": "dieu",
-    "titre": "Messager des dieux",
-    "domaine": "Voyages et ruse",
-    "palette": {
-      "fond": "#3d5a80",
-      "principal": "#8fb4de",
-      "eclat": "#ffffff",
-      "metal": "#d7dee8"
-    },
-    "stats": {
-      "force": 7,
-      "defense": 5,
-      "vitesse": 9,
-      "vie": 7,
-      "faveur": 7
-    },
-    "croissance": [
-      "vitesse",
-      "faveur",
-      "force",
-      "vie",
-      "defense"
-    ],
-    "hitbox": {
-      "largeur": 16,
-      "hauteur": 50,
-      "profondeur": 10
-    },
-    "special": {
-      "nom": "Pas de l'éclair",
-      "type": "teleport",
-      "degats": 27,
-      "effet": "etourdi",
-      "duree": 0.7,
-      "visuel": "vent",
-      "texte": "Il disparaît et frappe dans le dos de l'adversaire."
-    },
-    "speciaux_suivants": [
-      {
-        "nom": "Mille pas",
-        "type": "assaut",
-        "element": "vent",
-        "texte": "Il frappe de tous les côtés à la fois.",
-        "nombre": 7,
-        "degats": 7.5
-      },
-      {
-        "nom": "Les quatre vents",
-        "type": "cataclysme",
-        "element": "vent",
-        "texte": "Des cyclones balaient l'arène.",
-        "degats": 9,
-        "final": 30
-      }
-    ],
-    "son": "vent",
-    "apparence": {
-      "peau": "#f4c7ae",
-      "cheveux": "#b5793a",
-      "coiffure": "courte",
-      "tenue": "chiton",
-      "tissu": "#f4f7ff",
-      "second": "#8fb4de",
-      "metal": "#cdd6e2",
-      "cuir": "#7a4a26",
-      "silhouette": "m",
-      "arme": "caducee",
-      "frappe": "taille",
-      "aura": "#e4f2ff",
-      "coiffe": "petase",
-      "bottes": "ailees"
-    },
-    "decor": "nuages",
-    "cadrage": 130
-  },
-  {
-    "id": "aphrodite",
-    "nom": "Aphrodite",
-    "empreinte": "c60e1b2757636999aa55560d5952aac9",
-    "nom_reel": "",
-    "type": "dieu",
-    "titre": "Née de l'écume",
-    "domaine": "Amour et beauté",
-    "palette": {
-      "fond": "#7a2a4e",
-      "principal": "#e2719a",
-      "eclat": "#ffe3ec",
-      "metal": "#f7c9a0"
-    },
-    "stats": {
-      "force": 6,
-      "defense": 7,
-      "vitesse": 7,
-      "vie": 7,
-      "faveur": 8
-    },
-    "croissance": [
-      "faveur",
-      "vie",
-      "vitesse",
-      "force",
-      "defense"
-    ],
-    "hitbox": {
-      "largeur": 16,
-      "hauteur": 50,
-      "profondeur": 10
-    },
-    "special": {
-      "nom": "Charme irrésistible",
-      "type": "projectile",
-      "nombre": 1,
-      "vitesse": 185,
-      "degats": 28,
-      "taille": 12,
-      "effet": "charme",
-      "duree": 2.2,
-      "guide": true,
-      "visuel": "coeur",
-      "texte": "Un cœur qui suit sa cible et inverse ses commandes."
-    },
-    "speciaux_suivants": [
-      {
-        "nom": "Tempête de roses",
-        "type": "tourbillon",
-        "element": "rose",
-        "texte": "Un tourbillon de pétales attire et lacère.",
-        "degats": 7.5,
-        "rayon": 36
-      },
-      {
-        "nom": "Passion dévorante",
-        "type": "cataclysme",
-        "element": "rose",
-        "texte": "Un ouragan de roses emporte tout.",
-        "degats": 9,
-        "final": 30,
-        "effet": "charme",
-        "duree_effet": 2
-      }
-    ],
-    "son": "charme",
-    "apparence": {
-      "peau": "#f9d6c2",
-      "cheveux": "#e8a544",
-      "coiffure": "longue",
-      "tenue": "peplos",
-      "tissu": "#f2a3bd",
-      "second": "#fff1f4",
-      "metal": "#f0b93a",
-      "cuir": "#7a4a26",
-      "silhouette": "f",
-      "arme": "miroir",
-      "frappe": "taille",
-      "aura": "#ff9fc4",
-      "coiffe": "bandeau"
-    },
-    "decor": "ocean",
-    "cadrage": 110
-  },
-  {
-    "id": "hephaistos",
-    "nom": "Héphaïstos",
-    "empreinte": "c745abda6ad4a0c6ab1f78feea8d6c2b",
-    "nom_reel": "",
-    "type": "dieu",
-    "titre": "Forgeron divin",
-    "domaine": "Feu et métal",
-    "palette": {
-      "fond": "#4a1f0c",
-      "principal": "#d4581a",
-      "eclat": "#ffd27a",
-      "metal": "#8d949e"
-    },
-    "stats": {
-      "force": 8,
-      "defense": 8,
-      "vitesse": 4,
-      "vie": 8,
-      "faveur": 4
-    },
-    "croissance": [
-      "force",
-      "vie",
-      "defense",
-      "vitesse",
-      "faveur"
-    ],
-    "hitbox": {
-      "largeur": 20,
-      "hauteur": 50,
-      "profondeur": 10
-    },
-    "special": {
-      "nom": "Éruption de la forge",
-      "type": "zone",
-      "cible": "soi",
-      "rayon": 62,
-      "delai": 0.5,
-      "degats": 23,
-      "effet": "brulure",
-      "puissance": 10,
-      "visuel": "lave",
-      "texte": "Le sol se fend et la lave jaillit autour de lui."
-    },
-    "speciaux_suivants": [
-      {
-        "nom": "Le réveil de Talos",
-        "type": "invocation",
-        "element": "lave",
-        "texte": "Le géant de bronze s'anime et frappe, le temps d'un combat.",
-        "creature": "talos",
-        "degats": 42,
-        "nombre": 1
-      },
-      {
-        "nom": "Le cœur du volcan",
-        "type": "cataclysme",
-        "element": "lave",
-        "texte": "La forge divine explose sous l'arène.",
-        "degats": 9,
-        "final": 30,
-        "effet": "brulure",
-        "puissance": 9
-      }
-    ],
-    "son": "forge",
-    "apparence": {
-      "peau": "#c98a64",
-      "cheveux": "#4a2416",
-      "coiffure": "courte",
-      "barbe": "longue",
-      "tenue": "chiton",
-      "tissu": "#8a4a26",
-      "second": "#5c3018",
-      "metal": "#8d949e",
-      "cuir": "#7a4a26",
-      "silhouette": "fort",
-      "arme": "marteau",
-      "frappe": "taille",
-      "aura": "#ff8a2e",
-      "coiffe": "bandeau"
-    },
-    "decor": "enfers",
-    "cadrage": 250
-  },
-  {
-    "id": "heracles",
-    "nom": "Héraclès",
-    "empreinte": "38f528a96865d606be96066bb7e441ae",
-    "nom_reel": "",
-    "type": "demi-dieu",
-    "titre": "Vainqueur des douze travaux",
-    "domaine": "Fils de Zeus",
-    "palette": {
-      "fond": "#5a3410",
-      "principal": "#c98a3c",
-      "eclat": "#ffe2a0",
-      "metal": "#c98a3c"
-    },
-    "stats": {
-      "force": 10,
-      "defense": 6,
-      "vitesse": 4,
-      "vie": 8,
-      "faveur": 3
-    },
-    "croissance": [
-      "force",
-      "defense",
-      "vie",
-      "vitesse",
-      "faveur"
-    ],
-    "hitbox": {
-      "largeur": 20,
-      "hauteur": 50,
-      "profondeur": 10
-    },
-    "special": {
-      "nom": "Poing de Némée",
-      "type": "zone",
-      "cible": "soi",
-      "rayon": 70,
-      "delai": 0.36,
-      "degats": 26,
-      "recul": 250,
-      "effet": "etourdi",
-      "duree": 0.6,
-      "visuel": "sol",
-      "texte": "Il frappe le sol et tout ce qui l'entoure vacille."
-    },
-    "speciaux_suivants": [
-      {
-        "nom": "Triple secousse",
-        "type": "onde",
-        "element": "pierre",
-        "texte": "Trois ondes de choc parcourent le sol.",
-        "degats": 17
-      },
-      {
-        "nom": "La force d'un Titan",
-        "type": "cataclysme",
-        "element": "pierre",
-        "texte": "Il arrache la montagne et la fait pleuvoir.",
-        "degats": 9,
-        "final": 30,
-        "effet": "etourdi",
-        "duree_effet": 0.8
-      }
-    ],
-    "son": "lion",
-    "apparence": {
-      "peau": "#dca27a",
-      "cheveux": "#3a2216",
-      "coiffure": "courte",
-      "barbe": "courte",
-      "tenue": "drape",
-      "tissu": "#b8742c",
-      "second": "#8a4f22",
-      "metal": "#b8742c",
-      "cuir": "#7a4a26",
-      "silhouette": "fort",
-      "arme": "massue",
-      "frappe": "taille",
-      "aura": "#ffc46b",
-      "coiffe": "lion"
-    },
-    "decor": "foret",
-    "cadrage": 170
-  },
-  {
-    "id": "persee",
-    "nom": "Persée",
-    "empreinte": "7e8d1165832ff8a5850163ef946fc9d5",
-    "nom_reel": "",
-    "type": "demi-dieu",
-    "titre": "Tueur de Méduse",
-    "domaine": "Fils de Zeus",
-    "palette": {
-      "fond": "#1f3b66",
-      "principal": "#4f86c6",
-      "eclat": "#e6f1ff",
-      "metal": "#c9d3df"
-    },
-    "stats": {
-      "force": 7,
-      "defense": 5,
-      "vitesse": 7,
-      "vie": 7,
-      "faveur": 6
-    },
-    "croissance": [
-      "force",
-      "vie",
-      "vitesse",
-      "faveur",
-      "defense"
-    ],
-    "hitbox": {
-      "largeur": 16,
-      "hauteur": 50,
-      "profondeur": 10
-    },
-    "special": {
-      "nom": "Regard de Méduse",
-      "type": "rayon",
-      "portee": 130,
-      "largeur": 30,
-      "duree": 0.4,
-      "degats": 18,
-      "effet": "petrifie",
-      "duree_effet": 1.5,
-      "visuel": "meduse",
-      "texte": "La tête de Méduse change l'adversaire en pierre."
-    },
-    "speciaux_suivants": [
-      {
-        "nom": "Le reflet de Méduse",
-        "type": "invocation",
-        "element": "ames",
-        "texte": "L'ombre de la Gorgone rôde, frappe et pétrifie.",
-        "creature": "meduse",
-        "degats": 48,
-        "nombre": 1,
-        "effet": "petrifie",
-        "duree_effet": 1.1
-      },
-      {
-        "nom": "Monde de pierre",
-        "type": "cataclysme",
-        "element": "pierre",
-        "texte": "Tout ce qu'il regarde devient pierre et s'effondre.",
-        "degats": 9,
-        "final": 30
-      }
-    ],
-    "son": "meduse",
-    "apparence": {
-      "peau": "#f4c7ae",
-      "cheveux": "#2c2a2a",
-      "coiffure": "epis",
-      "tenue": "chiton",
-      "tissu": "#4f86c6",
-      "second": "#e6ecf5",
-      "metal": "#d3dce8",
-      "cuir": "#7a4a26",
-      "silhouette": "m",
-      "arme": "harpe",
-      "frappe": "taille",
-      "aura": "#8dffb0",
-      "bouclier": true,
-      "bottes": "ailees"
-    },
-    "decor": "pantheon",
-    "cadrage": 430
-  },
-  {
-    "id": "achille",
-    "nom": "Achille",
-    "empreinte": "3d2dd9bc5fb55294d8115c1de3f429a2",
-    "nom_reel": "",
-    "type": "demi-dieu",
-    "titre": "Le guerrier aux pieds légers",
-    "domaine": "Fils de Thétis",
-    "palette": {
-      "fond": "#5c4310",
-      "principal": "#d9a22e",
-      "eclat": "#fff3c9",
-      "metal": "#f0b93a"
-    },
-    "stats": {
-      "force": 7,
-      "defense": 4,
-      "vitesse": 8,
-      "vie": 5,
-      "faveur": 4
-    },
-    "croissance": [
-      "vitesse",
-      "vie",
-      "force",
-      "defense",
-      "faveur"
-    ],
-    "hitbox": {
-      "largeur": 16,
-      "hauteur": 50,
-      "profondeur": 10
-    },
-    "special": {
-      "nom": "Trempé dans le Styx",
-      "type": "renfort",
-      "duree": 3,
-      "degats": 0,
-      "multiplicateur": 1.35,
-      "visuel": "styx",
-      "texte": "Pendant trois secondes, il est invulnérable et frappe plus fort."
-    },
-    "speciaux_suivants": [
-      {
-        "nom": "Fureur de Troie",
-        "type": "assaut",
-        "element": "lumiere",
-        "texte": "Une suite de coups plus rapide que l'œil.",
-        "nombre": 8,
-        "degats": 6
-      },
-      {
-        "nom": "Les eaux du Styx",
-        "type": "cataclysme",
-        "element": "ames",
-        "texte": "Les âmes des héros répondent à son cri.",
-        "degats": 9,
-        "final": 30
-      }
-    ],
-    "son": "styx",
-    "apparence": {
-      "peau": "#e8b48c",
-      "cheveux": "#e0a83c",
-      "coiffure": "longue",
-      "tenue": "cuirasse",
-      "tissu": "#2b4a8c",
-      "second": "#2b4a8c",
-      "metal": "#f0b93a",
-      "cuir": "#7a3a1c",
-      "silhouette": "m",
-      "arme": "lance",
-      "frappe": "estoc",
-      "aura": "#ffe27a",
-      "coiffe": "attique",
-      "crete": "#f4f7ff",
-      "cape": true,
-      "bottes": "jambieres"
-    },
-    "decor": "pantheon",
-    "cadrage": 540
-  },
-  {
-    "id": "thesee",
-    "nom": "Thésée",
-    "empreinte": "c9d7161d3b75f187b6e8bfd95f783ae3",
-    "nom_reel": "",
-    "type": "demi-dieu",
-    "titre": "Vainqueur du Minotaure",
-    "domaine": "Fils de Poséidon",
-    "palette": {
-      "fond": "#1d3f3a",
-      "principal": "#2f9c86",
-      "eclat": "#c9fff0",
-      "metal": "#e8b23c"
-    },
-    "stats": {
-      "force": 7,
-      "defense": 6,
-      "vitesse": 6,
-      "vie": 7,
-      "faveur": 4
-    },
-    "croissance": [
-      "force",
-      "defense",
-      "vie",
-      "vitesse",
-      "faveur"
-    ],
-    "hitbox": {
-      "largeur": 16,
-      "hauteur": 50,
-      "profondeur": 10
-    },
-    "special": {
-      "nom": "Fureur du Minotaure",
-      "type": "ruee",
-      "vitesse": 380,
-      "duree": 0.4,
-      "degats": 27,
-      "recul": 220,
-      "effet": "etourdi",
-      "duree_effet": 0.7,
-      "visuel": "taureau",
-      "texte": "Il charge tête baissée et renverse l'adversaire."
-    },
-    "speciaux_suivants": [
-      {
-        "nom": "Le fantôme du Labyrinthe",
-        "type": "invocation",
-        "element": "ames",
-        "texte": "Le Minotaure vaincu combat à ses côtés.",
-        "creature": "minotaure",
-        "degats": 48,
-        "nombre": 1
-      },
-      {
-        "nom": "L'effondrement du Labyrinthe",
-        "type": "cataclysme",
-        "element": "pierre",
-        "texte": "Les murs du Labyrinthe tombent du ciel.",
-        "degats": 9,
-        "final": 30
-      }
-    ],
-    "son": "taureau",
-    "apparence": {
-      "peau": "#e2aa84",
-      "cheveux": "#1f1a1c",
-      "coiffure": "courte",
-      "tenue": "chiton",
-      "tissu": "#2f9c86",
-      "second": "#f2e2b8",
-      "metal": "#e8b23c",
-      "cuir": "#7a4a26",
-      "silhouette": "m",
-      "arme": "epee",
-      "frappe": "taille",
-      "aura": "#7dffd8",
-      "coiffe": "bandeau",
-      "cape": true
-    },
-    "decor": "pantheon",
-    "cadrage": 160
-  },
-  {
-    "id": "bellerophon",
-    "nom": "Bellérophon",
-    "empreinte": "46f6b705c9b54a1a634d10071164baac",
-    "nom_reel": "",
-    "type": "demi-dieu",
-    "titre": "Cavalier de Pégase",
-    "domaine": "Fils de Poséidon",
-    "palette": {
-      "fond": "#3a4f8a",
-      "principal": "#7f9ce6",
-      "eclat": "#f4f7ff",
-      "metal": "#f0b93a"
-    },
-    "stats": {
-      "force": 7,
-      "defense": 4,
-      "vitesse": 7,
-      "vie": 6,
-      "faveur": 5
-    },
-    "croissance": [
-      "force",
-      "vie",
-      "vitesse",
-      "faveur",
-      "defense"
-    ],
-    "hitbox": {
-      "largeur": 16,
-      "hauteur": 50,
-      "profondeur": 10
-    },
-    "special": {
-      "nom": "Plongeon de Pégase",
-      "type": "saut",
-      "rayon": 44,
-      "delai": 0.75,
-      "degats": 28,
-      "recul": 180,
-      "visuel": "pegase",
-      "texte": "Il s'envole, puis fond sur l'adversaire."
-    },
-    "speciaux_suivants": [
-      {
-        "nom": "Tornade de Pégase",
-        "type": "tourbillon",
-        "element": "vent",
-        "texte": "Les ailes de Pégase lèvent une tornade.",
-        "degats": 7.5,
-        "rayon": 36
-      },
-      {
-        "nom": "Pluie d'étoiles",
-        "type": "cataclysme",
-        "element": "etoile",
-        "texte": "Il appelle la constellation de Pégase.",
-        "degats": 9,
-        "final": 30
-      }
-    ],
-    "son": "pegase",
-    "apparence": {
-      "peau": "#f0bd98",
-      "cheveux": "#8a4a22",
-      "coiffure": "epis",
-      "tenue": "chiton",
-      "tissu": "#eef3fb",
-      "second": "#4f6fd0",
-      "metal": "#f0b93a",
-      "cuir": "#7a4a26",
-      "silhouette": "m",
-      "arme": "lance",
-      "frappe": "estoc",
-      "aura": "#cfdcff",
-      "ailes": true
-    },
-    "decor": "nuages",
-    "cadrage": 480
-  },
-  {
-    "id": "orphee",
-    "nom": "Orphée",
-    "empreinte": "20fce8630810a664e28a25e8ffd79fce",
-    "nom_reel": "",
-    "type": "demi-dieu",
-    "titre": "Le poète des Enfers",
-    "domaine": "Fils de Calliope",
-    "palette": {
-      "fond": "#3f2a5c",
-      "principal": "#9a6fd0",
-      "eclat": "#f3e6ff",
-      "metal": "#f0b93a"
-    },
-    "stats": {
-      "force": 7,
-      "defense": 6,
-      "vitesse": 6,
-      "vie": 6,
-      "faveur": 9
-    },
-    "croissance": [
-      "faveur",
-      "vitesse",
-      "force",
-      "vie",
-      "defense"
-    ],
-    "hitbox": {
-      "largeur": 16,
-      "hauteur": 50,
-      "profondeur": 10
-    },
-    "special": {
-      "nom": "Berceuse des Enfers",
-      "type": "zone",
-      "cible": "soi",
-      "rayon": 86,
-      "delai": 0.4,
-      "degats": 24,
-      "effet": "endormi",
-      "duree": 1.6,
-      "soin": 22,
-      "visuel": "notes",
-      "texte": "Sa lyre endort l'adversaire et lui rend des forces."
-    },
-    "speciaux_suivants": [
-      {
-        "nom": "Le gardien apprivoisé",
-        "type": "invocation",
-        "element": "ames",
-        "texte": "Cerbère répond à la lyre et mord à belles dents.",
-        "creature": "cerbere",
-        "degats": 50,
-        "nombre": 1
-      },
-      {
-        "nom": "Le chant des Enfers",
-        "type": "cataclysme",
-        "element": "ames",
-        "texte": "Les âmes se lèvent pour l'écouter.",
-        "degats": 9,
-        "final": 30,
-        "effet": "endormi",
-        "duree_effet": 1.2
-      }
-    ],
-    "son": "lyre",
-    "apparence": {
-      "peau": "#f4c7ae",
-      "cheveux": "#5a3a66",
-      "coiffure": "longue",
-      "tenue": "chiton",
-      "tissu": "#8a62c4",
-      "second": "#f3e6c4",
-      "metal": "#f0b93a",
-      "cuir": "#7a4a26",
-      "silhouette": "m",
-      "arme": "lyre",
-      "frappe": "taille",
-      "aura": "#d9a8ff",
-      "coiffe": "laurier"
-    },
-    "decor": "enfers",
-    "cadrage": 150
-  },
-  {
-    "id": "ulysse",
-    "nom": "Ulysse",
-    "empreinte": "a51a691229c719c8f18ff1158611a62e",
-    "nom_reel": "",
-    "type": "demi-dieu",
-    "titre": "L'homme aux mille ruses",
-    "domaine": "Arrière-petit-fils d'Hermès",
-    "palette": {
-      "fond": "#143a4a",
-      "principal": "#2f7f8f",
-      "eclat": "#ffe9c0",
-      "metal": "#d9a24a"
-    },
-    "stats": {
-      "force": 6,
-      "defense": 4,
-      "vitesse": 6,
-      "vie": 6,
-      "faveur": 6
-    },
-    "croissance": [
-      "vitesse",
-      "faveur",
-      "force",
-      "vie",
-      "defense"
-    ],
-    "hitbox": {
-      "largeur": 16,
-      "hauteur": 50,
-      "profondeur": 10
-    },
-    "special": {
-      "nom": "La flèche aux douze haches",
-      "type": "projectile",
-      "nombre": 1,
-      "vitesse": 420,
-      "degats": 26,
-      "taille": 7,
-      "perce": true,
-      "recul": 200,
-      "visuel": "fleche",
-      "texte": "Une seule flèche, si droite qu'elle traverse tout."
-    },
-    "speciaux_suivants": [
-      {
-        "nom": "La ruse du Cyclope",
-        "type": "invocation",
-        "element": "pierre",
-        "texte": "Polyphème, aveuglé, cogne sur tout ce qui approche.",
-        "creature": "cyclope",
-        "degats": 34,
-        "nombre": 1
-      },
-      {
-        "nom": "L'outre d'Éole",
-        "type": "cataclysme",
-        "element": "vent",
-        "texte": "Il ouvre l'outre des vents et libère toutes les tempêtes.",
-        "degats": 9,
-        "final": 24
-      }
-    ],
-    "son": "voyage",
-    "apparence": {
-      "peau": "#e0aa80",
-      "cheveux": "#4a2c1c",
-      "coiffure": "courte",
-      "barbe": "courte",
-      "tenue": "chiton",
-      "tissu": "#2f7f8f",
-      "second": "#f2e2c0",
-      "metal": "#d9a24a",
-      "cuir": "#7a4a26",
-      "silhouette": "m",
-      "arme": "arc",
-      "frappe": "arc",
-      "coiffe": "pilos",
-      "cape": true,
-      "aura": "#bff0ff"
-    },
-    "decor": "ocean",
-    "cadrage": 270
-  },
-  {
-    "id": "persephone",
-    "nom": "Perséphone",
-    "empreinte": "581510484d23b96bf0c63078440ff27d",
-    "nom_reel": "",
-    "type": "dieu",
-    "titre": "Reine des Enfers",
-    "domaine": "Le printemps et les morts",
-    "palette": {
-      "fond": "#4a0c1c",
-      "principal": "#c41c30",
-      "eclat": "#ffb0b8",
-      "metal": "#f0b93a"
-    },
-    "stats": {
-      "force": 6,
-      "defense": 5,
-      "vitesse": 6,
-      "vie": 6,
-      "faveur": 8
-    },
-    "croissance": [
-      "faveur",
-      "vitesse",
-      "force",
-      "vie",
-      "defense"
-    ],
-    "hitbox": {
-      "largeur": 16,
-      "hauteur": 50,
-      "profondeur": 10
-    },
-    "decor": "foret",
-    "cadrage": 455,
-    "special": {
-      "nom": "Grenades !",
-      "type": "grenades",
-      "nombre": 3,
-      "degats": 9,
-      "rayon": 28,
-      "texte": "Elle lance trois grenades bien mûres. Le fruit, oui. Elles explosent quand même."
-    },
-    "speciaux_suivants": [
-      {
-        "nom": "Le verger miné",
-        "type": "mines",
-        "element": "jus",
-        "nombre": 6,
-        "degats": 17,
-        "rayon": 34,
-        "duree_mine": 9,
-        "texte": "Elle sème des mines rouges autour de toi. Ne marche pas sur les fruits."
-      },
-      {
-        "nom": "Le dernier printemps",
-        "type": "atomique",
-        "element": "jus",
-        "degats": 5,
-        "final": 42,
-        "texte": "Une seule graine tombe du ciel. Puis le nuage monte."
-      }
-    ],
-    "son": "grenade",
-    "apparence": {
-      "peau": "#f6d0b8",
-      "cheveux": "#3a1a1e",
-      "coiffure": "longue",
-      "tenue": "peplos",
-      "tissu": "#c41c30",
-      "second": "#8f0f22",
-      "metal": "#f0b93a",
-      "cuir": "#7a4a26",
-      "silhouette": "f",
-      "arme": "grenade",
-      "frappe": "taille",
-      "jet": "grenade",
-      "coiffe": "fleurs",
-      "aura": "#ff8a94"
+    {
+        "id": "zeus",
+        "nom": "Zeus",
+        "empreinte": "6d0fd5958401b33ffde9079f26a8b4e9",
+        "nom_reel": "",
+        "type": "dieu",
+        "titre": "Roi de l'Olympe",
+        "domaine": "Ciel et foudre",
+        "palette": {
+            "fond": "#123a7a",
+            "principal": "#2f7fe0",
+            "eclat": "#bfe6ff",
+            "metal": "#f0b93a"
+        },
+        "stats": {
+            "force": 8,
+            "defense": 6,
+            "vitesse": 6,
+            "vie": 7,
+            "faveur": 6
+        },
+        "croissance": [
+            "force",
+            "defense",
+            "vie",
+            "faveur",
+            "vitesse"
+        ],
+        "hitbox": {
+            "largeur": 20,
+            "hauteur": 50,
+            "profondeur": 10
+        },
+        "special": {
+            "nom": "Foudre de l'Olympe",
+            "type": "zone",
+            "cible": "adversaire",
+            "rayon": 34,
+            "delai": 0.42,
+            "degats": 34,
+            "effet": "etourdi",
+            "duree": 0.8,
+            "visuel": "foudre",
+            "texte": "La foudre tombe là où se tient l'adversaire et l'étourdit."
+        },
+        "speciaux_suivants": [
+            {
+                "nom": "Pluie d'éclairs",
+                "type": "pluie",
+                "element": "foudre",
+                "texte": "Sept éclairs poursuivent l'adversaire.",
+                "nombre": 7,
+                "degats": 11,
+                "rayon": 25
+            },
+            {
+                "nom": "Jugement du ciel",
+                "type": "cataclysme",
+                "element": "foudre",
+                "texte": "Zeus se dresse derrière l'arène et déchaîne tout l'orage.",
+                "degats": 9,
+                "final": 30,
+                "effet": "etourdi",
+                "duree_effet": 0.8
+            }
+        ],
+        "son": "tonnerre",
+        "apparence": {
+            "peau": "#f4c7ae",
+            "cheveux": "#e9edf5",
+            "coiffure": "longue",
+            "barbe": "longue",
+            "tenue": "drape",
+            "tissu": "#f4f7ff",
+            "second": "#2f6fc4",
+            "metal": "#e8b23c",
+            "cuir": "#7a4a26",
+            "silhouette": "fort",
+            "arme": "foudre",
+            "frappe": "taille",
+            "aura": "#8fdcff",
+            "cape": true,
+            "coiffe": "laurier"
+        },
+        "decor": "nuages",
+        "cadrage": 300
+    },
+    {
+        "id": "hera",
+        "nom": "Héra",
+        "empreinte": "2914c0d790186bd274231a0532b9c49a",
+        "nom_reel": "",
+        "type": "dieu",
+        "titre": "Reine des dieux",
+        "domaine": "Mariage et royauté",
+        "palette": {
+            "fond": "#14506b",
+            "principal": "#1c93a8",
+            "eclat": "#9ff0e4",
+            "metal": "#e8b23c"
+        },
+        "stats": {
+            "force": 6,
+            "defense": 6,
+            "vitesse": 6,
+            "vie": 6,
+            "faveur": 7
+        },
+        "croissance": [
+            "faveur",
+            "defense",
+            "force",
+            "vitesse",
+            "vie"
+        ],
+        "hitbox": {
+            "largeur": 16,
+            "hauteur": 50,
+            "profondeur": 10
+        },
+        "special": {
+            "nom": "Colère du paon",
+            "type": "projectile",
+            "nombre": 5,
+            "eventail": 46,
+            "vitesse": 190,
+            "degats": 9,
+            "taille": 6,
+            "visuel": "plume",
+            "texte": "Cinq plumes de paon partent en éventail."
+        },
+        "speciaux_suivants": [
+            {
+                "nom": "Les cent yeux d'Argos",
+                "type": "pluie",
+                "element": "plume",
+                "texte": "Les plumes du paon tombent comme des lames.",
+                "nombre": 7,
+                "degats": 11,
+                "rayon": 25
+            },
+            {
+                "nom": "La roue d'Argos",
+                "type": "cataclysme",
+                "element": "plume",
+                "texte": "Un paon géant fait la roue, et ses cent yeux s'ouvrent sur toi.",
+                "degats": 9,
+                "final": 30
+            }
+        ],
+        "son": "plumes",
+        "apparence": {
+            "peau": "#f6d0b8",
+            "cheveux": "#5a2f1c",
+            "coiffure": "chignon",
+            "tenue": "peplos",
+            "tissu": "#1f9aa8",
+            "second": "#274f9e",
+            "metal": "#e8b23c",
+            "cuir": "#7a4a26",
+            "silhouette": "f",
+            "arme": "sceptre",
+            "frappe": "taille",
+            "aura": "#5ff0d0",
+            "coiffe": "couronne"
+        },
+        "decor": "pantheon",
+        "cadrage": 320,
+        "matiere": "plume"
+    },
+    {
+        "id": "poseidon",
+        "nom": "Poséidon",
+        "empreinte": "39b382ba4366a660976fe9d684cd4600",
+        "nom_reel": "",
+        "type": "dieu",
+        "titre": "Ébranleur du sol",
+        "domaine": "Mers et séismes",
+        "palette": {
+            "fond": "#0c3564",
+            "principal": "#1673b8",
+            "eclat": "#a6ecff",
+            "metal": "#c9d3df"
+        },
+        "stats": {
+            "force": 6,
+            "defense": 7,
+            "vitesse": 4,
+            "vie": 7,
+            "faveur": 5
+        },
+        "croissance": [
+            "defense",
+            "force",
+            "vie",
+            "faveur",
+            "vitesse"
+        ],
+        "hitbox": {
+            "largeur": 20,
+            "hauteur": 50,
+            "profondeur": 10
+        },
+        "special": {
+            "nom": "Raz-de-marée",
+            "type": "projectile",
+            "nombre": 1,
+            "vitesse": 165,
+            "degats": 20,
+            "taille": 20,
+            "recul": 260,
+            "perce": true,
+            "visuel": "vague",
+            "texte": "Une vague immense emporte tout sur son passage."
+        },
+        "speciaux_suivants": [
+            {
+                "nom": "L'appel du Cyclope",
+                "type": "invocation",
+                "element": "eau",
+                "texte": "Son fils géant surgit des flots et combat à ses côtés.",
+                "creature": "cyclope",
+                "degats": 42,
+                "nombre": 1
+            },
+            {
+                "nom": "Colère des abysses",
+                "type": "cataclysme",
+                "element": "eau",
+                "texte": "Un mur d'eau engloutit toute l'arène.",
+                "degats": 9,
+                "final": 30
+            }
+        ],
+        "son": "vague",
+        "apparence": {
+            "peau": "#e6b594",
+            "cheveux": "#3f7f96",
+            "coiffure": "longue",
+            "barbe": "longue",
+            "tenue": "drape",
+            "tissu": "#2a86b8",
+            "second": "#1c5c8c",
+            "metal": "#c9d3df",
+            "cuir": "#7a4a26",
+            "silhouette": "fort",
+            "arme": "trident",
+            "frappe": "estoc",
+            "aura": "#6fe3ff",
+            "coiffe": "bandeau"
+        },
+        "decor": "ocean",
+        "cadrage": 470
+    },
+    {
+        "id": "athena",
+        "nom": "Athéna",
+        "empreinte": "ca7dcacbbaad58a9943192cfc86e2f2d",
+        "nom_reel": "",
+        "type": "dieu",
+        "titre": "Stratège aux yeux pers",
+        "domaine": "Sagesse et guerre juste",
+        "palette": {
+            "fond": "#3b4a66",
+            "principal": "#6f87ad",
+            "eclat": "#f3f7ff",
+            "metal": "#f0b93a"
+        },
+        "stats": {
+            "force": 6,
+            "defense": 7,
+            "vitesse": 5,
+            "vie": 6,
+            "faveur": 6
+        },
+        "croissance": [
+            "defense",
+            "vie",
+            "force",
+            "faveur",
+            "vitesse"
+        ],
+        "hitbox": {
+            "largeur": 16,
+            "hauteur": 50,
+            "profondeur": 10
+        },
+        "special": {
+            "nom": "Égide",
+            "type": "bouclier",
+            "duree": 2.4,
+            "degats": 15,
+            "visuel": "egide",
+            "texte": "Son bouclier renvoie les coups et les projectiles."
+        },
+        "speciaux_suivants": [
+            {
+                "nom": "Phalange céleste",
+                "type": "pluie",
+                "element": "lance",
+                "texte": "Les lances d'Athènes pleuvent en rang serré.",
+                "nombre": 7,
+                "degats": 9,
+                "rayon": 25
+            },
+            {
+                "nom": "Le vol de la chouette",
+                "type": "cataclysme",
+                "element": "chouette",
+                "texte": "La chouette sacrée, immense, plane puis fond sur l'arène.",
+                "degats": 9,
+                "final": 30
+            }
+        ],
+        "son": "egide",
+        "apparence": {
+            "peau": "#f4c7ae",
+            "cheveux": "#8a5a2e",
+            "coiffure": "longue",
+            "tenue": "cuirasse",
+            "tissu": "#eef2fa",
+            "second": "#d9a22e",
+            "metal": "#d3dce8",
+            "cuir": "#8a5a2e",
+            "silhouette": "f",
+            "arme": "lance",
+            "frappe": "estoc",
+            "aura": "#ffe9a0",
+            "coiffe": "attique",
+            "crete": "#2f6fc4",
+            "bouclier": true,
+            "bottes": "jambieres"
+        },
+        "decor": "pantheon",
+        "cadrage": 250,
+        "matiere": "chouette"
+    },
+    {
+        "id": "ares",
+        "nom": "Arès",
+        "empreinte": "010fccd62f7130e53c753f20391a683f",
+        "nom_reel": "",
+        "type": "dieu",
+        "titre": "Fureur des batailles",
+        "domaine": "Guerre et carnage",
+        "palette": {
+            "fond": "#4d1210",
+            "principal": "#c4361f",
+            "eclat": "#ffc15a",
+            "metal": "#b8742c"
+        },
+        "stats": {
+            "force": 9,
+            "defense": 5,
+            "vitesse": 6,
+            "vie": 6,
+            "faveur": 4
+        },
+        "croissance": [
+            "force",
+            "vie",
+            "vitesse",
+            "defense",
+            "faveur"
+        ],
+        "hitbox": {
+            "largeur": 20,
+            "hauteur": 50,
+            "profondeur": 10
+        },
+        "special": {
+            "nom": "Charge ardente",
+            "type": "ruee",
+            "vitesse": 430,
+            "duree": 0.34,
+            "degats": 24,
+            "effet": "brulure",
+            "puissance": 8,
+            "visuel": "feu",
+            "texte": "Il traverse l'arène en flammes et brûle sa cible."
+        },
+        "speciaux_suivants": [
+            {
+                "nom": "L'armée des Spartoi",
+                "type": "invocation",
+                "element": "sang",
+                "texte": "Trois guerriers nés des dents du dragon encerclent l'adversaire.",
+                "creature": "spartoi",
+                "degats": 17,
+                "nombre": 3
+            },
+            {
+                "nom": "Le jour du carnage",
+                "type": "cataclysme",
+                "element": "sang",
+                "texte": "Une forêt de lances, puis des javelots en flammes tombent du ciel.",
+                "degats": 9,
+                "final": 30,
+                "effet": "brulure",
+                "puissance": 8
+            }
+        ],
+        "son": "guerre",
+        "apparence": {
+            "peau": "#d99f7c",
+            "cheveux": "#2a1a16",
+            "coiffure": "courte",
+            "barbe": "courte",
+            "tenue": "cuirasse",
+            "tissu": "#a3261c",
+            "second": "#a3261c",
+            "metal": "#b8742c",
+            "cuir": "#5c2416",
+            "silhouette": "fort",
+            "arme": "epee",
+            "frappe": "taille",
+            "aura": "#ff7a2e",
+            "coiffe": "corinthien",
+            "crete": "#d8321e",
+            "cape": true,
+            "bottes": "jambieres",
+            "yeux": "#8c1c10"
+        },
+        "decor": "enfers",
+        "cadrage": 470,
+        "matiere": "sang"
+    },
+    {
+        "id": "apollon",
+        "nom": "Apollon",
+        "empreinte": "d76b95a8099b9ba43d9af55d16667b2d",
+        "nom_reel": "",
+        "type": "dieu",
+        "titre": "L'archer lumineux",
+        "domaine": "Soleil et musique",
+        "palette": {
+            "fond": "#7a4a08",
+            "principal": "#eca21c",
+            "eclat": "#fff0b0",
+            "metal": "#f7c948"
+        },
+        "stats": {
+            "force": 6,
+            "defense": 4,
+            "vitesse": 6,
+            "vie": 6,
+            "faveur": 8
+        },
+        "croissance": [
+            "faveur",
+            "vitesse",
+            "force",
+            "vie",
+            "defense"
+        ],
+        "hitbox": {
+            "largeur": 16,
+            "hauteur": 50,
+            "profondeur": 10
+        },
+        "special": {
+            "nom": "Rayon d'Hélios",
+            "type": "rayon",
+            "portee": 260,
+            "largeur": 13,
+            "duree": 0.55,
+            "degats": 26,
+            "visuel": "soleil",
+            "texte": "Un rayon de soleil balaye toute la ligne devant lui."
+        },
+        "speciaux_suivants": [
+            {
+                "nom": "Averse dorée",
+                "type": "pluie",
+                "element": "fleche",
+                "texte": "Des flèches de lumière tombent du soleil.",
+                "nombre": 8,
+                "degats": 9.5,
+                "rayon": 25
+            },
+            {
+                "nom": "Le char du Soleil",
+                "type": "cataclysme",
+                "element": "soleil",
+                "texte": "Le soleil descend sur l'arène.",
+                "degats": 9,
+                "final": 30,
+                "effet": "brulure",
+                "puissance": 8
+            }
+        ],
+        "son": "soleil",
+        "apparence": {
+            "peau": "#f2bf98",
+            "cheveux": "#f0b23a",
+            "coiffure": "courte",
+            "tenue": "drape",
+            "tissu": "#f4a92c",
+            "second": "#fff2c4",
+            "metal": "#f7c948",
+            "cuir": "#7a4a26",
+            "silhouette": "m",
+            "arme": "arc",
+            "frappe": "arc",
+            "aura": "#ffe27a",
+            "coiffe": "laurier"
+        },
+        "decor": "nuages",
+        "cadrage": 360
+    },
+    {
+        "id": "artemis",
+        "nom": "Artémis",
+        "empreinte": "c863ede7c3d1013c90a376ea3478d2c2",
+        "nom_reel": "",
+        "type": "dieu",
+        "titre": "La chasseresse",
+        "domaine": "Lune et nature sauvage",
+        "palette": {
+            "fond": "#24405c",
+            "principal": "#7f9fc4",
+            "eclat": "#f1f7ff",
+            "metal": "#c9d3df"
+        },
+        "stats": {
+            "force": 6,
+            "defense": 4,
+            "vitesse": 7,
+            "vie": 5,
+            "faveur": 7
+        },
+        "croissance": [
+            "vitesse",
+            "force",
+            "faveur",
+            "vie",
+            "defense"
+        ],
+        "hitbox": {
+            "largeur": 16,
+            "hauteur": 50,
+            "profondeur": 10
+        },
+        "special": {
+            "nom": "Flèches de lune",
+            "type": "projectile",
+            "nombre": 3,
+            "eventail": 16,
+            "vitesse": 330,
+            "degats": 10,
+            "taille": 5,
+            "visuel": "fleche",
+            "texte": "Trois flèches d'argent très rapides."
+        },
+        "speciaux_suivants": [
+            {
+                "nom": "Averse d'argent",
+                "type": "pluie",
+                "element": "argent",
+                "texte": "La chasseresse vide son carquois vers le ciel.",
+                "nombre": 8,
+                "degats": 9.5,
+                "rayon": 25
+            },
+            {
+                "nom": "Pleine lune",
+                "type": "cataclysme",
+                "element": "lune",
+                "texte": "La lune géante frappe de ses rayons.",
+                "degats": 9,
+                "final": 30
+            }
+        ],
+        "son": "lune",
+        "apparence": {
+            "peau": "#f6d0b8",
+            "cheveux": "#7a3f22",
+            "coiffure": "chignon",
+            "tenue": "chiton",
+            "tissu": "#8fb59a",
+            "second": "#dfe8f2",
+            "metal": "#c9d3df",
+            "cuir": "#7a4a26",
+            "silhouette": "f",
+            "arme": "arc",
+            "frappe": "arc",
+            "aura": "#dcecff",
+            "coiffe": "bandeau"
+        },
+        "decor": "foret",
+        "cadrage": 320
+    },
+    {
+        "id": "hermes",
+        "nom": "Hermès",
+        "empreinte": "aa65ba588ff04eff95c7193573236271",
+        "nom_reel": "",
+        "type": "dieu",
+        "titre": "Messager des dieux",
+        "domaine": "Voyages et ruse",
+        "palette": {
+            "fond": "#3d5a80",
+            "principal": "#8fb4de",
+            "eclat": "#ffffff",
+            "metal": "#d7dee8"
+        },
+        "stats": {
+            "force": 7,
+            "defense": 5,
+            "vitesse": 9,
+            "vie": 7,
+            "faveur": 7
+        },
+        "croissance": [
+            "vitesse",
+            "faveur",
+            "force",
+            "vie",
+            "defense"
+        ],
+        "hitbox": {
+            "largeur": 16,
+            "hauteur": 50,
+            "profondeur": 10
+        },
+        "special": {
+            "nom": "Pas de l'éclair",
+            "type": "teleport",
+            "degats": 27,
+            "effet": "etourdi",
+            "duree": 0.7,
+            "visuel": "vent",
+            "texte": "Il disparaît et frappe dans le dos de l'adversaire."
+        },
+        "speciaux_suivants": [
+            {
+                "nom": "Mille pas",
+                "type": "assaut",
+                "element": "vent",
+                "texte": "Il frappe de tous les côtés à la fois.",
+                "nombre": 7,
+                "degats": 7.5
+            },
+            {
+                "nom": "Les quatre vents",
+                "type": "cataclysme",
+                "element": "vent",
+                "texte": "Des cyclones balaient l'arène.",
+                "degats": 9,
+                "final": 30
+            }
+        ],
+        "son": "vent",
+        "apparence": {
+            "peau": "#f4c7ae",
+            "cheveux": "#b5793a",
+            "coiffure": "courte",
+            "tenue": "chiton",
+            "tissu": "#f4f7ff",
+            "second": "#8fb4de",
+            "metal": "#cdd6e2",
+            "cuir": "#7a4a26",
+            "silhouette": "m",
+            "arme": "caducee",
+            "frappe": "taille",
+            "aura": "#e4f2ff",
+            "coiffe": "petase",
+            "bottes": "ailees"
+        },
+        "decor": "nuages",
+        "cadrage": 130
+    },
+    {
+        "id": "aphrodite",
+        "nom": "Aphrodite",
+        "empreinte": "c60e1b2757636999aa55560d5952aac9",
+        "nom_reel": "",
+        "type": "dieu",
+        "titre": "Née de l'écume",
+        "domaine": "Amour et beauté",
+        "palette": {
+            "fond": "#7a2a4e",
+            "principal": "#e2719a",
+            "eclat": "#ffe3ec",
+            "metal": "#f7c9a0"
+        },
+        "stats": {
+            "force": 6,
+            "defense": 7,
+            "vitesse": 7,
+            "vie": 7,
+            "faveur": 8
+        },
+        "croissance": [
+            "faveur",
+            "vie",
+            "vitesse",
+            "force",
+            "defense"
+        ],
+        "hitbox": {
+            "largeur": 16,
+            "hauteur": 50,
+            "profondeur": 10
+        },
+        "special": {
+            "nom": "Charme irrésistible",
+            "type": "projectile",
+            "nombre": 1,
+            "vitesse": 185,
+            "degats": 28,
+            "taille": 12,
+            "effet": "charme",
+            "duree": 2.2,
+            "guide": true,
+            "visuel": "coeur",
+            "texte": "Un cœur qui suit sa cible et inverse ses commandes."
+        },
+        "speciaux_suivants": [
+            {
+                "nom": "Tempête de roses",
+                "type": "tourbillon",
+                "element": "rose",
+                "texte": "Un tourbillon de pétales attire et lacère.",
+                "degats": 7.5,
+                "rayon": 36
+            },
+            {
+                "nom": "Passion dévorante",
+                "type": "cataclysme",
+                "element": "rose",
+                "texte": "Un ouragan de roses emporte tout.",
+                "degats": 9,
+                "final": 30,
+                "effet": "charme",
+                "duree_effet": 2
+            }
+        ],
+        "son": "charme",
+        "apparence": {
+            "peau": "#f9d6c2",
+            "cheveux": "#e8a544",
+            "coiffure": "longue",
+            "tenue": "peplos",
+            "tissu": "#f2a3bd",
+            "second": "#fff1f4",
+            "metal": "#f0b93a",
+            "cuir": "#7a4a26",
+            "silhouette": "f",
+            "arme": "miroir",
+            "frappe": "taille",
+            "aura": "#ff9fc4",
+            "coiffe": "bandeau"
+        },
+        "decor": "ocean",
+        "cadrage": 110
+    },
+    {
+        "id": "hephaistos",
+        "nom": "Héphaïstos",
+        "empreinte": "c745abda6ad4a0c6ab1f78feea8d6c2b",
+        "nom_reel": "",
+        "type": "dieu",
+        "titre": "Forgeron divin",
+        "domaine": "Feu et métal",
+        "palette": {
+            "fond": "#4a1f0c",
+            "principal": "#d4581a",
+            "eclat": "#ffd27a",
+            "metal": "#8d949e"
+        },
+        "stats": {
+            "force": 8,
+            "defense": 8,
+            "vitesse": 4,
+            "vie": 8,
+            "faveur": 4
+        },
+        "croissance": [
+            "force",
+            "vie",
+            "defense",
+            "vitesse",
+            "faveur"
+        ],
+        "hitbox": {
+            "largeur": 20,
+            "hauteur": 50,
+            "profondeur": 10
+        },
+        "special": {
+            "nom": "Éruption de la forge",
+            "type": "zone",
+            "cible": "soi",
+            "rayon": 62,
+            "delai": 0.5,
+            "degats": 23,
+            "effet": "brulure",
+            "puissance": 10,
+            "visuel": "lave",
+            "texte": "Le sol se fend et la lave jaillit autour de lui."
+        },
+        "speciaux_suivants": [
+            {
+                "nom": "Le réveil de Talos",
+                "type": "invocation",
+                "element": "lave",
+                "texte": "Le géant de bronze s'anime et frappe, le temps d'un combat.",
+                "creature": "talos",
+                "degats": 42,
+                "nombre": 1
+            },
+            {
+                "nom": "Le cœur du volcan",
+                "type": "cataclysme",
+                "element": "lave",
+                "texte": "La forge divine explose sous l'arène.",
+                "degats": 9,
+                "final": 30,
+                "effet": "brulure",
+                "puissance": 9
+            }
+        ],
+        "son": "forge",
+        "apparence": {
+            "peau": "#c98a64",
+            "cheveux": "#4a2416",
+            "coiffure": "courte",
+            "barbe": "longue",
+            "tenue": "chiton",
+            "tissu": "#8a4a26",
+            "second": "#5c3018",
+            "metal": "#8d949e",
+            "cuir": "#7a4a26",
+            "silhouette": "fort",
+            "arme": "marteau",
+            "frappe": "taille",
+            "aura": "#ff8a2e",
+            "coiffe": "bandeau"
+        },
+        "decor": "enfers",
+        "cadrage": 250
+    },
+    {
+        "id": "heracles",
+        "nom": "Héraclès",
+        "empreinte": "38f528a96865d606be96066bb7e441ae",
+        "nom_reel": "",
+        "type": "demi-dieu",
+        "titre": "Vainqueur des douze travaux",
+        "domaine": "Fils de Zeus",
+        "palette": {
+            "fond": "#5a3410",
+            "principal": "#c98a3c",
+            "eclat": "#ffe2a0",
+            "metal": "#c98a3c"
+        },
+        "stats": {
+            "force": 10,
+            "defense": 6,
+            "vitesse": 4,
+            "vie": 8,
+            "faveur": 3
+        },
+        "croissance": [
+            "force",
+            "defense",
+            "vie",
+            "vitesse",
+            "faveur"
+        ],
+        "hitbox": {
+            "largeur": 20,
+            "hauteur": 50,
+            "profondeur": 10
+        },
+        "special": {
+            "nom": "La massue du héros",
+            "type": "zone",
+            "cible": "soi",
+            "rayon": 70,
+            "delai": 0.36,
+            "degats": 26,
+            "recul": 250,
+            "effet": "etourdi",
+            "duree": 0.6,
+            "visuel": "sol",
+            "texte": "Sa massue d'olivier s'abat et tout ce qui l'entoure vacille."
+        },
+        "speciaux_suivants": [
+            {
+                "nom": "Le lion de Némée",
+                "type": "invocation",
+                "element": "nemeeS",
+                "texte": "Le fauve qu'il a vaincu revient se battre à ses côtés.",
+                "creature": "lion",
+                "degats": 46,
+                "nombre": 1
+            },
+            {
+                "nom": "Le fardeau d'Atlas",
+                "type": "cataclysme",
+                "element": "nemee",
+                "texte": "Il porte la voûte du ciel, puis la laisse tomber sur toi.",
+                "degats": 9,
+                "final": 30,
+                "effet": "etourdi",
+                "duree_effet": 0.8
+            }
+        ],
+        "son": "lion",
+        "apparence": {
+            "peau": "#dca27a",
+            "cheveux": "#3a2216",
+            "coiffure": "courte",
+            "barbe": "courte",
+            "tenue": "drape",
+            "tissu": "#b8742c",
+            "second": "#8a4f22",
+            "metal": "#b8742c",
+            "cuir": "#7a4a26",
+            "silhouette": "fort",
+            "arme": "massue",
+            "frappe": "taille",
+            "aura": "#ffc46b",
+            "coiffe": "lion"
+        },
+        "decor": "foret",
+        "cadrage": 170,
+        "matiere": "nemee"
+    },
+    {
+        "id": "persee",
+        "nom": "Persée",
+        "empreinte": "7e8d1165832ff8a5850163ef946fc9d5",
+        "nom_reel": "",
+        "type": "demi-dieu",
+        "titre": "Tueur de Méduse",
+        "domaine": "Fils de Zeus",
+        "palette": {
+            "fond": "#1f3b66",
+            "principal": "#4f86c6",
+            "eclat": "#e6f1ff",
+            "metal": "#c9d3df"
+        },
+        "stats": {
+            "force": 7,
+            "defense": 5,
+            "vitesse": 7,
+            "vie": 7,
+            "faveur": 6
+        },
+        "croissance": [
+            "force",
+            "vie",
+            "vitesse",
+            "faveur",
+            "defense"
+        ],
+        "hitbox": {
+            "largeur": 16,
+            "hauteur": 50,
+            "profondeur": 10
+        },
+        "special": {
+            "nom": "Regard de Méduse",
+            "type": "rayon",
+            "portee": 130,
+            "largeur": 30,
+            "duree": 0.4,
+            "degats": 18,
+            "effet": "petrifie",
+            "duree_effet": 1.5,
+            "visuel": "meduse",
+            "texte": "La tête de Méduse change l'adversaire en pierre."
+        },
+        "speciaux_suivants": [
+            {
+                "nom": "Les sandales ailées",
+                "type": "voltige",
+                "element": "miroir",
+                "texte": "Il s'envole et pique trois fois sur sa cible.",
+                "nombre": 3,
+                "degats": 18
+            },
+            {
+                "nom": "Le bouclier d'Athéna",
+                "type": "cataclysme",
+                "element": "miroir",
+                "texte": "Le bouclier-miroir qui a vaincu Méduse renvoie son regard à toute l'arène.",
+                "degats": 9,
+                "final": 30
+            }
+        ],
+        "son": "meduse",
+        "apparence": {
+            "peau": "#f4c7ae",
+            "cheveux": "#2c2a2a",
+            "coiffure": "epis",
+            "tenue": "chiton",
+            "tissu": "#4f86c6",
+            "second": "#e6ecf5",
+            "metal": "#d3dce8",
+            "cuir": "#7a4a26",
+            "silhouette": "m",
+            "arme": "harpe",
+            "frappe": "taille",
+            "aura": "#8dffb0",
+            "bouclier": true,
+            "bottes": "ailees"
+        },
+        "decor": "pantheon",
+        "cadrage": 430,
+        "matiere": "miroir"
+    },
+    {
+        "id": "achille",
+        "nom": "Achille",
+        "empreinte": "3d2dd9bc5fb55294d8115c1de3f429a2",
+        "nom_reel": "",
+        "type": "demi-dieu",
+        "titre": "Le guerrier aux pieds légers",
+        "domaine": "Fils de Thétis",
+        "palette": {
+            "fond": "#5c4310",
+            "principal": "#d9a22e",
+            "eclat": "#fff3c9",
+            "metal": "#f0b93a"
+        },
+        "stats": {
+            "force": 7,
+            "defense": 4,
+            "vitesse": 8,
+            "vie": 5,
+            "faveur": 4
+        },
+        "croissance": [
+            "vitesse",
+            "vie",
+            "force",
+            "defense",
+            "faveur"
+        ],
+        "hitbox": {
+            "largeur": 16,
+            "hauteur": 50,
+            "profondeur": 10
+        },
+        "special": {
+            "nom": "Trempé dans le Styx",
+            "type": "renfort",
+            "duree": 3,
+            "degats": 0,
+            "multiplicateur": 1.35,
+            "visuel": "styx",
+            "texte": "Pendant trois secondes, il est invulnérable et frappe plus fort."
+        },
+        "speciaux_suivants": [
+            {
+                "nom": "Fureur de Troie",
+                "type": "assaut",
+                "element": "heros",
+                "texte": "Une suite de coups plus rapide que l'œil.",
+                "nombre": 8,
+                "degats": 6
+            },
+            {
+                "nom": "Les héros de Troie",
+                "type": "cataclysme",
+                "element": "heros",
+                "texte": "Les guerriers de Troie chargent une dernière fois derrière lui.",
+                "degats": 9,
+                "final": 30
+            }
+        ],
+        "son": "styx",
+        "apparence": {
+            "peau": "#e8b48c",
+            "cheveux": "#e0a83c",
+            "coiffure": "longue",
+            "tenue": "cuirasse",
+            "tissu": "#2b4a8c",
+            "second": "#2b4a8c",
+            "metal": "#f0b93a",
+            "cuir": "#7a3a1c",
+            "silhouette": "m",
+            "arme": "lance",
+            "frappe": "estoc",
+            "aura": "#ffe27a",
+            "coiffe": "attique",
+            "crete": "#f4f7ff",
+            "cape": true,
+            "bottes": "jambieres"
+        },
+        "decor": "pantheon",
+        "cadrage": 540,
+        "matiere": "heros"
+    },
+    {
+        "id": "thesee",
+        "nom": "Thésée",
+        "empreinte": "c9d7161d3b75f187b6e8bfd95f783ae3",
+        "nom_reel": "",
+        "type": "demi-dieu",
+        "titre": "Vainqueur du Minotaure",
+        "domaine": "Fils de Poséidon",
+        "palette": {
+            "fond": "#1d3f3a",
+            "principal": "#2f9c86",
+            "eclat": "#c9fff0",
+            "metal": "#e8b23c"
+        },
+        "stats": {
+            "force": 7,
+            "defense": 6,
+            "vitesse": 6,
+            "vie": 7,
+            "faveur": 4
+        },
+        "croissance": [
+            "force",
+            "defense",
+            "vie",
+            "vitesse",
+            "faveur"
+        ],
+        "hitbox": {
+            "largeur": 16,
+            "hauteur": 50,
+            "profondeur": 10
+        },
+        "special": {
+            "nom": "Fureur du Minotaure",
+            "type": "ruee",
+            "vitesse": 380,
+            "duree": 0.4,
+            "degats": 27,
+            "recul": 220,
+            "effet": "etourdi",
+            "duree_effet": 0.7,
+            "visuel": "taureau",
+            "texte": "Il charge tête baissée et renverse l'adversaire."
+        },
+        "speciaux_suivants": [
+            {
+                "nom": "Le fantôme du Labyrinthe",
+                "type": "invocation",
+                "element": "dedaleS",
+                "texte": "Le Minotaure vaincu combat à ses côtés.",
+                "creature": "minotaure",
+                "degats": 48,
+                "nombre": 1
+            },
+            {
+                "nom": "L'effondrement du Labyrinthe",
+                "type": "cataclysme",
+                "element": "dedale",
+                "texte": "Les murs s'élèvent puis s'écroulent, et le fil d'Ariane te rattrape.",
+                "degats": 9,
+                "final": 30
+            }
+        ],
+        "son": "taureau",
+        "apparence": {
+            "peau": "#e2aa84",
+            "cheveux": "#1f1a1c",
+            "coiffure": "courte",
+            "tenue": "chiton",
+            "tissu": "#2f9c86",
+            "second": "#f2e2b8",
+            "metal": "#e8b23c",
+            "cuir": "#7a4a26",
+            "silhouette": "m",
+            "arme": "epee",
+            "frappe": "taille",
+            "aura": "#7dffd8",
+            "coiffe": "bandeau",
+            "cape": true
+        },
+        "decor": "pantheon",
+        "cadrage": 160,
+        "matiere": "dedale"
+    },
+    {
+        "id": "bellerophon",
+        "nom": "Bellérophon",
+        "empreinte": "46f6b705c9b54a1a634d10071164baac",
+        "nom_reel": "",
+        "type": "demi-dieu",
+        "titre": "Cavalier de Pégase",
+        "domaine": "Fils de Poséidon",
+        "palette": {
+            "fond": "#3a4f8a",
+            "principal": "#7f9ce6",
+            "eclat": "#f4f7ff",
+            "metal": "#f0b93a"
+        },
+        "stats": {
+            "force": 7,
+            "defense": 4,
+            "vitesse": 7,
+            "vie": 6,
+            "faveur": 5
+        },
+        "croissance": [
+            "force",
+            "vie",
+            "vitesse",
+            "faveur",
+            "defense"
+        ],
+        "hitbox": {
+            "largeur": 16,
+            "hauteur": 50,
+            "profondeur": 10
+        },
+        "special": {
+            "nom": "Plongeon de Pégase",
+            "type": "saut",
+            "rayon": 44,
+            "delai": 0.75,
+            "degats": 28,
+            "recul": 180,
+            "visuel": "pegase",
+            "texte": "Il s'envole, puis fond sur l'adversaire."
+        },
+        "speciaux_suivants": [
+            {
+                "nom": "Tornade de Pégase",
+                "type": "tourbillon",
+                "element": "vent",
+                "texte": "Les ailes de Pégase lèvent une tornade.",
+                "degats": 7.5,
+                "rayon": 36
+            },
+            {
+                "nom": "Pluie d'étoiles",
+                "type": "cataclysme",
+                "element": "astre",
+                "texte": "La constellation de Pégase galope dans le ciel et sème ses étoiles.",
+                "degats": 9,
+                "final": 30
+            }
+        ],
+        "son": "pegase",
+        "apparence": {
+            "peau": "#f0bd98",
+            "cheveux": "#8a4a22",
+            "coiffure": "epis",
+            "tenue": "chiton",
+            "tissu": "#eef3fb",
+            "second": "#4f6fd0",
+            "metal": "#f0b93a",
+            "cuir": "#7a4a26",
+            "silhouette": "m",
+            "arme": "lance",
+            "frappe": "estoc",
+            "aura": "#cfdcff",
+            "ailes": true
+        },
+        "decor": "nuages",
+        "cadrage": 480,
+        "matiere": "astre"
+    },
+    {
+        "id": "orphee",
+        "nom": "Orphée",
+        "empreinte": "20fce8630810a664e28a25e8ffd79fce",
+        "nom_reel": "",
+        "type": "demi-dieu",
+        "titre": "Le poète des Enfers",
+        "domaine": "Fils de Calliope",
+        "palette": {
+            "fond": "#3f2a5c",
+            "principal": "#9a6fd0",
+            "eclat": "#f3e6ff",
+            "metal": "#f0b93a"
+        },
+        "stats": {
+            "force": 7,
+            "defense": 6,
+            "vitesse": 6,
+            "vie": 6,
+            "faveur": 9
+        },
+        "croissance": [
+            "faveur",
+            "vitesse",
+            "force",
+            "vie",
+            "defense"
+        ],
+        "hitbox": {
+            "largeur": 16,
+            "hauteur": 50,
+            "profondeur": 10
+        },
+        "special": {
+            "nom": "Berceuse des Enfers",
+            "type": "zone",
+            "cible": "soi",
+            "rayon": 86,
+            "delai": 0.4,
+            "degats": 24,
+            "effet": "endormi",
+            "duree": 1.6,
+            "soin": 22,
+            "visuel": "notes",
+            "texte": "Sa lyre endort l'adversaire et lui rend des forces."
+        },
+        "speciaux_suivants": [
+            {
+                "nom": "Le gardien apprivoisé",
+                "type": "invocation",
+                "element": "lyreS",
+                "texte": "Cerbère répond à la lyre et mord à belles dents.",
+                "creature": "cerbere",
+                "degats": 50,
+                "nombre": 1
+            },
+            {
+                "nom": "Le chant des Enfers",
+                "type": "cataclysme",
+                "element": "lyre",
+                "texte": "Sa lyre emplit le ciel, et les âmes se lèvent pour l'écouter.",
+                "degats": 9,
+                "final": 30,
+                "effet": "endormi",
+                "duree_effet": 1.2
+            }
+        ],
+        "son": "lyre",
+        "apparence": {
+            "peau": "#f4c7ae",
+            "cheveux": "#5a3a66",
+            "coiffure": "longue",
+            "tenue": "chiton",
+            "tissu": "#8a62c4",
+            "second": "#f3e6c4",
+            "metal": "#f0b93a",
+            "cuir": "#7a4a26",
+            "silhouette": "m",
+            "arme": "lyre",
+            "frappe": "taille",
+            "aura": "#d9a8ff",
+            "coiffe": "laurier"
+        },
+        "decor": "enfers",
+        "cadrage": 150,
+        "matiere": "lyre"
+    },
+    {
+        "id": "ulysse",
+        "nom": "Ulysse",
+        "empreinte": "a51a691229c719c8f18ff1158611a62e",
+        "nom_reel": "",
+        "type": "demi-dieu",
+        "titre": "L'homme aux mille ruses",
+        "domaine": "Arrière-petit-fils d'Hermès",
+        "palette": {
+            "fond": "#143a4a",
+            "principal": "#2f7f8f",
+            "eclat": "#ffe9c0",
+            "metal": "#d9a24a"
+        },
+        "stats": {
+            "force": 6,
+            "defense": 4,
+            "vitesse": 6,
+            "vie": 6,
+            "faveur": 6
+        },
+        "croissance": [
+            "vitesse",
+            "faveur",
+            "force",
+            "vie",
+            "defense"
+        ],
+        "hitbox": {
+            "largeur": 16,
+            "hauteur": 50,
+            "profondeur": 10
+        },
+        "special": {
+            "nom": "La flèche aux douze haches",
+            "type": "projectile",
+            "nombre": 1,
+            "vitesse": 420,
+            "degats": 26,
+            "taille": 7,
+            "perce": true,
+            "recul": 200,
+            "visuel": "fleche",
+            "texte": "Une seule flèche, si droite qu'elle traverse tout."
+        },
+        "speciaux_suivants": [
+            {
+                "nom": "La ruse du Cyclope",
+                "type": "invocation",
+                "element": "ithaqueS",
+                "texte": "Polyphème, aveuglé, cogne sur tout ce qui approche.",
+                "creature": "cyclope",
+                "degats": 34,
+                "nombre": 1
+            },
+            {
+                "nom": "L'outre d'Éole",
+                "type": "cataclysme",
+                "element": "ithaque",
+                "texte": "Son navire fend l'orage et l'outre libère toutes les tempêtes.",
+                "degats": 9,
+                "final": 24
+            }
+        ],
+        "son": "voyage",
+        "apparence": {
+            "peau": "#e0aa80",
+            "cheveux": "#4a2c1c",
+            "coiffure": "courte",
+            "barbe": "courte",
+            "tenue": "chiton",
+            "tissu": "#2f7f8f",
+            "second": "#f2e2c0",
+            "metal": "#d9a24a",
+            "cuir": "#7a4a26",
+            "silhouette": "m",
+            "arme": "arc",
+            "frappe": "arc",
+            "coiffe": "pilos",
+            "cape": true,
+            "aura": "#bff0ff"
+        },
+        "decor": "ocean",
+        "cadrage": 270,
+        "matiere": "ithaque"
+    },
+    {
+        "id": "persephone",
+        "nom": "Perséphone",
+        "empreinte": "581510484d23b96bf0c63078440ff27d",
+        "nom_reel": "",
+        "type": "dieu",
+        "titre": "Reine des Enfers",
+        "domaine": "Le printemps et les morts",
+        "palette": {
+            "fond": "#4a0c1c",
+            "principal": "#c41c30",
+            "eclat": "#ffb0b8",
+            "metal": "#f0b93a"
+        },
+        "stats": {
+            "force": 6,
+            "defense": 5,
+            "vitesse": 6,
+            "vie": 6,
+            "faveur": 8
+        },
+        "croissance": [
+            "faveur",
+            "vitesse",
+            "force",
+            "vie",
+            "defense"
+        ],
+        "hitbox": {
+            "largeur": 16,
+            "hauteur": 50,
+            "profondeur": 10
+        },
+        "decor": "foret",
+        "cadrage": 455,
+        "special": {
+            "nom": "Grenades !",
+            "type": "grenades",
+            "nombre": 3,
+            "degats": 9,
+            "rayon": 28,
+            "texte": "Elle lance trois grenades bien mûres. Le fruit, oui. Elles explosent quand même."
+        },
+        "speciaux_suivants": [
+            {
+                "nom": "Le verger miné",
+                "type": "mines",
+                "element": "jus",
+                "nombre": 6,
+                "degats": 17,
+                "rayon": 34,
+                "duree_mine": 9,
+                "texte": "Elle sème des mines rouges autour de toi. Ne marche pas sur les fruits."
+            },
+            {
+                "nom": "Le dernier printemps",
+                "type": "atomique",
+                "element": "jus",
+                "degats": 5,
+                "final": 42,
+                "texte": "Une seule graine tombe du ciel. Puis le nuage monte."
+            }
+        ],
+        "son": "grenade",
+        "apparence": {
+            "peau": "#f6d0b8",
+            "cheveux": "#3a1a1e",
+            "coiffure": "longue",
+            "tenue": "peplos",
+            "tissu": "#c41c30",
+            "second": "#8f0f22",
+            "metal": "#f0b93a",
+            "cuir": "#7a4a26",
+            "silhouette": "f",
+            "arme": "grenade",
+            "frappe": "taille",
+            "jet": "grenade",
+            "coiffe": "fleurs",
+            "aura": "#ff8a94"
+        }
+    },
+    {
+        "id": "hades",
+        "nom": "Hadès",
+        "empreinte": "69d4f60734cfa7cc0b4f6518f8b9563e",
+        "nom_reel": "",
+        "type": "dieu",
+        "titre": "Seigneur des Enfers",
+        "domaine": "Les morts et les richesses",
+        "palette": {
+            "fond": "#160826",
+            "principal": "#6c2eb4",
+            "eclat": "#d8b4ff",
+            "metal": "#b9a2d6"
+        },
+        "stats": {
+            "force": 7,
+            "defense": 7,
+            "vitesse": 5,
+            "vie": 7,
+            "faveur": 7
+        },
+        "croissance": [
+            "force",
+            "faveur",
+            "defense",
+            "vie",
+            "vitesse"
+        ],
+        "hitbox": {
+            "largeur": 18,
+            "hauteur": 52,
+            "profondeur": 10
+        },
+        "decor": "enfers",
+        "cadrage": 320,
+        "special": {
+            "nom": "Les mains des damnés",
+            "type": "zone",
+            "cible": "adversaire",
+            "rayon": 36,
+            "delai": 0.5,
+            "degats": 32,
+            "effet": "etourdi",
+            "duree": 1,
+            "visuel": "mains",
+            "texte": "Les morts percent le sol et refusent de te lâcher."
+        },
+        "speciaux_suivants": [
+            {
+                "nom": "La terre se déchire",
+                "type": "faille",
+                "element": "enfer",
+                "degats": 54,
+                "effet": "etourdi",
+                "duree_effet": 0.8,
+                "texte": "Une faille court jusqu'à toi. Ce qui en sort a faim."
+            },
+            {
+                "nom": "Les portes des Enfers",
+                "type": "cataclysme",
+                "element": "enfer",
+                "degats": 9,
+                "final": 30,
+                "texte": "Il ouvre les portes. Toutes les âmes sortent en même temps."
+            }
+        ],
+        "son": "hades",
+        "apparence": {
+            "peau": "#cfc3d6",
+            "cheveux": "#1f1a2a",
+            "coiffure": "longue",
+            "barbe": "longue",
+            "tenue": "chiton",
+            "tissu": "#2c1c44",
+            "second": "#6c2eb4",
+            "metal": "#b9a2d6",
+            "cuir": "#3a2c4c",
+            "silhouette": "fort",
+            "arme": "bident",
+            "frappe": "estoc",
+            "coiffe": "sombre",
+            "cape": true,
+            "aura": "#b06cff"
+        }
     }
-  },
-  {
-    "id": "hades",
-    "nom": "Hadès",
-    "empreinte": "69d4f60734cfa7cc0b4f6518f8b9563e",
-    "nom_reel": "",
-    "type": "dieu",
-    "titre": "Seigneur des Enfers",
-    "domaine": "Les morts et les richesses",
-    "palette": {
-      "fond": "#160826",
-      "principal": "#6c2eb4",
-      "eclat": "#d8b4ff",
-      "metal": "#b9a2d6"
-    },
-    "stats": {
-      "force": 7,
-      "defense": 7,
-      "vitesse": 5,
-      "vie": 7,
-      "faveur": 7
-    },
-    "croissance": [
-      "force",
-      "faveur",
-      "defense",
-      "vie",
-      "vitesse"
-    ],
-    "hitbox": {
-      "largeur": 18,
-      "hauteur": 52,
-      "profondeur": 10
-    },
-    "decor": "enfers",
-    "cadrage": 320,
-    "special": {
-      "nom": "Les mains des damnés",
-      "type": "zone",
-      "cible": "adversaire",
-      "rayon": 36,
-      "delai": 0.5,
-      "degats": 32,
-      "effet": "etourdi",
-      "duree": 1,
-      "visuel": "mains",
-      "texte": "Les morts percent le sol et refusent de te lâcher."
-    },
-    "speciaux_suivants": [
-      {
-        "nom": "La terre se déchire",
-        "type": "faille",
-        "element": "enfer",
-        "degats": 54,
-        "effet": "etourdi",
-        "duree_effet": 0.8,
-        "texte": "Une faille court jusqu'à toi. Ce qui en sort a faim."
-      },
-      {
-        "nom": "Les portes des Enfers",
-        "type": "cataclysme",
-        "element": "enfer",
-        "degats": 9,
-        "final": 30,
-        "texte": "Il ouvre les portes. Toutes les âmes sortent en même temps."
-      }
-    ],
-    "son": "hades",
-    "apparence": {
-      "peau": "#cfc3d6",
-      "cheveux": "#1f1a2a",
-      "coiffure": "longue",
-      "barbe": "longue",
-      "tenue": "chiton",
-      "tissu": "#2c1c44",
-      "second": "#6c2eb4",
-      "metal": "#b9a2d6",
-      "cuir": "#3a2c4c",
-      "silhouette": "fort",
-      "arme": "bident",
-      "frappe": "estoc",
-      "coiffe": "sombre",
-      "cape": true,
-      "aura": "#b06cff"
-    }
-  }
 ]
