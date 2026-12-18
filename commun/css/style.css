@@ -106,11 +106,17 @@ summary{cursor:pointer;font-size:1.15rem}
 .annonce{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#fff;pointer-events:none}
 .annonce .gros{font-family:var(--police-titre);font-size:9cqw;text-shadow:0 .07em 0 var(--c-encre),.04em 0 0 var(--c-encre),-.04em 0 0 var(--c-encre),0 -.04em 0 var(--c-encre);animation:frappe .35s steps(5)}
 @keyframes frappe{0%{transform:scale(1.8);opacity:0}}
-.oracle{position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(43,28,92,.82),rgba(8,14,38,.96));color:#f3ecff;display:grid;grid-template-columns:1fr 1.5fr 1fr;align-items:center;padding:3cqw;gap:1cqw;text-align:center;animation:voile .8s steps(8);cursor:pointer}
 @keyframes voile{0%{opacity:0}}
-.oracle canvas{width:100%}.oracle canvas:last-of-type{transform:scaleX(-1)}
-.oracle h2{font-size:4.6cqw;color:#ffd97a;text-shadow:0 0 2cqw #b48cff}.oracle div{display:grid;gap:1.8cqw;font-size:2.3cqw}.oracle p{opacity:0;animation:parole .7s steps(7) forwards}.oracle p:nth-of-type(1){animation-delay:1s}.oracle p:nth-of-type(2){animation-delay:2.7s}.oracle p:nth-of-type(3){animation-delay:4.4s;color:#ffd97a}.oracle p b{display:block;font-weight:400;color:#b9a6ea}
-@keyframes parole{to{opacity:1}}
+.oracle{position:absolute;inset:0;z-index:3;overflow:hidden;cursor:pointer;color:#fff;display:grid;grid-template-columns:30cqw 1fr 30cqw;grid-template-rows:auto minmax(0,1fr) 7cqw;animation:voile .5s steps(5);background:radial-gradient(circle at 15cqw 27cqw,var(--p1) 0 13cqw,transparent 13cqw),radial-gradient(circle at 85cqw 27cqw,var(--p2) 0 13cqw,transparent 13cqw),linear-gradient(102deg,var(--f1) 49.6%,var(--c-encre) 49.6% 50.4%,var(--f2) 50.4%)}
+.oracle h2{grid-column:1/-1;text-align:center;font-size:5cqw;line-height:1;padding:2.4cqw 3cqw 1.4cqw;animation:frappe .35s steps(5)}
+.oracle .orateur{align-self:end;justify-self:center;text-align:center;transition:filter .25s steps(4);padding-bottom:1.4cqw}.oracle .orateur canvas{display:block;width:31cqw;margin:0 auto -.4cqw}.oracle .orateur-b canvas{transform:scaleX(-1)}.oracle .orateur h3{font-size:3.4cqw;line-height:1;padding-top:.25em}.oracle .orateur .prenom{font:400 2cqw/1.2 var(--police-texte);color:#fff;text-shadow:none}
+.oracle[data-parle="1"] .orateur-b,.oracle[data-parle="2"] .orateur-a{filter:brightness(.5)}
+.oracle .bulles{display:grid;align-content:center;gap:3.4cqw;padding:0}
+.oracle .bulle{position:relative;width:35cqw;padding:1.6cqw 2cqw;background:#fdf9ee;color:var(--c-encre);font-size:2.8cqw;line-height:1.2;text-align:left;margin-block:0;box-shadow:.5cqw 0 0 var(--c-encre),-.5cqw 0 0 var(--c-encre),0 .5cqw 0 var(--c-encre),0 -.5cqw 0 var(--c-encre);visibility:hidden}.oracle .bulle.vue{visibility:visible;animation:bulle .2s steps(3)}@keyframes bulle{0%{transform:scale(.8)}}
+.oracle .bulle1{justify-self:start;margin-left:1cqw}.oracle .bulle2{justify-self:end;margin-right:1cqw}.oracle .reste{visibility:hidden}
+.oracle .bulle::before,.oracle .bulle::after{content:"";position:absolute;width:2.5cqw;height:2cqw;top:calc(50% - 1cqw);background:#fdf9ee;clip-path:polygon(100% 0,60% 0,60% 25%,40% 25%,40% 50%,20% 50%,20% 75%,0 75%,0 100%,100% 100%)}.oracle .bulle::before{background:var(--c-encre);width:3.6cqw;height:3cqw;top:calc(50% - 1.5cqw)}
+.oracle .bulle1::after{right:calc(100% - .1cqw)}.oracle .bulle1::before{right:calc(100% - .1cqw)}.oracle .bulle2::after{left:calc(100% - .1cqw);transform:scaleX(-1)}.oracle .bulle2::before{left:calc(100% - .1cqw);transform:scaleX(-1)}
+.oracle .effet{grid-column:1/-1;display:grid;place-content:center;margin:0;background:var(--c-encre);color:#ffd24a;font-size:2.5cqw;text-align:center;opacity:0}.oracle .effet.vue{opacity:1;animation:voile .4s steps(4)}
 .boite{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:1rem;background:rgba(16,32,60,.75);color:#fff;font-size:1rem}
 .camps{display:grid;grid-template-columns:minmax(0,1fr) minmax(10rem,auto) minmax(0,1fr);grid-template-rows:repeat(5,auto);gap:.35rem 2rem;padding:.7rem 2rem .8rem;background:var(--c-marbre);border-top:6px solid var(--c-or)}
 .camp{display:grid;grid-row:1/-1;grid-template-rows:subgrid;align-items:center;justify-items:end;text-align:right}.camp1{grid-column:1}.camp2{grid-column:3;justify-items:start;text-align:left}

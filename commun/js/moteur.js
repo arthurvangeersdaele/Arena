@@ -1,11 +1,12 @@
 // Règles du combat. Ne touche jamais à la page : il reçoit des commandes et prévient par ev(type, données).
-import { planche, prechauffe } from './sprites.js?v=43';
-import * as FX from './effets.js?v=43';
-import * as DV from './divins.js?v=43';
-import * as LG from './legendes.js?v=43';
-import * as MS from './mises.js?v=43';
-import * as LB from './labyrinthe.js?v=43';
-import * as MT from './matiere.js?v=43';
+import { planche, prechauffe } from './sprites.js?v=47';
+import * as FX from './effets.js?v=47';
+import * as DV from './divins.js?v=47';
+import * as FT from './fatal.js?v=47';
+import * as LG from './legendes.js?v=47';
+import * as MS from './mises.js?v=47';
+import * as LB from './labyrinthe.js?v=47';
+import * as MT from './matiere.js?v=47';
 // chaque jeu fournit son decor.js ; la page le transmet ici avant de créer un combat
 let D, CENTRE, RAYONS, COLONNES, ARBRES, fond, colonne, arbre, L, H;
 export const regleDecor = d => { D = d; ({ CENTRE, RAYONS, COLONNES, ARBRES, fond, colonne, arbre, L, H } = d); };
@@ -33,7 +34,7 @@ export class Combat {
   retire(i) { this.j[i] = null; }
   nouvelleManche() {
     for (const j of this.j) Object.assign(j, { x: j.i ? 420 : 220, y: CENTRE[1], z: 0, dir: j.i ? -1 : 1, pv: j.pvMax, etat: 'libre', anim: 'repos', ta: 0, kx: 0, ky: 0, invul: 0, bouclier: 0, renfort: 0, brule: 0, charme: 0, entrave: null, immunise: 0, reload: 0, reEsq: 0, touche: 0, flash: 0, souffle: 100, combo: 0, tCombo: 0, suite: 0, tSuite: 0 });
-    for (const j of this.j) j.tampon = 0; this.murs = null; this.duel = this.divin = null; this.specFin = 0;
+    for (const j of this.j) j.tampon = 0; this.fatal = null; this.murs = null; this.duel = this.divin = null; this.specFin = 0;
     this.ent = []; this.fant = []; this.mots = []; this.bande = null; this.ambro = null; this.orageCible = 0; this.mode = 'attente'; this.prochF = hasard(...this.cfg.arene.foudre.toutes_les); this.prochA = hasard(...this.cfg.arene.ambroisie.toutes_les);
   }
   mot(o, l, gros = 1, z = 84) { this.mots = this.mots.filter(m => Math.abs(m.x - o.x) > 90); this.mots.push({ x: o.x + hasard(-14, 14), y: o.y - z, t: 0, fin: .6, txt: FX.mots[l][Math.random() * FX.mots[l].length | 0], gros, rot: hasard(-.22, .22) }); }
@@ -74,11 +75,11 @@ export class Combat {
     return true;
   }
   ko(c, src, special) {
-    c.pv = 0; c.etat = 'ko'; c.entrave = null; c.charme = c.brule = 0; this.anime(c, 'ko'); this.mode = 'fini'; this.secousse = 8; this.gel = .3; this.ralenti = 1.3; this.lignes = .9; this.eclat = 1; this.focus = c;
-    const g = this.autre(c); g.bilan.final = !!(special && src === g); this.conclut(g, c);
+    c.pv = 0; c.etat = 'ko'; c.entrave = null; c.charme = c.brule = 0; this.anime(c, 'ko'); this.mode = 'fini'; this.gel = 0; this.focus = c;
+    const g = this.autre(c); g.bilan.final = !!(special && src === g); this.fatal = FT.cree(this, g, c, src, special); this.conclut(g, c);
   }
-  conclut(g, c) { this.bande = this.duel = this.divin = null; if (g) { if (!g.touche) g.bilan.parfait = true; g.etat = 'libre'; g.entrave = null; this.anime(g, 'victoire'); } this.ent = this.ent.filter(e => e.deco); this.ev('finManche', { gagnant: g, perdant: c }); }
-  tempsEcoule() { if (this.mode !== 'combat') return; const [a, b] = this.j; this.mode = 'fini'; const ra = a.pv / a.pvMax, rb = b.pv / b.pvMax, g = ra === rb ? (a.faveur >= b.faveur ? a : b) : ra > rb ? a : b; g.bilan.final = false; this.conclut(g, this.autre(g)); }
+  conclut(g, c) { this.bande = this.duel = null; if (g) { if (!g.touche) g.bilan.parfait = true; g.etat = 'libre'; g.entrave = null; } this.ent = this.ent.filter(e => e.deco || e.type === 'divin'); this.ev('finManche', { gagnant: g, perdant: c }); }
+  tempsEcoule() { if (this.mode !== 'combat') return; const [a, b] = this.j; this.mode = 'fini'; const ra = a.pv / a.pvMax, rb = b.pv / b.pvMax, g = ra === rb ? (a.faveur >= b.faveur ? a : b) : ra > rb ? a : b; g.bilan.final = false; this.focus = this.autre(g); this.fatal = FT.cree(this, g, this.focus, null, false, true); this.conclut(g, this.focus); }
   gagne(j, n) { const av = j.faveur; j.faveur = Math.min(100 * j.nSpe, j.faveur + n * (.62 + j.st.faveur * .055) * (j.B.faveur || 1)); if ((av / 100 | 0) < (j.faveur / 100 | 0)) this.ev('faveur', j); }
   frappeColonne(x, y, r, j) { for (const c of this.colonnes) if (c.pv > 0 && Math.hypot(c.x - x, (c.y - y) / APLAT) < r + 12) this.abime(c, j); }
   abime(c, j, n = 1) {
@@ -139,9 +140,10 @@ export class Combat {
       const b = this.bande, a = this.autre(b.j), k = a && cmd[a.i]; if (a) { const S = k?.special && !a.avant.special; a.avant = { ...a.avant, special: k?.special }; if (S && b.t < .7 && a.faveur >= 100 && !a.entrave && ['libre', 'attaque', 'touche', 'esquive'].includes(a.etat)) { this.invoque(a); return; } }
       b.t += dt; if (b.t >= b.fin) this.bande = null; this.t += dt; return;
     }
+    const reel = dt; if (this.fatal) dt = FT.avance(this, this.fatal, dt);
     if (this.ralenti > 0) { this.ralenti -= dt; dt *= .35; }
     this.t += dt; this.secousse = Math.max(0, this.secousse - dt * 16); this.lignes = Math.max(0, this.lignes - dt); this.eclat = Math.max(0, this.eclat - dt * 5); this.ciel = Math.max(0, this.ciel - dt * 3); this.orage += ((this.orageCible || 0) - this.orage) * Math.min(1, dt * .9);
-    for (const m of this.mots) m.t += dt; this.mots = this.mots.filter(m => m.t < m.fin); for (const f of this.fant) f.t -= dt; this.fant = this.fant.filter(f => f.t > 0); this.camera(dt);
+    for (const m of this.mots) m.t += dt; this.mots = this.mots.filter(m => m.t < m.fin); for (const f of this.fant) f.t -= dt; this.fant = this.fant.filter(f => f.t > 0); this.camera(reel);
     for (const p of this.part) { p.t -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.vz -= (p.g || 0) * dt; if (p.z < 0) { p.z = 0; p.vz *= -.4; p.vx *= .6; } }
     this.part = this.part.filter(p => p.t > 0); if (this.part.length > 500) this.part.splice(0, this.part.length - 500);
     if (this.gel > 0) { this.gel -= dt; return; }
@@ -154,8 +156,8 @@ export class Combat {
     if (this.mode === 'combat') this.vivante(dt);
   }
   camera(dt) {
-    const [a, b] = this.j, c = this.cam; let x = 320, y = 190, z = 1;
-    if (this.mode === 'fini' && this.focus && this.ralenti > 0) { x = this.focus.x; y = this.focus.y - 26; z = 1.8; } else if (this.divin) { z = 1; y = 170; }
+    const [a, b] = this.j, c = this.cam; let x = 320, y = 190, z = 1; const F = this.fatal && FT.vise(this.fatal); if (F && this.fatal.etape === 0) return;
+    if (F) [x, y, z] = F; else if (this.divin) { z = 1; y = 170; }
     else if (a && b) { const d = Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y) * 2.2); x = (a.x + b.x) / 2; y = (a.y + b.y) / 2 - 34; z = borne(1.86 - d / 340, 1.06, 1.58); if (D.nuit?.()) y -= 12; } else if (a || b) { const j = a || b; x = 320 + (j.x - 320) * .5; y = j.y - 30; z = 1.2; }
     const v = Math.min(1, dt * (z > c.z ? 2.6 : 4)); c.x += (x - c.x) * v; c.y += (y - c.y) * v; c.z += (z - c.z) * v;
   }
@@ -279,6 +281,7 @@ export class Combat {
     const ecran = (x, y) => [(x - cx) * C.z * k, (y - cy) * C.z * k]; D.premierPlan?.(sortie, (C.x - 320) / 320, A * T, O, C.z);
     const a = this.j[0], b = this.j[1]; if (this.lignes > 0 && !calme) { const f = this.focus && this.mode === 'fini' ? this.focus : a && b ? { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } : a; if (f) FX.lignesVitesse(sortie, ...ecran(f.x, f.y - 28), Math.min(1, this.lignes * 4), T, this.mode === 'fini' ? '#ffffff' : 'rgba(11,16,36,.82)'); }
     if (this.eclat > 0 && !calme) { sortie.fillStyle = `rgba(255,250,232,${this.eclat * .3})`; sortie.fillRect(0, 0, W, Hs); }
+    if (this.fatal) FT.dessine(sortie, this, this.fatal, calme, ecran, C.z * k, this.police);
     for (const m of this.mots) { const u = m.t / m.fin, q = (u < .15 ? 1.7 - u * 4.6 : 1 + u * .12) * m.gros; sortie.save(); sortie.translate(...ecran(m.x, m.y - u * 10)); sortie.rotate(m.rot); sortie.scale(q, q); sortie.globalAlpha = u > .75 ? (1 - u) * 4 : 1; sortie.font = `54px ${this.police}`; sortie.textAlign = 'center'; FX.ecrit(sortie, m.txt, 0, 0, 54); sortie.restore(); }
     if (this.bande) { DV.prepare(this, this.bande); const p = planche(this.bande.j.p), im = p.special.images; FX.bandeau(sortie, this.bande, im[0], p, this.police); }
     if (this.duel) DV.dessineDuel(sortie, this.duel, T, this.police, this.aides);
@@ -352,11 +355,19 @@ const EFFETS = {
 // ---------- ordinateur ----------
 export const FORCE_ORDI = { mortel: { reac: .42, erreur: .5, esq: .15 }, heros: { reac: .24, erreur: .22, esq: .5 }, dieu: { reac: .12, erreur: .06, esq: .85 } };
 export class Ordi {
+  // avant le combat : on se jauge et on se tourne autour, sans jamais frapper
+  jauge(c, j, a, dt) {
+    const T = c.t, n = T / 5.5 | 0, u = T % 5.5, sens = Math.sin(n * 2.4 + 1) > 0 ? 1 : -1, d = dist(a, j) || 1, dx = (a.x - j.x) / d, dy = (a.y - j.y) / APLAT / d, mx = (a.x + j.x) / 2, my = (a.y + j.y) / 2; let r = 112, v = u < 3.9 ? .5 : 0; // marche, puis s'arrête et fixe l'autre
+    if (u > 4.3 && u < 4.75 && n % 2 === j.i) r = 84; else if (u > 4.4 && u < 4.9 && n % 2 !== j.i && n % 3 === 0) r = 128; // l'un feint, l'autre recule parfois
+    const e = borne((d - r) / 26, -1, 1) * (Math.abs(d - r) > 9 ? .8 : 0); let x = -dy * sens * v + dx * e, y = dx * sens * v + dy * e;
+    x += borne((CENTRE[0] - mx) / 90, -.3, .3) * (v ? 1 : 0); y += borne((CENTRE[1] - my) / 40, -.3, .3) * (v ? 1 : 0); const l = Math.hypot(x, y); return l < .16 ? {} : l > .75 ? { x: x / l * .75, y: y / l * .75 } : { x, y };
+  }
   constructor(n = 'heros') { this.n = FORCE_ORDI[n] || FORCE_ORDI.heros; this.t = 0; this.k = {}; this.cote = 1; }
   joue(c, j, dt) {
     const a = c.autre(j); if (!a) return {};
     if (c.duel) { this.m = (this.m || 0) + dt; const p = .5 / (4.2 + (1 - this.n.reac) * 4.6); return { attaque: this.m % (p * 2) < p }; } // martèle plus ou moins vite
     if (c.bande) { if (c.bande !== this.vu) { this.vu = c.bande; this.rep = c.bande.j !== j && j.faveur >= 100 && Math.random() < this.n.esq * .8 ? .3 : -1; } return { special: this.rep > 0 && c.bande.t > this.rep }; }
+    if (c.mode === 'libre') return this.jauge(c, j, a, dt);
     this.k = { ...this.k, attaque: false, special: false, esquive: false }; if ((this.t -= dt) > 0) return this.k;
     const N = this.n; this.t = N.reac * hasard(.7, 1.3); const k = this.k = { x: 0, y: 0 }, arc = j.p.apparence.arme === 'arc' || !!j.p.apparence.jet, por = arc ? 150 : (PORTEE[j.p.apparence.arme] || 35) + 2, dx = a.x - j.x, dy = a.y - j.y, d = dist(a, j);
     // danger proche : on s'écarte

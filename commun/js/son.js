@@ -183,6 +183,9 @@ const SONS = {
   esquive: () => N.vent(0, .28, .26, [500, 1900, 800]),
   faveur: () => { egrene([69, 73, 76, 81], 0, .07, .3); crotale(93, .28, .05); choeur([69, 76], .1, .5, .045); },
   ko: () => { doum(0, .95, 50); bronze(82, .02, 2.6, .36); souffle(.02, .1, { v: .5, f: [900, 120], q: .6, type: 'lowpass', a: .005, r: .7, w: .6 }); aulos(64, .25, .9, .14, { vers: 57 }); },
+  fatal: () => { souffle(0, .04, { v: .8, f: [6000, 300], q: .7, a: .001, r: .5, w: .6 }); doum(0, 1, 36); doum(.04, 1, 52); bronze(73, .02, 4, .42); bronze(587, 0, 1.4, .16); choeur([45, 46, 52], .1, 1.6, .12, { voy: 'o', a: .5 }); [.7, .9, 1.35, 1.55].forEach((t, i) => doum(t, i % 2 ? .4 : .65, 40)); N.vent(.6, 1.3, .2, [1200, 500, 160]); },
+  chute: () => { doum(0, 1, 32); doum(.07, .7, 44); N.pierres(0, 7, .4, .4); souffle(0, .12, { v: .5, f: [700, 90], q: .6, type: 'lowpass', a: .005, r: .6, w: .6 }); doum(.26, .4, 40); },
+  gloire: () => { doum(0, .8, 54); bronze(110, 0, 2.4, .28); choeur([57, 64, 69, 73], 0, 1.5, .13, { a: .25 }); egrene([69, 73, 76, 81, 85], .1, .07, .28); },
   bandeau: () => { if (amb) baisse(.1, 1.8); souffle(0, .05, { v: .34, f: [400, 5200], q: 1.4, a: .22, r: .08, w: .4 }); doum(.27, .9, 56); bronze(1175, .27, 1.6, .09); },
   menace: () => { souffle(0, .5, { v: .3, f: [90, 190, 120], q: .8, type: 'lowpass', a: .4, r: .4, w: .5 }); choeur([45, 51], 0, .7, .05, { voy: 'o', a: .4 }); for (let i = 0; i < 9; i++) souffle(.35 + i * .07, .002, { v: .05 + i * .015, f: al(3500, 7000), q: 4, a: .001, r: .015 }); },
   foudre: () => N.tonnerre(0, .95),
@@ -217,7 +220,7 @@ const SONS = {
   champion() { const u = .16; let t = 0; for (const k of [0, 1]) t += vers(SEIKILOS[k], t, u, (m, x, d) => { if (k && m === 67) m = 69; salpinx(m, x, d * .9, .17); salpinx(m - 5, x, d * .9, .08); lyre(m + 12, x, .24); }); choeur([57, 64, 69], 0, 1.8, .1); choeur([57, 64, 69, 73, 76], t - .5, 2.2, .18); for (let k = 0; k < 24; k++) (k % 3 ? tek : doum)(k * u, k % 3 ? .2 : .6, k % 3 ? undefined : 60); for (let k = 0; k < 10; k++) doum(t - .5 + k * .06, .25 + k * .06, 56); egrene([57, 64, 69, 73, 76, 81, 85, 88, 93], t - .4, .06, .42); bronze(110, t - .1, 3.4, .34); sistre(t - .1, .2); sistre(t + .2, .16); }
 };
 // peu de sons à la fois : un même son ne se répète pas aussitôt, et les petits bruits cèdent la place aux grands
-const dernier = {}, recents = [], PETITS = ['attaque', 'esquive', 'combo', 'fissure', 'tic', 'touche', 'martele'], GRANDS = ['perso', 'bandeau', 'lourd', 'ko', 'foudre', 'colonne', 'orage', 'cataclysme', 'atomique', 'duel', 'duelGagne'];
+const dernier = {}, recents = [], PETITS = ['attaque', 'esquive', 'combo', 'fissure', 'tic', 'touche', 'martele'], GRANDS = ['perso', 'bandeau', 'lourd', 'ko', 'fatal', 'chute', 'gloire', 'foudre', 'colonne', 'orage', 'cataclysme', 'atomique', 'duel', 'duelGagne'];
 let grand = 0;
 export const joue = (n, ...a) => {
   if (!cx || muet || cx.state !== 'running') return; const t = cx.currentTime, petit = PETITS.includes(n), attend = petit ? .07 : n === 'lourd' ? .12 : n === 'foudre' || n === 'impact' ? .22 : .04;

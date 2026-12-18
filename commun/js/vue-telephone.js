@@ -1,11 +1,11 @@
 // Téléphone : un portail, puis la fiche du joueur. Rien ne défile et rien ne mène ailleurs.
-import { qr, lienCode, D, $, el, etat, niveau, cadre, stats, STATS, titre, aSucces, nbSpeciaux, prenom, teinte, nettoie, identifie, emballe, recoit, session, surChangement } from './commun.js?v=43';
-import { ciel } from './ciel.js?v=43';
-import { scene } from './scene.js?v=43';
-import { speciaux } from './divins.js?v=43';
-import * as son from './son.js?v=43';
-import * as X from './scanner.js?v=43';
-import * as P from './planning.js?v=43';
+import { qr, lienCode, D, $, el, etat, niveau, cadre, stats, STATS, titre, aSucces, nbSpeciaux, prenom, teinte, nettoie, identifie, emballe, recoit, session, surChangement } from './commun.js?v=47';
+import { ciel } from './ciel.js?v=47';
+import { scene } from './scene.js?v=47';
+import { speciaux } from './divins.js?v=47';
+import * as son from './son.js?v=47';
+import * as X from './scanner.js?v=47';
+import * as P from './planning.js?v=47';
 const icone = s => { const n = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); n.setAttribute('viewBox', '0 0 8 8'); n.setAttribute('shape-rendering', 'crispEdges'); n.setAttribute('aria-hidden', 'true'); n.innerHTML = `<path d="${s.icone.flatMap((l, y) => [...l].map((c, x) => c === '#' ? `M${x} ${y}h1v1h-1z` : '')).join('')}"/>`; return n; };
 const INFO = ['...##...', '...##...', '........', '..###...', '...##...', '...##...', '..####..', '........'], SCAN = ['###..###', '#......#', '#.####.#', '..#..#..', '..#..#..', '#.####.#', '#......#', '###..###'], LAURIER = ['.#....#.', '##....##', '.##..##.', '#.#..#.#', '##.##.##', '.##..##.', '..####..', '...##...'];
 export async function ouvre() {
