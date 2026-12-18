@@ -54,12 +54,13 @@ Archimède -
 Hypatie -
 Dédale -
 Icare -
+Janus -
 
 # Légendes
 Aphrodite d'or -
 Hadès d'or -
 Achille d'or -
-Hécate d'or -
+Hestia d'or -
 Athéna d'or -
 
 # Deuxième joueur du même personnage
@@ -111,6 +112,7 @@ Archimède II -
 Hypatie II -
 Dédale II -
 Icare II -
+Janus II -
 
 # Troisième joueur du même personnage
 Zeus III -
@@ -161,3 +163,4 @@ Archimède III -
 Hypatie III -
 Dédale III -
 Icare III -
+Janus III -

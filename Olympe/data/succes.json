@@ -2,7 +2,7 @@
   {
     "id": "premiere_victoire",
     "nom": "Premier laurier",
-    "titre": "Combattant",
+    "titre": "Combattant·e",
     "texte": "Gagner un premier combat.",
     "icone": [
       "..####..",
@@ -17,8 +17,8 @@
   },
   {
     "id": "invaincu",
-    "nom": "Invaincu",
-    "titre": "Invaincu",
+    "nom": "Sans défaite",
+    "titre": "Invaincu·e",
     "texte": "Gagner cinq combats d'affilée.",
     "icone": [
       "........",
@@ -33,9 +33,9 @@
   },
   {
     "id": "tueur_de_dieu",
-    "nom": "Tueur de dieu",
-    "titre": "Tueur de dieu",
-    "texte": "Battre un dieu avec un demi-dieu.",
+    "nom": "Chute divine",
+    "titre": "Fléau des dieux",
+    "texte": "Battre une divinité en jouant un héros ou une héroïne.",
     "icone": [
       "......##",
       ".....##.",
@@ -51,7 +51,7 @@
     "id": "intouchable",
     "nom": "Intouchable",
     "titre": "Insaisissable",
-    "texte": "Gagner une manche sans être touché.",
+    "texte": "Gagner une manche sans prendre un coup.",
     "icone": [
       ".######.",
       "########",
@@ -66,7 +66,7 @@
   {
     "id": "retour_des_enfers",
     "nom": "Retour des Enfers",
-    "titre": "Revenant",
+    "titre": "Revenant·e",
     "texte": "Gagner avec moins de 10 % de vie.",
     "icone": [
       "..####..",
@@ -98,7 +98,7 @@
   {
     "id": "briseur",
     "nom": "Briseur de temples",
-    "titre": "Profanateur",
+    "titre": "Fléau des temples",
     "texte": "Abattre trois colonnes en un combat.",
     "icone": [
       "#######.",
@@ -129,7 +129,7 @@
   },
   {
     "id": "foudroye",
-    "nom": "Foudroyé",
+    "nom": "Coup de foudre",
     "titre": "Paratonnerre",
     "texte": "Recevoir la foudre de l'arène.",
     "icone": [
@@ -146,7 +146,7 @@
   {
     "id": "rivalite",
     "nom": "Vieille querelle",
-    "titre": "Vengeur",
+    "titre": "Âme vengeresse",
     "texte": "Gagner un duel mythologique.",
     "icone": [
       "#......#",
@@ -177,8 +177,8 @@
   },
   {
     "id": "champion",
-    "nom": "Champion de l'Olympe",
-    "titre": "Champion de l'Olympe",
+    "nom": "Couronne de l'Olympe",
+    "titre": "Couronne de l'Olympe",
     "texte": "Gagner un tournoi.",
     "icone": [
       ".#....#.",

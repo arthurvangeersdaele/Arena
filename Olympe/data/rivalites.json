@@ -478,5 +478,25 @@
       }
     },
     "effet": "Les deux frères frappent plus fort."
+  },
+  {
+    "entre": [
+      "cronos",
+      "janus"
+    ],
+    "annonce": "L'hôte et l'exilé",
+    "repliques": {
+      "cronos": "Quand Zeus m'a chassé, tu m'as ouvert ta porte.",
+      "janus": "Elle s'ouvre dans les deux sens, vieux roi."
+    },
+    "bonus": {
+      "cronos": {
+        "degats": 1.1
+      },
+      "janus": {
+        "defense": 1.15
+      }
+    },
+    "effet": "Cronos frappe plus fort, Janus encaisse mieux."
   }
 ]

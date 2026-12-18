@@ -1,11 +1,11 @@
 // Poste d'accueil de l'arène : les joueurs montrent leur QR code à la caméra, la file avance toute seule, et le combat s'affiche sur l'autre écran.
-import { init, D, $, el, entete, identifie, champCode, nettoie, telephone, prenom, deuxEcrans, surEcrans } from './commun.js?v=52';
-import { ciel } from './ciel.js?v=52';
-import { planche } from './sprites.js?v=52';
-import { canal } from './ecran.js?v=52';
-import { verrouille } from './verrou.js?v=52';
-import * as X from './scanner.js?v=52';
-import * as son from './son.js?v=52';
+import { init, D, $, el, entete, identifie, champCode, nettoie, telephone, prenom, deuxEcrans, surEcrans } from './commun.js?v=55';
+import { ciel } from './ciel.js?v=55';
+import { planche } from './sprites.js?v=55';
+import { canal } from './ecran.js?v=55';
+import { verrouille } from './verrou.js?v=55';
+import * as X from './scanner.js?v=55';
+import * as son from './son.js?v=55';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); } await entete('file'); ciel();
 const CLE = `${D.config.jeu.id}.file`, R = { victoires_max: 3, duree_combat: 240, ...D.config.soiree }, ch = canal(), dis = (t, x = {}) => ch.postMessage({ de: 'regie', t, ...x });
 const VIDE = { file: [], courant: [], auto: true, reste: false, durees: [], serie: null, debut: 0 };
@@ -20,7 +20,7 @@ const moyenne = () => { const l = S.durees.slice(-8); return (l.reduce((a, b) =>
 // secondes avant de jouer, pour la place i (0 = premier)
 const attente = i => { const reste = S.courant.length ? Math.max(20, moyenne() - (Date.now() - S.debut) / 1000) : 0; return reste + (i >> 1) * moyenne(); };
 const enMots = s => s < 45 ? "c'est bientôt à toi" : `environ ${Math.max(1, Math.round(s / 60))} min`;
-const place = i => i === 0 ? '1er' : `${i + 1}e`;
+const place = i => i === 0 ? '1re place' : `${i + 1}e place`;
 function ajoute(r) {
   const p = r.p, i = S.file.findIndex(x => x.id === p.id); if (S.courant.some(x => x.id === p.id)) return dit(p, 'Tu es déjà sur le ring !', 'non');
   if (i >= 0) return dit(p, `Tu es déjà dans la file : ${place(i)}, ${enMots(attente(i))}.`, 'deja');
@@ -43,7 +43,7 @@ ch.onmessage = ({ data: m }) => {
 // les claviers des joueurs marchent aussi quand c'est cette fenêtre qui est active
 const utiles = new Set(Object.values(D.config.touches).flatMap(t => Object.values(t).flat())), tape = () => /^(INPUT|SELECT)$/.test(document.activeElement?.tagName) && document.activeElement.type !== 'range'; utiles.add('Escape');
 for (const [t, b] of [['keydown', true], ['keyup', false]]) addEventListener(t, e => { if (b && (tape() || e.ctrlKey || e.metaKey) || !utiles.has(e.code)) return; if (relie() && ['appel', 'combat', 'resultat'].includes(E.etape)) { e.preventDefault(); if (!e.repeat) dis('touche', { code: e.code, bas: b }); } }); addEventListener('blur', () => dis('relache'));
-const saisie = el('input', { class: 'code', maxlength: 6, spellcheck: 'false', autocomplete: 'off', placeholder: '••••••', 'aria-label': 'Code du joueur' }); let oubli;
+const saisie = el('input', { class: 'code', maxlength: 6, spellcheck: 'false', autocomplete: 'off', placeholder: '••••••', 'aria-label': 'Code de la personne' }); let oubli;
 champCode(saisie, r => { saisie.value = ''; saisie.blur(); r ? ajoute(r) : dit(null, 'Aucun personnage ne répond à ce code.', 'non'); }); for (const t of ['focus', 'input']) saisie.addEventListener(t, () => { clearTimeout(oubli); oubli = setTimeout(() => { saisie.value = ''; saisie.blur(); }, 12000); });
 
 // ---------- écran de l'arène ----------
@@ -71,16 +71,16 @@ async function filme(id) {
 
 // ---------- affichage ----------
 const ring = el('section', { class: 'panneau rg-ring' }), suite = el('section', { class: 'panneau rg-file' }), bascule = (k, t) => el('label', { class: 'rg-opt' }, el('input', { type: 'checkbox', 'data-k': k, onchange(e) { S[k] = e.target.checked; e.target.blur(); garde(); avance(); } }), t);
-const options = el('div', { class: 'rangee rg-options orga' }, bascule('auto', 'Enchaîner tout seul'), bascule('reste', `Le gagnant reste (${R.victoires_max} combats au plus)`));
-const poste = [el('section', { class: 'panneau rg-scan' }, viseur, rep, el('div', { class: 'rg-code' }, el('label', {}, 'ou tape ton code', saisie), choix)), el('div', { class: 'rg-droite' }, ring, suite, options)], sans = el('section', { class: 'panneau rg-sans' }, el('h1', {}, 'Un seul écran'), el('p', {}, "La file d'attente a besoin d'un deuxième écran, réglé en « étendre ces affichages ». Elle s'activera toute seule dès qu'il sera branché."), el('p', {}, "Sans lui, les joueurs tapent leur code directement dans l'arène."), el('a', { class: 'bouton', href: 'arene.html' }, 'Jouer en 1v1'));
+const options = el('div', { class: 'rangee rg-options orga' }, bascule('auto', 'Enchaîner tout seul'), bascule('reste', `Celleux qui gagnent restent (${R.victoires_max} combats au plus)`));
+const poste = [el('section', { class: 'panneau rg-scan' }, viseur, rep, el('div', { class: 'rg-code' }, el('label', {}, 'ou tape ton code', saisie), choix)), el('div', { class: 'rg-droite' }, ring, suite, options)], sans = el('section', { class: 'panneau rg-sans' }, el('h1', {}, 'Un seul écran'), el('p', {}, "La file d'attente a besoin d'un deuxième écran, réglé en « étendre ces affichages ». Elle s'activera toute seule dès qu'il sera branché."), el('p', {}, "Sans lui, chacun·e tape son code directement dans l'arène."), el('a', { class: 'bouton', href: 'arene.html' }, 'Jouer en 1v1'));
 const bt = (t, f, d) => el('button', { type: 'button', class: 'bouton' + (d & 1 ? ' discret' : '') + (d & 2 ? ' orga' : ''), onclick(e) { e.currentTarget.blur(); f(); } }, t);
 function dessine() {
   if (!deuxEcrans()) return;
-  const on = relie(), C = S.courant, T = { appel: 'Ils sont appelés', combat: E.pause ? 'En pause' : 'Combat en cours', resultat: 'Ils scannent leurs récompenses' };
+  const on = relie(), C = S.courant, T = { appel: 'Iels entrent en scène', combat: E.pause ? 'En pause' : 'Combat en cours', resultat: 'Iels scannent leurs récompenses' };
   const duo = C.length > 1 && el('div', { class: 'rg-duo' }, C.map((x, i) => [i ? el('span', { class: 'vs' }, 'VS') : '', el('span', { class: 'rg-qui' + (prets.has(x.id) || x.ordi || E.etape !== 'appel' ? ' la' : '') }, tete(P(x)), el('span', {}, P(x).nom, prenom(P(x))))]).flat());
   ring.replaceChildren(el('h2', {}, on ? T[E.etape] && C.length ? T[E.etape] : 'Le ring est libre' : "L'écran de l'arène est fermé"), ...(!on ? [el('p', {}, "Ouvre-le, glisse-le sur l'écran de l'arène, puis clique dedans une fois."), el('div', { class: 'rangee' }, bt("Ouvrir l'écran de l'arène", ouvreEcran))]
-    : C.length ? [duo, el('div', { class: 'rangee' }, E.etape === 'appel' ? [bt('Commencer', () => dis('passe'), 2), bt("Annuler l'appel", () => dis('renvoie'), 3)] : E.etape === 'combat' ? [bt(E.pause ? 'Reprendre' : 'Pause', () => dis('pause'), 3)] : [bt('Au suivant', () => dis('passe'), 2)], E.etape !== 'combat' && E.reste ? el('span', {}, `${E.reste} s`) : '')]
-      : [el('p', {}, S.file.length > 1 ? 'Les deux premiers sont prêts à être appelés.' : S.file.length ? `${P(S.file[0]).nom} attend un adversaire.` : 'Personne dans la file pour le moment.'), el('div', { class: 'rangee' }, S.file.length > 1 ? bt('Appeler les deux premiers', () => avance(1), 2) : '', S.file.length ? bt('Contre un monstre', monstre, 1) : '')]));
+    : C.length ? [duo, el('div', { class: 'rangee' }, E.etape === 'appel' ? [bt('Commencer', () => dis('passe'), 2), bt("Annuler l'appel", () => dis('renvoie'), 3)] : E.etape === 'combat' ? [bt(E.pause ? 'Reprendre' : 'Pause', () => dis('pause'), 3)] : [bt('Duel suivant', () => dis('passe'), 2)], E.etape !== 'combat' && E.reste ? el('span', {}, `${E.reste} s`) : '')]
+      : [el('p', {}, S.file.length > 1 ? 'Le prochain duel est prêt.' : S.file.length ? `${P(S.file[0]).nom} attend quelqu'un à affronter.` : 'Personne dans la file pour le moment.'), el('div', { class: 'rangee' }, S.file.length > 1 ? bt('Appeler le prochain duel', () => avance(1), 2) : '', S.file.length ? bt('Contre un monstre', monstre, 1) : '')]));
   const par = Math.max(1, Math.floor((suite.clientHeight - 70) / 62)), duels = []; for (let i = 0; i < S.file.length; i += 2) duels.push(i); const nb = Math.max(1, Math.ceil(duels.length / par)); page = Math.min(page, nb - 1);
   const qui = i => { const x = S.file[i]; if (!x) return el('span', { class: 'rg-qui personne' }, 'place libre'); return el('span', { class: 'rg-qui' }, tete(P(x)), el('span', {}, P(x).nom, prenom(P(x))), el('button', { type: 'button', class: 'orga', 'aria-label': `Faire passer ${P(x).nom} devant`, disabled: i ? null : '', onclick: () => monte(i) }, '▲'), el('button', { type: 'button', class: 'orga', 'aria-label': `Retirer ${P(x).nom}`, onclick: () => retire(i) }, '✕')); };
   suite.replaceChildren(el('header', {}, el('h2', {}, S.file.length ? `${S.file.length} dans la file` : 'La file est vide'), nb > 1 ? el('div', { class: 'feuillets' }, el('button', { type: 'button', 'aria-label': 'Page précédente', onclick() { page = (page - 1 + nb) % nb; dessine(); } }, '◀'), el('span', {}, `${page + 1} sur ${nb}`), el('button', { type: 'button', 'aria-label': 'Page suivante', onclick() { page = (page + 1) % nb; dessine(); } }, '▶')) : ''), el('ol', {}, duels.slice(page * par, page * par + par).map(i => el('li', {}, el('b', {}, (i >> 1) + 1), qui(i), el('i', {}, 'contre'), qui(i + 1), el('small', {}, enMots(attente(i)).replace("c'est bientôt à toi", 'bientôt'))))));

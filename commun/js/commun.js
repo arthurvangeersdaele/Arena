@@ -1,5 +1,5 @@
 // Chargement des données, thème, sauvegarde et petits outils communs à toutes les pages.
-import qrcode from './qrcode.mjs?v=52';
+import qrcode from './qrcode.mjs?v=55';
 const racine = new URL('.', location.href); // dossier du jeu ouvert (Olympe/, ...)
 const lire = n => fetch(new URL(`data/${n}.json`, racine), { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(n); return r.json(); });
 export const D = {};
@@ -93,7 +93,7 @@ export const nbSpeciaux = n => D.config.niveaux_speciaux.filter(x => n >= x).len
 export const lieuDe = p => p.decor || 'pantheon';
 export const aSucces = (e, id) => !!(e.succes & 1 << D.succes.findIndex(s => s.id === id));
 const ORDRE = ['champion', 'pantheon', 'tueur_de_dieu', 'invaincu', 'intouchable', 'retour_des_enfers', 'rivalite', 'colere_divine', 'briseur', 'ambroisie', 'foudroye', 'premiere_victoire'];
-export const titre = (p, e) => { if (p.legende) return 'Légende'; const id = ORDRE.find(i => aSucces(e, i)); return id ? D.succes.find(s => s.id === id).titre : 'Aspirant'; };
+export const titre = (p, e) => { if (p.legende) return 'Légende'; const id = ORDRE.find(i => aSucces(e, i)); return id ? D.succes.find(s => s.id === id).titre : 'Aspirant·e'; };
 const bits = n => n.toString(2).replaceAll('0', '').length;
 function donne(code, e, gain, ids) {
   const avant = etat(code), neufs = [];
@@ -111,7 +111,7 @@ export function finCombat(j, rival) {
     if (m.colonnes >= 3) ids.push('briseur');
     if (m.parfait) ids.push('intouchable');
     if (m.gagne) {
-      e.victoires++; e.serie++; e.record = Math.max(e.record, e.serie); { const n = D.modeles.findIndex(m => m.id === base(adv.id)); if (n >= 0 && Math.floor(e.battus / 2 ** n) % 2 === 0) e.battus += 2 ** n; } // nombre à virgule exact jusqu'à 53 personnages, là où « 1 << n » s'arrête à 31
+      e.victoires++; e.serie++; e.record = Math.max(e.record, e.serie); { const n = D.modeles.filter(m => !m.legende).findIndex(m => m.id === base(adv.id)); if (n >= 0 && Math.floor(e.battus / 2 ** n) % 2 === 0) e.battus += 2 ** n; } // nombre à virgule exact jusqu'à 53 personnages (les légendes comptent pour leur modèle), là où « 1 << n » s'arrête à 31
       ids.push('premiere_victoire');
       if (e.serie >= 5) ids.push('invaincu');
       if (p.type === 'demi-dieu' && adv.type === 'dieu') ids.push('tueur_de_dieu');
@@ -186,7 +186,7 @@ export function champCode(input, suite) {
   input.addEventListener('input', async () => { input.value = nettoie(input.value); const moi = ++n; if (input.value.length < 6) return; const code = input.value; input.setAttribute('aria-busy', 'true'); const r = await identifie(code); if (moi === n) { input.removeAttribute('aria-busy'); suite(r && { ...r, code }); } });
 }
 export async function entete(page) {
-  const V = await import('./verrou.js?v=52'), { reglages } = await import('./reglages.js?v=52'), R = ['son', 'musique', 'manette', ...(page === 'arene' || page === 'tournoi' ? ['effets'] : []), 'veille', 'cadenas'];
+  const V = await import('./verrou.js?v=55'), { reglages } = await import('./reglages.js?v=55'), R = ['son', 'musique', 'manette', ...(page === 'arene' || page === 'tournoi' ? ['effets'] : []), 'veille', 'cadenas'];
   const liens = [['../', 'Tous les jeux', 'jeux'], ['./', D.config.jeu.nom, 'accueil'], ['arene.html', '1v1', 'arene'], ['tournoi.html', 'Tournoi', 'tournoi'], ['scoreboard.html', 'Scoreboard', 'scoreboard'], ['file.html', "File d'attente", 'file'], ['planning.html', 'Planning', 'planning']];
   document.body.prepend(el('header', { class: 'entete' }, el('b', { class: 'marque' }, D.config.jeu.nom), el('nav', { 'aria-label': 'Pages' }, liens.map(([h, t, p]) => el('a', { href: h, class: p === 'file' && !deuxEcrans() ? 'cache' : null, 'data-p': p, 'aria-current': p === page ? 'page' : null }, t))), reglages(R)));
   V.installe(); surEcrans(() => $('.entete [data-p=file]').classList.toggle('cache', !deuxEcrans()));

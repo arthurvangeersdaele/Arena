@@ -1,9 +1,9 @@
 // Le programme de la soirée, seul, en plein écran : pour les ordinateurs qui ne servent pas à l'arène.
-import { init, D, $, el, telephone } from './commun.js?v=52';
-import { demande, installe, verrouille } from './verrou.js?v=52';
-import { icone } from './icones.js?v=52';
-import { ciel } from './ciel.js?v=52';
-import { suis, etatPlanning, dans, heure, maintenant, phrase } from './planning.js?v=52';
+import { init, D, $, el, telephone } from './commun.js?v=55';
+import { demande, installe, verrouille } from './verrou.js?v=55';
+import { icone } from './icones.js?v=55';
+import { ciel } from './ciel.js?v=55';
+import { suis, etatPlanning, dans, heure, maintenant, phrase } from './planning.js?v=55';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); } ciel(); document.body.classList.add('plein');
 const R = $('#p'), h = el('time', {}), grand = el('section', { class: 'panneau pg-grand' }), liste = el('ol', { class: 'pg-liste' }), avis = el('div', { class: 'pg-avis cache', role: 'status' }), pied = el('p', { class: 'pg-pied' });
 R.append(el('header', {}, el('h1', {}, 'Au programme'), h), grand, el('section', { class: 'panneau pg-tout' }, liste), pied, avis);

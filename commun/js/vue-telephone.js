@@ -1,11 +1,11 @@
 // Téléphone : un portail, puis la fiche du joueur. Rien ne défile et rien ne mène ailleurs.
-import { qr, lienCode, D, $, el, etat, niveau, cadre, stats, STATS, titre, aSucces, nbSpeciaux, prenom, teinte, nettoie, identifie, emballe, recoit, session, surChangement } from './commun.js?v=52';
-import { ciel } from './ciel.js?v=52';
-import { scene } from './scene.js?v=52';
-import { speciaux } from './divins.js?v=52';
-import * as son from './son.js?v=52';
-import * as X from './scanner.js?v=52';
-import * as P from './planning.js?v=52';
+import { qr, lienCode, D, $, el, etat, niveau, cadre, stats, STATS, titre, aSucces, nbSpeciaux, prenom, teinte, nettoie, identifie, emballe, recoit, session, surChangement } from './commun.js?v=55';
+import { ciel } from './ciel.js?v=55';
+import { scene } from './scene.js?v=55';
+import { speciaux } from './divins.js?v=55';
+import * as son from './son.js?v=55';
+import * as X from './scanner.js?v=55';
+import * as P from './planning.js?v=55';
 const icone = s => { const n = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); n.setAttribute('viewBox', '0 0 8 8'); n.setAttribute('shape-rendering', 'crispEdges'); n.setAttribute('aria-hidden', 'true'); n.innerHTML = `<path d="${s.icone.flatMap((l, y) => [...l].map((c, x) => c === '#' ? `M${x} ${y}h1v1h-1z` : '')).join('')}"/>`; return n; };
 const INFO = ['...##...', '...##...', '........', '..###...', '...##...', '...##...', '..####..', '........'], SCAN = ['###..###', '#......#', '#.####.#', '..#..#..', '..#..#..', '#.####.#', '#......#', '###..###'], LAURIER = ['.#....#.', '##....##', '.##..##.', '#.#..#.#', '##.##.##', '.##..##.', '..####..', '...##...'];
 export async function ouvre() {
@@ -18,7 +18,7 @@ export async function ouvre() {
   // plusieurs onglets ouverts : chacun reprend la dernière version de la fiche quand on y revient
   document.addEventListener('visibilitychange', () => { if (document.hidden) { if (cam) ferme(); return; } const n = session.lit(); if (n?.code !== s?.code) location.reload(); else if (s && $('.t-fiche') && emballe(etat(s.id)) !== montre) fiche(); });
 
-  async function carte(c) { if (s && s.code !== c) message = ['Déjà connecté', `Ce téléphone appartient à ${D.parId[s.id].nom}. Déconnecte-le d'abord pour changer de personnage.`]; else if (!s) s = await connecte(c); }
+  async function carte(c) { if (s && s.code !== c) message = ['Téléphone déjà pris', `Ce téléphone appartient à ${D.parId[s.id].nom}. Déconnecte-le d'abord pour changer de personnage.`]; else if (!s) s = await connecte(c); }
   async function connecte(c) { const r = await identifie(c); if (!r) return null; const n = { id: r.p.id, code: c, cle: r.cle }; session.ecrit(n); return n; }
   async function applique(g) {
     const a = etat(s.id), r = await recoit(s.id, s.cle, g), p = D.parId[s.id];

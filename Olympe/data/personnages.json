@@ -4452,7 +4452,7 @@
         "son": "or_aphrodite",
         "apparence": {
             "peau": "#f9d6c2",
-            "cheveux": "#e8a544",
+            "cheveux": "#231c20",
             "coiffure": "longue",
             "tenue": "peplos",
             "tissu": "#fbf6ee",
@@ -4464,7 +4464,9 @@
             "frappe": "taille",
             "aura": "#ffb8cf",
             "coiffe": "royale",
-            "degrade": "#ec86ab"
+            "degrade": "#ec86ab",
+            "yeux": "#4a2815",
+            "biche": true
         },
         "decor": "ocean",
         "cadrage": 110,
@@ -4547,9 +4549,8 @@
         "son": "hades",
         "apparence": {
             "peau": "#d9bfae",
-            "cheveux": "#23222a",
-            "coiffure": "longue",
-            "barbe": "longue",
+            "cheveux": "#7d4f2c",
+            "coiffure": "courte",
             "tenue": "drape",
             "tissu": "#969aa2",
             "second": "#a3242c",
@@ -4565,7 +4566,9 @@
             "couronne": "#6a6d76",
             "mainOs": "#e6b23e",
             "brassards": false,
-            "tatouage": "#4a4456"
+            "tatouage": "#4a4456",
+            "piercing": "#f0b93a",
+            "muscle": true
         },
         "famille": "Légendes",
         "base": "hades",
@@ -4659,14 +4662,14 @@
         "legende": true
     },
     {
-        "id": "or_hecate",
-        "nom": "Hécate d'or",
+        "id": "or_hestia",
+        "nom": "Hestia d'or",
         "empreinte": "a8ffbac883ac06170fd98fd59b19c35d",
         "nom_reel": "",
         "famille": "Légendes",
         "type": "dieu",
-        "titre": "La reine des sorcières",
-        "domaine": "Magie et nuit",
+        "titre": "La flamme de la maison",
+        "domaine": "Foyer et feu doux",
         "palette": {
             "fond": "#4a1518",
             "principal": "#cf5a52",
@@ -4674,18 +4677,18 @@
             "metal": "#f0b93a"
         },
         "stats": {
-            "force": 7,
-            "defense": 6,
-            "vitesse": 6,
-            "vie": 6,
-            "faveur": 8
+            "force": 6,
+            "defense": 8,
+            "vitesse": 5,
+            "vie": 8,
+            "faveur": 6
         },
         "croissance": [
-            "faveur",
-            "force",
             "defense",
-            "vitesse",
-            "vie"
+            "vie",
+            "force",
+            "faveur",
+            "vitesse"
         ],
         "hitbox": {
             "largeur": 18,
@@ -4693,42 +4696,42 @@
             "profondeur": 10
         },
         "special": {
-            "nom": "Torche jetée",
+            "nom": "Braises du foyer",
             "type": "projectile",
-            "nombre": 1,
-            "eventail": 0,
-            "vitesse": 255,
-            "degats": 27,
-            "taille": 10,
+            "nombre": 3,
+            "eventail": 24,
+            "vitesse": 215,
+            "degats": 11,
+            "taille": 9,
             "visuel": "objet",
-            "objet": "torche",
-            "texte": "Une torche tournoie, rouge comme sa robe.",
-            "grand": 1.3
+            "objet": "braise",
+            "texte": "Trois braises rougeoyantes sautent du foyer."
         },
         "speciaux_suivants": [
             {
-                "nom": "La meute des carrefours",
-                "type": "invocation",
-                "creature": "chien",
-                "nombre": 3,
-                "degats": 30,
-                "texte": "Trois chiens spectraux accourent, mordent et disparaissent.",
-                "element": "orhecateS"
+                "nom": "Cercle de foyers",
+                "type": "pluie",
+                "objet": "atre",
+                "nombre": 7,
+                "degats": 10,
+                "rayon": 25,
+                "texte": "Des foyers tombent tout autour de l'adversaire.",
+                "element": "orhestia"
             },
             {
-                "nom": "Les trois clés",
+                "nom": "L'âtre du monde",
                 "type": "cataclysme",
                 "degats": 9,
                 "final": 30,
-                "texte": "Trois clés géantes tournent et ouvrent un carrefour sous ses pieds.",
-                "debris": "cle",
-                "element": "orhecate"
+                "texte": "Un âtre immense s'allume derrière l'arène et crache ses braises.",
+                "debris": "braise",
+                "element": "orhestia"
             }
         ],
-        "son": "hecate",
+        "son": "hestia",
         "apparence": {
-            "peau": "#cdb09c",
-            "cheveux": "#1c2a30",
+            "peau": "#e2b08c",
+            "cheveux": "#5f3a22",
             "coiffure": "longue",
             "tenue": "peplos",
             "tissu": "#e27a70",
@@ -4738,16 +4741,16 @@
             "silhouette": "f",
             "arme": "torche",
             "frappe": "taille",
-            "coiffe": "lunes",
-            "yeux": "#b8453e",
-            "cape": true,
+            "coiffe": "diademe",
             "aura": "#ffd9cf",
-            "grecque": "#fffaf2"
+            "grecque": "#fffaf2",
+            "cape": true,
+            "yeux": "#24502f"
         },
-        "decor": "enfers",
-        "cadrage": 300,
-        "matiere": "orhecate",
-        "base": "hecate",
+        "decor": "pantheon",
+        "cadrage": 260,
+        "matiere": "orhestia",
+        "base": "hestia",
         "legende": true
     },
     {
@@ -4835,5 +4838,99 @@
         "famille": "Légendes",
         "base": "athena",
         "legende": true
+    },
+    {
+        "id": "janus",
+        "nom": "Janus",
+        "nom_reel": "",
+        "famille": "Dieux anciens",
+        "type": "dieu",
+        "titre": "Le dieu aux deux visages",
+        "domaine": "Portes, débuts et passages",
+        "palette": {
+            "fond": "#1f2a40",
+            "principal": "#5a729c",
+            "eclat": "#efe6cf",
+            "metal": "#c99a4a"
+        },
+        "stats": {
+            "force": 6,
+            "defense": 8,
+            "vitesse": 6,
+            "vie": 7,
+            "faveur": 6
+        },
+        "croissance": [
+            "defense",
+            "faveur",
+            "force",
+            "vie",
+            "vitesse"
+        ],
+        "hitbox": {
+            "largeur": 18,
+            "hauteur": 52,
+            "profondeur": 10
+        },
+        "special": {
+            "nom": "Porte claquée",
+            "type": "projectile",
+            "nombre": 1,
+            "eventail": 0,
+            "vitesse": 240,
+            "degats": 28,
+            "taille": 13,
+            "visuel": "objet",
+            "objet": "battant",
+            "texte": "Une porte file droit devant et claque au nez de l'adversaire.",
+            "grand": 1.15
+        },
+        "speciaux_suivants": [
+            {
+                "nom": "Les sept seuils",
+                "type": "pluie",
+                "objet": "battant",
+                "nombre": 7,
+                "degats": 10,
+                "rayon": 25,
+                "texte": "Sept portes tombent du ciel. Aucune ne mène dehors.",
+                "element": "janus"
+            },
+            {
+                "nom": "Les portes de la guerre",
+                "type": "cataclysme",
+                "degats": 9,
+                "final": 30,
+                "texte": "À Rome, elles restaient ouvertes en temps de guerre. Janus les referme sur toi.",
+                "debris": "battant",
+                "element": "janus"
+            }
+        ],
+        "son": "janus",
+        "apparence": {
+            "peau": "#dcb190",
+            "cheveux": "#4a3526",
+            "coiffure": "courte",
+            "deux": "#b9b6ae",
+            "tenue": "chiton",
+            "tissu": "#ece3cd",
+            "second": "#4f6690",
+            "metal": "#c99a4a",
+            "cuir": "#6b4526",
+            "silhouette": "m",
+            "arme": "cle",
+            "frappe": "taille",
+            "coiffe": "bandeau",
+            "cape": true,
+            "aura": "#efe6cf"
+        },
+        "decor": "pantheon",
+        "cadrage": 360,
+        "matiere": "janus",
+        "empreinte": "09655a89af1f4441f4572325851da514",
+        "empreintes_bis": [
+            "5c5a684ce7d0352d48522d4a83f812c5",
+            "517b9fff23bb8dfb7439bb2705a90394"
+        ]
     }
 ]

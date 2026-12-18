@@ -1,12 +1,12 @@
 // Règles du combat. Ne touche jamais à la page : il reçoit des commandes et prévient par ev(type, données).
-import { planche, prechauffe } from './sprites.js?v=52';
-import * as FX from './effets.js?v=52';
-import * as DV from './divins.js?v=52';
-import * as FT from './fatal.js?v=52';
-import * as LG from './legendes.js?v=52';
-import * as MS from './mises.js?v=52';
-import * as LB from './labyrinthe.js?v=52';
-import * as MT from './matiere.js?v=52';
+import { planche, prechauffe } from './sprites.js?v=55';
+import * as FX from './effets.js?v=55';
+import * as DV from './divins.js?v=55';
+import * as FT from './fatal.js?v=55';
+import * as LG from './legendes.js?v=55';
+import * as MS from './mises.js?v=55';
+import * as LB from './labyrinthe.js?v=55';
+import * as MT from './matiere.js?v=55';
 // chaque jeu fournit son decor.js ; la page le transmet ici avant de créer un combat
 let D, CENTRE, RAYONS, COLONNES, ARBRES, fond, colonne, arbre, L, H;
 export const regleDecor = d => { D = d; ({ CENTRE, RAYONS, COLONNES, ARBRES, fond, colonne, arbre, L, H } = d); };

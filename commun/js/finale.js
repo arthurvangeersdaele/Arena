@@ -1,13 +1,13 @@
 // Grand final du tournoi : le podium sort de terre, le champion tombe du ciel, la couronne descend, l'Olympe fête.
-import { D, el, prenom } from './commun.js?v=52';
-import { planche } from './sprites.js?v=52';
-import { joue, ambiance } from './son.js?v=52';
+import { D, el, prenom } from './commun.js?v=55';
+import { planche } from './sprites.js?v=55';
+import { joue, ambiance } from './son.js?v=55';
 const doux = u => 1 - (1 - Math.max(0, Math.min(1, u))) ** 3, OR = ['#ffd24a', '#fff2b0', '#e0992a', '#9cc44a', '#ffffff'];
 const COURONNE = ['..g...............g..', '.gGg.............gGg.', 'gGg.g...........g.gGg', 'gg.gGg.........gGg.gg', '.gGgg.gg.....gg.ggGg.', '..ggGgGgg.o.ggGgGgg..', '....gggGggoggGggg....', '.......gg.o.gg.......'];
 // t : tournoi terminé. Renvoie une promesse tenue quand l'écran est fermé.
 export async function finale(t, calme, bouton = 'Continuer') {
   const der = t.tours.at(-1)[0], champ = D.parId[t.champion], second = D.parId[der[0] === t.champion ? der[1] : der[0]], tiers = t.tours.length > 1 ? t.tours.at(-2).map(m => D.parId[m[0] === m[2] ? m[1] : m[0]]) : [];
-  const { DECORS, feux } = await import(new URL('decors.js?v=52', location.href)), dec = DECORS.find(d => d.id === 'nuages') || DECORS[0];
+  const { DECORS, feux } = await import(new URL('decors.js?v=55', location.href)), dec = DECORS.find(d => d.id === 'nuages') || DECORS[0];
   const c = el('canvas', { width: 1280, height: 720, 'aria-hidden': 'true' }), dit = el('p', { class: 'f-dit', role: 'status' }), titre = el('div', { class: 'f-titre' }), suite = el('button', { class: 'bouton', type: 'button' }, bouton), O = el('div', { class: 'finale' }, el('div', { class: 'f-scene' }, c, titre, dit), suite); suite.hidden = true; document.body.append(O); ambiance(null);
   const g = c.getContext('2d'), sol = dec.fond(), BASE = 306, M = [{ p: champ, x: 320, h: 84, l: 92, rang: '1', t: 8.2 }, { p: second, x: 222, h: 56, l: 84, rang: '2', t: 3.8 }, ...tiers.map((p, i) => ({ p, x: i ? 504 : 418, h: 34, l: 78, rang: '3', t: 1.2 }))]; if (tiers.length > 1) M.forEach(m => m.x -= 43);
   // sommet de la tête du champion, pour poser la couronne
@@ -23,7 +23,7 @@ export async function finale(t, calme, bouton = 'Continuer') {
   const tour = now => {
     if (fini) return; requestAnimationFrame(tour); if (now - av < 28) return; const dt = (now - av) / 1000, T = (now - t0) / 1000; av = now; let dx = 0, dy = 0; const choc = T - 8.75; if (!calme && choc > 0 && choc < .6) { dx = Math.round(Math.sin(T * 90) * 6 * (1 - choc / .6)); dy = Math.round(Math.cos(T * 77) * 5 * (1 - choc / .6)); }
     une('a', T, .2, () => { joue('tirage'); texte("Le tournoi de l'Olympe s'achève"); }); if (tiers.length) une('b', T, 1.7, () => { joue('affiche', 2); texte('Demi-finalistes : ', tiers.map(p => p.nom).join(' et ')); }); une('c', T, 4.1, () => { joue('manche'); texte('Deuxième place : ', second.nom, prenom(second)); });
-    if (T < 8.2) une('r', T, 6, () => { joue('duel'); texte('Et le champion est…'); }); une('eclair', T, 8.2, () => joue('foudre')); une('choc', T, 8.75, () => { joue('impact'); dit.replaceChildren(); titre.replaceChildren(el('h1', {}, champ.nom), prenom(champ) || '', el('p', {}, "Champion de l'Olympe")); }); une('fanfare', T, 9.3, () => joue('champion')); une('cri', T, 13.8, () => joue('perso', champ.son)); une('bouton', T, 12, () => { suite.hidden = false; suite.focus(); });
+    if (T < 8.2) une('r', T, 6, () => { joue('duel'); texte('Et la couronne revient à…'); }); une('eclair', T, 8.2, () => joue('foudre')); une('choc', T, 8.75, () => { joue('impact'); dit.replaceChildren(); titre.replaceChildren(el('h1', {}, champ.nom), prenom(champ) || '', el('p', {}, "Remporte la couronne de l'Olympe")); }); une('fanfare', T, 9.3, () => joue('champion')); une('cri', T, 13.8, () => joue('perso', champ.son)); une('bouton', T, 12, () => { suite.hidden = false; suite.focus(); });
     g.setTransform(2, 0, 0, 2, dx * 2, dy * 2); g.imageSmoothingEnabled = false; g.clearRect(-9, -9, 660, 380); dec.lointain(g, T, 1, 0, { x: 320, y: 200, z: 1 }); if (T > 8.8) { feux(g, T); if (!calme || T > 10) feux(g, T + 1.37); } g.drawImage(sol, 0, 0); g.fillStyle = 'rgba(12,14,44,.5)'; g.fillRect(-9, 108, 660, 260);
     g.translate(320, 334); g.scale(1.3, 1.3); g.translate(-320, -BASE); // gros plan sur le podium
     const X = M[0].x; if (T > 8.7) { g.save(); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 12; i++) { const a = i * .5236 + T * .18, r = 460; g.fillStyle = i % 2 ? 'rgba(255,210,74,.13)' : 'rgba(255,246,200,.09)'; g.beginPath(); g.moveTo(X, 180); g.lineTo(X + Math.cos(a) * r, 180 + Math.sin(a) * r); g.lineTo(X + Math.cos(a + .24) * r, 180 + Math.sin(a + .24) * r); g.fill(); } g.restore(); } // rayons de gloire
