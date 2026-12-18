@@ -1,16 +1,17 @@
 // Page arène : saisie des codes, claviers et manettes, déroulé du combat, résultats.
-import { init, D, $, el, entete, champCode, etat, niveau, stats, STATS, rivalite, finCombat, resultatMatch, tournoi, qr, lienGain, teinte, telephone, nbSpeciaux, lieuDe, prenom } from './commun.js?v=33';
-import { ciel } from './ciel.js?v=33';
-import { Combat, Ordi, regleDecor } from './moteur.js?v=33';
-import { anime } from './sprites.js?v=33';
-import * as son from './son.js?v=33';
-import { surveille, enVeille } from './attente.js?v=33';
-import { finale } from './finale.js?v=33';
+import { init, D, $, el, entete, champCode, etat, niveau, stats, STATS, rivalite, finCombat, resultatMatch, tournoi, qr, lienGain, teinte, telephone, nbSpeciaux, lieuDe, prenom } from './commun.js?v=37';
+import { ciel } from './ciel.js?v=37';
+import { Combat, Ordi, regleDecor } from './moteur.js?v=37';
+import { anime } from './sprites.js?v=37';
+import * as son from './son.js?v=37';
+import { surveille, enVeille } from './attente.js?v=37';
+import { finale } from './finale.js?v=37';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); }
-const { DECORS } = await import(new URL('decors.js?v=33', location.href));
+const { DECORS } = await import(new URL('decors.js?v=37', location.href));
 let lieu = 0, choisi = false; regleDecor(DECORS[0]);
 const Q = new URLSearchParams(location.search), match = /^\d-\d$/.test(Q.get('tournoi') || '') ? Q.get('tournoi').split('-').map(Number) : null;
-await entete(match ? 'tournoi' : 'arene');
+const ecran = Q.has('ecran') && !match; if (ecran) document.body.classList.add('ecran'); else await entete(match ? 'tournoi' : 'arene');
+let soiree = null; // en mode écran, le poste d'accueil décide qui combat (voir ecran.js)
 const T = D.config.touches, g = $('#c').getContext('2d'), joue = son.joue;
 if (match && tournoi.lit()?.tours[match[0]]?.[match[1]]?.[2]) location.replace('tournoi.html');
 // effets complets ou doux (sans secousses ni flashs) : au choix sur la page, quel que soit le réglage de l'ordinateur
@@ -29,7 +30,7 @@ const C = new Combat(D.config, (t, d) => {
 const bas = new Set(), saisie = () => /^(INPUT|SELECT)$/.test(document.activeElement?.tagName);
 const utiles = new Set(Object.values(T).flatMap(t => Object.values(t).flat()));
 addEventListener('keydown', e => { if (saisie() || e.ctrlKey || e.metaKey) return; if (e.code === 'Escape' && enCombat) { metPause(!pause); return; } if (utiles.has(e.code)) { e.preventDefault(); bas.add(e.code); } });
-addEventListener('keyup', e => bas.delete(e.code)); addEventListener('blur', () => { bas.clear(); if (enCombat) metPause(true); });
+addEventListener('keyup', e => bas.delete(e.code)); addEventListener('blur', () => { bas.clear(); if (enCombat && !ecran) metPause(true); });
 const manettes = () => [...(navigator.getGamepads?.() || [])].filter(Boolean), start = {};
 function commande(i, dt) {
   const s = source[i];
@@ -151,8 +152,8 @@ async function resultats(g, bil, champ) {
       if (liens[i]) t.append(el('p', {}, `${j.p.nom}, touche « Scanner » sur ta fiche et vise ce code. Il ne fonctionne que pour toi.`)); s.append(el('div', { class: 'recompense' }, liens[i] ? qr(liens[i], `QR code de ${j.p.nom}`) : '', t));
     } return s;
   };
-  const x = bloc(g), y = bloc(1 - g); y.classList.add('attend');
-  const suite = match ? [el('a', { class: 'bouton', href: 'tournoi.html?retour=1' }, 'Retour au tournoi')] : [el('button', { class: 'bouton', onclick() { prepare(); combattre(); } }, 'Revanche'), el('button', { class: 'bouton discret', onclick: () => { [0, 1].forEach(k => { if (source[k].startsWith('ordi')) source[k] = k ? 'droite' : 'gauche'; vide(k); }); prepare(); camp[0].inp.focus(); } }, 'Nouveau duel')];
+  soiree?.resultat(g, !!bil); const x = bloc(g), y = bloc(1 - g); y.classList.add('attend');
+  const suite = ecran ? [] : match ? [el('a', { class: 'bouton', href: 'tournoi.html?retour=1' }, 'Retour au tournoi')] : [el('button', { class: 'bouton', onclick() { prepare(); combattre(); } }, 'Revanche'), el('button', { class: 'bouton discret', onclick: () => { [0, 1].forEach(k => { if (source[k].startsWith('ordi')) source[k] = k ? 'droite' : 'gauche'; vide(k); }); prepare(); camp[0].inp.focus(); } }, 'Nouveau duel')];
   R.classList.toggle('sans-gain', !bil); R.replaceChildren(el('h1', {}, champ ? `${p.nom} est champion !` : perd ? `${C.j[1 - g].p.nom} est vaincu` : `${p.nom} l'emporte`), el('div', { class: 'deux' }, x, y), bil ? '' : el('p', { class: 'panneau note-entr' }, "C'était un entraînement : les fiches ne changent pas."), el('div', { class: 'rangee' }, suite)); ajuste(); anims.forEach(f => f());
   if (!champ) joue(perd ? 'defaite' : 'victoire'); const d = champ ? 1200 : 2700, j0 = jeton;
   setTimeout(() => { y.classList.remove('attend'); y.classList.add('arrive'); if (j0 === jeton && !perd) joue('defaite'); }, d);
@@ -170,8 +171,9 @@ function tour(t) {
   C.dessine(g, calme); if (enCombat) majHud(); $('#scene').classList.toggle('en-duel', !!C.duel); // pendant un duel de puissance, rien ne passe devant la consigne
 }
 // l'écran d'attente ne coupe ni un combat ni le grand final, et laisse le temps de scanner les QR codes
-surveille({ occupe: () => enCombat || enFete, delai: () => $('#res').classList.contains('cache') ? D.config.attente_apres : D.config.attente_apres * 2 });
+if (!ecran) surveille({ occupe: () => enCombat || enFete, delai: () => $('#res').classList.contains('cache') ? D.config.attente_apres : D.config.attente_apres * 2 });
 ciel(); majSources(); son.ambiance('calme');
 if (match) { const t = tournoi.lit(), m = t?.tours[match[0]]?.[match[1]]; if (!m?.[0] || !m[1]) location.replace('tournoi.html'); else [0, 1].forEach(i => { cles[i] = t.cles[m[i]]; place(i, D.parId[m[i]]); }); }
-if (!match) camp[0].inp.focus(); requestAnimationFrame(tour);
+if (!match && !ecran) camp[0].inp.focus(); requestAnimationFrame(tour);
+if (ecran) soiree = (await import('./ecran.js?v=37')).ouvre({ C, source, cles, ordi, place, vide, combattre, prepare, metPause, commande, T, majSources, enPause: () => pause, enCombat: () => enCombat, touche(code, b) { if (code === 'Escape') { if (b && enCombat) metPause(!pause); } else if (b) bas.add(code); else bas.delete(code); }, relache: () => bas.clear() });
 window.arena = { C, source, combattre }; // pratique pour régler le jeu depuis la console

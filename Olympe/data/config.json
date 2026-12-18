@@ -8,6 +8,13 @@
   "duree_manche": 75,
   "pause_manches": 10,
   "attente_apres": 90,
+  "soiree": {
+    "_aide": "File d'attente. appel : secondes pour se présenter. scan : secondes laissées aux QR codes de récompense. victoires_max : combats d'affilée avec « le gagnant reste ». duree_combat : estimation de départ, en secondes.",
+    "appel": 90,
+    "scan": 40,
+    "victoires_max": 3,
+    "duree_combat": 240
+  },
   "xp": {
     "victoire": 100,
     "defaite": 40,

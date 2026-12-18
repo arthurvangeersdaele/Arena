@@ -1,7 +1,7 @@
 // Dessine les personnages pixel par pixel, à partir du champ "apparence" de personnages.json.
 // Aucun fichier image : corps articulé + cheveux, barbe, tenue, coiffe et arme interchangeables.
-import { TETES, CORPS } from './monstres.js?v=33';
-import { ARMES, COIFFES } from './panoplie.js?v=33';
+import { TETES, CORPS } from './monstres.js?v=37';
+import { ARMES, COIFFES } from './panoplie.js?v=37';
 const RR = new Map(), rp = h => { if (!RR.has(h)) RR.set(h, rampe(h)); return RR.get(h); };
 export const LARG = 112, HAUT = 100, PX = 50, PY = 90; // taille d'une image et position des pieds
 export const NOIR = [11, 9, 7];

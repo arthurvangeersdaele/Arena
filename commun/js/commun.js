@@ -1,5 +1,5 @@
 // Chargement des données, thème, sauvegarde et petits outils communs à toutes les pages.
-import qrcode from './qrcode.mjs?v=33';
+import qrcode from './qrcode.mjs?v=37';
 const racine = new URL('.', location.href); // dossier du jeu ouvert (Olympe/, ...)
 const lire = n => fetch(new URL(`data/${n}.json`, racine), { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(n); return r.json(); });
 export const D = {};
@@ -15,6 +15,9 @@ export const telephone = (() => {
   const f = new URLSearchParams(location.search).get('appareil'); if (f) return f === 'telephone';
   return navigator.userAgentData?.mobile || /Mobi|iPhone|iPod|Android.+Mobile/i.test(navigator.userAgent) || (matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600);
 })();
+// deuxième écran branché (bureau étendu) ? Sans lui, la file d'attente n'existe pas : ni lien, ni caméra.
+export const deuxEcrans = () => !telephone && screen.isExtended === true;
+export const surEcrans = f => { try { screen.addEventListener?.('change', f); } catch { } let a = deuxEcrans(); setInterval(() => { const b = deuxEcrans(); if (a !== b) { a = b; f(); } }, 2000); };
 export async function init() {
   try {
     const n = ['theme', 'config', 'personnages', 'succes', 'rivalites', 'monstres'];
@@ -58,7 +61,7 @@ const tout = () => { try { return JSON.parse(localStorage.getItem(CLE())) || {};
 const ecrireTout = o => { memoire = o; try { localStorage.setItem(CLE(), JSON.stringify(o)); return true; } catch { return false; } };
 export const emballe = e => CHAMPS.map(k => e[k].toString(36)).join('.');
 export function deballe(s) {
-  if (typeof s !== 'string' || !/^[0-9a-z]{1,7}(\.[0-9a-z]{1,7}){7}$/.test(s)) return null;
+  if (typeof s !== 'string' || !/^[0-9a-z]{1,11}(\.[0-9a-z]{1,11}){7}$/.test(s)) return null;
   return Object.fromEntries(s.split('.').map((v, i) => [CHAMPS[i], parseInt(v, 36)]));
 }
 const meilleur = (a, b) => !a ? b : !b ? a : b.xp > a.xp ? b : a;
@@ -100,7 +103,7 @@ export function finCombat(j, rival) {
     if (m.colonnes >= 3) ids.push('briseur');
     if (m.parfait) ids.push('intouchable');
     if (m.gagne) {
-      e.victoires++; e.serie++; e.record = Math.max(e.record, e.serie); e.battus |= 1 << D.personnages.indexOf(adv);
+      e.victoires++; e.serie++; e.record = Math.max(e.record, e.serie); { const n = D.personnages.indexOf(adv); if (n >= 0 && Math.floor(e.battus / 2 ** n) % 2 === 0) e.battus += 2 ** n; } // nombre à virgule exact jusqu'à 53 personnages, là où « 1 << n » s'arrête à 31
       ids.push('premiere_victoire');
       if (e.serie >= 5) ids.push('invaincu');
       if (p.type === 'demi-dieu' && adv.type === 'dieu') ids.push('tueur_de_dieu');
@@ -175,10 +178,11 @@ export function champCode(input, suite) {
   input.addEventListener('input', async () => { input.value = nettoie(input.value); const moi = ++n; if (input.value.length < 6) return; const code = input.value; input.setAttribute('aria-busy', 'true'); const r = await identifie(code); if (moi === n) { input.removeAttribute('aria-busy'); suite(r && { ...r, code }); } });
 }
 export async function entete(page) {
-  const { estMuet, coupe, demarre, volume, regleVolume } = await import('./son.js?v=33');
+  const { estMuet, coupe, demarre, volume, regleVolume } = await import('./son.js?v=37');
   const b = el('button', { type: 'button', class: 'son', 'aria-pressed': String(!estMuet()), onclick() { demarre(); coupe(!estMuet()); maj(); } }), maj = () => { b.textContent = estMuet() ? 'Son coupé' : 'Son activé'; b.setAttribute('aria-pressed', String(!estMuet())); }; maj();
   const glis = (n, t) => { const i = el('input', { type: 'range', min: 0, max: 100, value: Math.round(volume(n) * 100), 'aria-label': `Volume : ${t}`, oninput() { demarre(); regleVolume(n, i.value / 100); }, onchange: () => i.blur() }); return el('label', { class: 'glissiere' }, t, i); };
-  const veille = el('button', { type: 'button', class: 'son', async onclick() { veille.blur(); demarre(); (await import('./attente.js?v=33')).attente(); } }, "Écran d'attente");
-  const liens = [['../', 'Tous les jeux', 'jeux'], ['./', D.config.jeu.nom, 'accueil'], ['arene.html', '1v1', 'arene'], ['tournoi.html', 'Tournoi', 'tournoi'], ['scoreboard.html', 'Scoreboard', 'scoreboard']];
-  document.body.prepend(el('header', { class: 'entete' }, el('nav', { 'aria-label': 'Pages' }, liens.map(([h, t, p]) => el('a', { href: h, 'aria-current': p === page ? 'page' : null }, t))), el('div', { class: 'sons' }, veille, glis('musique', 'Musique'), glis('effets', 'Combat'), b)));
+  const veille = el('button', { type: 'button', class: 'son', async onclick() { veille.blur(); demarre(); (await import('./attente.js?v=37')).attente(); } }, "Écran d'attente");
+  const liens = [['../', 'Tous les jeux', 'jeux'], ['./', D.config.jeu.nom, 'accueil'], ['arene.html', '1v1', 'arene'], ['tournoi.html', 'Tournoi', 'tournoi'], ['scoreboard.html', 'Scoreboard', 'scoreboard'], ['file.html', "File d'attente", 'file'], ['planning.html', 'Planning', 'planning']];
+  document.body.prepend(el('header', { class: 'entete' }, el('nav', { 'aria-label': 'Pages' }, liens.map(([h, t, p]) => el('a', { href: h, class: p === 'file' && !deuxEcrans() ? 'cache' : null, 'data-p': p, 'aria-current': p === page ? 'page' : null }, t))), el('div', { class: 'sons' }, veille, glis('musique', 'Musique'), glis('effets', 'Combat'), b)));
+  surEcrans(() => $('.entete [data-p=file]').classList.toggle('cache', !deuxEcrans()));
 }

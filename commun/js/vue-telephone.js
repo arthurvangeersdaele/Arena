@@ -1,11 +1,11 @@
 // Téléphone : un portail, puis la fiche du joueur. Rien ne défile et rien ne mène ailleurs.
-import { D, $, el, etat, niveau, cadre, stats, STATS, titre, aSucces, nbSpeciaux, prenom, teinte, nettoie, identifie, emballe, recoit, session, surChangement } from './commun.js?v=33';
-import { ciel } from './ciel.js?v=33';
-import { scene } from './scene.js?v=33';
-import { speciaux } from './divins.js?v=33';
-import * as son from './son.js?v=33';
-import * as X from './scanner.js?v=33';
-import * as P from './planning.js?v=33';
+import { qr, lienCode, D, $, el, etat, niveau, cadre, stats, STATS, titre, aSucces, nbSpeciaux, prenom, teinte, nettoie, identifie, emballe, recoit, session, surChangement } from './commun.js?v=37';
+import { ciel } from './ciel.js?v=37';
+import { scene } from './scene.js?v=37';
+import { speciaux } from './divins.js?v=37';
+import * as son from './son.js?v=37';
+import * as X from './scanner.js?v=37';
+import * as P from './planning.js?v=37';
 const icone = s => { const n = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); n.setAttribute('viewBox', '0 0 8 8'); n.setAttribute('shape-rendering', 'crispEdges'); n.setAttribute('aria-hidden', 'true'); n.innerHTML = `<path d="${s.icone.flatMap((l, y) => [...l].map((c, x) => c === '#' ? `M${x} ${y}h1v1h-1z` : '')).join('')}"/>`; return n; };
 const INFO = ['...##...', '...##...', '........', '..###...', '...##...', '...##...', '..####..', '........'], SCAN = ['###..###', '#......#', '#.####.#', '..#..#..', '..#..#..', '#.####.#', '#......#', '###..###'], LAURIER = ['.#....#.', '##....##', '.##..##.', '#.#..#.#', '##.##.##', '.##..##.', '..####..', '...##...'];
 export async function ouvre() {
@@ -85,7 +85,7 @@ export async function ouvre() {
   }
   function monCode() { // déconnexion cachée : garder le doigt sur le code deux secondes
     let m; const sortie = el('button', { class: 'bouton discret cache', onclick() { session.ecrit(null); location.reload(); } }, 'Se déconnecter'), c = el('button', { class: 't-code', 'aria-label': `Ton code : ${s.code.split('').join(' ')}`, onpointerdown() { m = setTimeout(() => sortie.classList.remove('cache'), 2000); }, oncontextmenu: e => e.preventDefault() }, s.code); for (const n of ['pointerup', 'pointerleave', 'pointercancel']) c.addEventListener(n, () => clearTimeout(m));
-    feuille('Mon code', c, el('p', {}, "Tape-le sur l'ordinateur pour entrer dans l'arène. Garde-le pour toi."), sortie);
+    feuille('Mon code', el('div', { class: 't-monqr' }, qr(lienCode(s.code), 'Ton QR code')), c, el('p', {}, "Montre ce QR code à la caméra de l'arène pour entrer dans la file d'attente. Garde-le pour toi."), sortie);
   }
   function recompense(a, e, p) {
     const n0 = niveau(a.xp), n1 = niveau(e.xp), x = stats(p, n0), y = stats(p, n1), l = [`+${e.xp - a.xp} points d'expérience`]; if (n1 > n0) l.push(`Niveau ${n1} : ${Object.keys(STATS).filter(k => y[k] > x[k]).map(k => `${STATS[k]} +${y[k] - x[k]}`).join(', ')}`); for (let i = nbSpeciaux(n0); i < nbSpeciaux(n1); i++) l.push(`Nouveau mouvement spécial : ${speciaux(p)[i].nom}`); if (cadre(n1) !== cadre(n0)) l.push(`Nouveaux lauriers ${{ argent: "d'argent", or: "d'or" }[cadre(n1)]}`);
