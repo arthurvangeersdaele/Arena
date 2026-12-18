@@ -1,5 +1,5 @@
 // Chargement des données, thème, sauvegarde et petits outils communs à toutes les pages.
-import qrcode from './qrcode.mjs?v=55';
+import qrcode from './qrcode.mjs?v=57';
 const racine = new URL('.', location.href); // dossier du jeu ouvert (Olympe/, ...)
 const lire = n => fetch(new URL(`data/${n}.json`, racine), { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(n); return r.json(); });
 export const D = {};
@@ -24,7 +24,7 @@ export const deuxEcrans = () => !telephone && screen.isExtended === true;
 export const surEcrans = f => { try { screen.addEventListener?.('change', f); } catch { } let a = deuxEcrans(); setInterval(() => { const b = deuxEcrans(); if (a !== b) { a = b; f(); } }, 2000); };
 export async function init() {
   try {
-    const n = ['theme', 'config', 'personnages', 'succes', 'rivalites', 'monstres'];
+    const n = ['theme', 'config', 'personnages', 'succes', 'rivalites', 'monstres', 'repliques'];
     (await Promise.all(n.map(lire))).forEach((v, i) => D[n[i]] = v);
     D.partage = await lire('sauvegarde').catch(() => ({ joueurs: {} }));
   } catch (e) {
@@ -179,6 +179,11 @@ export function resultatMatch(r, m, code) {
 
 // ---------- éléments de page ----------
 export const prenom = p => p.nom_reel ? el('small', { class: 'prenom' }, p.nom_reel) : null;
+const hasard = l => l[Math.random() * l.length | 0];
+// la voix d'un personnage : 0 en entrant, 1 en gagnant, 2 en perdant
+export const voix = (id, k) => (D.repliques[id] || D.repliques[D.parId[id]?.modele] || D.repliques[base(id)])?.[k] || '';
+// même personnage en face : une scène de miroir, pour rire, sans atout ni expérience en plus
+export const miroir = (x, y) => { if (base(x) !== base(y) || D.parId[x]?.type === 'monstre') return; const a = D.parId[x], b = D.parId[y], or = !!a.legende !== !!b.legende, l = hasard(or ? D.repliques.dore : D.repliques.miroir); return { miroir: true, annonce: or ? "L'or et l'original" : 'Face au miroir', dits: or && b.legende ? [l[1], l[0]] : l, effet: or ? "Même histoire, deux éclats." : 'Aucun avantage : que la meilleure copie gagne.' }; };
 export const rivalite = (x, y) => { const a = base(x), b = base(y); return a === b ? undefined : D.rivalites.find(r => r.entre.includes(a) && r.entre.includes(b)); };
 // champ masqué : sur un écran partagé, personne ne doit lire le code du voisin. suite({p, cle}) ou suite(null)
 export function champCode(input, suite) {
@@ -186,7 +191,7 @@ export function champCode(input, suite) {
   input.addEventListener('input', async () => { input.value = nettoie(input.value); const moi = ++n; if (input.value.length < 6) return; const code = input.value; input.setAttribute('aria-busy', 'true'); const r = await identifie(code); if (moi === n) { input.removeAttribute('aria-busy'); suite(r && { ...r, code }); } });
 }
 export async function entete(page) {
-  const V = await import('./verrou.js?v=55'), { reglages } = await import('./reglages.js?v=55'), R = ['son', 'musique', 'manette', ...(page === 'arene' || page === 'tournoi' ? ['effets'] : []), 'veille', 'cadenas'];
+  const V = await import('./verrou.js?v=57'), { reglages } = await import('./reglages.js?v=57'), R = ['son', 'musique', 'manette', ...(page === 'arene' || page === 'tournoi' ? ['effets'] : []), 'veille', 'cadenas'];
   const liens = [['../', 'Tous les jeux', 'jeux'], ['./', D.config.jeu.nom, 'accueil'], ['arene.html', '1v1', 'arene'], ['tournoi.html', 'Tournoi', 'tournoi'], ['scoreboard.html', 'Scoreboard', 'scoreboard'], ['file.html', "File d'attente", 'file'], ['planning.html', 'Planning', 'planning']];
   document.body.prepend(el('header', { class: 'entete' }, el('b', { class: 'marque' }, D.config.jeu.nom), el('nav', { 'aria-label': 'Pages' }, liens.map(([h, t, p]) => el('a', { href: h, class: p === 'file' && !deuxEcrans() ? 'cache' : null, 'data-p': p, 'aria-current': p === page ? 'page' : null }, t))), reglages(R)));
   V.installe(); surEcrans(() => $('.entete [data-p=file]').classList.toggle('cache', !deuxEcrans()));

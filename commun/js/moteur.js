@@ -1,12 +1,12 @@
 // Règles du combat. Ne touche jamais à la page : il reçoit des commandes et prévient par ev(type, données).
-import { planche, prechauffe } from './sprites.js?v=55';
-import * as FX from './effets.js?v=55';
-import * as DV from './divins.js?v=55';
-import * as FT from './fatal.js?v=55';
-import * as LG from './legendes.js?v=55';
-import * as MS from './mises.js?v=55';
-import * as LB from './labyrinthe.js?v=55';
-import * as MT from './matiere.js?v=55';
+import { planche, prechauffe } from './sprites.js?v=57';
+import * as FX from './effets.js?v=57';
+import * as DV from './divins.js?v=57';
+import * as FT from './fatal.js?v=57';
+import * as LG from './legendes.js?v=57';
+import * as MS from './mises.js?v=57';
+import * as LB from './labyrinthe.js?v=57';
+import * as MT from './matiere.js?v=57';
 // chaque jeu fournit son decor.js ; la page le transmet ici avant de créer un combat
 let D, CENTRE, RAYONS, COLONNES, ARBRES, fond, colonne, arbre, L, H;
 export const regleDecor = d => { D = d; ({ CENTRE, RAYONS, COLONNES, ARBRES, fond, colonne, arbre, L, H } = d); };
@@ -40,6 +40,8 @@ export class Combat {
   mot(o, l, gros = 1, z = 84) { this.mots = this.mots.filter(m => Math.abs(m.x - o.x) > 90); this.mots.push({ x: o.x + hasard(-14, 14), y: o.y - z, t: 0, fin: .6, txt: FX.mots[l][Math.random() * FX.mots[l].length | 0], gros, rot: hasard(-.22, .22) }); }
   fantome(j, c, t = .28) { if (this.scene) this.fant.push({ j, n: j.anim, i: this.numero(j), x: j.x, y: j.y, z: j.z, dir: j.dir, t, fin: t, c }); }
   autre(j) { return this.j[1 - j.i]; }
+  dit(j, txt, fin = 2.2) { if (txt && j) this.bulles = [...(this.bulles || []).filter(b => b.j !== j), { j, txt, t: 0, fin }]; } // bulle au-dessus de la tête
+  tais() { this.bulles = []; }
   gerbe(o, c, n = 12, v = 70, z = 24) { for (let k = 0; k < n; k++) { const a = Math.random() * 6.28, q = Math.random() * v; this.part.push({ x: o.x, y: o.y, z: (o.z || 0) + z, vx: Math.cos(a) * q, vy: Math.sin(a) * q * .5, vz: hasard(10, v), g: 160, t: hasard(.3, .8), c, s: Math.random() < .4 ? 2 : 1 }); } }
   anime(j, n) { if (j.anim !== n) { j.anim = n; j.ta = 0; } }
 
@@ -143,6 +145,7 @@ export class Combat {
     const reel = dt; if (this.fatal) dt = FT.avance(this, this.fatal, dt);
     if (this.ralenti > 0) { this.ralenti -= dt; dt *= .35; }
     this.t += dt; this.secousse = Math.max(0, this.secousse - dt * 16); this.lignes = Math.max(0, this.lignes - dt); this.eclat = Math.max(0, this.eclat - dt * 5); this.ciel = Math.max(0, this.ciel - dt * 3); this.orage += ((this.orageCible || 0) - this.orage) * Math.min(1, dt * .9);
+    if (this.bulles?.length) { for (const b of this.bulles) b.t += reel; this.bulles = this.bulles.filter(b => b.t < b.fin && this.j.includes(b.j)); }
     for (const m of this.mots) m.t += dt; this.mots = this.mots.filter(m => m.t < m.fin); for (const f of this.fant) f.t -= dt; this.fant = this.fant.filter(f => f.t > 0); this.camera(reel);
     for (const p of this.part) { p.t -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.vz -= (p.g || 0) * dt; if (p.z < 0) { p.z = 0; p.vz *= -.4; p.vx *= .6; } }
     this.part = this.part.filter(p => p.t > 0); if (this.part.length > 500) this.part.splice(0, this.part.length - 500);
@@ -283,6 +286,7 @@ export class Combat {
     if (this.eclat > 0 && !calme) { sortie.fillStyle = `rgba(255,250,232,${this.eclat * .3})`; sortie.fillRect(0, 0, W, Hs); }
     if (this.fatal) FT.dessine(sortie, this, this.fatal, calme, ecran, C.z * k, this.police);
     for (const m of this.mots) { const u = m.t / m.fin, q = (u < .15 ? 1.7 - u * 4.6 : 1 + u * .12) * m.gros; sortie.save(); sortie.translate(...ecran(m.x, m.y - u * 10)); sortie.rotate(m.rot); sortie.scale(q, q); sortie.globalAlpha = u > .75 ? (1 - u) * 4 : 1; sortie.font = `54px ${this.police}`; sortie.textAlign = 'center'; FX.ecrit(sortie, m.txt, 0, 0, 54); sortie.restore(); }
+    if (this.bulles?.length && !this.bande && !this.duel && !(this.fatal && this.fatal.etape < 3)) { const l = this.bulles.map(b => { const p = planche(b.j.p), [x, y] = ecran(b.j.x, b.j.y - b.j.z - (b.j.p.hitbox.hauteur + 16) * (p.k || 1)); return { ...b, x, y }; }); FX.bulles(sortie, l, this.policeTexte || this.police, this.mode === 'libre'); }
     if (this.bande) { DV.prepare(this, this.bande); const p = planche(this.bande.j.p), im = p.special.images; FX.bandeau(sortie, this.bande, im[0], p, this.police); }
     if (this.duel) DV.dessineDuel(sortie, this.duel, T, this.police, this.aides);
   }

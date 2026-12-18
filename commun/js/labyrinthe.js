@@ -1,5 +1,5 @@
 // Le labyrinthe de Dédale : des murs poussent dans l'arène pendant quelques secondes. Leur maître passe à travers, l'adversaire doit trouver le chemin.
-import { P, pt, css, nuage, br, film } from './matiere.js?v=55';
+import { P, pt, css, nuage, br, film } from './matiere.js?v=57';
 const NX = 6, NY = 4, LX = 66, LY = 38, X0 = 122, Y0 = 152, E = 8, F = 6, H = 23, RX = 8, RY = 5;
 const lis = v => { v = Math.max(0, Math.min(1, v)); return v * v * (3 - 2 * v); };
 // labyrinthe toujours franchissable : un arbre couvrant, puis quelques murs retirés pour offrir plusieurs chemins

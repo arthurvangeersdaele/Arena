@@ -337,3 +337,7 @@ kbd{display:inline-block;min-width:1.5em;padding:0 .35em .05em;border:2px solid 
 .legende-tel .t-fiche>header,.legende-tel .t-stats,.legende-tel .t-lauriers{filter:drop-shadow(0 5px 0 rgba(94,58,10,.55)) sepia(.55) saturate(2.4) hue-rotate(-6deg)}.legende-tel .t-niveau{font-weight:400}
 .carte .rang{font-size:3.4mm;margin-bottom:1.6mm}.carte.or:not(.dos) .bas{justify-content:center}.carte.or:not(.dos) h3{font-size:6.6mm;line-height:.9}
 .cartes .series .bouton{font-size:.8rem;min-height:0!important;height:1.7rem!important;line-height:1!important;display:inline-flex;align-items:center;padding:0 .4rem .2rem!important}
+
+/* ce que disent les personnages */
+.entracte .parole{font-size:2cqw;line-height:1.2;max-width:26cqw;margin:.3em auto;color:#fdf9ee}.resultat .haut .parole{font-size:1.15rem;line-height:1.15;color:var(--c-encreDouce)}
+.parle .lieux{visibility:hidden}

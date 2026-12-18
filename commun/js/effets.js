@@ -1,4 +1,4 @@
-import { lueur } from './matiere.js?v=55';
+import { lueur } from './matiere.js?v=57';
 // Effets de mise en scène : arcs de frappe, impacts, éclairs, lignes de vitesse, bandeau de coup spécial.
 const al = (a, b) => a + Math.random() * (b - a), ENCRE = '#0b1024';
 const graine = n => { let s = (n * 7919 + 13) % 2147483647 || 1; return () => (s = s * 16807 % 2147483647) / 2147483647; };
@@ -64,3 +64,14 @@ export function bandeau(g, b, img, pl, police) {
 }
 export function ecrit(g, t, x, y, s, c = '#ffd24a') { g.lineJoin = 'round'; g.lineWidth = s * .26; g.strokeStyle = ENCRE; g.strokeText(t, x, y + s * .05); g.fillStyle = '#9a5a10'; if (c === '#ffd24a') g.fillText(t, x, y + s * .055); g.fillStyle = c; g.fillText(t, x, y); }
 export const mots = { leger: ['PAF !', 'TAC !', 'BIM !'], lourd: ['BAM !', 'KRAK !', 'VLAN !'], pare: ['TCHING !'], foudre: ['KRAAAK !'], colonne: ['BOUM !'], sol: ['BRAAM !'], atome: ['KA-BOUM !'] };
+// bulles de dialogue en pixels : coins crantés, pointe vers celui qui parle, et jamais l'une sur l'autre
+export function bulles(g, l, police, apercu) { // dans l'aperçu, l'arène est affichée en petit : le texte est plus gros
+  const W = g.canvas.width, H = g.canvas.height, k = W / 1280 * (apercu ? 1.4 : 1), p = Math.round(4 * k), c = Math.round(30 * k); g.save(); g.font = `${c}px ${police}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  const B = l.map(b => { const L = ['']; for (const m of b.txt.split(' ')) { const t = L.at(-1) ? `${L.at(-1)} ${m}` : m; if (g.measureText(t).width > 330 * k && L.at(-1)) L.push(m); else L[L.length - 1] = t; } const w = Math.max(...L.map(t => g.measureText(t).width)) + 34 * k, h = L.length * c * 1.05 + 20 * k; return { ...b, L, w, h, X: Math.max(w / 2 + 14 * k, Math.min(W - w / 2 - 14 * k, b.x)), Y: Math.max(h + (apercu ? 12 : 92) * k, b.y - 18 * k) }; });
+  if (B.length > 1) { const [a, b] = B[0].x <= B[1].x ? B : [B[1], B[0]], m = (a.w + b.w) / 2 + 16 * k - (b.X - a.X); if (m > 0 && Math.abs(a.Y - b.Y) < Math.max(a.h, b.h) + 12 * k) { a.X -= m / 2; b.X += m / 2; const g0 = a.w / 2 + 14 * k - a.X, d0 = b.X + b.w / 2 + 14 * k - W; if (g0 > 0) { a.X += g0; b.X += g0; } if (d0 > 0) { b.X -= d0; a.X -= d0; } } }
+  for (const b of B) {
+    const x = Math.round(b.X - b.w / 2), y = Math.round(b.Y - b.h), w = Math.round(b.w), h = Math.round(b.h), q = Math.max(x + p * 4, Math.min(x + w - p * 8, Math.round(b.x))), s = b.x < b.X ? -1 : 1; g.globalAlpha = Math.min(1, b.t * 9, (b.fin - b.t) * 6);
+    g.fillStyle = ENCRE; g.fillRect(x - p, y, w + p * 2, h); g.fillRect(x, y - p, w, h + p * 2); for (let i = 0; i < 4; i++) g.fillRect(q + s * i * p - p, y + h + p * i, p * (6 - i), p * 2);
+    g.fillStyle = '#fdf9ee'; g.fillRect(x, y, w, h); for (let i = 0; i < 4; i++) g.fillRect(q + s * i * p, y + h + p * (i - 1), p * (4 - i), p); g.fillStyle = ENCRE; b.L.forEach((t, i) => g.fillText(t, x + w / 2, y + 10 * k + c * 1.05 * (i + .5)));
+  } g.restore();
+}

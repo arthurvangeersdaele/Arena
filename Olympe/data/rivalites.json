@@ -498,5 +498,1485 @@
       }
     },
     "effet": "Cronos frappe plus fort, Janus encaisse mieux."
+  },
+  {
+    "entre": [
+      "hades",
+      "demeter"
+    ],
+    "annonce": "La belle-mère",
+    "repliques": {
+      "hades": "Elle revient au printemps. Comme convenu.",
+      "demeter": "Rends-moi ma fille, ou plus rien ne poussera."
+    },
+    "bonus": {
+      "hades": {
+        "defense": 1.1
+      },
+      "demeter": {
+        "faveur": 1.22
+      }
+    },
+    "effet": "Hadès encaisse mieux, Déméter gagne sa faveur plus vite."
+  },
+  {
+    "entre": [
+      "demeter",
+      "persephone"
+    ],
+    "annonce": "Le printemps à table",
+    "repliques": {
+      "demeter": "Tu as pris une écharpe, au moins ?",
+      "persephone": "Maman. Pas devant tout l'Olympe."
+    },
+    "bonus": {
+      "demeter": {
+        "defense": 1.1
+      },
+      "persephone": {
+        "degats": 1.1
+      }
+    },
+    "effet": "Déméter encaisse mieux, Perséphone frappe plus fort."
+  },
+  {
+    "entre": [
+      "cronos",
+      "zeus"
+    ],
+    "annonce": "Le fils qu'on n'a pas avalé",
+    "repliques": {
+      "cronos": "J'aurais dû mâcher.",
+      "zeus": "C'était une pierre, père. Et tu n'as rien senti."
+    },
+    "bonus": {
+      "cronos": {
+        "degats": 1.1
+      },
+      "zeus": {
+        "degats": 1.1
+      }
+    },
+    "effet": "Cronos et Zeus : chaque camp frappe plus fort."
+  },
+  {
+    "entre": [
+      "chronos",
+      "cronos"
+    ],
+    "annonce": "Question d'orthographe",
+    "repliques": {
+      "chronos": "On nous confond depuis vingt-cinq siècles.",
+      "cronos": "Il suffit d'un H, vieux sablier."
+    },
+    "bonus": {
+      "chronos": {
+        "faveur": 1.22
+      },
+      "cronos": {
+        "degats": 1.1
+      }
+    },
+    "effet": "Chronos gagne sa faveur plus vite, Cronos frappe plus fort."
+  },
+  {
+    "entre": [
+      "promethee",
+      "zeus"
+    ],
+    "annonce": "Le feu volé",
+    "repliques": {
+      "promethee": "Le foie repousse. La rancune aussi.",
+      "zeus": "Mon aigle a encore faim."
+    },
+    "bonus": {
+      "promethee": {
+        "faveur": 1.22
+      },
+      "zeus": {
+        "degats": 1.1
+      }
+    },
+    "effet": "Prométhée gagne sa faveur plus vite, Zeus frappe plus fort."
+  },
+  {
+    "entre": [
+      "atlas",
+      "heracles"
+    ],
+    "annonce": "Le poids du ciel",
+    "repliques": {
+      "atlas": "Tiens-moi ça deux minutes.",
+      "heracles": "Tu me l'as déjà faite, celle-là."
+    },
+    "bonus": {
+      "atlas": {
+        "defense": 1.1
+      },
+      "heracles": {
+        "degats": 1.1
+      }
+    },
+    "effet": "Atlas encaisse mieux, Héraclès frappe plus fort."
+  },
+  {
+    "entre": [
+      "daidalos",
+      "icare"
+    ],
+    "annonce": "Pas trop haut",
+    "repliques": {
+      "daidalos": "Ni trop haut, ni trop bas. C'était simple.",
+      "icare": "Papa, si tu avais vu la vue !"
+    },
+    "bonus": {
+      "daidalos": {
+        "defense": 1.1
+      },
+      "icare": {
+        "vitesse": 1.1
+      }
+    },
+    "effet": "Dédale encaisse mieux, Icare court plus vite."
+  },
+  {
+    "entre": [
+      "daidalos",
+      "minotaure"
+    ],
+    "annonce": "Une affaire de loyer",
+    "repliques": {
+      "daidalos": "Le loyer a neuf ans de retard.",
+      "minotaure": "Pas de porte. Tu as oublié la porte."
+    },
+    "bonus": {
+      "daidalos": {
+        "faveur": 1.22
+      },
+      "minotaure": {
+        "degats": 1.1
+      }
+    },
+    "effet": "Dédale gagne sa faveur plus vite, le Minotaure frappe plus fort."
+  },
+  {
+    "entre": [
+      "icare",
+      "apollon"
+    ],
+    "annonce": "Trop près du soleil",
+    "repliques": {
+      "icare": "Ta lumière est moins belle de près.",
+      "apollon": "Tu es le seul à être venu vérifier."
+    },
+    "bonus": {
+      "icare": {
+        "vitesse": 1.1
+      },
+      "apollon": {
+        "degats": 1.1
+      }
+    },
+    "effet": "Icare court plus vite, Apollon frappe plus fort."
+  },
+  {
+    "entre": [
+      "ulysse",
+      "sirene"
+    ],
+    "annonce": "Attaché au mât",
+    "repliques": {
+      "ulysse": "J'ai encore la marque des cordes.",
+      "sirene": "Approche. Je chante mieux de près."
+    },
+    "bonus": {
+      "ulysse": {
+        "defense": 1.1
+      },
+      "sirene": {
+        "faveur": 1.22
+      }
+    },
+    "effet": "Ulysse encaisse mieux, la Sirène gagne sa faveur plus vite."
+  },
+  {
+    "entre": [
+      "athena",
+      "ulysse"
+    ],
+    "annonce": "Dix ans de détour",
+    "repliques": {
+      "athena": "J'avais tout prévu, sauf toi.",
+      "ulysse": "Ton plan ne connaissait pas Poséidon."
+    },
+    "bonus": {
+      "athena": {
+        "defense": 1.1
+      },
+      "ulysse": {
+        "vitesse": 1.1
+      }
+    },
+    "effet": "Athéna encaisse mieux, Ulysse court plus vite."
+  },
+  {
+    "entre": [
+      "hecate",
+      "persephone"
+    ],
+    "annonce": "Deux torches dans la nuit",
+    "repliques": {
+      "hecate": "Je t'ai cherchée avec deux torches.",
+      "persephone": "Et tu m'as trouvée. Merci."
+    },
+    "bonus": {
+      "hecate": {
+        "faveur": 1.22
+      },
+      "persephone": {
+        "faveur": 1.22
+      }
+    },
+    "effet": "Hécate et Perséphone : chaque camp gagne sa faveur plus vite."
+  },
+  {
+    "entre": [
+      "hestia",
+      "dionysos"
+    ],
+    "annonce": "Le douzième siège",
+    "repliques": {
+      "hestia": "Je t'ai laissé ma place. Il y a du vin dessus.",
+      "dionysos": "C'était pour l'inaugurer."
+    },
+    "bonus": {
+      "hestia": {
+        "defense": 1.1
+      },
+      "dionysos": {
+        "faveur": 1.22
+      }
+    },
+    "effet": "Hestia encaisse mieux, Dionysos gagne sa faveur plus vite."
+  },
+  {
+    "entre": [
+      "eros",
+      "apollon"
+    ],
+    "annonce": "La flèche de trop",
+    "repliques": {
+      "eros": "On se moque encore de mon petit arc ?",
+      "apollon": "Daphné est devenue un arbre. Un arbre !"
+    },
+    "bonus": {
+      "eros": {
+        "faveur": 1.22
+      },
+      "apollon": {
+        "degats": 1.1
+      }
+    },
+    "effet": "Éros gagne sa faveur plus vite, Apollon frappe plus fort."
+  },
+  {
+    "entre": [
+      "aphrodite",
+      "eros"
+    ],
+    "annonce": "Range tes flèches",
+    "repliques": {
+      "aphrodite": "On a des invités, range-moi ça.",
+      "eros": "Justement, maman. Justement."
+    },
+    "bonus": {
+      "aphrodite": {
+        "faveur": 1.22
+      },
+      "eros": {
+        "vitesse": 1.1
+      }
+    },
+    "effet": "Aphrodite gagne sa faveur plus vite, Éros court plus vite."
+  },
+  {
+    "entre": [
+      "ares",
+      "aphrodite"
+    ],
+    "annonce": "Pris au filet",
+    "repliques": {
+      "ares": "Pas de filet, cette fois ?",
+      "aphrodite": "Pas de mari, surtout."
+    },
+    "bonus": {
+      "ares": {
+        "degats": 1.1
+      },
+      "aphrodite": {
+        "faveur": 1.22
+      }
+    },
+    "effet": "Arès frappe plus fort, Aphrodite gagne sa faveur plus vite."
+  },
+  {
+    "entre": [
+      "hephaistos",
+      "aphrodite"
+    ],
+    "annonce": "Couple en froid",
+    "repliques": {
+      "hephaistos": "J'ai forgé ce filet moi-même.",
+      "aphrodite": "Et tu as invité tout l'Olympe à regarder."
+    },
+    "bonus": {
+      "hephaistos": {
+        "defense": 1.1
+      },
+      "aphrodite": {
+        "faveur": 1.22
+      }
+    },
+    "effet": "Héphaïstos encaisse mieux, Aphrodite gagne sa faveur plus vite."
+  },
+  {
+    "entre": [
+      "nyx",
+      "hypnos"
+    ],
+    "annonce": "L'heure du coucher",
+    "repliques": {
+      "nyx": "Tu devrais déjà dormir.",
+      "hypnos": "C'est moi qui décide, maman."
+    },
+    "bonus": {
+      "nyx": {
+        "defense": 1.1
+      },
+      "hypnos": {
+        "faveur": 1.22
+      }
+    },
+    "effet": "Nyx encaisse mieux, Hypnos gagne sa faveur plus vite."
+  },
+  {
+    "entre": [
+      "hypnos",
+      "thanatos"
+    ],
+    "annonce": "Les jumeaux du soir",
+    "repliques": {
+      "hypnos": "Moi, au moins, on se réveille.",
+      "thanatos": "Mon travail est plus soigné."
+    },
+    "bonus": {
+      "hypnos": {
+        "defense": 1.1
+      },
+      "thanatos": {
+        "degats": 1.1
+      }
+    },
+    "effet": "Hypnos encaisse mieux, Thanatos frappe plus fort."
+  },
+  {
+    "entre": [
+      "asclepios",
+      "thanatos"
+    ],
+    "annonce": "Concurrence déloyale",
+    "repliques": {
+      "asclepios": "Encore un que tu n'auras pas.",
+      "thanatos": "Tu me voles mes clients."
+    },
+    "bonus": {
+      "asclepios": {
+        "defense": 1.1
+      },
+      "thanatos": {
+        "degats": 1.1
+      }
+    },
+    "effet": "Asclépios encaisse mieux, Thanatos frappe plus fort."
+  },
+  {
+    "entre": [
+      "nike",
+      "nemesis"
+    ],
+    "annonce": "Le prix de la victoire",
+    "repliques": {
+      "nike": "Je suis toujours du bon côté.",
+      "nemesis": "Et moi, je passe toujours après."
+    },
+    "bonus": {
+      "nike": {
+        "vitesse": 1.1
+      },
+      "nemesis": {
+        "degats": 1.1
+      }
+    },
+    "effet": "Niké court plus vite, Némésis frappe plus fort."
+  },
+  {
+    "entre": [
+      "iris",
+      "hermes"
+    ],
+    "annonce": "Service express",
+    "repliques": {
+      "iris": "Je livre en sept couleurs.",
+      "hermes": "Je livre à l'heure."
+    },
+    "bonus": {
+      "iris": {
+        "faveur": 1.22
+      },
+      "hermes": {
+        "vitesse": 1.1
+      }
+    },
+    "effet": "Iris gagne sa faveur plus vite, Hermès court plus vite."
+  },
+  {
+    "entre": [
+      "pan",
+      "apollon"
+    ],
+    "annonce": "Le concours de musique",
+    "repliques": {
+      "pan": "Midas a dit que je jouais mieux.",
+      "apollon": "Demande-lui comment vont ses oreilles."
+    },
+    "bonus": {
+      "pan": {
+        "faveur": 1.22
+      },
+      "apollon": {
+        "degats": 1.1
+      }
+    },
+    "effet": "Pan gagne sa faveur plus vite, Apollon frappe plus fort."
+  },
+  {
+    "entre": [
+      "gaia",
+      "cronos"
+    ],
+    "annonce": "La faucille",
+    "repliques": {
+      "gaia": "Je t'ai donné la faucille, pas le caractère.",
+      "cronos": "Le caractère vient de père."
+    },
+    "bonus": {
+      "gaia": {
+        "defense": 1.1
+      },
+      "cronos": {
+        "degats": 1.1
+      }
+    },
+    "effet": "Gaïa encaisse mieux, Cronos frappe plus fort."
+  },
+  {
+    "entre": [
+      "gaia",
+      "typhon"
+    ],
+    "annonce": "Le petit dernier",
+    "repliques": {
+      "gaia": "Regardez-moi comme il a grandi.",
+      "typhon": "MAMAN. PAS MAINTENANT."
+    },
+    "bonus": {
+      "gaia": {
+        "defense": 1.1
+      },
+      "typhon": {
+        "degats": 1.1
+      }
+    },
+    "effet": "Gaïa encaisse mieux, Typhon frappe plus fort."
+  },
+  {
+    "entre": [
+      "zeus",
+      "typhon"
+    ],
+    "annonce": "Sous l'Etna",
+    "repliques": {
+      "zeus": "Je peux ajouter un deuxième volcan.",
+      "typhon": "LE PREMIER COMMENCE À PESER."
+    },
+    "bonus": {
+      "zeus": {
+        "degats": 1.1
+      },
+      "typhon": {
+        "defense": 1.1
+      }
+    },
+    "effet": "Zeus frappe plus fort, Typhon encaisse mieux."
+  },
+  {
+    "entre": [
+      "chiron",
+      "achille"
+    ],
+    "annonce": "Le maître et l'élève",
+    "repliques": {
+      "chiron": "Ta garde est encore trop basse.",
+      "achille": "Et toi, tu parles encore en combattant."
+    },
+    "bonus": {
+      "chiron": {
+        "defense": 1.1
+      },
+      "achille": {
+        "vitesse": 1.1
+      }
+    },
+    "effet": "Chiron encaisse mieux, Achille court plus vite."
+  },
+  {
+    "entre": [
+      "chiron",
+      "asclepios"
+    ],
+    "annonce": "Cours de rattrapage",
+    "repliques": {
+      "chiron": "Je t'ai appris les herbes. Pas l'insolence.",
+      "asclepios": "J'ai pris l'option."
+    },
+    "bonus": {
+      "chiron": {
+        "defense": 1.1
+      },
+      "asclepios": {
+        "faveur": 1.22
+      }
+    },
+    "effet": "Chiron encaisse mieux, Asclépios gagne sa faveur plus vite."
+  },
+  {
+    "entre": [
+      "socrate",
+      "platon"
+    ],
+    "annonce": "L'élève note tout",
+    "repliques": {
+      "socrate": "Je n'ai jamais dit ça, Platon.",
+      "platon": "C'est dans le livre, maître."
+    },
+    "bonus": {
+      "socrate": {
+        "defense": 1.1
+      },
+      "platon": {
+        "faveur": 1.22
+      }
+    },
+    "effet": "Socrate encaisse mieux, Platon gagne sa faveur plus vite."
+  },
+  {
+    "entre": [
+      "platon",
+      "aristote"
+    ],
+    "annonce": "Le ciel et la terre",
+    "repliques": {
+      "platon": "La vérité est là-haut.",
+      "aristote": "Je préfère commencer par les mollusques."
+    },
+    "bonus": {
+      "platon": {
+        "faveur": 1.22
+      },
+      "aristote": {
+        "defense": 1.1
+      }
+    },
+    "effet": "Platon gagne sa faveur plus vite, Aristote encaisse mieux."
+  },
+  {
+    "entre": [
+      "diogene",
+      "platon"
+    ],
+    "annonce": "Le poulet de Diogène",
+    "repliques": {
+      "diogene": "J'ai plumé un poulet : voici ton homme.",
+      "platon": "J'ai ajouté « à ongles plats »."
+    },
+    "bonus": {
+      "diogene": {
+        "vitesse": 1.1
+      },
+      "platon": {
+        "faveur": 1.22
+      }
+    },
+    "effet": "Diogène court plus vite, Platon gagne sa faveur plus vite."
+  },
+  {
+    "entre": [
+      "diogene",
+      "apollon"
+    ],
+    "annonce": "Question d'ensoleillement",
+    "repliques": {
+      "diogene": "Décale-toi, tu me fais de l'ombre.",
+      "apollon": "Je SUIS le soleil."
+    },
+    "bonus": {
+      "diogene": {
+        "defense": 1.1
+      },
+      "apollon": {
+        "degats": 1.1
+      }
+    },
+    "effet": "Diogène encaisse mieux, Apollon frappe plus fort."
+  },
+  {
+    "entre": [
+      "epicure",
+      "dionysos"
+    ],
+    "annonce": "Deux idées du banquet",
+    "repliques": {
+      "epicure": "Du pain, de l'eau, des amis.",
+      "dionysos": "Et tu appelles ça une fête ?"
+    },
+    "bonus": {
+      "epicure": {
+        "defense": 1.1
+      },
+      "dionysos": {
+        "faveur": 1.22
+      }
+    },
+    "effet": "Épicure encaisse mieux, Dionysos gagne sa faveur plus vite."
+  },
+  {
+    "entre": [
+      "heraclite",
+      "chronos"
+    ],
+    "annonce": "Tout coule",
+    "repliques": {
+      "heraclite": "On ne se bat jamais deux fois pareil.",
+      "chronos": "Je confirme. J'étais là."
+    },
+    "bonus": {
+      "heraclite": {
+        "vitesse": 1.1
+      },
+      "chronos": {
+        "faveur": 1.22
+      }
+    },
+    "effet": "Héraclite court plus vite, Chronos gagne sa faveur plus vite."
+  },
+  {
+    "entre": [
+      "pythagore",
+      "archimede"
+    ],
+    "annonce": "Un problème de géométrie",
+    "repliques": {
+      "pythagore": "Tout est nombre.",
+      "archimede": "Donne-moi un levier et on en reparle."
+    },
+    "bonus": {
+      "pythagore": {
+        "faveur": 1.22
+      },
+      "archimede": {
+        "degats": 1.1
+      }
+    },
+    "effet": "Pythagore gagne sa faveur plus vite, Archimède frappe plus fort."
+  },
+  {
+    "entre": [
+      "archimede",
+      "poseidon"
+    ],
+    "annonce": "La baignoire et la mer",
+    "repliques": {
+      "archimede": "Tout corps plongé dans ton bain...",
+      "poseidon": "Sors de ma mer."
+    },
+    "bonus": {
+      "archimede": {
+        "defense": 1.1
+      },
+      "poseidon": {
+        "degats": 1.1
+      }
+    },
+    "effet": "Archimède encaisse mieux, Poséidon frappe plus fort."
+  },
+  {
+    "entre": [
+      "hypatie",
+      "athena"
+    ],
+    "annonce": "Les savantes",
+    "repliques": {
+      "hypatie": "Alexandrie avait la plus belle bibliothèque.",
+      "athena": "J'y ai encore un livre en retard."
+    },
+    "bonus": {
+      "hypatie": {
+        "faveur": 1.22
+      },
+      "athena": {
+        "defense": 1.1
+      }
+    },
+    "effet": "Hypatie gagne sa faveur plus vite, Athéna encaisse mieux."
+  },
+  {
+    "entre": [
+      "hypatie",
+      "nyx"
+    ],
+    "annonce": "Carte du ciel",
+    "repliques": {
+      "hypatie": "J'ai compté toutes tes étoiles.",
+      "nyx": "Recommence. J'en ai ajouté une."
+    },
+    "bonus": {
+      "hypatie": {
+        "faveur": 1.22
+      },
+      "nyx": {
+        "defense": 1.1
+      }
+    },
+    "effet": "Hypatie gagne sa faveur plus vite, Nyx encaisse mieux."
+  },
+  {
+    "entre": [
+      "socrate",
+      "asclepios"
+    ],
+    "annonce": "La dette du coq",
+    "repliques": {
+      "socrate": "Je te dois un coq, je crois.",
+      "asclepios": "Avec les intérêts, un poulailler."
+    },
+    "bonus": {
+      "socrate": {
+        "defense": 1.1
+      },
+      "asclepios": {
+        "faveur": 1.22
+      }
+    },
+    "effet": "Socrate encaisse mieux, Asclépios gagne sa faveur plus vite."
+  },
+  {
+    "entre": [
+      "athena",
+      "persee"
+    ],
+    "annonce": "Le bouclier prêté",
+    "repliques": {
+      "athena": "Mon bouclier, tu comptes me le rendre ?",
+      "persee": "Il y a une tête dessus, maintenant."
+    },
+    "bonus": {
+      "athena": {
+        "defense": 1.1
+      },
+      "persee": {
+        "degats": 1.1
+      }
+    },
+    "effet": "Athéna encaisse mieux, Persée frappe plus fort."
+  },
+  {
+    "entre": [
+      "zeus",
+      "bellerophon"
+    ],
+    "annonce": "Chute de cheval",
+    "repliques": {
+      "zeus": "Un taon. Il a suffi d'un taon.",
+      "bellerophon": "J'étais presque arrivé !"
+    },
+    "bonus": {
+      "zeus": {
+        "degats": 1.1
+      },
+      "bellerophon": {
+        "vitesse": 1.1
+      }
+    },
+    "effet": "Zeus frappe plus fort, Bellérophon court plus vite."
+  },
+  {
+    "entre": [
+      "artemis",
+      "pan"
+    ],
+    "annonce": "Tapage en forêt",
+    "repliques": {
+      "artemis": "Moins fort, tu fais fuir le gibier.",
+      "pan": "Je SUIS le bruit de la forêt."
+    },
+    "bonus": {
+      "artemis": {
+        "degats": 1.1
+      },
+      "pan": {
+        "faveur": 1.22
+      }
+    },
+    "effet": "Artémis frappe plus fort, Pan gagne sa faveur plus vite."
+  },
+  {
+    "entre": [
+      "artemis",
+      "hecate"
+    ],
+    "annonce": "Pleine lune, nouvelle lune",
+    "repliques": {
+      "artemis": "La pleine lune, c'est moi.",
+      "hecate": "La nuit sans lune aussi, c'est quelqu'un."
+    },
+    "bonus": {
+      "artemis": {
+        "degats": 1.1
+      },
+      "hecate": {
+        "faveur": 1.22
+      }
+    },
+    "effet": "Artémis frappe plus fort, Hécate gagne sa faveur plus vite."
+  },
+  {
+    "entre": [
+      "hermes",
+      "hades"
+    ],
+    "annonce": "Livraison d'âmes",
+    "repliques": {
+      "hermes": "J'ai encore du monde pour toi.",
+      "hades": "Dépose ça chez Charon."
+    },
+    "bonus": {
+      "hermes": {
+        "vitesse": 1.1
+      },
+      "hades": {
+        "defense": 1.1
+      }
+    },
+    "effet": "Hermès court plus vite, Hadès encaisse mieux."
+  },
+  {
+    "entre": [
+      "heracles",
+      "hades"
+    ],
+    "annonce": "Qui garde le chien ?",
+    "repliques": {
+      "heracles": "Je te l'ai rendu, ton chien.",
+      "hades": "Il ne dort plus depuis."
+    },
+    "bonus": {
+      "heracles": {
+        "degats": 1.1
+      },
+      "hades": {
+        "defense": 1.1
+      }
+    },
+    "effet": "Héraclès frappe plus fort, Hadès encaisse mieux."
+  },
+  {
+    "entre": [
+      "hades",
+      "cerbere"
+    ],
+    "annonce": "Assis !",
+    "repliques": {
+      "hades": "Assis. Les trois.",
+      "cerbere": "Grr ? Grr. GRR !"
+    },
+    "bonus": {
+      "hades": {
+        "defense": 1.1
+      },
+      "cerbere": {
+        "degats": 1.1
+      }
+    },
+    "effet": "Hadès encaisse mieux, Cerbère frappe plus fort."
+  },
+  {
+    "entre": [
+      "iris",
+      "harpie"
+    ],
+    "annonce": "Les sœurs du vent",
+    "repliques": {
+      "iris": "Rentre tes serres, petite sœur.",
+      "harpie": "Toi les couleurs. Moi la faim !"
+    },
+    "bonus": {
+      "iris": {
+        "faveur": 1.22
+      },
+      "harpie": {
+        "vitesse": 1.1
+      }
+    },
+    "effet": "Iris gagne sa faveur plus vite, la Harpie court plus vite."
+  },
+  {
+    "entre": [
+      "athena",
+      "spartoi"
+    ],
+    "annonce": "Semés à la main",
+    "repliques": {
+      "athena": "J'ai dit de semer les dents, pas la guerre.",
+      "spartoi": "Trop tard. Nous avons poussé."
+    },
+    "bonus": {
+      "athena": {
+        "defense": 1.1
+      },
+      "spartoi": {
+        "degats": 1.1
+      }
+    },
+    "effet": "Athéna encaisse mieux, le Spartoi frappe plus fort."
+  },
+  {
+    "entre": [
+      "daidalos",
+      "talos"
+    ],
+    "annonce": "Un simple clou",
+    "repliques": {
+      "daidalos": "Un seul clou te tient debout.",
+      "talos": "ESSAIE. DE. LE. TROUVER."
+    },
+    "bonus": {
+      "daidalos": {
+        "degats": 1.1
+      },
+      "talos": {
+        "defense": 1.1
+      }
+    },
+    "effet": "Dédale frappe plus fort, Talos encaisse mieux."
+  },
+  {
+    "entre": [
+      "hephaistos",
+      "promethee"
+    ],
+    "annonce": "Rien de personnel",
+    "repliques": {
+      "hephaistos": "Je t'ai enchaîné. Ordre d'en haut.",
+      "promethee": "Les nœuds étaient très bien faits."
+    },
+    "bonus": {
+      "hephaistos": {
+        "defense": 1.1
+      },
+      "promethee": {
+        "faveur": 1.22
+      }
+    },
+    "effet": "Héphaïstos encaisse mieux, Prométhée gagne sa faveur plus vite."
+  },
+  {
+    "entre": [
+      "hera",
+      "hephaistos"
+    ],
+    "annonce": "Jeté de l'Olympe",
+    "repliques": {
+      "hera": "Tu es bien retombé, non ?",
+      "hephaistos": "Pendant une journée entière, mère."
+    },
+    "bonus": {
+      "hera": {
+        "faveur": 1.22
+      },
+      "hephaistos": {
+        "defense": 1.1
+      }
+    },
+    "effet": "Héra gagne sa faveur plus vite, Héphaïstos encaisse mieux."
+  },
+  {
+    "entre": [
+      "hera",
+      "zeus"
+    ],
+    "annonce": "Scène d'Olympe",
+    "repliques": {
+      "hera": "Où étais-tu hier soir ?",
+      "zeus": "Déguisé en... en rien du tout."
+    },
+    "bonus": {
+      "hera": {
+        "degats": 1.1
+      },
+      "zeus": {
+        "defense": 1.1
+      }
+    },
+    "effet": "Héra frappe plus fort, Zeus encaisse mieux."
+  },
+  {
+    "entre": [
+      "nyx",
+      "zeus"
+    ],
+    "annonce": "La seule qu'il craint",
+    "repliques": {
+      "nyx": "Même toi, tu baisses les yeux.",
+      "zeus": "Je baisse la voix. C'est la nuit."
+    },
+    "bonus": {
+      "nyx": {
+        "faveur": 1.22
+      },
+      "zeus": {
+        "defense": 1.1
+      }
+    },
+    "effet": "Nyx gagne sa faveur plus vite, Zeus encaisse mieux."
+  },
+  {
+    "entre": [
+      "hestia",
+      "hermes"
+    ],
+    "annonce": "Le foyer et la route",
+    "repliques": {
+      "hestia": "Tu restes dîner, pour une fois ?",
+      "hermes": "Je passe en coup de vent."
+    },
+    "bonus": {
+      "hestia": {
+        "defense": 1.1
+      },
+      "hermes": {
+        "vitesse": 1.1
+      }
+    },
+    "effet": "Hestia encaisse mieux, Hermès court plus vite."
+  },
+  {
+    "entre": [
+      "athena",
+      "nike"
+    ],
+    "annonce": "Dans ma main",
+    "repliques": {
+      "athena": "Reviens dans ma main.",
+      "nike": "Gagne d'abord."
+    },
+    "bonus": {
+      "athena": {
+        "defense": 1.1
+      },
+      "nike": {
+        "vitesse": 1.1
+      }
+    },
+    "effet": "Athéna encaisse mieux, Niké court plus vite."
+  },
+  {
+    "entre": [
+      "ulysse",
+      "achille"
+    ],
+    "annonce": "Démasqué",
+    "repliques": {
+      "ulysse": "Un glaive parmi les bijoux, et tu t'es trahi.",
+      "achille": "La robe m'allait très bien."
+    },
+    "bonus": {
+      "ulysse": {
+        "faveur": 1.22
+      },
+      "achille": {
+        "vitesse": 1.1
+      }
+    },
+    "effet": "Ulysse gagne sa faveur plus vite, Achille court plus vite."
+  },
+  {
+    "entre": [
+      "nemesis",
+      "bellerophon"
+    ],
+    "annonce": "L'orgueil vient avant",
+    "repliques": {
+      "nemesis": "Trop haut, trop vite.",
+      "bellerophon": "On me l'a déjà dit. Pendant la chute."
+    },
+    "bonus": {
+      "nemesis": {
+        "degats": 1.1
+      },
+      "bellerophon": {
+        "vitesse": 1.1
+      }
+    },
+    "effet": "Némésis frappe plus fort, Bellérophon court plus vite."
+  },
+  {
+    "entre": [
+      "pythagore",
+      "orphee"
+    ],
+    "annonce": "La musique des sphères",
+    "repliques": {
+      "pythagore": "Trois cordes, deux rapports, une harmonie.",
+      "orphee": "Moi, je ferme les yeux et je joue."
+    },
+    "bonus": {
+      "pythagore": {
+        "defense": 1.1
+      },
+      "orphee": {
+        "faveur": 1.22
+      }
+    },
+    "effet": "Pythagore encaisse mieux, Orphée gagne sa faveur plus vite."
+  },
+  {
+    "entre": [
+      "epicure",
+      "thanatos"
+    ],
+    "annonce": "La mort n'est rien",
+    "repliques": {
+      "epicure": "Quand je suis là, tu n'y es pas.",
+      "thanatos": "Me voilà."
+    },
+    "bonus": {
+      "epicure": {
+        "defense": 1.1
+      },
+      "thanatos": {
+        "degats": 1.1
+      }
+    },
+    "effet": "Épicure encaisse mieux, Thanatos frappe plus fort."
+  },
+  {
+    "entre": [
+      "janus",
+      "chronos"
+    ],
+    "annonce": "Hier et demain",
+    "repliques": {
+      "janus": "Je vois le début et la fin.",
+      "chronos": "Et moi, je fais tout le milieu."
+    },
+    "bonus": {
+      "janus": {
+        "defense": 1.1
+      },
+      "chronos": {
+        "faveur": 1.22
+      }
+    },
+    "effet": "Janus encaisse mieux, Chronos gagne sa faveur plus vite."
+  },
+  {
+    "entre": [
+      "cerbere",
+      "hydre"
+    ],
+    "annonce": "Concours de têtes",
+    "repliques": {
+      "cerbere": "Wouf. Wouf. Wouf.",
+      "hydre": "Cinq. Coupe, pour voir."
+    },
+    "bonus": {
+      "cerbere": {
+        "degats": 1.1
+      },
+      "hydre": {
+        "defense": 1.1
+      }
+    },
+    "effet": "Cerbère frappe plus fort, l'Hydre encaisse mieux."
+  },
+  {
+    "entre": [
+      "orphee",
+      "sirene"
+    ],
+    "annonce": "Duel de chant",
+    "repliques": {
+      "orphee": "J'ai déjà couvert tes voix une fois.",
+      "sirene": "On avait un chat dans la gorge."
+    },
+    "bonus": {
+      "orphee": {
+        "faveur": 1.22
+      },
+      "sirene": {
+        "degats": 1.1
+      }
+    },
+    "effet": "Orphée gagne sa faveur plus vite, la Sirène frappe plus fort."
+  },
+  {
+    "entre": [
+      "aphrodite",
+      "meduse"
+    ],
+    "annonce": "Regarde-moi",
+    "repliques": {
+      "aphrodite": "Regarde-moi dans les yeux.",
+      "meduse": "Toi d'abord."
+    },
+    "bonus": {
+      "aphrodite": {
+        "faveur": 1.22
+      },
+      "meduse": {
+        "defense": 1.1
+      }
+    },
+    "effet": "Aphrodite gagne sa faveur plus vite, Méduse encaisse mieux."
+  },
+  {
+    "entre": [
+      "hephaistos",
+      "cyclope"
+    ],
+    "annonce": "À la forge",
+    "repliques": {
+      "hephaistos": "Tu as laissé la forge allumée ?",
+      "cyclope": "Moi avoir un seul œil, patron."
+    },
+    "bonus": {
+      "hephaistos": {
+        "defense": 1.1
+      },
+      "cyclope": {
+        "degats": 1.1
+      }
+    },
+    "effet": "Héphaïstos encaisse mieux, le Cyclope frappe plus fort."
+  },
+  {
+    "entre": [
+      "hermes",
+      "persee"
+    ],
+    "annonce": "Sandales prêtées",
+    "repliques": {
+      "hermes": "Mes sandales. Propres, j'espère ?",
+      "persee": "J'ai un peu couru dans la mer."
+    },
+    "bonus": {
+      "hermes": {
+        "vitesse": 1.1
+      },
+      "persee": {
+        "defense": 1.1
+      }
+    },
+    "effet": "Hermès court plus vite, Persée encaisse mieux."
+  },
+  {
+    "entre": [
+      "gaia",
+      "demeter"
+    ],
+    "annonce": "La terre et le blé",
+    "repliques": {
+      "gaia": "C'est mon sol.",
+      "demeter": "C'est mon labour."
+    },
+    "bonus": {
+      "gaia": {
+        "defense": 1.1
+      },
+      "demeter": {
+        "degats": 1.1
+      }
+    },
+    "effet": "Gaïa encaisse mieux, Déméter frappe plus fort."
+  },
+  {
+    "entre": [
+      "persee",
+      "atlas"
+    ],
+    "annonce": "Changé en montagne",
+    "repliques": {
+      "persee": "Désolé pour la montagne.",
+      "atlas": "Au moins, j'ai pu m'asseoir."
+    },
+    "bonus": {
+      "persee": {
+        "degats": 1.1
+      },
+      "atlas": {
+        "defense": 1.1
+      }
+    },
+    "effet": "Persée frappe plus fort, Atlas encaisse mieux."
+  },
+  {
+    "entre": [
+      "heraclite",
+      "promethee"
+    ],
+    "annonce": "D'où vient le feu",
+    "repliques": {
+      "heraclite": "Tout vient du feu.",
+      "promethee": "Alors tout vient de moi."
+    },
+    "bonus": {
+      "heraclite": {
+        "degats": 1.1
+      },
+      "promethee": {
+        "faveur": 1.22
+      }
+    },
+    "effet": "Héraclite frappe plus fort, Prométhée gagne sa faveur plus vite."
+  },
+  {
+    "entre": [
+      "hades",
+      "thanatos"
+    ],
+    "annonce": "Chef et employé",
+    "repliques": {
+      "hades": "Tu es en retard de trois âmes.",
+      "thanatos": "Elles couraient vite."
+    },
+    "bonus": {
+      "hades": {
+        "defense": 1.1
+      },
+      "thanatos": {
+        "degats": 1.1
+      }
+    },
+    "effet": "Hadès encaisse mieux, Thanatos frappe plus fort."
+  },
+  {
+    "entre": [
+      "zeus",
+      "janus"
+    ],
+    "annonce": "L'invité romain",
+    "repliques": {
+      "zeus": "On ne m'avait pas annoncé Rome.",
+      "janus": "Je suis passé par la porte."
+    },
+    "bonus": {
+      "zeus": {
+        "degats": 1.1
+      },
+      "janus": {
+        "defense": 1.1
+      }
+    },
+    "effet": "Zeus frappe plus fort, Janus encaisse mieux."
+  },
+  {
+    "entre": [
+      "hypnos",
+      "zeus"
+    ],
+    "annonce": "La sieste interdite",
+    "repliques": {
+      "hypnos": "Je t'ai endormi deux fois.",
+      "zeus": "J'ai failli te jeter à la mer. Deux fois."
+    },
+    "bonus": {
+      "hypnos": {
+        "faveur": 1.22
+      },
+      "zeus": {
+        "degats": 1.1
+      }
+    },
+    "effet": "Hypnos gagne sa faveur plus vite, Zeus frappe plus fort."
+  },
+  {
+    "entre": [
+      "talos",
+      "archimede"
+    ],
+    "annonce": "Panne mécanique",
+    "repliques": {
+      "talos": "INTRUS. MÉCANICIEN.",
+      "archimede": "Tu grinces. Tu permets ?"
+    },
+    "bonus": {
+      "talos": {
+        "degats": 1.1
+      },
+      "archimede": {
+        "faveur": 1.22
+      }
+    },
+    "effet": "Talos frappe plus fort, Archimède gagne sa faveur plus vite."
+  },
+  {
+    "entre": [
+      "typhon",
+      "hephaistos"
+    ],
+    "annonce": "Voisins du dessous",
+    "repliques": {
+      "typhon": "TU TAPES. TOUTE. LA NUIT.",
+      "hephaistos": "C'est ma forge, et c'est ton volcan."
+    },
+    "bonus": {
+      "typhon": {
+        "degats": 1.1
+      },
+      "hephaistos": {
+        "defense": 1.1
+      }
+    },
+    "effet": "Typhon frappe plus fort, Héphaïstos encaisse mieux."
+  },
+  {
+    "entre": [
+      "minotaure",
+      "ares"
+    ],
+    "annonce": "Cornes et casque",
+    "repliques": {
+      "minotaure": "Je charge d'abord. Je pense après.",
+      "ares": "Enfin quelqu'un de raisonnable."
+    },
+    "bonus": {
+      "minotaure": {
+        "degats": 1.1
+      },
+      "ares": {
+        "degats": 1.1
+      }
+    },
+    "effet": "Le Minotaure et Arès : chaque camp frappe plus fort."
   }
 ]

@@ -99,3 +99,7 @@ Polices Caesar Dressing et Jersey 20 (SIL Open Font License). QR codes : `qrcode
 Réglages : `commun/js/reglages.js` (son, musique, commandes, effets, écran d'attente, cadenas) avec les icônes de `commun/js/icones.js`.
 
 Mode verrouillé : le cadenas ouvre `verrou.html`, qui affiche la page dans un cadre et garde le plein écran d'une page à l'autre. Quatre chiffres pour entrer, les mêmes pour sortir, avec le cadenas en haut à droite. Code oublié : ajouter `?deverrouille` à l'adresse.
+
+## Dialogues
+
+`data/rivalites.json` : les duels qui ont une histoire (titre, une réplique par personnage, un petit atout pour chacun). `data/repliques.json` : la voix de chaque personnage, en entrant, en gagnant et en perdant, plus les scènes « miroir » (même personnage en face) et « dore » (une légende face à son modèle).

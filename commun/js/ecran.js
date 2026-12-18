@@ -1,9 +1,9 @@
 // L'arène en plein écran, pilotée par le poste d'accueil (page-file.js) : les deux fenêtres se parlent par un canal du navigateur.
-import { D, $, el, etat, niveau, prenom, rivalite, deuxEcrans, surEcrans } from './commun.js?v=55';
-import { anime } from './sprites.js?v=55';
-import { installe } from './verrou.js?v=55';
-import * as son from './son.js?v=55';
-import { suis, etatPlanning, dans, heure } from './planning.js?v=55';
+import { D, $, el, etat, niveau, prenom, rivalite, deuxEcrans, surEcrans } from './commun.js?v=57';
+import { anime } from './sprites.js?v=57';
+import { installe } from './verrou.js?v=57';
+import * as son from './son.js?v=57';
+import { suis, etatPlanning, dans, heure } from './planning.js?v=57';
 export const canal = () => new BroadcastChannel(`${D.config.jeu.id}.soiree`);
 export function ouvre(A) {
   const ch = canal(), S = { appel: 90, scan: 40, ...D.config.soiree }, dit = (t, x = {}) => ch.postMessage({ de: 'ecran', t, ...x }); let etape = 'libre', ids = [], file = [], plan = [], fin = null, passe = false, depuis = Date.now(), tours = 0, reste = 0, films = [];

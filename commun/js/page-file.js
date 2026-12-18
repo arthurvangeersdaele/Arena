@@ -1,11 +1,11 @@
 // Poste d'accueil de l'arène : les joueurs montrent leur QR code à la caméra, la file avance toute seule, et le combat s'affiche sur l'autre écran.
-import { init, D, $, el, entete, identifie, champCode, nettoie, telephone, prenom, deuxEcrans, surEcrans } from './commun.js?v=55';
-import { ciel } from './ciel.js?v=55';
-import { planche } from './sprites.js?v=55';
-import { canal } from './ecran.js?v=55';
-import { verrouille } from './verrou.js?v=55';
-import * as X from './scanner.js?v=55';
-import * as son from './son.js?v=55';
+import { init, D, $, el, entete, identifie, champCode, nettoie, telephone, prenom, deuxEcrans, surEcrans } from './commun.js?v=57';
+import { ciel } from './ciel.js?v=57';
+import { planche } from './sprites.js?v=57';
+import { canal } from './ecran.js?v=57';
+import { verrouille } from './verrou.js?v=57';
+import * as X from './scanner.js?v=57';
+import * as son from './son.js?v=57';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); } await entete('file'); ciel();
 const CLE = `${D.config.jeu.id}.file`, R = { victoires_max: 3, duree_combat: 240, ...D.config.soiree }, ch = canal(), dis = (t, x = {}) => ch.postMessage({ de: 'regie', t, ...x });
 const VIDE = { file: [], courant: [], auto: true, reste: false, durees: [], serie: null, debut: 0 };
