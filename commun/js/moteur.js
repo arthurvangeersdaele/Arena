@@ -1,9 +1,9 @@
 // Règles du combat. Ne touche jamais à la page : il reçoit des commandes et prévient par ev(type, données).
-import { planche, prechauffe } from './sprites.js?v=20';
-import * as FX from './effets.js?v=20';
-import * as DV from './divins.js?v=20';
-import * as LG from './legendes.js?v=20';
-import * as MT from './matiere.js?v=20';
+import { planche, prechauffe } from './sprites.js?v=24';
+import * as FX from './effets.js?v=24';
+import * as DV from './divins.js?v=24';
+import * as LG from './legendes.js?v=24';
+import * as MT from './matiere.js?v=24';
 // chaque jeu fournit son decor.js ; la page le transmet ici avant de créer un combat
 let D, CENTRE, RAYONS, COLONNES, ARBRES, fond, colonne, arbre, L, H;
 export const regleDecor = d => { D = d; ({ CENTRE, RAYONS, COLONNES, ARBRES, fond, colonne, arbre, L, H } = d); };
@@ -109,7 +109,7 @@ export class Combat {
       const saut = s.type === 'saut', soi = s.cible === 'soi', z = { x: soi || !a ? j.x : a.x, y: soi || !a ? j.y : a.y }; if (!a && !soi) { z.x = j.x + j.dir * 80; }
       if (saut) { j.etat = 'saut'; j.te = s.delai; j.dep = { x: j.x, y: j.y }; j.arr = z; j.duree = s.delai; j.invul = s.delai; }
       E({ ...z, type: 'cible', fin: s.delai, r: s.rayon, c: col.principal, maj(e) { if (saut && a && e.t < e.fin * .6) { e.x += (a.x - e.x) * .06; e.y += (a.y - e.y) * .06; j.arr = e; } }, apres: e => {
-        this.secousse = 8; this.eclat = .7; this.lignes = .25; this.mot(e, s.visuel === 'foudre' ? 'foudre' : 'sol', 1.5, 78); if (s.visuel !== 'notes') this.trace(e.x, e.y, s.rayon * .7, ['foudre', 'lave', 'mains'].includes(s.visuel) ? 'brule' : 'sol'); this.ent.push({ type: 'boum', t: 0, fin: { foudre: .8, lave: 1.1, sol: .95, mains: 1.25, notes: 1.1, pegase: .8 }[s.visuel] || .6, x: e.x, y: e.y, r: s.rayon, v: s.visuel, j, deco: true }); this.ev('impact', s.visuel);
+        this.secousse = 8; this.eclat = .7; this.lignes = .25; this.mot(e, s.visuel === 'foudre' ? 'foudre' : 'sol', 1.5, 78); if (s.visuel !== 'notes') this.trace(e.x, e.y, s.rayon * .7, ['foudre', 'lave', 'mains'].includes(s.visuel) ? 'brule' : 'sol'); this.ent.push({ type: 'boum', t: 0, fin: { foudre: .8, lave: 1.1, sol: .95, mains: 1.25, notes: 1.1, pegase: .8, serres: .85, sablier: 1.15 }[s.visuel] || .6, x: e.x, y: e.y, r: s.rayon, v: s.visuel, j, deco: true }); this.ev('impact', s.visuel);
         if (a && dist(a, e) < s.rayon + 6) { if (this.blesse(a, s.degats, j, { ...o, ox: e.x, oy: e.y, contact: false }) === true && s.soin) j.pv = Math.min(j.pvMax, j.pv + s.soin); }
         this.frappeColonne(e.x, e.y, s.rayon * .8, j);
       } });
@@ -334,6 +334,8 @@ const EFFETS = {
     if (v === 'foudre') FX.foudre(g, e, T);
     else if (v === 'lave') { MT.flaque(g, x, y, r * Math.min(1, u * 5), T, MT.P.lave, 1, Math.min(1, (1 - u) * 3)); const l = []; for (let k = 0; k < 8; k++) { const a = k * 2.4 + 1, q = k ? r * (.35 + .5 * Math.sqrt(k / 8)) : 0; l.push([x + Math.cos(a) * q, y + Math.sin(a) * q * APLAT, k]); } l.sort((a, b) => a[1] - b[1]); for (const [X, Y, k] of l) { const w = u * 1.35 - k * .045; if (w > 0 && w < 1) MT.geyser(g, X, Y, k ? 11 : 19, k ? 46 + k % 3 * 12 : 96, w, T + k, MT.P.lave, k); } }
     else if (v === 'sol') { const M = MT.P[e.j?.p.matiere] || MT.P.pierre, l = []; for (let k = 0; k < 3; k++) { const n = [1, 6, 11][k]; for (let i = 0; i < n; i++) { const a = i / n * 6.283 + k, q = r * k * .42; l.push([x + Math.cos(a) * q, y + Math.sin(a) * q * APLAT, u * 1.5 - k * .16, k * 20 + i, a]); } } l.sort((a, b) => a[1] - b[1]); for (const [X, Y, w, n, a] of l) if (w > 0 && w < 1 && n) { const h = (26 - (n / 20 | 0) * 5 + MT.h1(n) * 12) * Math.min(1, w * 7) * (w > .6 ? (1 - w) / .4 : 1); if (h > 3) { g.save(); g.beginPath(); g.rect(0, 0, 640, Y + 1); g.clip(); MT.polyedre(g, X + Math.cos(a) * h * .2, Y - h * .4, h * .55, n, n * 2, n, M, .6, 1.6, Math.cos(a) * .5); g.restore(); } } MT.nuage(g, x, y + 3, r * 1.1, u, T, MT.P.terre, 2); MT.debris(g, x, y, r * .9, u, 4, M, 12, 1.2);  if (e.j?.p.matiere === 'nemee') { const w = Math.min(1, u / .12), q = e.j.dir; g.globalAlpha = Math.min(1, (1 - u) * 3); LG.massue(g, x - q * 8, y - 62 + w * 44 + (w < 1 ? 0 : Math.abs(Math.sin(u * 24)) * 5 * (1 - u)), q > 0 ? -1.3 + w * 1.75 : 4.44 - w * 1.75, 78); g.globalAlpha = 1; } }
+    else if (v === 'serres') LG.lacere(g, x, y, r, u, T, e.j?.dir || 1);
+    else if (v === 'sablier') LG.cadran(g, x, y, r, u, T);
     else if (v === 'pegase') { MT.nuage(g, x, y + 3, r * 1.3, u, T, MT.P.terre, 2); MT.nuage(g, x, y, r * 1.1, Math.min(1, u * 1.3), T, MT.P.vent, 6); for (let k = 0; k < 14; k++) { const a = k * .45, q = r * u * 1.6; g.globalAlpha = Math.min(1, (1 - u) * 3); MT.projectile(g, x + Math.cos(a) * q, y + Math.sin(a) * q * APLAT - Math.sin(u * 3) * 34 * MT.h1(k), a + u * 6, 'fleche', MT.P.argent, T, false, 10); g.globalAlpha = 1; } }
     else if (v === 'mains') { const l = []; for (let k = 0; k < 9; k++) { const a = k / 9 * 6.283 + .4, q = k % 2 ? r * .82 : r * .5; l.push([x + Math.cos(a) * q, y + Math.sin(a) * q * APLAT, k, a]); } g.fillStyle = 'rgba(8,5,13,.75)'; for (let j = -r * APLAT; j < r * APLAT; j++) { const w = Math.sqrt(1 - (j / (r * APLAT)) ** 2) * r * Math.min(1, u * 6, (1 - u) * 4); g.fillRect(x - w | 0, y + j | 0, w * 2 | 0, 1); } MT.lueur(g, x, y, r * 2, 'rgb(150,110,194)', .9 * Math.min(1, (1 - u) * 3), .6); l.sort((a, b) => a[1] - b[1]); for (const [X, Y, k, a] of l) { if (k % 3 === 0) MT.flamme(g, X * .7 + x * .3, Y + 2, 9, 40 * Math.sin(u * 3.14), T + k, MT.P.enfer, k); MT.main(g, X, Y + 3, 52 + k % 3 * 9, Math.sin(Math.min(1, u * 1.08 + .04) * 3.14) ** .45, Math.min(1, Math.max(0, u * 4 - .6)), k, k % 2 ? MT.P.osHades : MT.P.enfer, -Math.cos(a) * .42 * Math.min(1, u * 4)); } }
     else if (v === 'notes') MT.notes(g, x, y, r, u, T);

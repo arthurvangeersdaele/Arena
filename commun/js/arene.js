@@ -1,13 +1,13 @@
 // Page arène : saisie des codes, claviers et manettes, déroulé du combat, résultats.
-import { init, D, $, el, entete, champCode, etat, niveau, stats, STATS, rivalite, finCombat, resultatMatch, tournoi, qr, lienGain, teinte, telephone, nbSpeciaux, lieuDe, prenom } from './commun.js?v=20';
-import { ciel } from './ciel.js?v=20';
-import { Combat, Ordi, regleDecor } from './moteur.js?v=20';
-import { anime } from './sprites.js?v=20';
-import * as son from './son.js?v=20';
-import { surveille, enVeille } from './attente.js?v=20';
-import { finale } from './finale.js?v=20';
+import { init, D, $, el, entete, champCode, etat, niveau, stats, STATS, rivalite, finCombat, resultatMatch, tournoi, qr, lienGain, teinte, telephone, nbSpeciaux, lieuDe, prenom } from './commun.js?v=24';
+import { ciel } from './ciel.js?v=24';
+import { Combat, Ordi, regleDecor } from './moteur.js?v=24';
+import { anime } from './sprites.js?v=24';
+import * as son from './son.js?v=24';
+import { surveille, enVeille } from './attente.js?v=24';
+import { finale } from './finale.js?v=24';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); }
-const { DECORS } = await import(new URL('decors.js?v=20', location.href));
+const { DECORS } = await import(new URL('decors.js?v=24', location.href));
 let lieu = 0, choisi = false; regleDecor(DECORS[0]);
 const Q = new URLSearchParams(location.search), match = /^\d-\d$/.test(Q.get('tournoi') || '') ? Q.get('tournoi').split('-').map(Number) : null;
 await entete(match ? 'tournoi' : 'arene');

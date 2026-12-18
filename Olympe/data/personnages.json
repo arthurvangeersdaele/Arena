@@ -1601,5 +1601,101 @@
             "cape": true,
             "aura": "#b06cff"
         }
+    },
+    {
+        "id": "chronos",
+        "nom": "Chronos",
+        "empreinte": "795d5e50fda6e059c20c09833cabab2f",
+        "nom_reel": "",
+        "type": "dieu",
+        "titre": "Le Temps",
+        "domaine": "Passé, présent et futur",
+        "palette": {
+            "fond": "#141b34",
+            "principal": "#3b4c7c",
+            "eclat": "#f0dca8",
+            "metal": "#c99a45"
+        },
+        "stats": {
+            "force": 7,
+            "defense": 6,
+            "vitesse": 5,
+            "vie": 7,
+            "faveur": 8
+        },
+        "croissance": [
+            "faveur",
+            "force",
+            "vie",
+            "defense",
+            "vitesse"
+        ],
+        "hitbox": {
+            "largeur": 20,
+            "hauteur": 60,
+            "profondeur": 10
+        },
+        "special": {
+            "nom": "Arrêt du temps",
+            "type": "zone",
+            "cible": "adversaire",
+            "rayon": 36,
+            "delai": 0.5,
+            "degats": 31,
+            "effet": "etourdi",
+            "duree": 1.1,
+            "visuel": "sablier",
+            "texte": "Un cadran s'ouvre sous l'adversaire et le temps s'arrête pour lui."
+        },
+        "speciaux_suivants": [
+            {
+                "nom": "Les trois temps",
+                "type": "invocation",
+                "element": "tempsS",
+                "nombre": 3,
+                "degats": 32,
+                "texte": "Le jeune homme qu'il était, le vieillard qu'il est et le squelette qu'il sera surgissent et frappent.",
+                "creatures": [
+                    "chronos_passe",
+                    "chronos_present",
+                    "chronos_futur"
+                ]
+            },
+            {
+                "nom": "La fin des temps",
+                "type": "cataclysme",
+                "element": "temps",
+                "degats": 9,
+                "final": 32,
+                "effet": "etourdi",
+                "duree_effet": 1,
+                "texte": "La roue du zodiaque s'emballe, l'arène devient un cadran, puis le dernier sablier se brise."
+            }
+        ],
+        "son": "temps",
+        "apparence": {
+            "peau": "#d9b394",
+            "cheveux": "#e6e2d6",
+            "coiffure": "longue",
+            "barbe": "longue",
+            "tenue": "peplos",
+            "tissu": "#1f2a4e",
+            "second": "#c9a45a",
+            "metal": "#d0a24a",
+            "cuir": "#5c3f22",
+            "silhouette": "m",
+            "arme": "sablier",
+            "frappe": "taille",
+            "aura": "#f0dca8",
+            "cape": true,
+            "ailes": "grandes",
+            "plumage": "#3b4c7c",
+            "halo": true,
+            "echelle": 1.15,
+            "yeux": "#d9a53a"
+        },
+        "decor": "pantheon",
+        "cadrage": 300,
+        "matiere": "temps"
     }
 ]

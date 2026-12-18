@@ -87,19 +87,19 @@
     "id": "harpie",
     "nom": "Harpie",
     "type": "monstre",
-    "titre": "La voleuse de vent",
+    "titre": "Celle qui emporte les vivants",
     "domaine": "Fille de Thaumas",
     "palette": {
-      "fond": "#2c2350",
-      "principal": "#7a5fb8",
-      "eclat": "#e9dcff",
-      "metal": "#e8b440"
+      "fond": "#1c1512",
+      "principal": "#6b3a2a",
+      "eclat": "#e6d9b8",
+      "metal": "#d9a53a"
     },
     "stats": {
-      "force": 7,
-      "defense": 4,
+      "force": 8,
+      "defense": 5,
       "vitesse": 9,
-      "vie": 7,
+      "vie": 8,
       "faveur": 6
     },
     "croissance": [
@@ -110,59 +110,58 @@
       "faveur"
     ],
     "hitbox": {
-      "largeur": 18,
-      "hauteur": 52,
+      "largeur": 20,
+      "hauteur": 58,
       "profondeur": 10
     },
     "special": {
-      "nom": "Piqué des tempêtes",
+      "nom": "Fondre sur la proie",
       "type": "saut",
       "rayon": 38,
       "delai": 0.7,
       "degats": 22,
       "recul": 170,
-      "visuel": "pegase",
-      "texte": "Elle monte en flèche puis s'abat, serres en avant."
+      "visuel": "serres",
+      "texte": "Elle disparaît dans le ciel, puis s'abat serres ouvertes."
     },
     "speciaux_suivants": [
       {
-        "nom": "Serres du cyclone",
+        "nom": "Le vol des charognards",
         "type": "tourbillon",
-        "element": "vent",
-        "texte": "Elle enferme sa proie dans une tornade.",
+        "element": "charogne",
+        "texte": "Une tornade de plumes noires déchire sa proie.",
         "degats": 6.5,
         "rayon": 36
       },
       {
-        "nom": "La mère des tempêtes",
+        "nom": "Les serres du ciel",
         "type": "cataclysme",
-        "element": "vent",
-        "texte": "Le ciel entier devient tempête.",
+        "element": "charogne",
+        "texte": "Deux serres immenses déchirent les nuages et se referment.",
         "degats": 9,
         "final": 30
       }
     ],
     "son": "harpie",
     "apparence": {
-      "peau": "#d8b59a",
-      "cheveux": "#5a3f86",
-      "tissu": "#5a3f86",
-      "second": "#8a4a26",
-      "metal": "#e8b440",
-      "cuir": "#5c3018",
+      "forme": "harpie",
+      "echelle": 1.25,
+      "peau": "#b3a68c",
+      "cheveux": "#241d1f",
+      "tissu": "#241d1f",
+      "second": "#6b3a2a",
+      "metal": "#e6d9b8",
+      "cuir": "#3a2a20",
       "silhouette": "m",
       "frappe": "taille",
-      "aura": "#cdb4ff",
-      "tenue": "pagne",
-      "tete": "harpie",
-      "jambes": "serres",
-      "ailes": true,
-      "plumage": "#8a70c4",
-      "arme": "griffes",
-      "brassards": false
+      "aura": "#ffd24a",
+      "yeux": "#ffc22e",
+      "plumage": "#4a3a34",
+      "arme": "griffes"
     },
-    "decor": "nuages",
-    "cadrage": 320
+    "decor": "enfers",
+    "cadrage": 320,
+    "matiere": "charogne"
   },
   {
     "id": "meduse",

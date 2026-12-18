@@ -1,19 +1,19 @@
 // Mouvements spéciaux de niveau 2 et 3, et duel de puissance. Données : "speciaux_suivants" dans personnages.json et monstres.json.
-import { planche } from './sprites.js?v=20';
-import * as FX from './effets.js?v=20';
-import * as LG from './legendes.js?v=20';
-import * as MT from './matiere.js?v=20';
+import { planche } from './sprites.js?v=24';
+import * as FX from './effets.js?v=24';
+import * as LG from './legendes.js?v=24';
+import * as MT from './matiere.js?v=24';
 const al = (a, b) => a + Math.random() * (b - a), APLAT = .55, TAU = 6.283;
 // façon dont chaque élément tombe pendant un cataclysme ; ses trois couleurs (sombre, moyenne, claire) viennent de sa matière
 const FORMES = { foudre: 'eclair', eau: 'vague', feu: 'meteore', lave: 'geyser', lumiere: 'pilier', soleil: 'pilier', lune: 'pilier', vent: 'cyclone', rose: 'cyclone', pierre: 'roc', ames: 'ame', etoile: 'meteore', venin: 'geyser', plume: 'plume', fleche: 'fleche', argent: 'fleche', lance: 'lance', os: 'os', enfer: 'ame', jus: 'grenade',
-  sang: 'brandon', nemee: 'roc', nemeeS: 'roc', miroir: 'verre', heros: 'heros', dedale: 'pan', dedaleS: 'ame', astre: 'astre', lyre: 'note', lyreS: 'ame', ithaque: 'cyclone', ithaqueS: 'ame', chouette: 'duvet' };
-export const SONS = { sang: 'feu', nemee: 'pierre', nemeeS: 'pierre', miroir: 'argent', heros: 'ames', dedale: 'pierre', dedaleS: 'ames', astre: 'etoile', lyre: 'ames', lyreS: 'ames', ithaque: 'vent', ithaqueS: 'ames', chouette: 'lance' }; // bruit d'impact
+  sang: 'brandon', nemee: 'roc', nemeeS: 'roc', miroir: 'verre', heros: 'heros', dedale: 'pan', dedaleS: 'ame', astre: 'astre', lyre: 'note', lyreS: 'ame', ithaque: 'cyclone', ithaqueS: 'ame', chouette: 'duvet', charogne: 'duvet', temps: 'sablier', tempsS: 'ame' };
+export const SONS = { sang: 'feu', nemee: 'pierre', nemeeS: 'pierre', miroir: 'argent', heros: 'ames', dedale: 'pierre', dedaleS: 'ames', astre: 'etoile', lyre: 'ames', lyreS: 'ames', ithaque: 'vent', ithaqueS: 'ames', chouette: 'lance', charogne: 'lance', temps: 'argent', tempsS: 'argent' }; // bruit d'impact
 const ton = c => '#' + c.slice(0, 3).map(v => v.toString(16).padStart(2, '0')).join('');
 export const ELEM = Object.fromEntries(Object.entries(FORMES).map(([e, f]) => { const p = MT.palette(e); return [e, [ton(p[2]), ton(p[4]), ton(p[6]), f]]; }));
-const VISUEL = { foudre: 'foudre', plume: 'plume', vague: 'eau', feu: 'feu', flamme: 'feu', helios: 'soleil', soleil: 'soleil', fleche: 'argent', coeur: 'rose', lave: 'lave', sol: 'pierre', roc: 'pierre', meduse: 'venin', gorgone: 'venin', venin: 'venin', notes: 'enfer', mains: 'enfer', grenade: 'jus', os: 'os', pegase: 'vent' };
+const VISUEL = { foudre: 'foudre', plume: 'plume', vague: 'eau', feu: 'feu', flamme: 'feu', helios: 'soleil', soleil: 'soleil', fleche: 'argent', coeur: 'rose', lave: 'lave', sol: 'pierre', roc: 'pierre', meduse: 'venin', gorgone: 'venin', venin: 'venin', notes: 'enfer', mains: 'enfer', grenade: 'jus', os: 'os', pegase: 'vent', serres: 'charogne', sablier: 'temps' };
 // couleurs de l'impact d'un mouvement : celles de sa matière
 export const impactDe = (s, p) => { const E = ELEM[s.element || p?.matiere || VISUEL[s.visuel]] || ELEM.lumiere; return [E[2], E[1]]; };
-const DUREE = { brandon: 1, verre: .95, heros: .9, pan: 1.1, astre: .85, note: .9, duvet: .85, eclair: .5, vague: .75, geyser: .85, pilier: .6, roc: .85, ame: .8, fleche: 1.1, lance: 1.3, plume: .8, cyclone: .6, meteore: .75 };
+const DUREE = { sablier: .95, brandon: 1, verre: .95, heros: .9, pan: 1.1, astre: .85, note: .9, duvet: .85, eclair: .5, vague: .75, geyser: .85, pilier: .6, roc: .85, ame: .8, fleche: 1.1, lance: 1.3, plume: .8, cyclone: .6, meteore: .75 };
 export const speciaux = p => [p.special, ...(p.speciaux_suivants || [])];
 const disque = (g, x, y, r, c, k = 1) => { g.fillStyle = c; for (let j = -r * k; j < r * k; j++) { const w = Math.sqrt(Math.max(0, 1 - (j / (r * k)) ** 2)) * r; g.fillRect(x - w | 0, y + j | 0, w * 2 | 0, 1); } };
 
@@ -33,9 +33,9 @@ export function lance(C, j, s) {
       if (u < .34) c1 = cible(); const s0 = cote * (k % 2 ? -1 : 1), w = u * u * (3 - 2 * u); j.dir = -s0; const X = c1.x + s0 * (74 - 148 * w), Y = c1.y + Math.sin(k * 2.2) * 12 * (1 - 2 * w) + 1, m = k === 0 ? Math.min(1, u * 3.4) : 1; j.x += (X - j.x) * m; j.y += (Y - j.y) * m; const z = 66 * Math.abs(Math.cos(Math.PI * u)) ** .75; j.z = k === 0 && u < .3 ? z * u / .3 : k === n - 1 && u > .5 ? Math.min(z, 34 * (1 - u) * 2) : z; const q = { x: j.x, y: j.y, z: 0 }; C.contient(q); j.x = q.x; j.y = q.y; j.anim = ''; C.anime(j, u > .3 && u < .62 ? (k === n - 1 ? 'lourd' : 'attaque') : 'esquive'); j.ta = u > .3 && u < .62 ? .1 + (u - .3) * .5 : .1; if (C.scene && (e.t * 50 | 0) % 2) C.fantome(j, E[2], .3);
       if (u >= .46 && fait < k) { fait = k; C.ev('attaque', j); C.ent.push({ type: 'lame', t: 0, fin: .2, j, deco: true, forme: 'taille', r: 48, a0: -10, a1: 180, z: 27, x: j.x, y: j.y + .4, c: [E[2], E[1]] }); for (let i = 0; i < 5; i++) C.ent.push({ type: 'divin', forme: 'plumette', x: j.x + al(-20, 20), y: j.y + al(-6, 6), h: al(20, 60), a: al(0, 6), t: 0, fin: al(.6, 1), E, el: s.element, j, deco: true }); frappe(j, 30, s.degats, { fin: k === n - 1, recul: k === n - 1 ? 240 : 20 }); C.frappeColonne(j.x, j.y, 18, j); } }, apres() { j.etat = 'libre'; j.z = 0; } }); return n * d + .5; }
     case 'invocation': { // la créature surgit, se bat quelques secondes aux côtés du lanceur, puis s'évapore
-      const p = LG.CREATURES[s.creature] || C.bestiaire?.[s.creature], n = s.nombre || 1, dx = Math.cos(vers), dy = Math.sin(vers) * APLAT, max = n > 1 ? 2 : 3, gros = p?.apparence?.echelle || 1;
+      const pk = k => LG.CREATURES[s.creatures?.[k]], p = pk(0) || LG.CREATURES[s.creature] || C.bestiaire?.[s.creature], n = s.nombre || 1, dx = Math.cos(vers), dy = Math.sin(vers) * APLAT, max = n > 1 ? 2 : 3, gros = p?.apparence?.echelle || 1;
       for (let k = 0; k < n; k++) { const w = (k - (n - 1) / 2) * 34, q = { x: j.x - dx * 30 - Math.sin(vers) * w, y: j.y - dy * 30 + Math.cos(vers) * w * APLAT, z: 0 }; C.contient(q);
-        ajoute({ forme: 'bete', deco: true, p, x: q.x, y: q.y, dir: dx >= 0 ? 1 : -1, r: n > 1 ? 24 : 36, dep: .55 + k * .14, fin: 5.4 + k * .14, disp: 4.5 + k * .14, n: 0, pause: .1 + k * .25, anim: 'special', ta: 0, maj(e, dt) {
+        ajoute({ forme: 'bete', deco: true, p: pk(k) || p, x: q.x, y: q.y, dir: dx >= 0 ? 1 : -1, r: n > 1 ? 24 : 36, dep: .55 + k * .14, fin: 5.4 + k * .14, disp: 4.5 + k * .14, n: 0, pause: .1 + k * .25, anim: 'special', ta: 0, maj(e, dt) {
           e.ta += dt; if (e.t < e.dep) return; if (!e.lance) { e.lance = true; C.secousse = Math.max(C.secousse, 6); C.ev('impact', 'sol'); e.anim = 'repos'; e.ta = 0; }
           if (e.t < e.disp && (!a || a.etat === 'ko' || j.etat === 'ko' || C.mode !== 'combat' || e.n >= max && !e.coup)) { e.disp = e.t + .25; e.fin = e.disp + .9; } if (e.t >= e.disp) { e.coup = null; e.anim = 'repos'; return; }
           e.pause -= dt; const cote = n > 1 ? (a.x >= j.x ? -1 : 1) : a.x >= e.x ? -1 : 1, b = n > 1 ? [.75, 3.14, -.75][k % 3] : 0, but = { x: a.x + cote * Math.cos(b) * (n > 1 ? 40 : 24 + 7 * gros), y: a.y + Math.sin(b) * 30 }, X = but.x - e.x, Y = (but.y - e.y) / APLAT, d = Math.hypot(X, Y);
@@ -73,7 +73,8 @@ const Q = e => MT.palette(e.el === 'foudre' ? 'etoile' : e.el), OBJETS = { // ce
   pan(g, e, u) { LG.pan(g, e.x, e.y - (1 - u) * 280, 34, 48, e.taille, Math.round(Math.sin(e.x) * 3)); },
   astre(g, e, u, T) { const X = e.x - (1 - u) * 110, Y = e.y - 8 - (1 - u) * 260; for (let k = 9; k > 0; k--) { g.globalAlpha = .55 - k * .05; LG.etoile(g, X - k * 5, Y - k * 12, Math.max(1, 7 - k * .7), T * 8 + k, k % 3 ? undefined : OR3); } g.globalAlpha = 1; MT.lueur(g, X, Y, 34, 'rgb(169,191,240)', .9); LG.etoile(g, X, Y, 11 * e.taille, T * 6 + e.x); },
   note(g, e, u, T) { const Y = e.y - 4 - (1 - u) * 240; MT.lueur(g, e.x, Y - 12, 32, 'rgb(171,136,216)', .7); LG.note(g, e.x + Math.sin(u * 9 + e.x) * 16 * (1 - u), Y, 1.15 * e.taille, (e.x | 0) % 3 === 0 ? 1 : 0, (e.x | 0) % 2 === 0); },
-  duvet(g, e, u, T) { const X = e.x + Math.sin(u * 7 + e.x) * 14 * (1 - u); LG.duvet(g, X, e.y - (1 - u) * 260, 1.57 + Math.cos(u * 7 + e.x) * .35 * (1 - u), 42 * e.taille, P.chouette); },
+  duvet(g, e, u, T) { const X = e.x + Math.sin(u * 7 + e.x) * 14 * (1 - u); LG.duvet(g, X, e.y - (1 - u) * 260, 1.57 + Math.cos(u * 7 + e.x) * .35 * (1 - u), 42 * e.taille, LG.duvetDe(e.el)); },
+  sablier(g, e, u, T) { const Y = e.y - 12 - (1 - u) * 270; MT.lueur(g, e.x, Y, 30, 'rgb(212,180,117)', .6); for (let k = 1; k < 9; k++) { g.fillStyle = k % 2 ? '#eedaa6' : '#d4b475'; g.fillRect(e.x + Math.sin(k * 2 + T * 9) * 5 | 0, Y - 12 - k * 7 | 0, 2, 3); } LG.sablier(g, e.x, Y, .34 * e.taille, (T * 6 + e.x | 0) % 4 * .7854, .5); },
   eclair() { }, vague(g, e, u, T) { MT.lueur(g, e.x, e.y, e.r, 'rgb(103,165,193)', u, APLAT); },
   cyclone(g, e, u, T) { MT.cyclone(g, e.x, e.y, e.r * .5 * u, 70 * u, T, u, Q(e), souffle(e), e.r); },
   meteore(g, e, u, T) { MT.meteore(g, e.x - (1 - u) * 150, e.y - 6 - (1 - u) * 250, 8 * e.taille, T, Q(e), e.x); },
@@ -112,7 +113,8 @@ export function dessine(g, e, T) {
     else if (f === 'pan') { const h = Math.max(0, u - .55) / .45; g.save(); g.beginPath(); g.rect(-999, -999, 2999, 1000 + y + 2); g.clip(); g.globalAlpha = Math.min(1, v * 5); for (let i = 0; i < (k > 2 ? 4 : 1); i++) LG.pan(g, x + (i ? (i - 2.5) * 34 : 0), y + 5 + h * 40 - (i ? Math.abs(i - 2.5) * 5 : 0), 34, 48, Math.min(1.5, .8 + k * .25), Math.round(Math.sin(e.g + i) * 3)); g.restore(); g.globalAlpha = 1; MT.nuage(g, x, y, r * 1.1, u, T, P.terre, e.g); MT.debris(g, x, y, r, u, e.g, p, 8, Math.min(1.5, k)); }
     else if (f === 'astre') { MT.lueur(g, x, y - 4, r * 2.6 * v, 'rgb(190,208,250)', v, .8); for (let i = 0; i < 10; i++) { const a = i / 10 * TAU + e.g, q = r * (.2 + u * 1.5), h = Math.abs(Math.sin(u * 7)) * 22 * v * k; g.globalAlpha = Math.min(1, v * 3); LG.etoile(g, x + Math.cos(a) * q, y + Math.sin(a) * q * APLAT - h - 4, (i % 2 ? 5 : 7.5) * Math.min(1.5, .6 + k * .3) * (1 - u * .5), u * 6 + i, i % 3 ? undefined : OR3); } g.globalAlpha = Math.min(1, v * 2); LG.etoile(g, x, y - 8, r * (.5 + .5 * Math.sin(Math.min(1, u * 3) * 1.57)) * v, e.g); g.globalAlpha = 1; }
     else if (f === 'note') { for (let l = 0; l < 4; l++) { const R = r * Math.min(1.8, .3 + u * 2 - l * .1); if (R < 3) continue; g.globalAlpha = Math.min(1, v * 2.5); g.fillStyle = l % 2 ? '#e8bf58' : '#cbb2eb'; for (let i = 0; i < R * 5; i++) { const a = i / (R * 5) * TAU; g.fillRect(x + Math.cos(a) * R | 0, y + Math.sin(a) * R * APLAT - 5 - Math.sin(a * 5 + T * 9) * 4 - l * 3 | 0, 2, 1); } } for (let i = 0; i < 3 + k; i++) { const a = i * 2.2 + e.g; LG.note(g, x + Math.cos(a) * r * (.3 + u), y - 8 - u * 60 * (.6 + MT.h1(i)) + Math.sin(a) * 6, .75, i % 2, i % 3 === 0); } g.globalAlpha = 1; for (let i = 0; i < 2; i++) MT.ame(g, x + (i ? 1 : -1) * r * (.3 + u * .5), y - 16 - u * 70, .75, T, i + e.g, i ? .6 : -.6, p, Math.min(1, v * 2)); }
-    else if (f === 'duvet') { MT.nuage(g, x, y, r * .8, Math.min(1, u * 1.6), T, P.terre, e.g); MT.lueur(g, x, y - 6, r * 1.8 * v, 'rgb(233,239,246)', v * .9); for (let i = 0; i < 6 + k * 2; i++) { const a = i * 2.4 + e.g, q = r * (.2 + u * 1.5); g.globalAlpha = Math.min(1, v * 3); LG.duvet(g, x + Math.cos(a) * q, y - 8 - Math.sin(Math.min(1, u * 1.1) * 3.1) * (24 + MT.h1(i) * 26) * Math.min(1.6, k) + Math.sin(a) * q * .4, a + u * 5, 15 + i % 3 * 4, P.chouette, i); } g.globalAlpha = 1; }
+    else if (f === 'duvet') { MT.nuage(g, x, y, r * .8, Math.min(1, u * 1.6), T, P.terre, e.g); MT.lueur(g, x, y - 6, r * 1.8 * v, e.el === 'charogne' ? 'rgb(133,87,63)' : 'rgb(233,239,246)', v * .9); for (let i = 0; i < 6 + k * 2; i++) { const a = i * 2.4 + e.g, q = r * (.2 + u * 1.5); g.globalAlpha = Math.min(1, v * 3); LG.duvet(g, x + Math.cos(a) * q, y - 8 - Math.sin(Math.min(1, u * 1.1) * 3.1) * (24 + MT.h1(i) * 26) * Math.min(1.6, k) + Math.sin(a) * q * .4, a + u * 5, 15 + i % 3 * 4, LG.duvetDe(e.el), i); } g.globalAlpha = 1; }
+    else if (f === 'sablier') LG.brise(g, x, y, r, u, T, e.g, k);
     else if (f === 'plume') { MT.oeil(g, x, y, r * .95, u); for (let i = 0; i < 6; i++) { const a = i * 1.05 + e.g, q = r * u * 1.5; g.globalAlpha = Math.min(1, v * 3); MT.plume(g, x + Math.cos(a) * q, y - 10 - Math.sin(u * 3) * 30 + Math.sin(a) * q * .5, a + u * 4, 13); } g.globalAlpha = 1; }
     else { MT.explosion(g, x, y - 8, r * .95, u, T, p, e.g, e.el === 'etoile' ? null : undefined); if (f === 'meteore') MT.debris(g, x, y, r, u, e.g, MT.P.pierre, 5); }
   }
@@ -138,6 +140,7 @@ export function prepare(C, b) {
     if (cat) LG.prepare(b.j.p, l, g);
     if (s.type === 'tourbillon') for (let i = 0; i < 24; i++) l.push(() => MT.cyclone(g, 0, 0, 37.8, 124, i / 18 + .01 - .39, 1, p, souffle({ el: s.element, j: b.j }), 3));
     if (s.type === 'invocation' && C.bestiaire?.[s.creature] && !LG.CREATURES[s.creature]) { const q = C.bestiaire[s.creature], Q = planche(q), o = { bas: f === 'vague' || f === 'ame' ? .28 : 0, coule: f === 'roc' ? 0 : f === 'vague' ? -70 : 60, dur: .36 }; for (const n of ['special', 'marche', 'attaque', 'repos', 'lourd']) for (const m of Q[n].images.keys()) for (const d of [b.j.dir, -b.j.dir]) for (let i = 0; i < 8; i += 4) l.push(() => MT.statue(g, Q[n].images[m], Q.ox, Q.oy, 0, 0, Z_BETE(q), d, p, i / 14 + .01, o)); }
+    if (s.creatures) for (const c of s.creatures) for (const [n, m] of [['repos', 6], ['marche', 8], ['attaque', 5], ['lourd', 6]]) for (let i = 0; i < m; i++) l.push(() => LG.imageAge(c.slice(8), n, i));
     if (s.type === 'atomique') for (let i = 0; i < 24; i++) l.push(() => MT.tourmente(g, OPA(MT.P.jus, 1), i / 12, 1, { k: .5 }));
   } MT.avance(b.prep, 9);
 }
@@ -163,7 +166,7 @@ function evapore(g, fait, P, e, T, u) {
 }
 // arrière-plan d'un cataclysme : le monde s'assombrit et un géant se lève derrière l'arène
 const opas = [new Map(), new Map()], NUEE = [[11, 13, 18], [21, 24, 31], [34, 38, 46], [49, 54, 62], [67, 71, 79], [90, 93, 99], [118, 119, 122], [150, 149, 147]], OPA = (q, s) => { if (!opas[s].has(q)) opas[s].set(q, q.map((c, i) => [...c.slice(0, 3).map((v, k) => s ? NUEE[i][k] * .55 + v * (.32 + i * .07) * .5 : v), 255])); return opas[s].get(q); }; // nuées d'orage grises, à peine teintées par l'élément
-const CIEL = { brandon: .6, verre: .5, heros: .55, pan: .42, astre: .5, note: .55, duvet: .5, plume: .5, vague: .62, meteore: .6, geyser: .6, pilier: .5, cyclone: .58, roc: .4, ame: .55, eclair: .5 };
+const CIEL = { sablier: .45, brandon: .6, verre: .5, heros: .55, pan: .42, astre: .5, note: .55, duvet: .5, plume: .5, vague: .62, meteore: .6, geyser: .6, pilier: .5, cyclone: .58, roc: .4, ame: .55, eclair: .5 };
 export function fondDivin(g, e, T) {
   if (e.forme === 'champignon') { const k = Math.min(1, e.t * 5, (e.fin - e.t) * 3); g.globalAlpha = .4 * k; g.fillStyle = '#1f0d12'; g.fillRect(0, 88, 640, 272); g.globalAlpha = 1; MT.tourmente(g, OPA(MT.P.jus, 1), T, k, { k: .5 }); return; }
   const E = e.E, k = Math.min(1, e.t * 2.6, (e.fin - e.t) * 3), p = planche(e.j.p), q = MT.palette(e.el === 'foudre' ? 'etoile' : e.el), im = p.special.images[e.t < .6 ? 1 : e.t > 2.4 ? 3 : 2], Z = 3.3 / p.k ** .6, f = E[3], opaque = OPA(q, 1), plein = OPA(q, 0);

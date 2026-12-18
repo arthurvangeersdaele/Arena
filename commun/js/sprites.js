@@ -1,6 +1,6 @@
 // Dessine les personnages pixel par pixel, à partir du champ "apparence" de personnages.json.
 // Aucun fichier image : corps articulé + cheveux, barbe, tenue, coiffe et arme interchangeables.
-import { TETES, CORPS } from './monstres.js?v=20';
+import { TETES, CORPS } from './monstres.js?v=24';
 export const LARG = 112, HAUT = 100, PX = 50, PY = 90; // taille d'une image et position des pieds
 export const NOIR = [11, 9, 7];
 
@@ -141,11 +141,20 @@ function dessine(ap, P, usure = 0) {
   const r = ap.os ? 1.7 : F ? 2.5 : 3 + e * .6;
 
   // cape et ailes, derrière
+  if (ap.halo) { // roue du ciel derrière la tête : anneau denté, douze clous, une aiguille
+    for (let i = 0; i < 150; i++) { const a = i / 150 * 6.2832, c = Math.cos(a), s = Math.sin(a); T.px(tx + c * 18.6, ty - 3 + s * 18.6, NOIR); T.px(tx + c * 14.4, ty - 3 + s * 14.4, NOIR); T.px(tx + c * 17.4, ty - 3 + s * 17.4, s < -.2 ? met[0] : met[1]); T.px(tx + c * 16.5, ty - 3 + s * 16.5, met[1]); T.px(tx + c * 15.5, ty - 3 + s * 15.5, met[2]); }
+    for (let i = 0; i < 12; i++) { const a = i / 12 * 6.2832 + P.t * .5236; T.piece([['c', tx + Math.cos(a) * 18, ty - 3 + Math.sin(a) * 18, i % 3 ? 1.3 : 2.3]], i % 3 ? met : rampe(ap.aura), { metal: 1 }); }
+  }
   if (ap.cape) {
     const v = P.pen * .5 + Math.abs(P.jA[0]) * .25;
     T.piece([['p', [haut(-6, -16), haut(4, -16), haut(-1, 4), [bassin[0] - 5 - v * .5, PY - 9], [bassin[0] - 16 - v, PY - 10], haut(-11, -2)]]], sec, { plis: (x, y) => (x + (y >> 3)) % 5 === 0 ? 1 : 0 });
   }
-  if (ap.ailes) for (const [ox, n] of [[-4, 1], [0, 0]])
+  if (ap.ailes === 'grandes') { // ailes immenses, trois rangs de plumes, dressées puis rabattues avec les bras
+    const pl = rampe(ap.plumage), lev = Math.max(-.3, Math.min(1, (P.bA[0] - 28) / 140)) * .5 + Math.sin(P.t * 6.28) * .04, ail = (x0, n, inc) => { const ep = haut(x0, -13), c = [ep[0] + Math.cos(-2.35 + inc + lev * .5) * 15, ep[1] + Math.sin(-2.35 + inc + lev * .5) * 15], m = [c[0] + Math.cos(-1.85 + inc + lev * .5) * 15, c[1] + Math.sin(-1.85 + inc + lev * .5) * 15], sur = t => t < .5 ? [ep[0] + (c[0] - ep[0]) * t * 2, ep[1] + (c[1] - ep[1]) * t * 2] : [c[0] + (m[0] - c[0]) * (t * 2 - 1), c[1] + (m[1] - c[1]) * (t * 2 - 1)];
+      for (const [nb, L0, L1, r, q0, p] of [[9, 20, 27, 2.5, 2.05, pl], [7, 12, 15, 2.4, 2.2, pl], [6, 6, 8, 2.2, 2.3, met]]) for (let i = nb - 1; i >= 0; i--) { const t = i / (nb - 1), [a, b] = sur(t), q = q0 + t * .62 + inc * .6 + lev * .4, L = L0 + (L1 - L0) * Math.sin(t * 2.6); T.piece([['k', a, b, r, a + Math.cos(q) * L, b + Math.sin(q) * L, r * .55]], p, { sombre: n + (p === pl && i % 2 ? 1 : 0) }); }
+      T.piece([['k', ...ep, 2.6, ...c, 2.2], ['k', ...c, 2.2, ...m, 1.4]], met, { sombre: n, metal: 1 }); };
+    ail(1, 1, .3); ail(-4, 0, 0);
+  } else if (ap.ailes) for (const [ox, n] of [[-4, 1], [0, 0]])
     T.piece([['p', [haut(-4 + ox, -13), haut(-13 + ox, -25), haut(-24 + ox, -27), haut(-21 + ox, -20), haut(-23 + ox, -15), haut(-17 + ox, -11), haut(-18 + ox, -6), haut(-9 + ox, -5)]]], rampe(ap.plumage || '#eef3fb'), { sombre: n, plis: (x, y) => (x + y) % 5 === 0 ? 1 : 0 });
   if (ap.coiffure === 'longue') T.piece([['c', tx - 8, ty + 2, 5], ['c', tx - 9, ty + 8, 4.5], ['c', tx - 9, ty + 13, 4], ['c', tx - 10, ty + 18, 3]], chev, { boucles: 1, sombre: 1 });
 
@@ -348,6 +357,7 @@ function arme(T, ap, m, ang, m2) {
     case 'hache': manche(-12, 20); poly([[10, -2], [9, -11], [16, -8], [21, -11], [20, -2]], fer); poly([[10, 2], [9, 11], [16, 8], [21, 11], [20, 2]], fer); break;
     case 'griffes': for (const w of [-2.5, 0, 2.5]) poly([[1, w - 1], [8, w], [1, w + 1]], rampe('#f4ead0'), {}); break;
     case 'sceptre': manche(-16, 20, or); T.piece([['c', ...q(22), 3.4]], aura, { metal: 1 }); break;
+    case 'sablier': manche(-20, 15, or); for (const [a, b] of [[16, 1], [28, -1]]) poly([[a - 1, -6], [a + 1.5, -6], [a + 1.5, 6], [a - 1, 6]], or); poly([[17.5, -4.5], [20.5, -3.5], [22.5, -.8], [24.5, -3.5], [27, -4.5], [27, 4.5], [24.5, 3.5], [22.5, .8], [20.5, 3.5], [17.5, 4.5]], rampe('#c3d2de'), {}); T.pts([q(18.5, -2), q(18.5, 0), q(18.5, 2), q(19.5, -1), q(19.5, 1), q(19.5, 0), q(21, 0), q(22.5, 0), q(24, 0), q(25, -1), q(25, 1), q(25, 0)], [228, 178, 84]); break;
     case 'miroir': manche(-3, 5, or); T.piece([['c', ...q(10), 5]], or, { metal: 1 }); T.piece([['c', ...q(10), 3]], rampe('#cfe9ff'), { metal: 1 }); break;
     case 'arc': {
       const p = []; for (let i = -15; i <= 15; i += 3) p.push(q(i, -(1 - (i / 15) ** 2) * 6));

@@ -1,6 +1,6 @@
 // Scène plein écran de la fiche : le décor du personnage sur plusieurs plans, et le personnage qui y vit.
 // Plus un plan est proche, plus il glisse quand la caméra bouge : c'est ce décalage qui donne la profondeur.
-import { planche } from './sprites.js?v=20';
+import { planche } from './sprites.js?v=24';
 const toile = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }, borne = (v, a, b) => Math.max(a, Math.min(b, v)), hasard = (a, b) => a + Math.random() * (b - a);
 const HORIZON = 108, plan = y => y < 130 ? .3 : .3 + (y - 130) / 80; // vitesse de glissement d'une ligne du sol
 export function scene(zone, p) {
@@ -58,7 +58,7 @@ export function scene(zone, p) {
   let tient = false, dx0 = 0, bouge = false, dernier = 0; const special = () => { h.but = null; joue('special'); gerbe(26); dernier = performance.now(); };
   zone.onpointerdown = e => { tient = true; bouge = false; dx0 = e.clientX; zone.setPointerCapture?.(e.pointerId); }; zone.onpointermove = e => { if (!tient) return; const d = e.clientX - dx0; if (Math.abs(d) > 8) bouge = true; if (bouge) cam.doigt = borne(-d / 6, -24, 24); }; zone.onpointerup = zone.onpointercancel = () => { tient = false; };
   const penche = e => { if (e.gamma !== null) cam.pente = borne(e.gamma * .5, -15, 15); }; if (!calme) addEventListener('deviceorientation', penche);
-  import(new URL('decors.js?v=20', location.href)).then(m => {
+  import(new URL('decors.js?v=24', location.href)).then(m => {
     if (!vif) return; dec = m.DECORS.find(d => d.id === (p.decor || 'pantheon')) || m.DECORS[0]; sol = dec.fond(); dec.COLONNES.forEach(([x, y], i) => { const c = dec.colonne(i); objets.push({ y, c, x: x - 23, b: y - 86 }); }); dec.ARBRES.forEach(([r, s, x, y]) => { const c = dec.arbre(r, s); objets.push({ y, c, x: x - (c.width >> 1), b: y - c.height + 3 }); }); objets.sort((a, b) => a.y - b.y); mesure(); if (!calme) requestAnimationFrame(boucle);
   });
   const ob = new ResizeObserver(mesure); ob.observe(zone); addEventListener('resize', mesure); mesure();
