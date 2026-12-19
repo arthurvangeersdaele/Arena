@@ -1,10 +1,10 @@
 // Les arènes de cet univers. fond() accepte des couleurs : voir commun/combat/decor.js, et Olympe/univers/decors.js pour des exemples poussés.
-import * as B from '../../commun/combat/decor.js?v=108';
+import * as B from '../../commun/combat/decor.js?v=110';
 const PIERRE = ['#e6eaf0', '#c2cad6', '#97a2b4', '#68748a', '#3d475a'];
 const plaine = {
   ...B, id: 'plaine', nom: 'La plaine',
   fond: () => B.fond({ temple: false, pal: PIERRE, dalles: ['#a9b4a0', '#b8c2ae', '#c6cfbb', '#d3dbc9'], tranche: '#5d6b58' }),
-  colonne: e => B.colonne(e, PIERRE, '#97a2b4'),
+  colonne: e => B.colonne(e, PIERRE, '#97a2b4'), pierre: PIERRE,
   // le ciel et l'horizon, redessinés en continu : T = temps en secondes, cam.x fait glisser les plans
   lointain(g, T, orage, foudre, cam) {
     ['#4f93d6', '#78b0e4', '#a5cff0', '#d3eafa'].forEach((c, i) => { g.fillStyle = c; g.fillRect(-20, -20 + i * 36, B.L + 40, 60); });

@@ -7,7 +7,7 @@
 <meta name="description" content="Jeux d'arène en pixel art à deux.">
 <!--chargeur--><script>
 (() => {
-  const L = {"css":"commun/css/style.css?v=108","m":["commun/pages/page-arena.js?v=108","commun/site/commun.js?v=108","commun/site/ciel.js?v=108","commun/site/textes.js?v=108","commun/lib/qrcode.mjs?v=108","commun/site/tresors.js?v=108","commun/site/officielle.js?v=108","commun/combat/habit.js?v=108","commun/site/sceau.js?v=108"],"p":["commun/fonts/caesar-dressing-latin-400-normal.woff2","commun/fonts/jersey-20-latin-400-normal.woff2"]}, R = document.documentElement, q = new URLSearchParams(location.search).get('appareil'), tel = q ? q === 'telephone' : /Mobi|iPhone|iPod|Android.+Mobile/i.test(navigator.userAgent), sw = navigator.serviceWorker?.controller, mode = sw ? 'default' : 'no-cache';
+  const L = {"css":"commun/css/style.css?v=110","m":["commun/pages/page-arena.js?v=110","commun/site/commun.js?v=110","commun/site/ciel.js?v=110","commun/site/textes.js?v=110","commun/lib/qrcode.mjs?v=110","commun/site/tresors.js?v=110","commun/site/officielle.js?v=110","commun/combat/habit.js?v=110","commun/site/sceau.js?v=110"],"p":["commun/fonts/caesar-dressing-latin-400-normal.woff2","commun/fonts/jersey-20-latin-400-normal.woff2"]}, R = document.documentElement, q = new URLSearchParams(location.search).get('appareil'), tel = q ? q === 'telephone' : /Mobi|iPhone|iPod|Android.+Mobile/i.test(navigator.userAgent), sw = navigator.serviceWorker?.controller, mode = sw ? 'default' : 'no-cache';
   const lien = (rel, href, o) => document.head.append(Object.assign(document.createElement('link'), { rel, href }, o)), abs = u => new URL(u, location.href).href, vus = new Set(), A = [...L.m, ...(tel ? L.tel : L.pc) || []], D = window.donnees = {};
   const css = window.styleCharge = new Promise(ok => lien('stylesheet', L.css, { onload: ok, onerror: ok })); for (const u of A) lien('modulepreload', u); for (const u of L.p) lien('preload', u, { as: 'font', crossOrigin: '' });
   for (const n of L.d || []) { const t = n.endsWith('.txt'); D[n] = fetch(t ? `${n}?v=${Date.now()}` : `data/${n}.json`, { cache: mode === 'default' ? mode : t ? 'no-store' : mode }); D[n].then(() => vus.add(n), () => { }); }
@@ -48,11 +48,11 @@
     if (!n) { n = toile(); n.setAttribute('role', 'img'); n.setAttribute('aria-label', 'Les autres pages se préparent'); n.className = 'petit-temple'; document.body.append(n); } dessine(n.getContext('2d'), p, performance.now() / 1000);
   } };
 })();
-</script><noscript><link rel="stylesheet" href="commun/css/style.css?v=108"></noscript><!--/chargeur-->
+</script><noscript><link rel="stylesheet" href="commun/css/style.css?v=110"></noscript><!--/chargeur-->
 <script>if (/Mobi|iPhone|iPod/i.test(navigator.userAgent)) fetch('jeux.json').then(r => r.json()).then(j => j.length === 1 && location.replace(j[0].dossier + '/')); // sur téléphone, avec un seul univers, la fiche s'ouvre directement</script>
 </head>
 <body>
 <main class="accueil arena"><h1>Arena</h1><p class="sous">Choisis ton univers</p><nav class="modes" id="l" aria-label="Univers"></nav></main>
-<script type="module" src="commun/pages/page-arena.js?v=108"></script>
+<script type="module" src="commun/pages/page-arena.js?v=110"></script>
 </body>
 </html>

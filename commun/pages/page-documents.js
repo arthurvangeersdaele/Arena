@@ -1,19 +1,27 @@
 // Documents à imprimer : une feuille A4, son aperçu à gauche des réglages, et rien d'autre.
-import { mot, vitrine, init, D, $, el, entete, qr, telephone } from '../site/commun.js?v=108';
-import { serrure, codesPublies, aCoffre } from '../site/coffre.js?v=108';
-import { boutonPdf } from '../site/pdf.js?v=108';
-import { ciel } from '../site/ciel.js?v=108';
-import { planche } from '../combat/sprites.js?v=108';
-import { icone } from '../site/icones.js?v=108';
-import { suis, heure } from '../site/planning.js?v=108';
+import { mot, vitrine, init, D, $, el, entete, qr, telephone } from '../site/commun.js?v=110';
+import { serrure, codesPublies, aCoffre } from '../site/coffre.js?v=110';
+import { boutonPdf } from '../site/pdf.js?v=110';
+import { dessins } from '../site/affiche.js?v=110';
+import { ciel } from '../site/ciel.js?v=110';
+import { planche } from '../combat/sprites.js?v=110';
+import { icone } from '../site/icones.js?v=110';
+import { suis, heure } from '../site/planning.js?v=110';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); } await entete('documents'); ciel();
-const DOCS = { liste: 'Liste des personnages', commandes: 'Affiche des commandes', fiche: 'Affiche de la fiche', programme: 'Programme' }; let doc = new URLSearchParams(location.search).get('doc'); if (!DOCS[doc]) doc = 'liste'; let codes = null, plan = [];
+const DOCS = { liste: 'Liste des personnages', commandes: 'Affiche des commandes', emploi: "Affiche du mode d'emploi", programme: 'Programme' }; let doc = new URLSearchParams(location.search).get('doc'); if (doc === 'fiche') doc = 'emploi'; if (!DOCS[doc]) doc = 'liste'; let codes = null, plan = [];
 const perso = (p, n = 'repos', z = 1) => { const im = planche(p)[n].images[2 % planche(p)[n].images.length], c = el('canvas', { width: im.width, height: im.height, class: 'do-perso', style: `--z:${z}` }); c.getContext('2d').drawImage(im, 0, 0); return c; };
 const touches = t => t.split(' ou ').flatMap((x, i) => [...(i ? [el('span', { class: 'ou' }, 'ou')] : []), ...x.split(' ').map(k => el('kbd', {}, k))]), de = (b, n) => D.personnages.find(p => n === 1 ? p.id === b.id : p.modele === b.id && p.numero === n), case_ = p => !p ? '' : codes ? codes[p.nom] || '' : p.nom_reel || '';
 const FEUILLES = {
   liste() { const L = D.modeles.filter(p => !p.legende), O = D.modeles.filter(p => p.legende); return [el('h1', {}, 'Qui joue qui'), el('table', {}, el('thead', {}, el('tr', {}, ['Personnage', '1re carte', '2e carte', '3e carte'].map(t => el('th', {}, t)))), el('tbody', {}, ...L.map(p => el('tr', {}, el('th', {}, p.nom), [1, 2, 3].map(n => el('td', {}, case_(de(p, n)))))), ...O.map(p => el('tr', { class: 'or' }, el('th', {}, p.nom), el('td', {}, case_(p)), el('td', { colspan: 2 }, `${mot('rare')}, une seule carte`)))))]; },
   commandes() { const T = D.config.touches, L = [['bouger', 'Bouger', 'Stick'], ['attaque', 'Attaquer', 'A'], ['special', 'Mouvement spécial', 'Y'], ['esquive', 'Esquiver', 'B']]; return [el('h1', {}, 'Comment se battre'), el('div', { class: 'do-duel' }, vitrine('commandes', 2).map((p, i) => perso(p, i ? 'special' : 'attaque', 5))), el('table', { class: 'do-cmd' }, el('thead', {}, el('tr', {}, ['', 'À gauche', 'À droite', 'Manette'].map(t => el('th', {}, t)))), el('tbody', {}, L.map(([i, t, m], k) => el('tr', {}, el('th', {}, icone(i), t), el('td', {}, touches(T.gauche.libelle[k])), el('td', {}, touches(T.droite.libelle[k])), el('td', {}, el('kbd', {}, m)))))), el('ul', {}, ['Trois attaques de suite : la troisième fait très mal.', 'Remplis la jauge divine, puis lance ton mouvement spécial.', "Attaquer ou esquiver sans arrêt fatigue. Souffle un peu.", `Deux manches gagnées, et la victoire est à toi.`].map(t => el('li', {}, t)))]; },
-  fiche() { return [el('h1', {}, 'Ton personnage sur ton téléphone'), el('div', { class: 'do-qr' }, qr(new URL('./', location.href).href, 'QR code du site')), el('ol', {}, ['Scanne ce QR code, ou directement celui de ta carte.', 'Entre ton code à six caractères.', 'Après chaque combat, ouvre le scanner de ta fiche pour recevoir ta récompense.', "Pour te battre, montre le QR code de ta fiche à la caméra de l'arène."].map(t => el('li', {}, t))), el('div', { class: 'do-rang' }, vitrine('fiche', 5).map(p => perso(p, 'repos', 3)))]; },
+  emploi() {
+    const A = dessins(), t = (i, c) => el('span', { class: `em-bt ${c || ''}` }, icone(i)), E = [
+      ['Scanne ta carte', "Le QR code est au dos. L'appareil photo de ton téléphone suffit : ta fiche s'ouvre."],
+      ['Trouve des trésors', 'Des cartes dorées se cachent dans la soirée. Scanne-les avec ', t('scan'), ", réponds à la question, et l'objet est à toi."],
+      ["Présente-toi à l'arène", 'Ouvre ton QR code avec ', t('identite'), ' et montre-le à la caméra. Ta carte marche aussi, mais sans tes trésors.'],
+      ['Gagne en puissance', "Après le combat, scanne avec ", t('scan'), " le QR code affiché à l'écran : ta fiche reçoit ton expérience."]];
+    return [el('h1', {}, "Mode d'emploi"), el('ol', { class: 'em' }, E.map(([h, ...d], k) => el('li', {}, A[k], el('div', {}, el('h2', {}, h), el('p', {}, ...d))))), el('p', { class: 'em-pied' }, 'Garde ta carte sur toi : elle porte ton code secret. Carte perdue ? Viens nous voir.')];
+  },
   programme() { return [el('h1', {}, 'Au programme'), plan.length ? el('ol', { class: 'do-prog' }, plan.map(e => el('li', {}, el('b', {}, heure(e.t)), el('span', {}, e.nom)))) : el('p', {}, 'Le programme arrive…'), el('div', { class: 'do-rang' }, vitrine('programme', 3).map(p => perso(p, 'repos', 4)))]; }
 };
 const simpleNom = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '_');

@@ -1,10 +1,10 @@
 // Scène plein écran de la fiche : le décor du personnage sur plusieurs plans, et le personnage qui y vit.
 // Plus un plan est proche, plus il glisse quand la caméra bouge : c'est ce décalage qui donne la profondeur.
-import { U } from './univers.js?v=108';
-import { parure, fiole } from './parure.js?v=108';
-import { dessineFamilier } from './familiers.js?v=108';
-import { boucle } from './boucle.js?v=108';
-import { planche } from './sprites.js?v=108';
+import { U } from './univers.js?v=110';
+import { parure, fiole } from './parure.js?v=110';
+import { dessineFamilier } from './familiers.js?v=110';
+import { boucle } from './boucle.js?v=110';
+import { planche } from './sprites.js?v=110';
 const toile = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }, borne = (v, a, b) => Math.max(a, Math.min(b, v)), hasard = (a, b) => a + Math.random() * (b - a);
 const HORIZON = 108, plan = y => y < 130 ? .3 : .3 + (y - 130) / 80; // vitesse de glissement d'une ligne du sol
 export function scene(zone, p) {
@@ -43,7 +43,7 @@ export function scene(zone, p) {
     if (y0 < 0) g.drawImage(fond, x(.08), 0, larg, 1, 0, 0, W, -y0 * Z + 1); g.drawImage(fond, x(.08), Math.max(0, y0), larg, 132 - Math.max(0, y0), 0, Math.max(0, -y0 * Z), W, (132 - Math.max(0, y0)) * Z); // ciel
     { const a = Math.max(0, y0); g.drawImage(sol, x(.3), a, larg, 130 - a, 0, ey(a), W, (130 - a) * Z + 1); } // temple
     for (let y = 130; y < Math.min(360, y0 + H / Z + 2); y += 2) g.drawImage(sol, x(plan(y)), y, larg, 2, 0, ey(y), W, 2 * Z + 1); // le sol, ligne par ligne
-    const pose = o => g.drawImage(o.c, ex(o.x, plan(o.y)), ey(o.b), o.c.width * Z, o.c.height * Z), derriere = Math.max(y0 + Y / Z, 205); for (const o of objets) if (o.y <= derriere) pose(o);
+    const pose = o => g.drawImage(o.c, ex(o.x, plan(o.y)), ey(o.b), o.c.width * Z, o.c.height * Z), derriere = y0 + Y / Z, libre = o => Math.abs(X + (o.x + o.c.width / 2 - cad) * Z - X) > Math.min(W * .24, 110) + 34 * S * P.k + o.c.width * Z / 2; // ce qui est plus près que lui ne s'affiche que hors de son chemin : sinon il aurait l'air debout sur une colonne for (const o of objets) if (o.y <= derriere) pose(o);
     g.drawImage(air, x(.7), Math.max(0, y0), larg, H / Z, 0, Math.max(0, -y0 * Z), W, H); if (nuit) { g.fillStyle = 'rgba(12,14,44,.42)'; g.fillRect(0, ey(HORIZON), W, H); }
     // brume de distance : le fond s'éclaircit, le personnage ressort
     const b = g.createLinearGradient(0, ey(HORIZON - 60), 0, Y); b.addColorStop(0, 'rgba(255,255,255,0)'); b.addColorStop(.55, nuit ? 'rgba(120,140,220,.16)' : 'rgba(255,250,235,.26)'); b.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = b; g.fillRect(0, 0, W, Y);
@@ -55,7 +55,7 @@ export function scene(zone, p) {
     eff(0); g.save(); g.translate(px, Y - haut); g.scale(h.sens, 1); g.drawImage(im, -P.ox * S, -P.oy * S, im.width * S, im.height * S); g.restore(); eff(1);
     if (p.potion) { const z = Math.max(1, Math.round(S * .7)), bx = px - h.sens * 27 * S; pxx = pxx === null ? bx : pxx + (bx - pxx) * .12; fiole(g, Math.round(pxx), Math.round(Y - (36 + (calme ? 0 : Math.sin(T * 2.2) * 2)) * S), p.potion.couleurs, T, z); } // la potion flotte derrière lui, prête à servir
     for (const q of part) { g.globalAlpha = Math.min(1, (1 - q.t / q.d) * 1.6); g.fillStyle = q.c; g.fillRect(Math.round(q.x / 3) * 3, Math.round(q.y / 3) * 3, q.s, q.s); } g.globalAlpha = 1;
-    for (const o of objets) if (o.y > derriere && Math.abs(ex(o.x + o.c.width / 2, plan(o.y)) - X) > zone.clientWidth * .42) pose(o); // rien ne cache le héros
+    for (const o of objets) if (o.y > derriere && libre(o)) pose(o); // rien ne cache le héros
     { const G = pre.getContext('2d'), k = pre.width / 700, big = { width: 700, height: pre.height / k }; G.setTransform(1, 0, 0, 1, 0, 0); G.clearRect(0, 0, pre.width, pre.height); G.setTransform(k, 0, 0, k, 0, 0); dec.premierPlan(new Proxy(G, { get: (o, n) => n === 'canvas' ? big : typeof o[n] === 'function' ? o[n].bind(o) : o[n], set: (o, n, v) => { o[n] = v; return true; } }), cam.x / 45, T, nuit ? 1 : 0, 1); G.setTransform(1, 0, 0, 1, 0, 0); G.globalCompositeOperation = 'destination-out'; for (let q = 0; q < 14; q++) { G.globalAlpha = q / 13; G.fillRect(0, pre.height - 14 + q, pre.width, 1); } G.globalAlpha = 1; G.globalCompositeOperation = 'source-over'; g.drawImage(pre, 0, 0, pre.width * 3, pre.height * 3); } // feuillage, algues ou rochers tout près de l'œil
     // le familier est toujours devant : ni la cape, ni les effets, ni le feuillage ne le cachent
     if (p.familier) { const bx = px - h.sens * 27 * S; fx ??= bx; const d = bx - fx, v = Math.min(Math.abs(d), 3.2 * S); fx += Math.sign(d) * v; const c = Math.abs(d) > 2 * S; fs = c ? Math.sign(d) : h.sens; dessineFamilier(g, p.familier, h.nom === 'special' ? 'aboie' : c ? 'marche' : Math.floor(T / 4) % 2 ? 'repos' : 'debout', T, fx, Y + 4 * S, fs, S); }

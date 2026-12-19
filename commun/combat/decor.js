@@ -80,6 +80,7 @@ export function fond(o = {}) {
   return c;
 }
 // colonne destructible : 0 intacte, 1 fendue, 2 très abîmée, 3 à terre
+export const CLAIRE = ['#f8f0df', '#e2d5bb', '#beab8c', '#857358', '#4d4234']; // la pierre du temple, en plus clair
 export function colonne(e, MARBRE = MARBRE0, filet = '#e8b440') {
   const c = toile(46, 92), g = c.getContext('2d'), x = 23, y = 86;
   bloc(g, x - 14, y - 2, 28, 6, MARBRE); bloc(g, x - 12, y - 7, 24, 5, MARBRE);

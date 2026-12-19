@@ -1,5 +1,5 @@
 // Les cinq arènes. Chacune reprend decor.js (le Panthéon) et change sol, pierre, ciel, végétation et premier plan.
-import * as B from '../../commun/combat/decor.js?v=108';
+import * as B from '../../commun/combat/decor.js?v=110';
 const { al, toile, bruit, poly, fut, bloc, nuage, melange, graine, L, H, bord } = B;
 const degrade = (g, l, h = 108) => { const N = 18; for (let i = 0; i < N; i++) { const f = i / (N - 1) * (l.length - 1), a = Math.min(l.length - 2, f | 0); g.fillStyle = melange(l[a], l[a + 1], f - a); g.fillRect(0, i * h / N | 0, L, h / N + 2 | 0); } };
 const rond = (g, x, y, r, c, k = 1) => { g.fillStyle = c; for (let j = -r * k; j < r * k; j++) { const w = Math.sqrt(Math.max(0, 1 - (j / (r * k)) ** 2)) * r; g.fillRect(x - w | 0, y + j | 0, w * 2 | 0, 1); } };
@@ -28,7 +28,7 @@ const nuages = {
   ...B, id: 'nuages', nom: "L'Olympe céleste", sansPluie: false,
   ARBRES: [[34, 3, 34, 158], [26, 5, 96, 122], [46, 9, 20, 345], [48, 4, 612, 350], [30, 8, 612, 205], [26, 12, 545, 128], [30, 21, 250, 352], [26, 15, 420, 356]], arbre: touffeNuage,
   fond: () => B.fond({ pal: OR, sol: ['#b4c6e8', '#cfdcf3', '#e6eefb', '#ffffff'], bassin: false, brume: '#ffe9c8', bords: ['#c6d4ee', '#ffffff'], frise: '#e0992a', dalles: ['#e9edf8', '#f3f5fc', '#ffffff', '#fff6dc'], tranche: '#8fa0c8', or: ['#d9962a', '#ffcf52', '#fff0b0', '#f0b93a'], mousse: '#ffffff', touffes: ['#ffffff', '#b4c6e8'], fleurs: ['#ffffff', '#ffe9a8'], ombres: [] }),
-  colonne: e => B.colonne(e, e < 3 ? OR : NACRE, '#ffffff'),
+  colonne: e => B.colonne(e, OR, '#ffffff'), pierre: OR,
   lointain(g, T, O, f, cam) {
     const p = (cam.x - 320) * .06; degrade(g, ['#3f78d8', '#86b0f2', '#f6bccb', '#ffd9a0', '#fff6da']); rond(g, 320 - p, 60, 46, '#ffe9a0'); rond(g, 320 - p, 60, 38, '#fffbe6'); g.globalAlpha = .26; for (let k = 0; k < 14; k++) { const a = k * .449 + T * .05; poly(g, [[320 - p, 60], [320 + Math.cos(a) * 420, 60 + Math.sin(a) * 420], [320 + Math.cos(a + .14) * 420, 60 + Math.sin(a + .14) * 420]], '#fffbe0'); } g.globalAlpha = 1;
     for (const [x, y, s, v] of [[40, 30, .9, 3], [230, 20, .7, 2.2], [430, 28, 1, 3.4], [590, 44, .8, 2.6]]) nuage(g, (x + T * v) % 760 - 60 - p * 2, y, s, '#fff3ea', '#f3b9c4');
@@ -62,7 +62,7 @@ const enfers = {
     apres(g) { graine(91); for (let n = 0; n < 9; n++) { let x = 80 + al() * 480, y = 145 + al() * 180, a = al() * 6.28; for (let k = 0; k < 22; k++) { g.fillStyle = '#232327'; g.fillRect(x | 0, y | 0, k % 4 ? 2 : 3, 1); g.fillStyle = '#8b8783'; g.fillRect(x | 0, y + 1 | 0, 1, 1); a += (al() - .5) * 1.1; x += Math.cos(a) * 2.2; y += Math.sin(a) * 1.1; } }
       for (const [x, y] of [[112, 252], [534, 300]]) { rond(g, x, y, 6, '#1d1d21'); rond(g, x, y - 1, 5, '#b9b09a'); rond(g, x - 1, y - 2, 3, '#d2cab3'); g.fillStyle = '#1d1d21'; g.fillRect(x - 3, y - 2, 2, 3); g.fillRect(x + 1, y - 2, 2, 3); g.fillRect(x - 2, y + 3, 5, 1); }
       for (const [x, y] of FOYERS) { g.fillStyle = 'rgba(12,13,16,.5)'; g.fillRect(x - 14, y - 1, 24, 4); for (const [d, e] of [[-7, -3], [7, 3], [0, 0]]) for (let i = 0; i < 20; i++) { g.fillStyle = '#1d1a18'; g.fillRect(x + d - (d - e) * i / 20 - 1 | 0, y - i, 3, 1); g.fillStyle = '#8f7043'; g.fillRect(x + d - (d - e) * i / 20 | 0, y - i, 1, 1); } g.fillStyle = '#1d1a18'; g.fillRect(x - 10, y - 25, 20, 7); g.fillStyle = '#7a5a34'; g.fillRect(x - 9, y - 24, 18, 4); g.fillRect(x - 7, y - 20, 14, 1); g.fillStyle = '#b99a66'; g.fillRect(x - 9, y - 24, 18, 1); g.fillRect(x - 8, y - 23, 3, 2); } } }),
-  colonne: e => B.colonne(e, OBSI, '#8f7043'),
+  colonne: e => B.colonne(e, OBSI, '#8f7043'), pierre: OBSI,
   lointain(g, T, O, f, cam) {
     const A = antre ||= creeAntre(), p = (cam.x - 320) * .06, pose = (c, k, y) => g.drawImage(c, Math.round(-60 - p * k), y); g.drawImage(A.fondu, Math.round(-30 - p * .5), 0); pose(A.haut1, 1, 6); pose(A.loin, 1, -12);
     const voile = (k, y, v, a, z) => { g.globalAlpha = a; for (let i = 0; i < 4; i++) g.drawImage(A.nappe, Math.round((i * 236 + T * v + k * 90) % 944 - 260 - p * z), y + Math.round(Math.sin(T * .3 + i + k) * 1.5)); g.globalAlpha = 1; };
@@ -90,7 +90,7 @@ function corail(r, s) { graine(s); const c = toile(r * 3, r * 2.8), g = c.getCon
 const ocean = {
   ...B, id: 'ocean', nom: "Le palais de l'océan", sansPluie: true, sansCiel: true, arbre: corail, ARBRES: [[34, 4, 40, 158], [24, 5, 98, 122], [46, 10, 24, 344], [46, 7, 608, 346], [30, 8, 612, 206], [22, 13, 540, 130]],
   fond: () => B.fond({ pal: CORAIL, sol: ['#2a7488', '#378a9a', '#52a5ac', '#82c6bd'], bassin: false, brume: '#1f6f9a', bords: ['#1c4658', '#9fe6da'], frise: '#ff8f6a', dalles: ['#9ccfca', '#aedcd5', '#c2e9e0', '#d8f5ec'], tranche: '#1c4658', or: ['#d97a5a', '#ffb08a', '#fff0e0', '#ff8f6a'], mousse: '#3fae8a', touffes: ['#6fe0b0', '#1f6f6a'], fleurs: ['#ffb08a', '#ff8fc0', '#ffffff'], ombres: [] }),
-  colonne: e => B.colonne(e, CORAIL, '#ff8f6a'),
+  colonne: e => B.colonne(e, CORAIL, '#ff8f6a'), pierre: CORAIL,
   lointain(g, T, O, f, cam) {
     const p = (cam.x - 320) * .06; degrade(g, ['#7fe0e6', '#2f9fc4', '#136a9c', '#0b4474', '#0a3560']); g.globalAlpha = .2; for (let k = 0; k < 8; k++) { const x = 30 + k * 86 + Math.sin(T * .4 + k) * 16; poly(g, [[x, 0], [x + 22, 0], [x + 72, 108], [x + 6, 108]], '#eaffff'); } g.globalAlpha = 1;
     { const x = 780 - (T * 13 + 140) % 980 - p, y = 44 + Math.sin(T * .7) * 6, q = Math.sin(T * 2) * 6; g.fillStyle = '#0c3a66'; rond(g, x, y, 62, '#0f4274', .3); rond(g, x - 22, y + 2, 36, '#0f4274', .42); poly(g, [[x + 46, y], [x + 86, y - 14 + q], [x + 78, y + q * .4], [x + 88, y + 12 + q]], '#0f4274'); poly(g, [[x - 14, y + 10], [x + 6, y + 30 - q], [x + 10, y + 10]], '#0c3866'); rond(g, x - 26, y + 9, 28, '#3f86b0', .16); g.fillStyle = '#dffaff'; g.fillRect(x - 44 | 0, y - 1 | 0, 2, 2); } // la baleine
@@ -108,7 +108,7 @@ const foret = {
     avant(g) { graine(33); for (const [x, w] of [[14, 15], [70, 11], [140, 17], [196, 12], [262, 19], [322, 14], [386, 18], [446, 12], [508, 16], [572, 13], [626, 17]]) { const y = 104 + al() * 18; for (let i = -w; i < w; i++) { const k = i < -w * .5 ? '#7a6248' : i < w * .2 ? '#5f4a38' : '#3d2f28'; g.fillStyle = (i * 3 + x) % 7 === 0 ? '#33261f' : k; g.fillRect(x + i, 0, 1, y + Math.abs(i) * .3 + (Math.abs(i) > w - 3 ? 5 : 0)); } g.fillStyle = '#4f8a3f'; for (let q = 0; q < 26; q++) g.fillRect(x - w + al() * w, al() * y, 2, 3 + al() * 5 | 0); } },
     apres(g) { // petit autel d'Artémis et champignons
       bloc(g, 298, 118, 44, 7, MOUSSE); bloc(g, 303, 110, 34, 8, MOUSSE); fut(g, 320, 110, 24, 6, MOUSSE); bloc(g, 310, 83, 20, 4, MOUSSE); rond(g, 320, 74, 9, '#5a6a8a'); rond(g, 320, 74, 8, '#f2f7ff'); rond(g, 324, 72, 7, '#7f95b8'); graine(12); for (let n = 0; n < 16; n++) { const x = al() * L, y = 130 + al() * 220; if (((x - 320) / 250) ** 2 + ((y - 222) / 100) ** 2 < 1) continue; g.fillStyle = '#f2e6cf'; g.fillRect(x, y, 3, 4); rond(g, x + 1, y, 4, '#b3262a', .7); g.fillStyle = '#ffffff'; g.fillRect(x - 1, y - 2, 1, 1); g.fillRect(x + 2, y - 1, 1, 1); } } }),
-  colonne: e => B.colonne(e, MOUSSE, '#4f8a3f'),
+  colonne: e => B.colonne(e, MOUSSE, '#4f8a3f'), pierre: MOUSSE,
   lointain(g, T, O, f, cam) {
     const p = (cam.x - 320) * .06; degrade(g, ['#d8f2b4', '#b4dc9a', '#84bc84', '#4f8f6a', '#356a54']); for (const [c, s, h, w] of [['#8cc08c', 1, 14, 9], ['#5f9c72', 2, 8, 12], ['#3f7a58', 3, 0, 16]]) for (let k = 0; k < 14; k++) { const x = k * 52 + s * 17 - p * s; g.fillStyle = c; g.fillRect(x, h, w * .55, 108); rond(g, x + w * .3, h + 6, w * 2, c, .7); }
     g.globalAlpha = .22; for (let k = 0; k < 8; k++) { const x = 20 + k * 84 + Math.sin(T * .25 + k) * 9; poly(g, [[x + 60, 0], [x + 84, 0], [x + 24, 108], [x - 12, 108]], '#fffde0'); } g.globalAlpha = 1;
@@ -117,5 +117,5 @@ const foret = {
   anime(g, T, O) { g.fillStyle = 'rgba(255,253,200,.16)'; for (let k = 0; k < 15; k++) rond(g, 60 + k * 97 % 540 + Math.sin(T * .4 + k) * 5, 140 + k * 61 % 190, 10 + k % 4 * 6, 'rgba(255,253,200,.15)', .45); for (let k = 0; k < 26; k++) { const x = (k * 113 + Math.sin(T * .7 + k) * 24) % 640, y = 110 + k * 47 % 230 + Math.sin(T * 1.1 + k * 2) * 12; if (Math.sin(T * 2.6 + k * 1.9) > -.1) { g.fillStyle = 'rgba(220,255,120,.35)'; g.fillRect(x - 1 | 0, y - 1 | 0, 4, 4); g.fillStyle = '#f6ffc0'; g.fillRect(x | 0, y | 0, 2, 2); } } },
   premierPlan(g, dx, T, O, z) { const W = g.canvas.width, h = g.canvas.height; g.fillStyle = '#0c2417'; for (const [x0, s] of [[-30, 1], [W + 30, -1]]) for (let k = 0; k < 7; k++) { const x = x0 - dx * 160 + s * k * 12 - s * (z - 1) * 60, a = -1.57 + s * (.15 + k * .17) + Math.sin(T * 1.1 + k) * .03, l = 210 - k * 12; for (let i = 0; i < 15; i++) { const q = l * i / 15, X = x + Math.cos(a) * q, Y = h + 6 + Math.sin(a) * q + i * i * .35, m = (15 - i) * 3.4; for (const d of [-1, 1]) { g.beginPath(); g.ellipse(X + Math.cos(a + d * 1.1) * m * .5, Y + Math.sin(a + d * 1.1) * m * .5, m * .55, 4, a + d * 1.1, 0, 6.3); g.fill(); } } } }
 };
-export const DECORS = [avecNuit({ ...B, colonne: e => B.colonne(e) }), avecNuit(nuages), avecNuit(enfers), avecNuit(ocean), avecNuit(foret)];
+export const DECORS = [avecNuit({ ...B, colonne: e => B.colonne(e, B.CLAIRE), pierre: B.CLAIRE }), avecNuit(nuages), avecNuit(enfers), avecNuit(ocean), avecNuit(foret)];
 export const toujoursJour = B.toujoursJour;

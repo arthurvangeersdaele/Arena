@@ -1,14 +1,14 @@
 // Règles du combat. Ne touche jamais à la page : il reçoit des commandes et prévient par ev(type, données).
-import { planche, prechauffe } from './sprites.js?v=108';
-import { creeFamilier, majFamilier, dessineFamilier } from './familiers.js?v=108';
-import { parure, majPotion } from './parure.js?v=108';
-import * as FX from './effets.js?v=108';
-import * as DV from './speciaux.js?v=108';
-import * as FT from './fatal.js?v=108';
-import * as LG from './dessins/legendes.js?v=108';
-import * as MS from './dessins/mises.js?v=108';
-import * as LB from './dessins/labyrinthe.js?v=108';
-import * as MT from './matiere.js?v=108';
+import { planche, prechauffe } from './sprites.js?v=110';
+import { creeFamilier, majFamilier, dessineFamilier } from './familiers.js?v=110';
+import { parure, majPotion } from './parure.js?v=110';
+import * as FX from './effets.js?v=110';
+import * as DV from './speciaux.js?v=110';
+import * as FT from './fatal.js?v=110';
+import * as LG from './dessins/legendes.js?v=110';
+import * as MS from './dessins/mises.js?v=110';
+import * as LB from './dessins/labyrinthe.js?v=110';
+import * as MT from './matiere.js?v=110';
 // chaque jeu fournit son decor.js ; la page le transmet ici avant de créer un combat
 let D, CENTRE, RAYONS, COLONNES, ARBRES, fond, colonne, arbre, L, H;
 export const regleDecor = d => { D = d; ({ CENTRE, RAYONS, COLONNES, ARBRES, fond, colonne, arbre, L, H } = d); };
@@ -87,8 +87,8 @@ export class Combat {
   gagne(j, n) { const av = j.faveur; j.faveur = Math.min(100 * j.nSpe, j.faveur + n * (.62 + j.st.faveur * .055) * (j.B.faveur || 1)); if ((av / 100 | 0) < (j.faveur / 100 | 0)) this.ev('faveur', j); }
   frappeColonne(x, y, r, j) { for (const c of this.colonnes) if (c.pv > 0 && Math.hypot(c.x - x, (c.y - y) / APLAT) < r + 12) this.abime(c, j); }
   abime(c, j, n = 1) {
-    if (c.pv <= 0) return; c.pv -= n; c.t = .25; this.gerbe(c, '#e4e9f1', 10, 60, 30); if (c.pv > 0) { this.ev('fissure', c); return; }
-    c.pv = 0; this.ev('colonne', c); this.secousse = 7; this.mot(c, 'colonne', 1.4, 60); this.trace(c.x, c.y, 40, 'sol'); for (let k = 0; k < 5; k++) this.gerbe(c, ['#ffffff', '#b7c2d3', '#8290a8'][k % 3], 12, 110, 12 * k); if (j) j.bilan.colonnes++;
+    if (c.pv <= 0) return; c.pv -= n; c.t = .25; const Q = D.pierre || ['#ffffff', '#e4e9f1', '#b7c2d3', '#8290a8']; this.gerbe(c, Q[1], 10, 60, 30); if (c.pv > 0) { this.ev('fissure', c); return; }
+    c.pv = 0; this.ev('colonne', c); this.secousse = 7; this.mot(c, 'colonne', 1.4, 60); this.trace(c.x, c.y, 40, 'sol'); for (let k = 0; k < 5; k++) this.gerbe(c, [Q[0], Q[2], Q[3]][k % 3], 12, 110, 12 * k); if (j) j.bilan.colonnes++;
     for (const v of this.j) if (v && v !== j && dist(v, c) < 46) this.blesse(v, 12, null);
   }
 

@@ -114,6 +114,9 @@ Les codes des personnages (`data/codes.json`) et les secrets des trésors (`coff
 - `sw.js` garde tout le site sur l'appareil dès la première visite (un petit temple se construit dans le coin) : les pages s'ouvrent ensuite sans attendre, même hors ligne. À une nouvelle version, seuls les fichiers changés sont téléchargés ; elle s'affiche à l'ouverture suivante de la page.
 - Les données (`data/*.json`, `*.txt`) s'affichent depuis la copie, puis sont relues sur le réseau.
 
+## Caméra
+Les ordinateurs et l'iPad prennent la caméra avant (on se présente devant l'écran), la fiche du téléphone la caméra arrière. Une autre caméra se choisit avec l'icône QR code, en haut.
+
 ## PDF
 « Télécharger le PDF » (`commun/site/pdf.js`) redessine les feuilles en A4, 300 points par pouce, sans la fenêtre d'impression. Cartes des personnages, cartes des trésors et documents.
 

@@ -1,9 +1,9 @@
 // Reconnaître quelqu'un à la caméra de l'ordinateur : QR code de la carte, ou de la fiche sur téléphone.
 // La fiche transporte aussi la progression, sous sceau, et les trésors trouvés : ils entrent dans la mémoire de cet ordinateur à chaque présentation.
-import { D, el, identifie, nettoie, relis } from './commun.js?v=108';
-import { recoitTresors, recoitPorte, aObjet } from './tresors.js?v=108';
-import { recoit, active } from './sceau.js?v=108';
-import * as X from './scanner.js?v=108';
+import { D, el, identifie, nettoie, relis } from './commun.js?v=110';
+import { recoitTresors, recoitPorte, aObjet } from './tresors.js?v=110';
+import { recoit, active } from './sceau.js?v=110';
+import * as X from './scanner.js?v=110';
 const lis = k => { try { return localStorage.getItem(k); } catch { return null; } }, ecris = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { } dispatchEvent(new Event('identite')); };
 // la saisie du code au clavier est un secours, éteint par défaut
 export const saisieCode = () => lis(`${D.config.jeu.id}.saisie`) === '1', regleSaisie = v => ecris(`${D.config.jeu.id}.saisie`, v ? '1' : null);
@@ -36,7 +36,7 @@ export function guichet({ lu, tient, parti, secours } = {}) {
   function ouvre(id = cameraChoisie()) {
     coupe(); panne = null; n.classList.remove('tape');
     if (!X.possible()) return alerte('Pas de caméra', 'Ce navigateur ne la donne pas.', false); dit(el('span', {}, 'La caméra s’allume…'));
-    const moi = cam = X.camera(video, vue, vu, { appareil: id, aPart: true });
+    const moi = cam = X.camera(video, vue, vu, { appareil: id, aPart: true, face: 'user' });
     moi.pret.then(() => { if (cam === moi) dit(); dispatchEvent(new Event('camera')); }, e => { if (cam !== moi) return; coupe(); if (id && /Overconstrained|NotFound/.test(e.name)) return ouvre(null); alerte(e.name === 'NotAllowedError' ? 'Caméra bloquée' : e.name === 'NotFoundError' ? 'Aucune caméra' : 'La caméra ne répond pas', e.name === 'NotAllowedError' ? "Autorise-la à gauche de l'adresse du site." : 'Vérifie le branchement.', true); });
   }
   let choisie = cameraChoisie(); addEventListener('identite', () => { if (choisie !== cameraChoisie()) { choisie = cameraChoisie(); if (veut) ouvre(); } });
