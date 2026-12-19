@@ -1,0 +1,30 @@
+{
+  "_aide": "Pour chaque personnage : ce qu'il dit en entrant, en gagnant, en perdant.",
+  "miroir": [
+    [
+      "C'est MON costume.",
+      "Je l'ai mis avant toi."
+    ]
+  ],
+  "dore": [
+    [
+      "Même nom, mais en or.",
+      "L'or, ça se raye."
+    ]
+  ],
+  "rouge": [
+    "À nous deux.",
+    "Facile.",
+    "Je reviendrai."
+  ],
+  "bleu": [
+    "Reste calme.",
+    "Comme prévu.",
+    "Je n'ai rien vu venir."
+  ],
+  "mannequin": [
+    "…",
+    "…",
+    "…"
+  ]
+}

@@ -1,0 +1,3 @@
+# Nouveaux personnages, ajoutés pendant la soirée. Une ligne par personnage, à coller à la fin de ce fichier.
+# La ligne se prépare sur le site : Ressources, « Nouveau personnage ». Elle arrive sur tous les écrans en une à deux minutes, sans recharger.
+# Elle contient l'empreinte du code, jamais le code.

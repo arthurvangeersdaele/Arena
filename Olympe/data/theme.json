@@ -1,14 +1,14 @@
 {
-  "_aide": "Tout le style du site est ici. Pour une police Dafont : déposer le fichier dans fonts/ puis changer nom et fichier.",
+  "_aide": "Tout le style du site est ici. Pour une police Dafont : déposer le fichier dans commun/fonts/ puis changer nom et fichier.",
   "polices": {
     "titre": {
       "nom": "Caesar Dressing",
-      "fichier": "fonts/caesar-dressing-latin-400-normal.woff2",
+      "fichier": "../commun/fonts/caesar-dressing-latin-400-normal.woff2",
       "repli": "Georgia, serif"
     },
     "texte": {
       "nom": "Jersey 20",
-      "fichier": "fonts/jersey-20-latin-400-normal.woff2",
+      "fichier": "../commun/fonts/jersey-20-latin-400-normal.woff2",
       "repli": "Verdana, sans-serif"
     }
   },

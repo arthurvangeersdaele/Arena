@@ -16,9 +16,9 @@ Remplir la fiche : mythe, objets signature (un ou plusieurs, réellement attribu
 - Spectres et créatures : translucides, aux couleurs de celui qui les appelle. Ils surgissent, se battent quelques secondes, puis s'évaporent.
 
 ## Dans le code
-- `matiere` dans `personnages.json` désigne la palette du personnage (`P` dans `commun/js/matiere.js`, version translucide avec le suffixe `S`).
-- `FORMES` dans `commun/js/divins.js` dit ce qui tombe du ciel ; `OBJETS` le dessine en vol, la branche `eclat` à l'impact.
-- `commun/js/legendes.js` dessine les objets signature ; `FONDS` contient l'arrière-plan de niveau 3 de chaque personnage.
+- `matiere` dans `personnages.json` désigne la palette du personnage (`P` dans `commun/combat/matiere.js`, version translucide avec le suffixe `S`).
+- `FORMES` dans `commun/combat/speciaux.js` dit ce qui tombe du ciel ; `OBJETS` le dessine en vol, la branche `eclat` à l'impact.
+- `commun/combat/dessins/legendes.js` dessine les objets signature ; `FONDS` contient l'arrière-plan de niveau 3 de chaque personnage.
 
 ## Contrôle avant publication
 Planche des trois niveaux approuvée, lisible dans les cinq arènes, combats fluides et équilibrés, aucune ressemblance avec un autre personnage.

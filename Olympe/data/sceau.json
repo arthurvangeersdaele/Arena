@@ -1,0 +1,10 @@
+{
+  "_aide": "Clé publique de l'arène, et coffre chiffré de sa clé de signature. Sans la clé secrète (gardée hors du dépôt), ce fichier ne sert qu'à vérifier. Refaire : node outils/cle_arene.mjs Olympe",
+  "publique": "BGCuCpfsmK9YLo9zw7gv0Lzqu8_FFCbVe5CtW7NjUj3bSSf-z3s-Kanh_jweNtQW2-oKi254bkXJyWLCVyk0PmU",
+  "coffre": {
+    "tours": 600000,
+    "sel": "VeAtGE1j1yOq-1F2HjgD4A",
+    "iv": "A-Zh4YIv85QzmRlU",
+    "cle": "BH9SxSkKuQ3xvo4XfgHPX7d2-0Av-B0lOleqXCm2Xc0Z_SY41851OWaJlAouq_zQ6hs3nWXSLEM3zLBmmnUIzxndJvHfkVSeOzeQisZ8SrXiXovnQ133MaJ1HRB_P-rLR5q_FqRoGnUTXrADJqcD0qsjK0vn020NuFvQ_-hxFxqrBK8QD70B6wPXpDj--yC9JuofT7xCZPImNw"
+  }
+}

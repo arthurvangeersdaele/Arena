@@ -1,0 +1,38 @@
+// Reconnaître quelqu'un à la caméra de l'ordinateur : QR code de la carte, ou de la fiche sur téléphone.
+// La fiche transporte aussi la progression, sous sceau, et les transformations gagnées : elles entrent dans la mémoire de cet ordinateur à chaque présentation.
+import { D, el, identifie, nettoie, recoitFormes } from './commun.js?v=76';
+import { recoit, active } from './sceau.js?v=76';
+import * as X from './scanner.js?v=76';
+const lis = k => { try { return localStorage.getItem(k); } catch { return null; } }, ecris = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { } dispatchEvent(new Event('identite')); };
+// la saisie du code au clavier est un secours, éteint par défaut
+export const saisieCode = () => lis(`${D.config.jeu.id}.saisie`) === '1', regleSaisie = v => ecris(`${D.config.jeu.id}.saisie`, v ? '1' : null);
+export const cameraChoisie = () => lis('arena.camera'), regleCamera = id => ecris('arena.camera', id);
+export const cameras = async () => (await navigator.mediaDevices?.enumerateDevices?.().catch(() => []) || []).filter(d => d.kind === 'videoinput' && d.deviceId).map((d, i) => ({ id: d.deviceId, nom: d.label.replace(/\s*\([0-9a-f:]+\)$/i, '') || `Caméra ${i + 1}` }));
+
+const connus = new Map();
+export async function identite(texte) { // { p, cle, neuf: [transformations], maj, faux } ou { erreur }, ou { arene } pour la clé de l'arène
+  const l = X.lien(texte); if (!l) return { erreur: 'Ce QR code ne vient pas du jeu.' }; if (l.o) return { arene: await active(l.o) }; if (!l.c) return { erreur: 'Ce QR code se scanne avec ton téléphone.' };
+  const c = nettoie(l.c), r = connus.get(c) || await identifie(c); if (!r) return { erreur: 'Cette carte ne correspond à aucun personnage.' }; connus.set(c, r);
+  const e = l.e ? await recoit(r.p.id, r.cle, l.e) : ''; return { ...r, neuf: l.t ? await recoitFormes(r.p.id, l.t) : [], maj: e === 'recu', faux: e === 'autre' };
+}
+
+// Un viseur réutilisable. lu(r) : un QR code vient d'arriver ; tient(ms, r) : il reste devant la caméra ; parti() : il n'y est plus.
+export function guichet({ lu, tient, parti, secours } = {}) {
+  const video = el('video', { class: 't-video', playsinline: '', muted: '', tabindex: -1, 'aria-hidden': 'true' }), vue = el('canvas', { class: 't-vue', width: 8, height: 8, role: 'img', 'aria-label': 'Image de la caméra' }), avis = el('div', { class: 'gu-avis', role: 'status' }), n = el('div', { class: 't-viseur gu' }, video, vue, avis); video.muted = true;
+  let cam = null, veut = false, texte = '', dernier = 0, depuis = 0, res = null, occupe = false;
+  const dit = (...c) => { avis.replaceChildren(...c.filter(Boolean)); n.classList.toggle('sans', c.length > 0); };
+  async function vu(t) {
+    const m = Date.now(); if (t === texte && m - dernier < 1200) { dernier = m; if (res?.p && !occupe) tient?.(m - depuis, res); return; } if (occupe) return;
+    texte = t; dernier = depuis = m; res = null; occupe = true; n.classList.add('lit'); try { res = await identite(t); } catch { res = { erreur: 'Lecture impossible. Réessaie.' }; } occupe = false; dernier = depuis = Date.now(); n.classList.remove('lit'); if (veut) { n.classList.remove('bien', 'mal'); void n.offsetWidth; n.classList.add(res.p || res.arene ? 'bien' : 'mal'); if ('arene' in res) { dit(el('b', {}, res.arene ? 'Arène officielle' : 'Clé inconnue'), el('span', {}, res.arene ? 'Les combats comptent, maintenant.' : "Ce n'est pas la clé de cette arène.")); setTimeout(() => cam && dit(), 3500); } else lu?.(res); }
+  }
+  setInterval(() => { if (texte && !occupe && Date.now() - dernier > 1200) { texte = ''; res = null; parti?.(); } }, 200);
+  const coupe = () => { cam?.stop(); cam = null; };
+  function ouvre(id = cameraChoisie()) {
+    coupe(); const bt = (t, f) => el('button', { type: 'button', class: 'bouton discret', onclick(e) { e.currentTarget.blur(); f(); } }, t), reste = () => secours && !saisieCode() ? bt('Taper le code', () => regleSaisie(true)) : null;
+    if (!X.possible()) return dit(el('b', {}, 'Pas de caméra'), el('span', {}, 'Ce navigateur ne la donne pas.'), reste()); dit(el('span', {}, 'La caméra s’allume…'));
+    const moi = cam = X.camera(video, vue, vu, { appareil: id, aPart: true });
+    moi.pret.then(() => { if (cam === moi) dit(); dispatchEvent(new Event('camera')); }, e => { if (cam !== moi) return; coupe(); if (id && /Overconstrained|NotFound/.test(e.name)) return ouvre(null); dit(el('b', {}, e.name === 'NotAllowedError' ? 'Caméra bloquée' : e.name === 'NotFoundError' ? 'Aucune caméra' : 'La caméra ne répond pas'), el('span', {}, e.name === 'NotAllowedError' ? "Autorise-la à gauche de l'adresse du site." : 'Vérifie le branchement.'), bt('Réessayer', () => ouvre()), reste()); });
+  }
+  let choisie = cameraChoisie(); addEventListener('identite', () => { if (choisie !== cameraChoisie()) { choisie = cameraChoisie(); if (veut) ouvre(); } });
+  return { n, vu, allume() { if (!veut) { veut = true; ouvre(); } }, eteint() { if (veut) { veut = false; coupe(); } } };
+}

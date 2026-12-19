@@ -1,0 +1,10 @@
+// Donne un code secret à chaque personnage qui n'en a pas : node outils/codes.mjs Olympe [dossier où ranger les codes]
+// N'écrit dans le dépôt que les empreintes. Les codes vont dans un fichier HORS du dépôt, à garder pour soi ; il sert à imprimer les cartes.
+// Ajoute --fois 3 pour que chaque personnage ait trois codes (trois joueurs, trois variantes de couleurs).
+import { pbkdf2Sync, randomInt } from 'node:crypto'; import { readFileSync, writeFileSync } from 'node:fs'; import { resolve } from 'node:path';
+const A = process.argv.slice(2), k = A.indexOf('--fois'), fois = k >= 0 ? +A.splice(k, 2)[1] : 1, [dossier, sortie = '..'] = A; if (!dossier) { console.error('Usage : node outils/codes.mjs NomDuDossier [dossier de sortie] [--fois 3]'); process.exit(1); }
+const f = `${dossier}/data/personnages.json`, P = JSON.parse(readFileSync(f)), jeu = JSON.parse(readFileSync(`${dossier}/data/config.json`)).jeu.id, emp = c => pbkdf2Sync(c, `arena:${jeu}`, 300000, 64, 'sha256').subarray(0, 16).toString('hex'), pris = new Set(P.flatMap(p => [p.empreinte, ...(p.empreintes_bis || [])])), L = [];
+const neuf = () => { for (; ;) { const c = Array.from({ length: 6 }, () => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[randomInt(31)]).join(''), e = emp(c); if (!pris.has(e)) { pris.add(e); return [c, e]; } } };
+for (const p of P) for (let n = 1; n <= (p.legende ? 1 : fois); n++) { if (n === 1 ? p.empreinte : p.empreintes_bis?.[n - 2]) continue; const [c, e] = neuf(); if (n === 1) p.empreinte = e; else (p.empreintes_bis ||= [])[n - 2] = e; L.push(`${p.nom}${['', '', ' II', ' III', ' IV', ' V'][n]} : ${c}`); }
+if (!L.length) { console.log('Tous les personnages ont déjà leurs codes.'); process.exit(); }
+writeFileSync(f, JSON.stringify(P, null, 2) + '\n'); const s = resolve(sortie, `${new Date().toISOString().slice(2, 10).replaceAll('-', '')}_codes_${jeu}_nouveaux.txt`); writeFileSync(s, `Codes de « ${jeu} ». À garder pour toi : ne pas mettre ce fichier sur GitHub.\n\n${L.join('\n')}\n`); console.log(`${L.length} codes. Fichier secret :`, s);

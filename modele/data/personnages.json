@@ -1,0 +1,166 @@
+[
+  {
+    "id": "rouge",
+    "nom": "Rouge",
+    "empreinte": "",
+    "nom_reel": "",
+    "type": "humain",
+    "titre": "Premier exemple",
+    "domaine": "",
+    "famille": "Exemples",
+    "palette": {
+      "fond": "#5a1c10",
+      "principal": "#c4542a",
+      "eclat": "#ffe0b0",
+      "metal": "#d9a24a"
+    },
+    "stats": {
+      "force": 6,
+      "defense": 6,
+      "vitesse": 6,
+      "vie": 6,
+      "faveur": 6
+    },
+    "croissance": [
+      "force",
+      "vitesse",
+      "vie",
+      "defense",
+      "faveur"
+    ],
+    "hitbox": {
+      "largeur": 16,
+      "hauteur": 50,
+      "profondeur": 10
+    },
+    "matiere": "braise",
+    "special": {
+      "nom": "Premier coup",
+      "type": "zone",
+      "cible": "adversaire",
+      "rayon": 34,
+      "delai": 0.42,
+      "degats": 28,
+      "visuel": "feu",
+      "texte": "Tombe là où se tient l'adversaire."
+    },
+    "speciaux_suivants": [
+      {
+        "nom": "Deuxième coup",
+        "type": "pluie",
+        "element": "feu",
+        "texte": "Sept impacts à la suite.",
+        "nombre": 7,
+        "degats": 9,
+        "rayon": 25
+      },
+      {
+        "nom": "Troisième coup",
+        "type": "cataclysme",
+        "element": "feu",
+        "texte": "Toute l'arène y passe.",
+        "degats": 9,
+        "final": 30
+      }
+    ],
+    "son": "feu",
+    "apparence": {
+      "peau": "#e8b48e",
+      "cheveux": "#3a2418",
+      "coiffure": "courte",
+      "tenue": "drape",
+      "tissu": "#c4542a",
+      "second": "#f1d9a8",
+      "metal": "#d9a24a",
+      "cuir": "#6b4226",
+      "silhouette": "moyen",
+      "arme": "epee",
+      "frappe": "taille",
+      "aura": "#ffb070"
+    },
+    "decor": "plaine",
+    "cadrage": 320
+  },
+  {
+    "id": "bleu",
+    "nom": "Bleu",
+    "empreinte": "",
+    "nom_reel": "",
+    "type": "humain",
+    "titre": "Deuxième exemple",
+    "domaine": "",
+    "famille": "Exemples",
+    "palette": {
+      "fond": "#12304a",
+      "principal": "#3a80b8",
+      "eclat": "#d8f0ff",
+      "metal": "#c8d2e0"
+    },
+    "stats": {
+      "force": 6,
+      "defense": 6,
+      "vitesse": 6,
+      "vie": 6,
+      "faveur": 6
+    },
+    "croissance": [
+      "force",
+      "vitesse",
+      "vie",
+      "defense",
+      "faveur"
+    ],
+    "hitbox": {
+      "largeur": 16,
+      "hauteur": 50,
+      "profondeur": 10
+    },
+    "matiere": "onde",
+    "special": {
+      "nom": "Premier coup",
+      "type": "zone",
+      "cible": "adversaire",
+      "rayon": 34,
+      "delai": 0.42,
+      "degats": 28,
+      "visuel": "eau",
+      "texte": "Tombe là où se tient l'adversaire."
+    },
+    "speciaux_suivants": [
+      {
+        "nom": "Deuxième coup",
+        "type": "pluie",
+        "element": "eau",
+        "texte": "Sept impacts à la suite.",
+        "nombre": 7,
+        "degats": 9,
+        "rayon": 25
+      },
+      {
+        "nom": "Troisième coup",
+        "type": "cataclysme",
+        "element": "eau",
+        "texte": "Toute l'arène y passe.",
+        "degats": 9,
+        "final": 30
+      }
+    ],
+    "son": "vague",
+    "apparence": {
+      "peau": "#b98560",
+      "cheveux": "#1e1a18",
+      "coiffure": "longue",
+      "tenue": "drape",
+      "tissu": "#3a80b8",
+      "second": "#e6eef6",
+      "metal": "#c8d2e0",
+      "cuir": "#4a3a2c",
+      "silhouette": "f",
+      "arme": "lance",
+      "frappe": "estoc",
+      "aura": "#9fd4ff"
+    },
+    "decor": "plaine",
+    "cadrage": 320
+  }
+]

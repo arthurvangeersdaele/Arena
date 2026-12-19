@@ -5,29 +5,35 @@ Jeux d'arène à deux joueurs, 100 % statiques : fiches par code, combats, tourn
 - Accueil : https://arthurvangeersdaele.github.io/Arena/
 - Olympe : https://arthurvangeersdaele.github.io/Arena/Olympe/ (majuscules obligatoires)
 
-## Organisation
-| Dossier | Rôle |
+| Dossier | Contenu |
 |---|---|
-| `commun/` | moteur partagé : combat, sprites, sons, sauvegarde, pages, style |
-| `Olympe/` | un jeu : ses pages, `data/`, `fonts/`, `decor.js`, `apercu.png` |
-| `jeux.json` | liste affichée sur l'accueil |
+| `commun/combat/` | le moteur : règles du combat, sprites, matières et attaques, sons, décors paramétrables. `dessins/` est la réserve d'attaques dessinées, utilisable par tous les univers |
+| `commun/site/` | la structure du site : navigation, fiche sur téléphone, caméra, portes, programme, verrou, sauvegarde, sceau |
+| `commun/pages/` | une page = un fichier `page-*.js` |
+| `commun/css/`, `commun/fonts/`, `commun/lib/` | style, polices, lecture et écriture des QR codes |
+| `Olympe/` | un univers : `data/` (personnages, règles chiffrées, couleurs, mots), `univers/` (décors, pièces de dessin, façade des portes), `planning.txt`, `joueurs.txt`, `nouveaux.txt`, et des pages HTML presque vides |
+| `modele/` | le point de départ d'un nouvel univers |
+| `outils/` | `nouvel_univers.py`, `codes.mjs`, `cle_arene.mjs`, `version.py` |
+| `jeux.json` | la liste des univers de la page d'accueil |
 
-## Ajouter un jeu
-1. Copier `Olympe/` sous un nouveau nom.
-2. Dans `data/config.json`, donner un nouvel `jeu.id` (il sépare les sauvegardes et entre dans le calcul des empreintes : il faudra recalculer celles des personnages depuis `cartes.html`) et un `jeu.nom`.
-3. Adapter `data/`, `fonts/`, `decor.js`, `apercu.png` et les titres des pages HTML.
-4. Ajouter le jeu dans `jeux.json`.
+Le moteur ne connaît aucun univers. Chacun se branche sur lui avec `univers/index.js` (voir `commun/combat/univers.js` pour tout ce qu'on peut fournir) et change les mots du site avec `data/textes.json` (voir `commun/site/textes.js`).
 
-Une correction dans `commun/` profite à tous les jeux. Nouvelles coiffes, armes ou tenues : `commun/js/sprites.js`.
+## Créer un nouvel univers
+```
+python3 outils/nouvel_univers.py Dossier "Nom affiché" "Une phrase d'accueil" --sortie ../secrets
+```
+L'univers s'ouvre aussitôt, avec deux personnages d'exemple, un mannequin et une plaine. Ensuite, dans l'ordre : `data/theme.json` (couleurs, polices), `data/personnages.json`, `univers/teintes.js` (couleurs des attaques), `univers/decors.js`, `data/rivalites.json` et `data/repliques.json`, `apercu.png`. Puis `node outils/codes.mjs Dossier ../secrets` pour les nouveaux personnages. Les codes et la clé de l'arène ne vont jamais dans le dépôt.
+
+Une correction dans `commun/` profite à tous les jeux. Nouvelles coiffes, armes ou tenues : `commun/combat/sprites.js`.
 
 Pour tester sur son ordinateur : `python3 -m http.server` dans ce dossier, puis `http://localhost:8000`.
 
 ## Téléphone et ordinateur
 Même adresse pour tous. Sur téléphone : le portail, puis la fiche du joueur, sans défilement. Sur ordinateur : le choix du jeu (voir « Parcours sur ordinateur »). Pour tester l'autre vue : `?appareil=telephone` ou `?appareil=ordinateur`.
 
-Bouton « Scanner » de la fiche (et « Scanner ma carte » sur le portail) : `commun/js/scanner.js` lit les QR codes du jeu avec la caméra, dans la page. L'image n'est pas envoyée. Un QR code étranger au jeu est ignoré. La caméra demande le HTTPS et l'autorisation du navigateur.
+Bouton « Scanner » de la fiche (et « Scanner ma carte » sur le portail) : `commun/site/scanner.js` lit les QR codes du jeu avec la caméra, dans la page. L'image n'est pas envoyée. Un QR code étranger au jeu est ignoré. La caméra demande le HTTPS et l'autorisation du navigateur.
 
-Déconnexion sur téléphone : « Me présenter », garder le doigt deux secondes sur le code.
+Déconnexion sur téléphone : « Mon QR code », garder le doigt deux secondes sur le code.
 
 ## Régler un jeu (dans son dossier)
 | Fichier | Contenu |
@@ -43,12 +49,12 @@ Déconnexion sur téléphone : « Me présenter », garder le doigt deux seconde
 Ajouter les nouveaux personnages à la fin de la liste, sans changer l'ordre ni les `id`.
 
 Plusieurs joueurs pour un même personnage : `empreintes_bis` contient les empreintes des codes suivants. Chacun ouvre un joueur distinct (`zeus_2`, `zeus_3`), avec sa fiche, sa progression et une variante de couleurs ; les attaques, les sons et les rivalités sont ceux du modèle. `legende: true` marque une carte dorée : niveau maximal dès le départ, hors concours au classement, `base` désigne le personnage du mythe.
-Police : déposer le fichier dans `fonts/`, puis changer `nom` et `fichier` dans `data/theme.json`.
+Police : déposer le fichier dans `commun/fonts/`, puis changer `nom` et `fichier` dans `data/theme.json`.
 
 ## Mise en scène
-- `commun/js/effets.js` : arcs de frappe, impacts, éclairs, lignes de vitesse, gros plan du mouvement spécial.
-- `commun/js/monstres.js` : têtes et corps des monstres. `apparence.echelle` règle leur taille.
-- `decor.js` du jeu : plans mobiles (`lointain`, `anime`, `premierPlan`). L'orage commence quand il reste `arene.orage_sous` secondes (`data/config.json`).
+- `commun/combat/effets.js` : arcs de frappe, impacts, éclairs, lignes de vitesse, gros plan du mouvement spécial.
+- `Olympe/univers/monstres.js` : têtes et corps des monstres. `apparence.echelle` règle leur taille.
+- `univers/decors.js` (et `commun/combat/decor.js`) : plans mobiles (`lointain`, `anime`, `premierPlan`). L'orage commence quand il reste `arene.orage_sous` secondes (`data/config.json`).
 - Trois attaques de suite : la troisième est un coup lourd. Attaquer et esquiver fatigue.
 - Si le système demande moins d'animations, la caméra, les secousses et les flashs sont coupés.
 
@@ -59,7 +65,7 @@ Police : déposer le fichier dans `fonts/`, puis changer `nom` et `fichier` dans
 - `speciaux_suivants` : les deuxième et troisième mouvements. Ils se gagnent aux niveaux `niveaux_speciaux` de `data/config.json` (1, 3 et 5).
 - Deux spéciaux en même temps ouvrent un duel de puissance : celui qui martèle le plus vite l'emporte.
 
-- Fiche sur téléphone : `commun/js/scene.js` dessine le décor en plusieurs plans et la vie du personnage (marche, coups, saut). Les cadres en pixels sont les variables `--pix-…` à la fin de `commun/css/style.css`.
+- Fiche sur téléphone : `commun/combat/scene.js` dessine le décor en plusieurs plans et la vie du personnage (marche, coups, saut). Les cadres en pixels sont les variables `--pix-…` à la fin de `commun/css/style.css`.
 
 ## Prénoms, écran d'attente et grand final
 
@@ -70,25 +76,38 @@ Police : déposer le fichier dans `fonts/`, puis changer `nom` et `fichier` dans
 
 ## Dessin des attaques
 
-`commun/js/matiere.js` calcule chaque matière pixel par pixel (eau, feu, lave, pierre, lumière, vent, âmes, nuage atomique…). Chaque image n'est calculée qu'une fois puis gardée en mémoire ; celles d'un grand mouvement se préparent pendant le gros plan. Les règles de création sont dans `CHARTE_ATTAQUES.md`. Les types de mouvements sont dans `commun/js/divins.js` : `pluie`, `tourbillon`, `onde`, `assaut`, `voltige`, `invocation`, `grenades`, `mines`, `faille`, `atomique`, `cataclysme`.
+`commun/combat/matiere.js` calcule chaque matière pixel par pixel (eau, feu, lave, pierre, lumière, vent, âmes, nuage atomique…). Chaque image n'est calculée qu'une fois puis gardée en mémoire ; celles d'un grand mouvement se préparent pendant le gros plan. Les règles de création sont dans `CHARTE_ATTAQUES.md`. Les types de mouvements sont dans `commun/js/divins.js` : `pluie`, `tourbillon`, `onde`, `assaut`, `voltige`, `invocation`, `grenades`, `mines`, `faille`, `atomique`, `cataclysme`.
 
 ## Après une modification du code
 
 Lancer `python3 outils/version.py` avant de publier, pour que les navigateurs ne mélangent pas anciens et nouveaux fichiers. Inutile pour `planning.txt` et `data/*.json`.
 
 ## Son
-Tout est dans `commun/js/son.js`, sans fichier audio. Instruments : `lyre`, `cithare`, `aulos`, `syrinx`, `salpinx`, `conque`, `choeur`, `bronze`, `crotale`, `doum`/`tek`. Bruits de la nature : objet `N`. Signatures des personnages : objet `PERSO`, relié au champ `son` des données. Volumes : `NIVEAUX`.
+Tout est dans `commun/combat/son.js`, sans fichier audio. Instruments : `lyre`, `cithare`, `aulos`, `syrinx`, `salpinx`, `conque`, `choeur`, `bronze`, `crotale`, `doum`/`tek`. Bruits de la nature : objet `N`. Signatures des personnages : objet `PERSO`, relié au champ `son` des données. Volumes : `NIVEAUX`.
 Le thème calme, la victoire et les enchaînements de coups jouent un arrangement de l'épitaphe de Seikilos (Ier ou IIe siècle, domaine public).
 
 ## Parcours sur ordinateur
 Arena (choix de l'univers) › Olympe : Jouer, Planning ou Ressources › Jouer : 1v1 ou Tournoi. Le fil en haut à gauche ramène à chaque étape.
 
-- **Se présenter** : avec le QR code de la carte ou de la fiche, devant la caméra de l'ordinateur (`commun/js/identite.js`). Taper le code est un secours, éteint par défaut : icône QR code, « QR code ou code à taper ». La caméra se choisit au même endroit.
-- **Les portes** (`portes.html`, `commun/js/page-portes.js`) : une deuxième fenêtre, seulement si un deuxième écran est branché. On y présente son QR code pendant que d'autres se battent, sans clavier ni souris : garder le QR code devant la caméra, ou le présenter une deuxième fois, fait entrer dans la file (1v1) ou dans le tournoi. Les réglages de la file apparaissent avec la roue, en bougeant la souris. Sans deuxième écran, on se présente directement à la caméra de l'arène et il n'y a pas de file.
+- **Se présenter** : avec le QR code de la carte ou de la fiche, devant la caméra de l'ordinateur (`commun/site/identite.js`). Taper le code est un secours, éteint par défaut : icône QR code, « QR code ou code à taper ». La caméra se choisit au même endroit.
+- **Les portes** (`portes.html`, `commun/pages/page-portes.js`) : une deuxième fenêtre, seulement si un deuxième écran est branché. On y présente son QR code pendant que d'autres se battent, sans clavier ni souris : garder le QR code devant la caméra, ou le présenter une deuxième fois, fait entrer dans la file (1v1) ou dans le tournoi. Les réglages de la file apparaissent avec la roue, en bougeant la souris. Sans deuxième écran, on se présente directement à la caméra de l'arène et il n'y a pas de file.
 - **Ressources** (`ressources.html`, `documents.html`, `cartes.html`) : cartes, listes et affiches à imprimer, classement, sauvegarde, liens vers les fichiers à modifier (`jeu.depot` dans `config.json`).
 
+## Plusieurs ordinateurs
+Le site peut être ouvert partout. Un seul ordinateur est **l'arène officielle** : Jouer, « En faire l'arène officielle », puis la clé de l'arène (gardée hors du dépôt). Ailleurs, on peut s'entraîner, mais rien ne change les fiches.
+
+Tout ce qui se modifie pendant la soirée se modifie sur GitHub, et arrive sur tous les écrans ouverts en une à deux minutes, sans recharger : `planning.txt`, `joueurs.txt`, `nouveaux.txt` (Ressources, « Nouveau personnage », prépare la ligne à coller), et dans `data/` les personnages, répliques, rivalités, mots et transformations. Une ligne mal écrite est ignorée.
+
+## Le sceau (contre la triche)
+Après un combat, l'arène officielle donne un QR code qui contient toute la progression (expérience, combats, lauriers, tournois) : signé avec sa clé (ECDSA P-256) et chiffré avec celle du joueur (AES-256). Le téléphone le garde et le rend tel quel dans « Mon QR code ». Présenté à un autre ordinateur, il y apporte le personnage au complet. Un QR code modifié, inventé ou pris à quelqu'un d'autre est refusé ; un ancien ne fait jamais reculer une fiche. Détails : `commun/site/sceau.js`.
+
+Refaire la clé (`node outils/cle_arene.mjs Olympe ../secrets`) annule les QR codes de progression déjà donnés.
+
+## Sans réseau
+`sw.js` garde sur l'appareil les pages déjà ouvertes. Recharger sans réseau redonne la fiche, sa progression, son QR code et le dernier programme connu.
+
 ## Transformations
-Un QR code spécial pointe vers `https://…/Olympe/?x=SECRET` (8 à 12 lettres et chiffres). Scanné avec le téléphone, il ajoute une forme à la fiche. Le QR code « Me présenter » l'emporte ensuite jusqu'à l'ordinateur de l'arène, qui la vérifie et la garde. Seule l'empreinte du secret est dans `data/transformations.json` (mode d'emploi en tête du fichier). La liste est vide pour le moment.
+Un QR code spécial pointe vers `https://…/Olympe/?x=SECRET` (8 à 12 lettres et chiffres). Scanné avec le téléphone, il ajoute une forme à la fiche. Le QR code « Mon QR code » l'emporte ensuite jusqu'à l'ordinateur de l'arène, qui la vérifie et la garde. Seule l'empreinte du secret est dans `data/transformations.json` (mode d'emploi en tête du fichier). La liste est vide pour le moment.
 
 ## Planning de la soirée
 Modifier `Olympe/planning.txt` directement sur GitHub (crayon, puis « Commit changes »). Une ligne par événement : `21:00 - Tournoi`. Les téléphones relisent le fichier toutes les 20 secondes ; GitHub met en général une à deux minutes à le publier.
@@ -102,11 +121,11 @@ Modifier `Olympe/planning.txt` directement sur GitHub (crayon, puis « Commit ch
 L'ordinateur de l'arène garde la progression de tout le monde. Exporter, importer, effacer : page Ressources, Sauvegarde.
 
 ## Licences
-Polices Caesar Dressing et Jersey 20 (SIL Open Font License). QR codes : `qrcode-generator` de Kazuhiko Arase (MIT). Lecture : `jsQR` de Cosmo Wolfe (Apache 2.0), dans `commun/js/jsqr.mjs`. Dessins et sons générés par le code.
+Polices Caesar Dressing et Jersey 20 (SIL Open Font License). QR codes : `qrcode-generator` de Kazuhiko Arase (MIT). Lecture : `jsQR` de Cosmo Wolfe (Apache 2.0), dans `commun/lib/jsqr.mjs`. Dessins et sons générés par le code.
 
 ## Réglages et verrouillage
 
-Réglages : `commun/js/reglages.js` (son, musique, commandes, effets, écran d'attente, cadenas) avec les icônes de `commun/js/icones.js`.
+Réglages : `commun/site/reglages.js` (son, musique, commandes, effets, écran d'attente, cadenas) avec les icônes de `commun/site/icones.js`.
 
 Mode verrouillé : le cadenas ouvre `verrou.html`, qui affiche la page dans un cadre et garde le plein écran d'une page à l'autre. Quatre chiffres pour entrer, les mêmes pour sortir, avec le cadenas en haut à droite. Code oublié : ajouter `?deverrouille` à l'adresse.
 

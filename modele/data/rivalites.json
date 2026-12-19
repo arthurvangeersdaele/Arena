@@ -1,0 +1,22 @@
+[
+  {
+    "entre": [
+      "rouge",
+      "bleu"
+    ],
+    "annonce": "Le feu contre l'eau",
+    "repliques": {
+      "rouge": "Tu vas t'évaporer.",
+      "bleu": "Tu vas t'éteindre."
+    },
+    "bonus": {
+      "rouge": {
+        "degats": 1.1
+      },
+      "bleu": {
+        "defense": 1.1
+      }
+    },
+    "effet": "Rouge frappe plus fort, Bleu encaisse mieux."
+  }
+]
