@@ -1,7 +1,7 @@
 // Chargement des données, thème, sauvegarde et petits outils communs à toutes les pages.
-import { TEXTES } from './textes.js?v=124';
-import qrcode from '../lib/qrcode.mjs?v=124';
-import * as G from './tresors.js?v=124';
+import { TEXTES } from './textes.js?v=126';
+import qrcode from '../lib/qrcode.mjs?v=126';
+import * as G from './tresors.js?v=126';
 export const racine = new URL('.', location.href); // dossier du jeu ouvert (Olympe/, ...)
 const brut = {}; // texte de chaque fichier de données, tel qu'il a été lu
 // au départ, les fichiers ont déjà été demandés par commun/chargeur.js (window.donnees) ; « frais » : relu sur le réseau
@@ -9,10 +9,13 @@ const lire = async (n, frais) => { const txt = n.endsWith('.txt'), d = !frais &&
 export const D = {};
 export const mot = k => D.textes?.[k] ?? TEXTES[k] ?? k; // un mot de l'univers
 export const $ = (s, p = document) => p.querySelector(s);
+// ponctuation française : un guillemet, un « ! » ou une unité ne se retrouve jamais seul au bout ou au début d'une ligne
+export const typo = s => s.replace(/(«) /g, '$1\u00a0').replace(/ ([»?!:;%])/g, '\u00a0$1').replace(/(\d) (?=(?:h|min|s|px|%|points?|places?)\b|\d)/g, '$1\u00a0');
+const BRUT = new Set(['textarea', 'option', 'style', 'script', 'title']); // ceux-là gardent le texte exact
 export const el = (t, a = {}, ...e) => {
   const n = document.createElement(t);
   for (const k in a) k.startsWith('on') ? n.addEventListener(k.slice(2), a[k]) : k === 'class' ? n.className = a[k] : a[k] === false || a[k] == null ? 0 : n.setAttribute(k, a[k]);
-  n.append(...e.flat().filter(x => x != null)); return n;
+  n.append(...e.flat().filter(x => x != null).map(x => typeof x === 'string' && !BRUT.has(t) ? typo(x) : x)); return n;
 };
 
 // téléphone ou ordinateur ? (?appareil=telephone ou ?appareil=ordinateur pour forcer, pratique pour tester)
@@ -62,7 +65,7 @@ export function relis(tout = true) {
 export async function init({ leger } = {}) {
   try {
     await Promise.all([...OBLIGES.map(async n => brut[n] = await lire(n)), ...LIBRES.map(async n => brut[n] = await lire(n).catch(() => ''))]);
-    monte(); if (!leger) await import(new URL('univers/index.js?v=124', racine));
+    monte(); if (!leger) await import(new URL('univers/index.js?v=126', racine));
   } catch (e) {
     document.documentElement.classList.add('pret');
     document.body.prepend(el('p', { class: 'alerte' }, location.protocol === 'file:' ? "Le site doit être ouvert depuis GitHub Pages ou un petit serveur local : le navigateur refuse de lire les fichiers JSON en double-cliquant sur la page." : `Un fichier de données est introuvable ou mal écrit : ${e.message}`));
@@ -81,7 +84,7 @@ export function gardeHorsLigne() {
     if (m?.t !== 'charge' || window !== top) return; const calme = !document.body.matches('.combat,.ecran,.portes,.veille'); window.temple?.petit(m.fini ? null : calme ? m.fait / m.total : null);
     if (m.neuf && performance.now() < 20000 && navigator.userActivation?.hasBeenActive === false && calme && !$('.voile,dialog[open]')) location.reload(); // une nouvelle version vient d'arriver, et personne n'a encore touché à rien
   });
-  S.register(new URL('../../sw.js?v=124', import.meta.url)).then(() => S.ready).then(r => setTimeout(() => r.active?.postMessage({ t: 'tout', page: new URL(location.pathname, location.href).href, tel: telephone }), 1200)).catch(() => { });
+  S.register(new URL('../../sw.js?v=126', import.meta.url)).then(() => S.ready).then(r => setTimeout(() => r.active?.postMessage({ t: 'tout', page: new URL(location.pathname, location.href).href, tel: telephone }), 1200)).catch(() => { });
 }
 
 export function theme(t, racineT = racine) {
@@ -237,7 +240,7 @@ export function champCode(input, suite) {
 const CHEMIN = { jouer: ['Jouer', './#jouer'], arene: ['1v1', 'arene.html', 'jouer'], tournoi: ['Tournoi', 'tournoi.html', 'jouer'], ressources: ['Ressources', 'ressources.html'], cartes: ['Cartes à imprimer', 'cartes.html', 'ressources'], documents: ['Documents à imprimer', 'documents.html', 'ressources'], scoreboard: ['Classement', 'scoreboard.html', 'ressources'], nouveau: ['Nouveau personnage', 'nouveau.html', 'ressources'], tresors: ['Trésors et sondage', 'tresors.html', 'ressources'] };
 export const fil = page => { const l = []; for (let k = page; CHEMIN[k]; k = CHEMIN[k][2]) l.unshift(CHEMIN[k]); return [['Arena', '../'], [D.config.jeu.nom, './'], ...l].map(([t, h], i, a) => i === a.length - 1 ? el('span', { 'aria-current': 'page' }, t) : el('a', { href: h }, t)); };
 export async function entete(page) {
-  const O = await import('./officielle.js?v=124'); await (page === 'scoreboard' ? O.reserve() : O.prepare());
-  const V = await import('./verrou.js?v=124'), { reglages } = await import('./reglages.js?v=124'), jeu = page === 'arene' || page === 'tournoi';
+  const O = await import('./officielle.js?v=126'); await (page === 'scoreboard' ? O.reserve() : O.prepare());
+  const V = await import('./verrou.js?v=126'), { reglages } = await import('./reglages.js?v=126'), jeu = page === 'arene' || page === 'tournoi';
   document.body.prepend(el('header', { class: 'entete' }, el('b', { class: 'marque' }, D.config.jeu.nom), el('nav', { class: 'fil', 'aria-label': 'Tu es ici' }, fil(page)), reglages(['son', 'musique', ...(jeu ? ['manette', 'effets', 'identite', 'portes'] : []), 'veille', 'cadenas'], page))); V.installe();
 }
