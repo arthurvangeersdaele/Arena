@@ -1,22 +1,22 @@
 // Se présenter aux portes : la fenêtre du deuxième écran. On montre son QR code, la fiche se met à jour, et on entre dans la file si on le souhaite.
 // Rien ici ne demande le clavier : deux personnes s'en servent peut-être pour se battre.
-import { mot, init, D, $, el, entete, etat, niveau, telephone, prenom, tournoi, deuxEcrans, surEcrans } from '../site/commun.js?v=104';
-import { U } from '../combat/univers.js?v=104';
-import { parure } from '../combat/parure.js?v=104';
-import { dessineFamilier } from '../combat/familiers.js?v=104';
-import { boucle } from '../combat/boucle.js?v=104';
-import { FACADE } from '../site/facade.js?v=104';
-import { ciel } from '../site/ciel.js?v=104';
-import { planche } from '../combat/sprites.js?v=104';
-import { reserve } from '../site/officielle.js?v=104';
-import { canal } from '../site/portes.js?v=104';
-import { guichet } from '../site/identite.js?v=104';
-import { icone } from '../site/icones.js?v=104';
-import { seuil } from '../site/seuil.js?v=104';
-import { installe, demande, verrouille } from '../site/verrou.js?v=104';
-import { prepare, centrale } from '../site/sceau.js?v=104';
-import { reponsesEnBarres, survol } from '../site/reponses.js?v=104';
-import * as son from '../combat/son.js?v=104';
+import { mot, init, D, $, el, entete, etat, niveau, telephone, prenom, tournoi, deuxEcrans, surEcrans } from '../site/commun.js?v=108';
+import { U } from '../combat/univers.js?v=108';
+import { parure } from '../combat/parure.js?v=108';
+import { dessineFamilier } from '../combat/familiers.js?v=108';
+import { boucle } from '../combat/boucle.js?v=108';
+import { FACADE } from '../site/facade.js?v=108';
+import { ciel } from '../site/ciel.js?v=108';
+import { planche } from '../combat/sprites.js?v=108';
+import { reserve } from '../site/officielle.js?v=108';
+import { canal } from '../site/portes.js?v=108';
+import { guichet } from '../site/identite.js?v=108';
+import { icone } from '../site/icones.js?v=108';
+import { seuil } from '../site/seuil.js?v=108';
+import { installe, demande, verrouille } from '../site/verrou.js?v=108';
+import { prepare, centrale } from '../site/sceau.js?v=108';
+import { reponsesEnBarres, survol } from '../site/reponses.js?v=108';
+import * as son from '../combat/son.js?v=108';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); } await reserve(); ciel(); document.body.classList.add('portes'); document.body.dataset.fenetre = 'portes';
 const CLE = `${D.config.jeu.id}.file`, R = { victoires_max: 3, duree_combat: 240, ...D.config.soiree }, ch = canal(), dis = (t, x = {}) => ch.postMessage({ de: 'portes', t, ...x });
 const VIDE = { file: [], courant: [], auto: true, reste: false, durees: [], serie: null, debut: 0 };
@@ -93,7 +93,7 @@ const porte = (() => {
     if (t - av < (o !== vise || p ? 30 : 400)) return; const dt = Math.min(.1, (t - av) / 1000); av = t; o = calme ? vise : o < vise ? Math.min(vise, o + dt * 1.5) : Math.max(vise, o - dt * 1.8); if (!o && !vise) p = null;
     const u = o * o * (3 - 2 * o); g.clearRect(0, 0, L, H); g.save(); g.translate(0, TOIT); g.beginPath(); g.rect(X0, Y0, X1 - X0, Y1 - Y0); g.clip();
     const B = ['#3a1d10', '#8a4a16', '#d98e1f', '#ffc15a', '#ffe9a8']; B.forEach((k, i) => r(g, X0 + i * 9, Y0 + i * 13, X1 - X0 - i * 18, Y1 - Y0, k));
-    if (p) { const Q = planche(p), a = Q[anim], n = calme ? 0 : Math.max(0, Math.floor((t - t0) / 1000 * a.fps)); if (anim !== 'repos' && n > a.images.length * 2) anim = 'repos'; const m = a.images[n % a.images.length], z = 1.7 / Math.max(1, (p.apparence.echelle || 1)); r(g, 144 - 34, 180, 68, 5, 'rgba(60,24,8,.4)'); g.imageSmoothingEnabled = false; const T = t / 1000, H = 60 * Q.k; if (p.effet) parure(g, p.effet, 144, 183, T, { H, z, couche: 0 }); if (p.familier) dessineFamilier(g, p.familier, 'debout', T, 100, 184, 1, z); g.drawImage(m, Math.round(144 - Q.ox * z), Math.round(183 - Q.oy * z), m.width * z, m.height * z); if (p.effet) parure(g, p.effet, 144, 183, T, { H, z, couche: 1 }); }
+    if (p) { const Q = planche(p), a = Q[anim], n = calme ? 0 : Math.max(0, Math.floor((t - t0) / 1000 * a.fps)); if (anim !== 'repos' && n > a.images.length * 2) anim = 'repos'; const m = a.images[n % a.images.length], z = 1.7 / Math.max(1, (p.apparence.echelle || 1)); r(g, 144 - 34, 180, 68, 5, 'rgba(60,24,8,.4)'); g.imageSmoothingEnabled = false; const T = t / 1000, H = 60 * Q.k; if (p.effet) parure(g, p.effet, 144, 183, T, { H, z, couche: 0 }); g.drawImage(m, Math.round(144 - Q.ox * z), Math.round(183 - Q.oy * z), m.width * z, m.height * z); if (p.effet) parure(g, p.effet, 144, 183, T, { H, z, couche: 1 }); if (p.familier) dessineFamilier(g, p.familier, 'debout', T, 100, 187, 1, z); }
     const d = Math.round(u * 74); g.drawImage(battant, X0 - d, Y0); g.save(); g.translate(X1 + d, Y0); g.scale(-1, 1); g.drawImage(battant, 0, 0); g.restore(); g.restore(); g.drawImage(fond, 0, 0);
   } boucle(dessin);
   return { c, ouvre(q) { p = q; anim = 'special'; t0 = performance.now(); if (!vise) son.joue('colonne'); vise = 1; }, ferme() { vise = 0; }, joue(n) { anim = n; t0 = performance.now(); } };

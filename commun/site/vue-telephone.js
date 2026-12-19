@@ -1,15 +1,15 @@
 // Téléphone : un portail, puis la fiche du joueur. Rien ne défile et rien ne mène ailleurs.
-import { relis, mot, qr, D, $, el, etat, niveau, cadre, stats, STATS, titre, aSucces, nbSpeciaux, prenom, teinte, nettoie, identifie, emballe, session, surChangement } from './commun.js?v=104';
-import { TYPES, tresorDe, objetDe, possedes, porte, equipe, ajoute, juste, propre, trouves, note } from './tresors.js?v=104';
-import { montreObjet, dessineObjet, dessineComplet } from '../combat/parure.js?v=104';
-import { boucle } from '../combat/boucle.js?v=104';
-import { recoit, lienFiche, plusRecent } from './sceau.js?v=104';
-import { ciel } from './ciel.js?v=104';
-import { scene } from '../combat/scene.js?v=104';
-import { speciaux } from '../combat/speciaux.js?v=104';
-import * as son from '../combat/son.js?v=104';
-import * as X from './scanner.js?v=104';
-import * as P from './planning.js?v=104';
+import { relis, mot, qr, D, $, el, etat, niveau, cadre, stats, STATS, titre, aSucces, nbSpeciaux, prenom, teinte, nettoie, identifie, emballe, session, surChangement } from './commun.js?v=108';
+import { TYPES, tresorDe, objetDe, possedes, porte, equipe, ajoute, juste, propre, trouves, note } from './tresors.js?v=108';
+import { montreObjet, dessineObjet, dessineComplet } from '../combat/parure.js?v=108';
+import { boucle } from '../combat/boucle.js?v=108';
+import { recoit, lienFiche, plusRecent } from './sceau.js?v=108';
+import { ciel } from './ciel.js?v=108';
+import { scene } from '../combat/scene.js?v=108';
+import { speciaux } from '../combat/speciaux.js?v=108';
+import * as son from '../combat/son.js?v=108';
+import * as X from './scanner.js?v=108';
+import * as P from './planning.js?v=108';
 const icone = s => { const n = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); n.setAttribute('viewBox', '0 0 8 8'); n.setAttribute('shape-rendering', 'crispEdges'); n.setAttribute('aria-hidden', 'true'); n.innerHTML = `<path d="${s.icone.flatMap((l, y) => [...l].map((c, x) => c === '#' ? `M${x} ${y}h1v1h-1z` : '')).join('')}"/>`; return n; };
 const CINTRE = ['...##...', '..#..#..', '.....#..', '...##...', '..####..', '.##..##.', '##....##', '########'], GENRES = { tenue: ['.##..##.', '########', '########', '#.####.#', '..####..', '..####..', '..####..', '..####..'], arme: ['......##', '.....###', '....###.', '#..###..', '##.##...', '.###....', '..##....', '.#.##...'], effet: ['...#....', '...#....', '.#####..', '...#..#.', '...#.###', '.#....#.', '###.....', '.#......'], familier: ['..#..#..', '..#..#..', '#......#', '#.####.#', '..####..', '.######.', '.######.', '..#..#..'], potion: ['..####..', '...##...', '...##...', '..#..#..', '.#....#.', '.######.', '.######.', '..####..'], dialogue: ['.######.', '########', '#.#.#.##', '########', '########', '.######.', '..##....', '..#.....'] }, INFO = ['...##...', '...##...', '........', '..###...', '...##...', '...##...', '..####..', '........'], CARTE = ['###..###', '#.#..#.#', '###..###', '........', '###..#.#', '#.#.#.#.', '###..#.#', '......##'], SCAN = ['###..###', '#......#', '#.####.#', '..#..#..', '..#..#..', '#.####.#', '#......#', '###..###'], LAURIER = ['.#....#.', '##....##', '.##..##.', '#.#..#.#', '##.##.##', '.##..##.', '..####..', '...##...'];
 // Plein écran au premier toucher : les navigateurs le refusent sans geste. Il revient après une absence, pas si on en est sorti exprès. Sur iPhone, Safari ne le permet pas : rien ne se passe.
@@ -77,7 +77,9 @@ export async function ouvre() {
   }
   function fiche() {
     cam?.stop(); cam = null; const p = D.parId[s.id], e = etat(p.id), n = niveau(e.xp), S = D.config.seuils_niveau, max = n >= S.length, av = max ? 1 : (e.xp - S[n - 1]) / (S[n] - S[n - 1]), st = stats(p, n), k = cadre(n); teinte(document.body, p); document.body.classList.toggle('legende-tel', !!p.legende); document.title = p.nom; montre = emballe(e); heros?.stop();
-    const cad = el('button', { class: 't-scene', 'aria-label': `${p.nom}, touche pour voir son mouvement spécial`, onclick() { if (!heros.touche()) return; heros.joue('special'); son.joue('perso', p.son); } });
+    const cad = el('button', { class: 't-scene', 'aria-label': `${p.nom}, touche pour voir son mouvement spécial`, onclick() { if (!heros.touche()) return; heros.joue('special'); son.joue('perso', p.son); parle(); } });
+    // le dialogue équipé s'entend aussi ici : une réplique en ouvrant la fiche, puis à chaque toucher
+    const bulle = el('span', { class: 't-bulle cache', 'aria-hidden': 'true' }); cad.append(bulle); let tais; const parle = entree => { if (!p.dits) return; const l = (entree === true ? p.dits[0] : [...p.dits[0], ...p.dits[1]]).filter(x => x !== bulle.textContent); bulle.textContent = l[Math.random() * l.length | 0]; bulle.classList.remove('cache'); clearTimeout(tais); tais = setTimeout(() => bulle.classList.add('cache'), 4500); };
     const barre = el('i', { style: `width:${av * 100}%` });
     A.className = 't-fiche'; A.replaceChildren(
       el('header', {}, el('h1', {}, p.legende ? D.parId[p.base].nom : p.nom), el('p', {}, titre(p, e)), el('b', { class: 't-niveau', 'data-cadre': k }, prenom(p),  icone({ icone: LAURIER }), `Niveau ${n}`), el('div', { class: 'jauge', role: 'img', 'aria-label': max ? 'Niveau maximal' : `Encore ${S[n] - e.xp} points avant le niveau ${n + 1}` }, barre)),
@@ -85,7 +87,7 @@ export async function ouvre() {
       el('dl', { class: 't-stats' }, Object.keys(STATS).map(c => el('div', {}, el('dt', {}, STATS[c]), el('dd', {}, String(st[c]), st[c] > p.stats[c] ? el('sup', {}, `+${st[c] - p.stats[c]}`) : null)))),
       el('section', { class: 't-lauriers', 'aria-label': 'Accomplissements' }, D.succes.map(u => { const o = aSucces(e, u.id); return el('button', { class: o ? 'oui' : 'non', 'aria-label': `${u.nom}, ${o ? 'obtenu' : 'à obtenir'}`, onclick: () => feuille(u.nom, el('div', { class: 'grosse ' + (o ? 'oui' : 'non') }, icone(u)), el('p', {}, u.texte), el('p', { class: 'note' }, o ? `Obtenu. Donne le titre « ${u.titre} ».` : 'Pas encore obtenu.')) }, icone(u)); })),
       el('div', { class: 't-actions' }, [['rond t-info', 'Informations', menu, INFO], ['rond t-carre', 'Scanner un QR code', scanne, SCAN], ['rond t-carre', 'Mon QR code', monCode, CARTE], ['rond t-carre', mot('garderobe'), () => garderobe(), CINTRE]].map(([c, t, f, i]) => el('button', { class: c, 'aria-label': t, title: t, onclick: f }, icone({ icone: i })))));
-    heros = scene(cad, p); majSuite(); if (!ecoute) { ecoute = true; P.suis({ maj(l, lu, perdu) { Object.assign(plan, { l, lu, perdu: !!perdu }); majSuite(); if (page !== null && $('.t-planning')) planning(page); }, change: c => annonce('Planning mis à jour', c.map(P.phrase)), bientot: e => annonce('Dans cinq minutes', [e.nom], true) }); surChangement(() => session.lit() ? (fiche()) : location.reload()); }
+    heros = scene(cad, p); if (p.dits) setTimeout(() => cad.isConnected && parle(true), 700); majSuite(); if (!ecoute) { ecoute = true; P.suis({ maj(l, lu, perdu) { Object.assign(plan, { l, lu, perdu: !!perdu }); majSuite(); if (page !== null && $('.t-planning')) planning(page); }, change: c => annonce('Planning mis à jour', c.map(P.phrase)), bientot: e => annonce('Dans cinq minutes', [e.nom], true) }); surChangement(() => session.lit() ? (fiche()) : location.reload()); }
     if (trouve) { const t = trouve; trouve = null; revele(t); } else if (avant) recompense(avant, e, p); else if (message) feuille(message[0], el('p', {}, message[1])); avant = message = null;
   }
   // bandeau « à suivre », toujours visible sur la fiche

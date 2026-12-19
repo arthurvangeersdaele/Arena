@@ -1,11 +1,11 @@
 // Documents à imprimer : une feuille A4, son aperçu à gauche des réglages, et rien d'autre.
-import { mot, vitrine, init, D, $, el, entete, qr, telephone } from '../site/commun.js?v=104';
-import { serrure, codesPublies, aCoffre } from '../site/coffre.js?v=104';
-import { boutonPdf } from '../site/pdf.js?v=104';
-import { ciel } from '../site/ciel.js?v=104';
-import { planche } from '../combat/sprites.js?v=104';
-import { icone } from '../site/icones.js?v=104';
-import { suis, heure } from '../site/planning.js?v=104';
+import { mot, vitrine, init, D, $, el, entete, qr, telephone } from '../site/commun.js?v=108';
+import { serrure, codesPublies, aCoffre } from '../site/coffre.js?v=108';
+import { boutonPdf } from '../site/pdf.js?v=108';
+import { ciel } from '../site/ciel.js?v=108';
+import { planche } from '../combat/sprites.js?v=108';
+import { icone } from '../site/icones.js?v=108';
+import { suis, heure } from '../site/planning.js?v=108';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); } await entete('documents'); ciel();
 const DOCS = { liste: 'Liste des personnages', commandes: 'Affiche des commandes', fiche: 'Affiche de la fiche', programme: 'Programme' }; let doc = new URLSearchParams(location.search).get('doc'); if (!DOCS[doc]) doc = 'liste'; let codes = null, plan = [];
 const perso = (p, n = 'repos', z = 1) => { const im = planche(p)[n].images[2 % planche(p)[n].images.length], c = el('canvas', { width: im.width, height: im.height, class: 'do-perso', style: `--z:${z}` }); c.getContext('2d').drawImage(im, 0, 0); return c; };

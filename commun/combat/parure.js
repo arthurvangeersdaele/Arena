@@ -1,9 +1,9 @@
 // Ce qui habille un personnage : effets autour de lui, potions, et le dessin de chaque objet de la garde-robe.
-import { planche, imageArme } from './sprites.js?v=104';
-import { dessineFamilier } from './familiers.js?v=104';
-import { habit } from './habit.js?v=104';
-import { boucle } from './boucle.js?v=104';
-import * as MT from './matiere.js?v=104';
+import { planche, imageArme } from './sprites.js?v=108';
+import { dessineFamilier } from './familiers.js?v=108';
+import { habit } from './habit.js?v=108';
+import { boucle } from './boucle.js?v=108';
+import * as MT from './matiere.js?v=108';
 const TAU = 6.283, h1 = n => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
 const croix = (r, x, y, c, b) => { r(x - b, y, b * 2 + 1, 1, c); r(x, y - b, 1, b * 2 + 1, c); };
 // (r, T, H, couche, va) : r(x, y, w, h, couleur) dessine par rapport aux pieds ; H hauteur du personnage ; couche 0 derrière lui, 1 devant ; va : il se déplace
@@ -42,4 +42,4 @@ export function dessineObjet(g, o, p, n, t) {
 }
 export function montreObjet(c, o, p, n = 128) { c.width = c.height = n; const g = c.getContext('2d'), t0 = performance.now(), fixe = matchMedia('(prefers-reduced-motion: reduce)').matches; dessineObjet(g, o, p, n, .4); return fixe ? () => { } : boucle(t => { if (c.isConnected) dessineObjet(g, o, p, n, Math.max(0, t - t0) / 1000); }); }
 // le personnage au complet : effet, familier, arme et habit ; t en secondes, z échelle
-export function dessineComplet(g, p, x, y, t, o = {}) { const { z = 1, dir = 1, nom = 'repos', va = false, famX = -27 } = o, P = planche(p), a = P[nom] || P.repos, i = a.images[Math.floor(t * a.fps) % a.images.length], H = 60 * P.k; if (p.effet) parure(g, p.effet, x, y, t, { H, z, dir, couche: 0, va }); if (p.familier) dessineFamilier(g, p.familier, va ? 'marche' : Math.floor(t / 5) % 3 === 1 ? 'debout' : 'repos', t, x + famX * z * dir, y + 3 * z, dir, z); g.save(); g.imageSmoothingEnabled = false; g.translate(Math.round(x), Math.round(y)); g.scale(dir * z, z); g.drawImage(i, -P.ox, -P.oy); g.restore(); if (p.effet) parure(g, p.effet, x, y, t, { H, z, dir, couche: 1, va }); }
+export function dessineComplet(g, p, x, y, t, o = {}) { const { z = 1, dir = 1, nom = 'repos', va = false, famX = -27 } = o, P = planche(p), a = P[nom] || P.repos, i = a.images[Math.floor(t * a.fps) % a.images.length], H = 60 * P.k; if (p.effet) parure(g, p.effet, x, y, t, { H, z, dir, couche: 0, va }); g.save(); g.imageSmoothingEnabled = false; g.translate(Math.round(x), Math.round(y)); g.scale(dir * z, z); g.drawImage(i, -P.ox, -P.oy); g.restore(); if (p.effet) parure(g, p.effet, x, y, t, { H, z, dir, couche: 1, va }); if (p.familier) dessineFamilier(g, p.familier, va ? 'marche' : Math.floor(t / 5) % 3 === 1 ? 'debout' : 'repos', t, x + famX * z * dir, y + 3 * z, dir, z); }
