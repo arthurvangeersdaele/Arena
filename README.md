@@ -94,7 +94,7 @@ Arena (choix de l'univers) › Olympe : Jouer, Planning ou Ressources › Jouer 
 - **Ressources** (`ressources.html`, `documents.html`, `cartes.html`) : cartes, listes et affiches à imprimer, classement, sauvegarde, liens vers les fichiers à modifier (`jeu.depot` dans `config.json`).
 
 ## Plusieurs ordinateurs
-Un seul ordinateur est **l'arène officielle**, l'ordinateur central : « C'est l'ordinateur central », puis la clé de l'arène (gardée hors du dépôt). Les autres ordinateurs n'affichent que le planning, relu sur GitHub sans recharger la page.
+Un seul ordinateur est **l'arène officielle**, l'ordinateur central : Jouer, « En faire l'arène officielle », puis la clé de l'arène (gardée hors du dépôt). Ailleurs, on peut s'entraîner et préparer la soirée, mais rien ne change les fiches.
 
 Tout ce qui se modifie pendant la soirée se modifie sur GitHub, et arrive sur tous les écrans ouverts en une à deux minutes, sans recharger : `planning.txt`, `joueurs.txt`, `tresors.txt`, `nouveaux.txt` (Ressources, « Nouveau personnage », prépare la ligne à coller), et dans `data/` les personnages, répliques, rivalités, mots et garde-robe. Une ligne mal écrite est ignorée.
 
@@ -107,7 +107,7 @@ Refaire la clé (`node outils/cle_arene.mjs Olympe ../secrets`) annule les QR co
 `sw.js` garde sur l'appareil les pages déjà ouvertes. Recharger sans réseau redonne la fiche, sa progression, son QR code et le dernier programme connu.
 
 ## Ordinateur central
-Sur ordinateur, toutes les pages sont réservées à l'arène officielle (celle où la clé de l'arène a été donnée), sauf `planning.html`. Ailleurs, elles proposent le planning ou la clé (`reserve()` dans `commun/site/officielle.js`). Les téléphones gardent leur portail et leur fiche. Un univers sans `data/sceau.json` reste ouvert.
+Le classement, les réponses du sondage et les portes sont réservés à l'arène officielle (celle où la clé de l'arène a été donnée) : ailleurs, ils seraient vides ou faux (`reserve()` dans `commun/site/officielle.js`). Partout, sans clé : le planning, l'entraînement (1v1 et tournoi, sans effet sur les fiches) et la préparation (cartes, documents, trésors, nouveau personnage). Un univers sans `data/sceau.json` a tout d'ouvert.
 
 ## Trésors, garde-robe et sondage
 Un trésor est un QR code caché ou donné pendant la soirée (`…/Olympe/?x=SECRET`). Le téléphone montre l'objet trouvé, pose sa question, puis l'équipe. « Mon QR code » porte ensuite les trésors, les réponses et la tenue choisie jusqu'à l'arène, qui les vérifie, les retient et les ajoute au sceau.

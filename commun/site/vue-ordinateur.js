@@ -1,12 +1,13 @@
 // Accueil sur ordinateur, en deux étapes : que veut-on afficher, puis comment veut-on jouer.
-import { mot, vitrine, D, $, el, entete, fil, deuxEcrans, surEcrans } from './commun.js?v=91';
-import { statut } from './officielle.js?v=91';
-import { surveille } from './attente.js?v=91';
-import { ciel } from './ciel.js?v=91';
-import { boucle } from '../combat/boucle.js?v=91';
-import { planche } from '../combat/sprites.js?v=91';
-import { ouvrePortes } from './portes.js?v=91';
-import { joue } from '../combat/son.js?v=91';
+import { mot, vitrine, D, $, el, entete, fil, deuxEcrans, surEcrans } from './commun.js?v=93';
+import { centrale } from './sceau.js?v=93';
+import { statut } from './officielle.js?v=93';
+import { surveille } from './attente.js?v=93';
+import { ciel } from './ciel.js?v=93';
+import { boucle } from '../combat/boucle.js?v=93';
+import { planche } from '../combat/sprites.js?v=93';
+import { ouvrePortes } from './portes.js?v=93';
+import { joue } from '../combat/son.js?v=93';
 export async function ouvre() {
   await entete('accueil'); ciel(); surveille(); document.body.classList.add('ordi'); const P = D.modeles, calme = matchMedia('(prefers-reduced-motion: reduce)').matches, C = D.theme.couleurs;
   const q = new URLSearchParams(location.search), venuDuQR = ['g', 'c', 'x'].some(k => q.has(k));
@@ -26,16 +27,16 @@ export async function ouvre() {
   const H = $('#app'), h1 = el('h1', {}), modes = el('nav', { class: 'modes', 'aria-label': 'Choix' }), portes = el('div', { class: 'ac-portes' }), place = statut(), frise = el('canvas', { 'aria-label': 'Tous les personnages réunis' }), qui = el('p', {}, "Clique sur un personnage pour l'entendre."); let cvs = {}, etape, avecPortes = true;
   H.className = 'accueil'; H.append(h1, venuDuQR ? el('p', { class: 'panneau' }, 'Ce QR code est prévu pour un téléphone. Scanne-le avec le téléphone de la personne concernée.') : '', modes, el('div', { class: 'ac-bas' }, portes, place), el('div', { class: 'frise' }, frise, qui));
   // au clic, les portes s'ouvrent sur le deuxième écran, puis le jeu s'affiche ici
-  const lance = (k, h) => async e => { if (!deuxEcrans() || !avecPortes || !['arene', 'tournoi'].includes(k)) return; e.preventDefault(); const ok = await ouvrePortes(k === 'arene' ? '1v1' : 'tournoi'); location.assign(k === 'arene' && ok ? 'arene.html?portes=1' : h); };
+  const lance = (k, h) => async e => { if (!centrale() || !deuxEcrans() || !avecPortes || !['arene', 'tournoi'].includes(k)) return; e.preventDefault(); const ok = await ouvrePortes(k === 'arene' ? '1v1' : 'tournoi'); location.assign(k === 'arene' && ok ? 'arene.html?portes=1' : h); };
   function affiche() {
     etape = location.hash === '#jouer' ? 'jouer' : ''; const E = ETAPES[etape]; cvs = {}; h1.textContent = E.titre; document.title = etape ? `Jouer, ${D.config.jeu.nom}` : D.config.jeu.nom; $('.fil').replaceChildren(...fil(etape || 'accueil'));
     modes.className = `modes n${E.choix.length}`; modes.replaceChildren(...E.choix.map(([k, h, n, t]) => el('a', { href: h, class: `mode m-${k}`, onpointerenter: () => joue('tic'), onclick: lance(k, h) }, cvs[k] = el('canvas', { width: 160, height: 106, 'aria-hidden': 'true' }), el('h2', {}, n), el('p', {}, t)))); majPortes();
   }
   function majPortes() { // le deuxième écran change ce qui est proposé, pas les étapes
-    portes.parentNode.classList.toggle('cache', etape !== 'jouer'); if (etape !== 'jouer') return;
+    portes.parentNode.classList.toggle('cache', etape !== 'jouer'); if (etape !== 'jouer') return; portes.classList.toggle('cache', !centrale());
     portes.replaceChildren(...(deuxEcrans() ? [el('label', { class: 'rg-opt' }, el('input', { type: 'checkbox', checked: avecPortes ? '' : null, onchange: e => avecPortes = e.target.checked }), mot('portes_option'))] : [el('span', {}, "Branche un deuxième écran, en « étendre ces affichages », pour y ouvrir les portes et leur file d'attente.")]));
   }
-  addEventListener('hashchange', () => { affiche(); modes.querySelector('a')?.focus({ preventScroll: true }); }); surEcrans(majPortes); affiche();
+  addEventListener('hashchange', () => { affiche(); modes.querySelector('a')?.focus({ preventScroll: true }); }); surEcrans(majPortes); addEventListener('officielle', majPortes); affiche();
 
   const PAR = 16, nb = () => Math.ceil(P.length / PAR); let page = 0, chg = performance.now(); const vus = () => P.slice(page * PAR, (page + 1) * PAR), va = d => { page = (page + d + nb()) % nb(); chg = performance.now(); };
   for (const [d, t, s] of [[-1, 'Personnages précédents', '◀'], [1, 'Personnages suivants', '▶']]) frise[d < 0 ? 'before' : 'after'](el('button', { type: 'button', class: 'tourne', 'aria-label': t, onclick: () => va(d) }, s));

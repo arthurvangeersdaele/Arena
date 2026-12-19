@@ -1,12 +1,12 @@
 // Trésors et sondage : associer un objet de la garde-robe à une question, imprimer les QR codes à cacher, puis lire les réponses.
 // Les secrets restent dans la mémoire de cet ordinateur et dans le fichier qu'on enregistre. GitHub ne reçoit que des empreintes.
-import { init, D, $, el, entete, empreinte, telephone } from '../site/commun.js?v=91';
-import { TYPES, objetDe, numero, propre } from '../site/tresors.js?v=91';
-import { montreObjet } from '../combat/parure.js?v=91';
-import { reponsesEnBarres } from '../site/reponses.js?v=91';
-import { prepare, officielle } from '../site/sceau.js?v=91';
-import { carteTresor } from '../site/carte-tresor.js?v=91';
-import { ciel } from '../site/ciel.js?v=91';
+import { init, D, $, el, entete, empreinte, telephone } from '../site/commun.js?v=93';
+import { TYPES, objetDe, numero, propre } from '../site/tresors.js?v=93';
+import { montreObjet } from '../combat/parure.js?v=93';
+import { reponsesEnBarres } from '../site/reponses.js?v=93';
+import { prepare, centrale } from '../site/sceau.js?v=93';
+import { carteTresor } from '../site/carte-tresor.js?v=93';
+import { ciel } from '../site/ciel.js?v=93';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); } await entete('tresors'); ciel();
 const CLE = `${D.config.jeu.id}.atelier`, lit = () => { try { return JSON.parse(localStorage.getItem(CLE)) || []; } catch { return []; } }; let lot = lit(), page = 0, edite = null; const garde = () => { try { localStorage.setItem(CLE, JSON.stringify(lot)); } catch { } };
 const L = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', jour = () => { const d = new Date(); return [d.getFullYear() % 100, d.getMonth() + 1, d.getDate()].map(v => String(v).padStart(2, '0')).join(''); }, modele = D.modeles.find(p => !p.legende);
@@ -40,7 +40,7 @@ const creer = el('div', { class: 'tr-grille' }, el('section', { class: 'panneau 
 
 // ---------- réponses ----------
 const { n: bilan, maj: resultats } = reponsesEnBarres({ exporter: true });
-const permis = () => officielle(), ailleurs = el('div', { class: 'tr-bilan' }, el('section', { class: 'panneau tr-ailleurs' }, el('h2', {}, "Sur l'ordinateur central"), el('p', {}, "Les réponses se lisent seulement sur l'arène officielle : ici, ou avec la souris depuis l'écran des portes.")));
+const permis = centrale, ailleurs = el('div', { class: 'tr-bilan' }, el('section', { class: 'panneau tr-ailleurs' }, el('h2', {}, "Sur l'ordinateur central"), el('p', {}, "Les réponses se lisent seulement sur l'arène officielle : ici, ou avec la souris depuis l'écran des portes.")));
 const vues = { creer, reponses: bilan, ailleurs }, onglets = el('div', { class: 'choix tr-onglets', role: 'tablist' }, [['creer', 'Créer'], ['reponses', 'Réponses']].map(([k, t]) => el('button', { type: 'button', role: 'tab', 'data-v': k, onclick: () => montre(k) }, t)));
 function montre(k) { if (k === 'reponses' && !permis()) k = 'ailleurs'; onglets.classList.toggle('cache', !permis()); for (const v in vues) vues[v].classList.toggle('cache', v !== k); for (const b of onglets.children) b.setAttribute('aria-selected', String(b.dataset.v === k)); history.replaceState(null, '', k === 'creer' ? './tresors.html' : '?vue=reponses'); if (k === 'reponses') resultats(); }
 $('#p').append(onglets, creer, bilan, ailleurs); document.body.append(feuille); vide(); apercu(); liste(); await prepare(); montre(new URLSearchParams(location.search).get('vue') === 'reponses' ? 'reponses' : 'creer'); addEventListener('donnees', () => { liste(); if (!bilan.classList.contains('cache')) resultats(); }); for (const e of ['tresors', 'storage']) addEventListener(e, () => bilan.classList.contains('cache') || resultats()); addEventListener('officielle', () => montre(bilan.classList.contains('cache') && ailleurs.classList.contains('cache') ? 'creer' : 'reponses'));

@@ -5,8 +5,8 @@
 // - Le contenu est chiffré (AES-256) avec la clé secrète du joueur, tirée de son code : un QR code ne s'ouvre que pour son personnage.
 // - Un vieux QR code ne fait jamais reculer une fiche : la plus grande expérience gagne.
 // Le téléphone garde le dernier sceau reçu et le rend tel quel avec « Mon QR code ».
-import { ajoute, numeros, pourArene } from './tresors.js?v=91';
-import { D, racine, deHex, etat, fusionne, emballe, deballe } from './commun.js?v=91';
+import { ajoute, numeros, pourArene } from './tresors.js?v=93';
+import { D, racine, deHex, etat, fusionne, emballe, deballe } from './commun.js?v=93';
 const oct = new TextEncoder(), EC = { name: 'ECDSA', namedCurve: 'P-256' }, SIG = { name: 'ECDSA', hash: 'SHA-256' };
 export const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, ''), deB64 = s => Uint8Array.from(atob(s.replaceAll('-', '+').replaceAll('_', '/')), c => c.charCodeAt(0));
 const propre = c => String(c).toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -20,7 +20,7 @@ export const prepare = () => pretP ||= (async () => {
   if (!D.sceau?.publique) return; publique = await crypto.subtle.importKey('raw', deB64(D.sceau.publique), EC, false, ['verify']);
   const c = await range('readonly', s => s.get(D.config.jeu.id)).catch(() => null); if (c?.publique === D.sceau.publique) privee = c.cle;
 })();
-export const officielle = () => !!privee;
+export const officielle = () => !!privee, centrale = () => !D.sceau?.publique || officielle(); // un univers sans clé n'a pas d'ordinateur central : tout y est ouvert
 // code : la clé de l'arène. Elle n'est gardée nulle part ; le navigateur garde une clé de signature qu'on ne peut pas relire.
 export async function active(code) {
   await prepare(); const C = D.sceau?.coffre; if (!C || propre(code).length < 10) return false;

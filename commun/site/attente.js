@@ -1,10 +1,11 @@
 // Écran d'attente de l'ordinateur central : les personnages défilent, avec le classement, le prochain combat et le planning.
 // Il s'ouvre seul quand personne ne touche à rien, ou avec « Écran d'attente » en haut. N'importe quelle touche le ferme.
-import { D, el, etat, niveau, tournoi, qr, prenom } from './commun.js?v=91';
-import { U } from '../combat/univers.js?v=91';
-import { boucle } from '../combat/boucle.js?v=91';
-import { planche } from '../combat/sprites.js?v=91';
-import { suis, etatPlanning, dans, heure, maintenant } from './planning.js?v=91';
+import { D, el, etat, niveau, tournoi, qr, prenom } from './commun.js?v=93';
+import { centrale } from './sceau.js?v=93';
+import { U } from '../combat/univers.js?v=93';
+import { boucle } from '../combat/boucle.js?v=93';
+import { planche } from '../combat/sprites.js?v=93';
+import { suis, etatPlanning, dans, heure, maintenant } from './planning.js?v=93';
 let ouvert = null; export const enVeille = () => !!ouvert;
 const hasard = (a, b) => a + Math.random() * (b - a), tete = p => { const P = planche(p), c = el('canvas', { width: 24, height: 24, 'aria-hidden': 'true' }); c.getContext('2d').drawImage(P.repos.images[0], -(P.ox - 10), -(P.oy - 58)); return c; };
 const qui = p => el('span', { class: 'a-qui' }, tete(p), el('span', {}, el('b', {}, p.nom), prenom(p)));
@@ -16,7 +17,7 @@ const grand = p => { const c = el('canvas', { width: 112, height: 100 }); c.getC
 const face = (a, b, titre, pied) => el('section', { class: 'a-face' }, el('h2', {}, titre), el('div', {}, el('figure', {}, grand(a), el('figcaption', {}, a.nom, prenom(a))), el('span', { class: 'vs' }, 'VS'), el('figure', {}, grand(b), el('figcaption', {}, b.nom, prenom(b)))), pied ? el('p', {}, pied) : null);
 const PANNEAUX = [
   () => { const m = prochain(); return m && face(m.a, m.b, m.nom, 'Prochain combat du tournoi'); },
-  () => { const L = D.personnages.map(p => ({ p, e: etat(p.id) })).filter(x => x.e.combats && !x.p.legende).sort((a, b) => b.e.xp - a.e.xp).slice(0, 5); return L.length > 1 && el('section', {}, el('h2', {}, 'Classement'), el('ol', { class: 'a-rang' }, L.map(({ p, e }, i) => el('li', {}, el('b', {}, String(i + 1)), qui(p), el('span', {}, `Niveau ${niveau(e.xp)}`), el('span', {}, `${e.victoires} victoire${e.victoires > 1 ? 's' : ''}`))))); },
+  () => { if (!centrale()) return null; const L = D.personnages.map(p => ({ p, e: etat(p.id) })).filter(x => x.e.combats && !x.p.legende).sort((a, b) => b.e.xp - a.e.xp).slice(0, 5); return L.length > 1 && el('section', {}, el('h2', {}, 'Classement'), el('ol', { class: 'a-rang' }, L.map(({ p, e }, i) => el('li', {}, el('b', {}, String(i + 1)), qui(p), el('span', {}, `Niveau ${niveau(e.xp)}`), el('span', {}, `${e.victoires} victoire${e.victoires > 1 ? 's' : ''}`))))); },
   () => { const t = tournoi.lit(), p = t?.champion && D.parId[t.champion]; return p && el('section', { class: 'a-face' }, el('h2', {}, 'Victoire au tournoi'), el('div', {}, el('figure', {}, grand(p), el('figcaption', {}, p.nom, prenom(p))))); },
   () => { const r = D.rivalites.filter(r => r.entre.every(i => D.modeles.includes(D.parId[i]))), x = r[Math.random() * r.length | 0]; return x && face(...x.entre.map(i => D.parId[i]), x.annonce, `${D.parId[x.entre[0]].nom} : « ${x.repliques[x.entre[0]]} »`); },
   () => el('section', { class: 'a-scan' }, qr(new URL('./', location.href).href, 'QR code du site'), el('div', {}, el('h2', {}, 'Ta fiche sur ton téléphone'), el('p', {}, 'Scanne ce QR code, ou directement celui de ta carte.')))

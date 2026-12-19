@@ -1,22 +1,22 @@
 // Se présenter aux portes : la fenêtre du deuxième écran. On montre son QR code, la fiche se met à jour, et on entre dans la file si on le souhaite.
 // Rien ici ne demande le clavier : deux personnes s'en servent peut-être pour se battre.
-import { mot, init, D, $, el, entete, etat, niveau, telephone, prenom, tournoi, deuxEcrans, surEcrans } from '../site/commun.js?v=91';
-import { U } from '../combat/univers.js?v=91';
-import { parure } from '../combat/parure.js?v=91';
-import { dessineFamilier } from '../combat/familiers.js?v=91';
-import { boucle } from '../combat/boucle.js?v=91';
-import { FACADE } from '../site/facade.js?v=91';
-import { ciel } from '../site/ciel.js?v=91';
-import { planche } from '../combat/sprites.js?v=91';
-import { reserve } from '../site/officielle.js?v=91';
-import { canal } from '../site/portes.js?v=91';
-import { guichet } from '../site/identite.js?v=91';
-import { icone } from '../site/icones.js?v=91';
-import { seuil } from '../site/seuil.js?v=91';
-import { installe, demande, verrouille } from '../site/verrou.js?v=91';
-import { prepare, officielle } from '../site/sceau.js?v=91';
-import { reponsesEnBarres, survol } from '../site/reponses.js?v=91';
-import * as son from '../combat/son.js?v=91';
+import { mot, init, D, $, el, entete, etat, niveau, telephone, prenom, tournoi, deuxEcrans, surEcrans } from '../site/commun.js?v=93';
+import { U } from '../combat/univers.js?v=93';
+import { parure } from '../combat/parure.js?v=93';
+import { dessineFamilier } from '../combat/familiers.js?v=93';
+import { boucle } from '../combat/boucle.js?v=93';
+import { FACADE } from '../site/facade.js?v=93';
+import { ciel } from '../site/ciel.js?v=93';
+import { planche } from '../combat/sprites.js?v=93';
+import { reserve } from '../site/officielle.js?v=93';
+import { canal } from '../site/portes.js?v=93';
+import { guichet } from '../site/identite.js?v=93';
+import { icone } from '../site/icones.js?v=93';
+import { seuil } from '../site/seuil.js?v=93';
+import { installe, demande, verrouille } from '../site/verrou.js?v=93';
+import { prepare, centrale } from '../site/sceau.js?v=93';
+import { reponsesEnBarres, survol } from '../site/reponses.js?v=93';
+import * as son from '../combat/son.js?v=93';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); } await reserve(); ciel(); document.body.classList.add('portes'); document.body.dataset.fenetre = 'portes';
 const CLE = `${D.config.jeu.id}.file`, R = { victoires_max: 3, duree_combat: 240, ...D.config.soiree }, ch = canal(), dis = (t, x = {}) => ch.postMessage({ de: 'portes', t, ...x });
 const VIDE = { file: [], courant: [], auto: true, reste: false, durees: [], serie: null, debut: 0 };
@@ -108,7 +108,7 @@ $('#p').append(el('h1', {}, mot('portes_titre')), el('section', { class: 'pannea
 const sondage = reponsesEnBarres({ secret: true }), acces = survol(el('button', { type: 'button', class: 'bouton discret po-sondage cache' }, 'Réponses du sondage'), () => montreSondage(!document.body.classList.contains('sondage'))); let finSondage;
 function montreSondage(oui) { clearTimeout(finSondage); document.body.classList.toggle('sondage', oui); acces.textContent = oui ? 'Revenir aux portes' : 'Réponses du sondage'; if (oui) { sondage.maj(); finSondage = setTimeout(montreSondage, 60000, false); } else dessine(); }
 sondage.n.addEventListener('pointermove', () => { clearTimeout(finSondage); finSondage = setTimeout(montreSondage, 60000, false); }); for (const e of ['tresors', 'storage', 'donnees']) addEventListener(e, () => document.body.classList.contains('sondage') && sondage.maj());
-$('.rg-droite').append(sondage.n); $('.po-camera').append(acces); prepare().then(() => acces.classList.toggle('cache', !officielle()));
+$('.rg-droite').append(sondage.n); $('.po-camera').append(acces); prepare().then(() => acces.classList.toggle('cache', !centrale()));
 function dessine() {
   const C = S.courant, on = relie(), duo = (x, y) => el('div', { class: 'rg-duo' }, [x, y].map((q, i) => [i ? el('span', { class: 'vs' }, 'VS') : '', el('span', { class: 'rg-qui' + (prets.has(q.id ?? q) || q.ordi || E.etape !== 'appel' || mode === 'tournoi' ? ' la' : '') }, tete(P(q)), el('span', {}, P(q).nom, prenom(P(q))))]).flat());
   if (V?.p) { const p = V.p, pro = V.etat === 'propose'; texte.replaceChildren(el('h2', {}, p.nom, prenom(p)), el('p', { class: 'po-niveau' }, `${p.titre}. Niveau ${niveau(etat(p.id).xp)}.`), ...(V.faux ? [el('p', { class: 'po-neuf faux' }, "La progression de ce QR code n'est pas authentique. Elle est ignorée.")] : V.maj ? [el('p', { class: 'po-neuf' }, 'Ta fiche est à jour ici')] : []), ...(V.neuf.length ? V.neuf.map(f => el('p', { class: 'po-neuf' }, `Trésor rangé : ${f.nom}`)) : []), ...(pro ? [el('p', { class: 'po-question' }, V.question), el('div', { class: 'po-jauge' }, el('i')), el('p', {}, V.detail), el('div', { class: 'rangee' }, bt(V.bouton, entre), bt('Pas maintenant', ferme, 1))] : [el('p', { class: 'po-question' + (V.etat === 'fait' ? ' oui' : '') }, V.texte), V.sortie ? el('div', { class: 'rangee' }, bt('Quitter la file', () => { const i = S.file.findIndex(x => x.id === p.id); if (i >= 0) retire(i); ferme(); }, 1)) : ''])); jauge(); }
