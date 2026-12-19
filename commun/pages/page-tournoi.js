@@ -1,16 +1,16 @@
-import { init, D, $, el, entete, teinte, tournoi, creeTournoi, estBot, botLibre, regleBots, champCode, telephone, prenom, niveau, etat } from '../site/commun.js?v=143';
-import { ciel } from '../site/ciel.js?v=143';
-import { portrait, anime, minois } from '../combat/sprites.js?v=143';
-import { joue, joueDes, demarre } from '../combat/son.js?v=143';
-import { guichet, saisieCode } from '../site/identite.js?v=143';
-import { canal } from '../site/portes.js?v=143';
-import { surveille } from '../site/attente.js?v=143';
-import { finale } from '../site/finale.js?v=143';
+import { init, D, $, el, entete, teinte, tournoi, creeTournoi, estBot, botLibre, regleBots, resultatMatch, champCode, telephone, prenom, niveau, etat } from '../site/commun.js?v=150';
+import { arbre as dessineArbre, deuxFois } from '../site/arbre.js?v=150';
+import { ciel } from '../site/ciel.js?v=150';
+import { portrait } from '../combat/sprites.js?v=150';
+import { joue, joueDes, demarre } from '../combat/son.js?v=150';
+import { guichet, saisieCode } from '../site/identite.js?v=150';
+import { canal } from '../site/portes.js?v=150';
+import { surveille } from '../site/attente.js?v=150';
+import { finale } from '../site/finale.js?v=150';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); } await entete('tournoi'); ciel();
 const R = $('#p'); R.classList.add('tournoi'); let taille = 4, fete = false, force = 'heros';
 const FORCES = { mortel: 'Bots faciles', heros: 'Bots moyens', dieu: 'Bots difficiles' };
 const vide = () => { while (R.children.length > 1) R.lastChild.remove(); };
-const tete = p => { const c = minois(p); c.classList.add('tete-p'); return c; };
 
 let G = null, inscription = null; const quitte = () => { G?.eteint(); G = null; inscription = null; }; // une seule caméra à la fois
 // les portes, si elles sont ouvertes, savent où en est le tournoi et peuvent inscrire aussi
@@ -43,15 +43,18 @@ function rafraichit() {
   const dit = el('p', { role: 'status' }, 'Présente le QR code de ta fiche, sur ton téléphone.'), g = guichet({ lu(r) { dit.textContent = r.erreur || (r.neuf.length ? `${r.p.nom} : ${r.neuf.map(f => f.nom).join(', ')} dans la garde-robe.` : r.faux ? `${r.p.nom} : la progression de ce QR code n'est pas authentique. Elle est ignorée.` : r.maj ? `${r.p.nom} : niveau ${niveau(etat(r.p.id).xp)}, fiche mise à jour.` : `${r.p.nom} est à jour.`); joue(r.erreur ? 'tic' : 'laurier'); } });
   const f = () => { g.eteint(); d.close(); d.remove(); const t = tournoi.lit(); if (t) arbre(t); }, d = el('dialog', { class: 'panneau to-fiche', oncancel: f }, el('h2', {}, 'Mettre une fiche à jour'), g.n, dit, el('button', { class: 'bouton', onclick: f }, 'Fermer')); document.body.append(d); d.showModal(); g.allume();
 }
+const douce = () => matchMedia('(prefers-reduced-motion: reduce)').matches, va = (r, i, x = '') => { const h = `arene.html?tournoi=${r}-${i}${x}`; demarre(); joue('affiche'); window.pars ? window.pars(h) : location.assign(h); };
+let dessin = null;
 function arbre(t, neuf) {
-  vide(); quitte(); R.classList.toggle('fini', !!t.champion); const NOMS = ['Finale', 'Demi-finales', 'Quarts de finale', 'Huitièmes de finale'];
-  if (t.champion) { const p = D.parId[t.champion], c = el('canvas'), s = el('section', { class: 'panneau champion' }, c, el('h2', {}, `${p.nom} gagne le tournoi`, prenom(p)), el('p', {}, t.laurier === false ? estBot(t, t.champion) ? "C'est un bot : il n'a pas de fiche." : "Tournoi d'essai : les fiches n'ont pas changé." : 'Le laurier du tournoi est sur sa fiche.'), el('button', { class: 'bouton', async onclick() { demarre(); fete = true; await finale(t, matchMedia('(prefers-reduced-motion: reduce)').matches).finally(() => fete = false); } }, 'Revoir le grand final')); teinte(s, p); R.append(s); anime(c, p, 'victoire'); }
-  const a = el('div', { class: 'arbre', tabindex: 0, 'aria-label': 'Arbre du tournoi' }); let d = 0;
-  const deBots = m => m[0] && m[1] && !m[2] && estBot(t, m[0]) && estBot(t, m[1]);
-  t.tours.forEach((ms, r) => a.append(el('section', { class: 'tour' }, el('h3', {}, NOMS[t.tours.length - 1 - r]), el('ol', {}, ms.map((m, i) => {
-    const li = el('div', { class: 'match' + (m[0] && m[1] && !m[2] ? ' pret' : '') }, [0, 1].map(k => m[k] ? el('span', { class: m[2] ? (m[2] === m[k] ? 'gagne' : 'perdu') : '' }, tete(D.parId[m[k]]), el('span', { class: 'noms' }, D.parId[m[k]].nom, estBot(t, m[k]) ? el('small', { class: 'prenom' }, 'Bot') : prenom(D.parId[m[k]]))) : el('span', { class: 'note' }, 'À déterminer')), m[0] && m[1] && !m[2] ? el('a', { class: 'bouton', href: `arene.html?tournoi=${r}-${i}` }, deBots(m) ? 'Regarder' : 'Lancer ce combat') : null);
-    if (neuf && r === 0) { li.classList.add('attend'); setTimeout(() => { li.classList.remove('attend'); li.classList.add('arrive'); joue('affiche', i); }, 900 + i * 260); } return el('li', {}, li); })))));
-  R.append(el('section', { class: 'panneau arbre-cadre' + (t.tours.length > 3 ? ' seize' : '') }, a, el('div', { class: 'rangee' }, t.champion ? '' : el('button', { class: 'bouton discret', onclick: rafraichit }, 'Mettre une fiche à jour'), t.tours.flat().some(deBots) ? el('button', { class: 'bouton', title: 'Le hasard décide, sans jouer ces combats', async onclick() { demarre(); const n = regleBots(true); if (n.champion) { fete = true; await finale(n, matchMedia('(prefers-reduced-motion: reduce)').matches).finally(() => fete = false); } arbre(n); joueDes(n.champion ? 'champion' : 'tour'); } }, 'Régler les combats de bots') : '', el('button', { class: 'bouton discret', onclick() { if (t.champion || confirm('Abandonner ce tournoi ? Les lauriers déjà gagnés restent sur les fiches.')) { tournoi.ecrit(null); selection(); } } }, t.champion ? 'Nouveau tournoi' : 'Abandonner ce tournoi'))));
+  dessin?.stop(); vide(); quitte(); const fete1 = async t => { demarre(); fete = true; await finale(t, douce()).finally(() => fete = false); };
+  dessin = dessineArbre(t, { neuf, lance: va, pose: i => joue('affiche', i), revoir: () => fete1(t), forfait: (r, i) => quiAbandonne(t, r, i) });
+  const l = t.tours.flat(), suivant = l.find(m => m[0] && m[1] && !m[2]), nom = id => D.parId[id].nom;
+  R.append(el('section', { class: 'ar-cadre' }, dessin.n, el('div', { class: 'rangee ar-bas' }, el('p', {}, suivant ? ['À suivre : ', el('b', {}, `${nom(suivant[0])} contre ${nom(suivant[1])}`)] : ''), t.champion ? '' : el('button', { class: 'bouton discret', onclick: rafraichit }, 'Mettre une fiche à jour'), l.some(m => m[0] && m[1] && !m[2] && estBot(t, m[0]) && estBot(t, m[1])) ? el('button', { class: 'bouton discret', title: 'Le hasard décide, sans jouer ces combats', async onclick() { demarre(); const n = regleBots(true); if (n.champion) await fete1(n); arbre(n); joueDes(n.champion ? 'champion' : 'tour'); } }, 'Régler les combats de bots') : '',
+    t.champion ? el('button', { class: 'bouton', onclick() { tournoi.ecrit(null); dessin.stop(); selection(); } }, 'Nouveau tournoi') : deuxFois(el('button', { class: 'bouton discret', title: 'Les lauriers déjà gagnés restent sur les fiches' }, 'Abandonner le tournoi'), 'Tout arrêter ?', () => { tournoi.ecrit(null); dessin.stop(); selection(); }))));
+}
+// quelqu'un ne vient pas, ou renonce : l'autre passe. Pour la finale, l'arène prend le relais, avec le grand final et les QR codes.
+function quiAbandonne(t, r, i) {
+  const m = t.tours[r][i], ferme = () => { d.close(); d.remove(); }, d = el('dialog', { class: 'panneau to-fiche ar-abandon', oncancel: ferme }, el('h2', {}, 'Qui déclare forfait ?'), el('div', {}, [0, 1].map(k => el('button', { type: 'button', onclick() { ferme(); if (r === t.tours.length - 1) return va(r, i, `&forfait=${k}`); resultatMatch(r, i, m[1 - k], false, true); joue('retrait'); arbre(tournoi.lit()); } }, portrait(D.parId[m[k]]), el('b', {}, D.parId[m[k]].nom), estBot(t, m[k]) ? el('small', { class: 'prenom' }, 'Bot') : prenom(D.parId[m[k]])))), el('p', {}, "L'autre passe au tour suivant, sans gagner d'expérience."), el('button', { class: 'bouton discret', onclick: ferme }, 'Annuler')); document.body.append(d); d.showModal();
 }
 surveille({ occupe: () => fete }); const t = tournoi.lit();
 if (t) { arbre(t); const r = new URLSearchParams(location.search).has('retour'); if (r) joueDes(t.champion ? 'champion' : 'tour'); } else selection();

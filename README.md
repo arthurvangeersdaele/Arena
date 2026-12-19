@@ -72,6 +72,7 @@ Police : déposer le fichier dans `commun/fonts/`, puis changer `nom` et `fichie
 - Prénoms : chacun tape le sien sur sa fiche avant de voir son QR code. Le QR code le porte, et l'ordinateur qui le lit le garde (`prenoms` dans `commun/site/commun.js`). Aucun prénom n'est sur GitHub, ni dans la sauvegarde exportée : présenter de nouveau son téléphone suffit à le retrouver.
 - `pause_manches` (secondes) dans `data/config.json` : pause entre deux manches. Elle s'arrête plus tôt si les deux joueurs appuient sur Attaque.
 - `attente_apres` (secondes) : délai sans activité avant l'écran d'attente de l'ordinateur. Il s'ouvre aussi avec le bouton du haut.
+- Arbre du tournoi (`commun/site/arbre.js`, décor dans `commun/site/archipel.js`) : chaque duel est une île, la finale est au sommet. Un premier clic sur « Combattre » arme le bouton, un second lance le duel, qui commence après cinq secondes dans l'arène (« Attendre » ou Échap arrête le compte). Forfait : depuis l'arbre une fois le bouton armé, avant le duel, ou dans la pause. L'autre passe, sans expérience ; le laurier du tournoi compte.
 - Bots au tournoi : « Mettre un bot » sur une place libre, ou « Compléter avec des bots ». Un bot laisse sa place à la personne qui arrive. Entre bots, on regarde le combat ou on le règle d'un clic, au hasard. Un duel contre un bot ne change aucune fiche ; le laurier du tournoi compte s'il y a au moins autant de personnes que de bots (`commun/site/commun.js`).
 - Le grand final se lance après la finale du tournoi. « Revoir le grand final » le rejoue depuis la page Tournoi.
 

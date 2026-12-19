@@ -1,7 +1,7 @@
 // Dessine les personnages pixel par pixel, à partir du champ "apparence" de personnages.json.
 // Aucun fichier image : corps articulé + cheveux, barbe, tenue, coiffe et arme interchangeables.
-import { boucle as anim } from './boucle.js?v=143';
-import { U } from './univers.js?v=143';
+import { boucle as anim } from './boucle.js?v=150';
+import { U } from './univers.js?v=150';
 const RR = new Map(), rp = h => { if (!RR.has(h)) RR.set(h, rampe(h)); return RR.get(h); };
 export const LARG = 112, HAUT = 100, PX = 50, PY = 90; // taille d'une image et position des pieds
 export const NOIR = [11, 9, 7];
@@ -439,9 +439,13 @@ export const portrait = (perso, n = 'repos', i = 0) => {
   c.getContext('2d').drawImage(p[n].images[i], -(p.ox - 38 * p.k | 0), -(p.oy - 88 * p.k | 0)); return c;
 };
 
+// le personnage découpé au plus juste, sans marge : il remplit la place qu'on lui donne
+export const detoure = p => {
+  const m = planche(p).repos.images[0], { width: W, height: H } = m, d = m.getContext('2d').getImageData(0, 0, W, H).data, c = document.createElement('canvas'); let a = W, b = H, e = 0, f = 0; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 60) { a = Math.min(a, x); b = Math.min(b, y); e = Math.max(e, x + 1); f = Math.max(f, y + 1); }
+  c.width = Math.max(1, e - a); c.height = Math.max(1, f - b); c.getContext('2d').drawImage(m, -a, -b); return c;
+};
 // une petite tête de 24 pixels pour les listes ; les créatures, trop différentes, y tiennent en entier
 export const minois = p => {
-  const P = planche(p), m = P.repos.images[0], c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 24; c.setAttribute('aria-hidden', 'true'); if (p.type !== 'monstre') { g.drawImage(m, -(P.ox - 10), -Math.round(P.oy - 58 * P.k)); return c; }
-  const { width: W, height: H } = m, d = m.getContext('2d').getImageData(0, 0, W, H).data; let a = W, b = H, e = 0, f = 0; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 60) { a = Math.min(a, x); b = Math.min(b, y); e = Math.max(e, x + 1); f = Math.max(f, y + 1); }
-  c.width = c.height = 96; const k = 96 / Math.max(e - a, f - b), w = (e - a) * k, h = (f - b) * k; g.imageSmoothingEnabled = false; g.drawImage(m, a, b, e - a, f - b, (96 - w) / 2, 96 - h, w, h); c.classList.add('entier'); return c;
+  const P = planche(p), c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 24; c.setAttribute('aria-hidden', 'true'); if (p.type !== 'monstre') { g.drawImage(P.repos.images[0], -(P.ox - 10), -Math.round(P.oy - 58 * P.k)); return c; }
+  const m = detoure(p); c.width = c.height = 96; const k = 96 / Math.max(m.width, m.height), w = m.width * k, h = m.height * k; g.imageSmoothingEnabled = false; g.drawImage(m, (96 - w) / 2, 96 - h, w, h); c.classList.add('entier'); return c;
 };
