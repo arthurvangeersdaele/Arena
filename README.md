@@ -94,7 +94,7 @@ Arena (choix de l'univers) › Olympe : Jouer, Planning ou Ressources › Jouer 
 - **Ressources** (`ressources.html`, `documents.html`, `cartes.html`) : cartes, listes et affiches à imprimer, classement, sauvegarde, liens vers les fichiers à modifier (`jeu.depot` dans `config.json`).
 
 ## Plusieurs ordinateurs
-Le site peut être ouvert partout. Un seul ordinateur est **l'arène officielle** : Jouer, « En faire l'arène officielle », puis la clé de l'arène (gardée hors du dépôt). Ailleurs, on peut s'entraîner, mais rien ne change les fiches.
+Un seul ordinateur est **l'arène officielle**, l'ordinateur central : « C'est l'ordinateur central », puis la clé de l'arène (gardée hors du dépôt). Les autres ordinateurs n'affichent que le planning, relu sur GitHub sans recharger la page.
 
 Tout ce qui se modifie pendant la soirée se modifie sur GitHub, et arrive sur tous les écrans ouverts en une à deux minutes, sans recharger : `planning.txt`, `joueurs.txt`, `tresors.txt`, `nouveaux.txt` (Ressources, « Nouveau personnage », prépare la ligne à coller), et dans `data/` les personnages, répliques, rivalités, mots et garde-robe. Une ligne mal écrite est ignorée.
 
