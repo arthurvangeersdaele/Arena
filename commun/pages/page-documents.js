@@ -1,9 +1,9 @@
 // Documents à imprimer : une feuille A4, son aperçu à gauche des réglages, et rien d'autre.
-import { mot, vitrine, init, D, $, el, entete, qr, telephone } from '../site/commun.js?v=85';
-import { ciel } from '../site/ciel.js?v=85';
-import { planche } from '../combat/sprites.js?v=85';
-import { icone } from '../site/icones.js?v=85';
-import { suis, heure } from '../site/planning.js?v=85';
+import { mot, vitrine, init, D, $, el, entete, qr, telephone } from '../site/commun.js?v=89';
+import { ciel } from '../site/ciel.js?v=89';
+import { planche } from '../combat/sprites.js?v=89';
+import { icone } from '../site/icones.js?v=89';
+import { suis, heure } from '../site/planning.js?v=89';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); } await entete('documents'); ciel();
 const DOCS = { liste: 'Liste des personnages', commandes: 'Affiche des commandes', fiche: 'Affiche de la fiche', programme: 'Programme' }; let doc = new URLSearchParams(location.search).get('doc'); if (!DOCS[doc]) doc = 'liste'; let codes = null, plan = [];
 const perso = (p, n = 'repos', z = 1) => { const im = planche(p)[n].images[2 % planche(p)[n].images.length], c = el('canvas', { width: im.width, height: im.height, class: 'do-perso', style: `--z:${z}` }); c.getContext('2d').drawImage(im, 0, 0); return c; };

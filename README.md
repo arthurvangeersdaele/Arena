@@ -111,7 +111,7 @@ Un trésor est un QR code caché ou donné pendant la soirée (`…/Olympe/?x=SE
 
 - `data/garderobe.json` : les objets. Six types : `tenue` (couleurs), `arme` (coups simples seulement), `effet`, `familier`, `potion` (bue toute seule, une fois par combat), `dialogue`. Un seul objet porté par type. Le `code` de deux caractères ne se réutilise jamais.
 - `tresors.txt` : un trésor par ligne, objet, question, réponses, empreinte du secret. Préparé par Ressources, « Trésors et sondage » : on y crée, on copie les lignes pour GitHub, on imprime les cartes (recto seul, 63 × 88 mm, neuf par page A4 : la récompense posée sur le cadre du QR code, la cachette sous la carte, hors découpe ; dessin dans `commun/site/carte-tresor.js`), on enregistre les secrets. Une ligne recollée remplace l'ancienne. `bonnes` vide = sondage, toutes les réponses gagnent.
-- Les réponses se lisent au même endroit, sur l'ordinateur de l'arène (première réponse de chacun·e).
+- Les réponses se lisent seulement sur l'arène officielle : Ressources, ou le bouton « Réponses du sondage » de l'écran des portes (sans dire lesquelles sont justes). Ce bouton s'actionne au survol, sans clic, pour que le clavier reste à la fenêtre de jeu ; si on clique quand même, les portes renvoient les touches à l'arène, y compris celles tenues enfoncées (`commun/site/reponses.js`).
 - Dessins : `commun/combat/familiers.js` (Lilou et Lola), `commun/combat/parure.js` (effets, potions), `Olympe/univers/armes.js`. Logique : `commun/site/tresors.js`.
 
 ## Planning de la soirée

@@ -1,10 +1,12 @@
 // Trésors et sondage : associer un objet de la garde-robe à une question, imprimer les QR codes à cacher, puis lire les réponses.
 // Les secrets restent dans la mémoire de cet ordinateur et dans le fichier qu'on enregistre. GitHub ne reçoit que des empreintes.
-import { init, D, $, el, entete, empreinte, telephone } from '../site/commun.js?v=85';
-import { TYPES, objetDe, numero, reponses, propre, juste } from '../site/tresors.js?v=85';
-import { montreObjet } from '../combat/parure.js?v=85';
-import { carteTresor } from '../site/carte-tresor.js?v=85';
-import { ciel } from '../site/ciel.js?v=85';
+import { init, D, $, el, entete, empreinte, telephone } from '../site/commun.js?v=89';
+import { TYPES, objetDe, numero, propre } from '../site/tresors.js?v=89';
+import { montreObjet } from '../combat/parure.js?v=89';
+import { reponsesEnBarres } from '../site/reponses.js?v=89';
+import { prepare, officielle } from '../site/sceau.js?v=89';
+import { carteTresor } from '../site/carte-tresor.js?v=89';
+import { ciel } from '../site/ciel.js?v=89';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); } await entete('tresors'); ciel();
 const CLE = `${D.config.jeu.id}.atelier`, lit = () => { try { return JSON.parse(localStorage.getItem(CLE)) || []; } catch { return []; } }; let lot = lit(), page = 0, edite = null; const garde = () => { try { localStorage.setItem(CLE, JSON.stringify(lot)); } catch { } };
 const L = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', jour = () => { const d = new Date(); return [d.getFullYear() % 100, d.getMonth() + 1, d.getDate()].map(v => String(v).padStart(2, '0')).join(''); }, modele = D.modeles.find(p => !p.legende);
@@ -37,12 +39,8 @@ const creer = el('div', { class: 'tr-grille' }, el('section', { class: 'panneau 
   el('section', { class: 'panneau tr-lot' }, el('header', {}, titreLot, feuillets), tas, etat, el('div', { class: 'rangee' }, copie, el('a', { class: 'bouton', target: '_blank', rel: 'noopener', href: `https://github.com/${D.config.jeu.depot}/edit/main/${location.pathname.split('/').at(-2)}/tresors.txt` }, '2. Coller sur GitHub')), el('div', { class: 'rangee' }, imp, secret, el('label', { class: 'bouton discret' }, 'Reprendre', fic))));
 
 // ---------- réponses ----------
-let pr = 0; const bilan = el('div', { class: 'tr-bilan' });
-function resultats() {
-  const R = reponses(), l = D.tresors.map(t => ({ t, r: Object.values(R[t.i] || {}) })).sort((a, b) => b.r.length - a.r.length), nb = Math.max(1, Math.ceil(l.length / 4)); pr = Math.min(pr, nb - 1); if (!l.length) return bilan.replaceChildren(el('section', { class: 'panneau' }, el('h2', {}, 'Aucun trésor en ligne'), el('p', {}, 'Crée les trésors et publie-les : leurs réponses arriveront ici.')));
-  bilan.replaceChildren(el('div', { class: 'tr-cartes' }, l.slice(pr * 4, pr * 4 + 4).map(({ t, r }) => { const n = t.reponses.map((_, i) => r.filter(x => x.includes(String(i))).length), m = Math.max(1, ...n); return el('section', { class: 'panneau' }, el('h3', {}, t.question), el('p', {}, `${objetDe(t.objet).nom}. ${r.length ? `${r.length} réponse${r.length > 1 ? 's' : ''}` : 'Pas encore de réponse'}${t.bonnes.length && r.length ? (n => `, ${n} juste${n > 1 ? 's' : ''} du premier coup`)(r.filter(x => juste(t, x)).length) : ''}.`), el('dl', {}, t.reponses.map((x, i) => el('div', { class: t.bonnes.includes(i) ? 'bonne' : '' }, el('dt', {}, x), el('dd', {}, el('i', { style: `width:${n[i] / m * 100}%` }), el('b', {}, String(n[i]))))))); })),
-    el('div', { class: 'tr-pied' }, nb > 1 ? el('div', { class: 'feuillets' }, el('button', { type: 'button', 'aria-label': 'Page précédente', onclick() { pr = (pr + nb - 1) % nb; resultats(); } }, '◀'), el('span', {}, `${pr + 1} sur ${nb}`), el('button', { type: 'button', 'aria-label': 'Page suivante', onclick() { pr = (pr + 1) % nb; resultats(); } }, '▶')) : '', el('span', {}, "Les réponses arrivent quand les fiches se présentent à l'arène. Elles sont dans la mémoire de cet ordinateur."), bt('Exporter en tableau', () => telecharge(`${jour()}_reponses_${D.config.jeu.id}.csv`, '\ufeff' + ['Question;Objet;Réponse;Nombre', ...l.flatMap(({ t, r }) => t.reponses.map((x, i) => [t.question, objetDe(t.objet).nom, x, r.filter(y => y.includes(String(i))).length].map(v => `"${String(v).replaceAll('"', '""')}"`).join(';')))].join('\r\n'), 'text/csv'), 1)));
-}
-const vues = { creer, reponses: bilan }, onglets = el('div', { class: 'choix tr-onglets', role: 'tablist' }, [['creer', 'Créer'], ['reponses', 'Réponses']].map(([k, t]) => el('button', { type: 'button', role: 'tab', 'data-v': k, onclick: () => montre(k) }, t)));
-function montre(k) { for (const v in vues) vues[v].classList.toggle('cache', v !== k); for (const b of onglets.children) b.setAttribute('aria-selected', String(b.dataset.v === k)); history.replaceState(null, '', k === 'creer' ? './tresors.html' : '?vue=reponses'); if (k === 'reponses') resultats(); }
-$('#p').append(onglets, creer, bilan); document.body.append(feuille); vide(); apercu(); liste(); montre(new URLSearchParams(location.search).get('vue') === 'reponses' ? 'reponses' : 'creer'); addEventListener('donnees', () => { liste(); if (!bilan.classList.contains('cache')) resultats(); }); for (const e of ['tresors', 'storage']) addEventListener(e, () => bilan.classList.contains('cache') || resultats());
+const { n: bilan, maj: resultats } = reponsesEnBarres({ exporter: true });
+const permis = () => officielle(), ailleurs = el('div', { class: 'tr-bilan' }, el('section', { class: 'panneau tr-ailleurs' }, el('h2', {}, "Sur l'ordinateur central"), el('p', {}, "Les réponses se lisent seulement sur l'arène officielle : ici, ou avec la souris depuis l'écran des portes.")));
+const vues = { creer, reponses: bilan, ailleurs }, onglets = el('div', { class: 'choix tr-onglets', role: 'tablist' }, [['creer', 'Créer'], ['reponses', 'Réponses']].map(([k, t]) => el('button', { type: 'button', role: 'tab', 'data-v': k, onclick: () => montre(k) }, t)));
+function montre(k) { if (k === 'reponses' && !permis()) k = 'ailleurs'; onglets.classList.toggle('cache', !permis()); for (const v in vues) vues[v].classList.toggle('cache', v !== k); for (const b of onglets.children) b.setAttribute('aria-selected', String(b.dataset.v === k)); history.replaceState(null, '', k === 'creer' ? './tresors.html' : '?vue=reponses'); if (k === 'reponses') resultats(); }
+$('#p').append(onglets, creer, bilan, ailleurs); document.body.append(feuille); vide(); apercu(); liste(); await prepare(); montre(new URLSearchParams(location.search).get('vue') === 'reponses' ? 'reponses' : 'creer'); addEventListener('donnees', () => { liste(); if (!bilan.classList.contains('cache')) resultats(); }); for (const e of ['tresors', 'storage']) addEventListener(e, () => bilan.classList.contains('cache') || resultats()); addEventListener('officielle', () => montre(bilan.classList.contains('cache') && ailleurs.classList.contains('cache') ? 'creer' : 'reponses'));
