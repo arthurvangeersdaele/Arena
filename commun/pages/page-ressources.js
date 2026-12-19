@@ -1,10 +1,10 @@
 // Ressources : tout ce qui entoure le jeu, rangé par usage.
-import { init, D, $, el, entete, exporte, importe, efface, telephone } from '../site/commun.js?v=127';
-import { surveille } from '../site/attente.js?v=127';
-import { prepare, officielle, centrale } from '../site/sceau.js?v=127';
-import { demandeCle, aCle } from '../site/cle.js?v=127';
-import { ciel } from '../site/ciel.js?v=127';
-import { icone } from '../site/icones.js?v=127';
+import { init, D, $, el, entete, exporte, importe, efface, telephone } from '../site/commun.js?v=128';
+import { surveille } from '../site/attente.js?v=128';
+import { prepare, officielle, centrale } from '../site/sceau.js?v=128';
+import { demandeCle, aCle } from '../site/cle.js?v=128';
+import { ciel } from '../site/ciel.js?v=128';
+import { icone } from '../site/icones.js?v=128';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); } await entete('ressources'); ciel(); surveille();
 const dossier = location.pathname.split('/').at(-2), git = f => `https://github.com/${D.config.jeu.depot}/edit/main/${dossier}/${f}`, msg = el('p', { class: 're-msg', role: 'status' });
 const consulte = el('h2', {}, 'À consulter'), classement = el('a', { class: 'res cache', href: 'scoreboard.html' }, icone('podium'), el('span', {}, el('b', {}, 'Classement'), el('small', {}, 'Niveaux, victoires et lauriers'))), sondage = el('a', { class: 'res cache', href: 'tresors.html?vue=reponses' }, icone('liste'), el('span', {}, el('b', {}, 'Réponses du sondage'), el('small', {}, 'Ce que les trésors ont appris')));
