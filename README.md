@@ -94,7 +94,7 @@ Arena (choix de l'univers) › Olympe : Jouer, Planning ou Ressources › Jouer 
 - **Ressources** (`ressources.html`, `documents.html`, `cartes.html`) : cartes, listes et affiches à imprimer, classement, sauvegarde, liens vers les fichiers à modifier (`jeu.depot` dans `config.json`).
 
 ## Plusieurs ordinateurs
-Un seul ordinateur est **l'arène officielle**, l'ordinateur central : Jouer, « En faire l'arène officielle », puis la clé de l'arène (gardée hors du dépôt). Ailleurs, on peut s'entraîner et préparer la soirée, mais rien ne change les fiches.
+Un seul ordinateur est **l'arène officielle**, l'ordinateur central : Jouer, « En faire l'arène officielle », puis la clé de l'arène (`cle_arene.txt`). Ailleurs, on peut s'entraîner et préparer la soirée, mais rien ne change les fiches.
 
 Tout ce qui se modifie pendant la soirée se modifie sur GitHub, et arrive sur tous les écrans ouverts en une à deux minutes, sans recharger : `planning.txt`, `joueurs.txt`, `tresors.txt`, `nouveaux.txt` (Ressources, « Nouveau personnage », prépare la ligne à coller), et dans `data/` les personnages, répliques, rivalités, mots et garde-robe. Une ligne mal écrite est ignorée.
 
@@ -107,7 +107,7 @@ Refaire la clé (`node outils/cle_arene.mjs Olympe ../secrets`) annule les QR co
 `sw.js` garde sur l'appareil les pages déjà ouvertes. Recharger sans réseau redonne la fiche, sa progression, son QR code et le dernier programme connu.
 
 ## Codes et cartes : publiés, mais sous clé
-Les codes des personnages (`data/codes.json`) et les secrets des trésors (`coffre`, à la fin de chaque ligne de `tresors.txt`, avec la cachette) sont dans le dépôt sous enveloppe chiffrée (ECDH P-256 et AES-256). Tout le monde peut en fermer une, seule la clé de l'arène les ouvre. Cartes des personnages, Cartes des trésors et la liste avec les codes la demandent à chaque ouverture, même sur l'ordinateur central. Après un changement de code : `node outils/coffre.mjs Olympe ../fichier_des_codes.txt`. Ne jamais publier la clé ni le fichier des codes en clair : avec la clé, toutes les enveloppes s'ouvrent, y compris celles de l'historique.
+Les codes des personnages (`data/codes.json`) et les secrets des trésors (`coffre`, à la fin de chaque ligne de `tresors.txt`, avec la cachette) sont dans le dépôt sous enveloppe chiffrée (ECDH P-256 et AES-256). Tout le monde peut en fermer une, seule la clé de l'arène les ouvre. Cartes des personnages, Cartes des trésors et la liste avec les codes la demandent à chaque ouverture, même sur l'ordinateur central. Après un changement de code : `node outils/coffre.mjs Olympe ../fichier_des_codes.txt`. La clé d'Olympe est publiée dans `Olympe/cle_arene.txt`, par choix : le jeu compte sur la bonne foi de tout le monde, et la clé évite surtout d'ouvrir les codes par accident. Pour un univers qui doit rester secret, la garder hors du dépôt.
 
 ## Ordinateur central
 Le classement, les réponses du sondage et les portes sont réservés à l'arène officielle (celle où la clé de l'arène a été donnée) : ailleurs, ils seraient vides ou faux (`reserve()` dans `commun/site/officielle.js`). Partout, sans clé : le planning, l'entraînement (1v1 et tournoi, sans effet sur les fiches) et la préparation (cartes, documents, trésors, nouveau personnage). Un univers sans `data/sceau.json` a tout d'ouvert.
