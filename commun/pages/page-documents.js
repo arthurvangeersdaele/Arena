@@ -1,10 +1,11 @@
 // Documents à imprimer : une feuille A4, son aperçu à gauche des réglages, et rien d'autre.
-import { mot, vitrine, init, D, $, el, entete, qr, telephone } from '../site/commun.js?v=97';
-import { serrure, codesPublies, aCoffre } from '../site/coffre.js?v=97';
-import { ciel } from '../site/ciel.js?v=97';
-import { planche } from '../combat/sprites.js?v=97';
-import { icone } from '../site/icones.js?v=97';
-import { suis, heure } from '../site/planning.js?v=97';
+import { mot, vitrine, init, D, $, el, entete, qr, telephone } from '../site/commun.js?v=103';
+import { serrure, codesPublies, aCoffre } from '../site/coffre.js?v=103';
+import { boutonPdf } from '../site/pdf.js?v=103';
+import { ciel } from '../site/ciel.js?v=103';
+import { planche } from '../combat/sprites.js?v=103';
+import { icone } from '../site/icones.js?v=103';
+import { suis, heure } from '../site/planning.js?v=103';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); } await entete('documents'); ciel();
 const DOCS = { liste: 'Liste des personnages', commandes: 'Affiche des commandes', fiche: 'Affiche de la fiche', programme: 'Programme' }; let doc = new URLSearchParams(location.search).get('doc'); if (!DOCS[doc]) doc = 'liste'; let codes = null, plan = [];
 const perso = (p, n = 'repos', z = 1) => { const im = planche(p)[n].images[2 % planche(p)[n].images.length], c = el('canvas', { width: im.width, height: im.height, class: 'do-perso', style: `--z:${z}` }); c.getContext('2d').drawImage(im, 0, 0); return c; };
@@ -15,9 +16,10 @@ const FEUILLES = {
   fiche() { return [el('h1', {}, 'Ton personnage sur ton téléphone'), el('div', { class: 'do-qr' }, qr(new URL('./', location.href).href, 'QR code du site')), el('ol', {}, ['Scanne ce QR code, ou directement celui de ta carte.', 'Entre ton code à six caractères.', 'Après chaque combat, ouvre le scanner de ta fiche pour recevoir ta récompense.', "Pour te battre, montre le QR code de ta fiche à la caméra de l'arène."].map(t => el('li', {}, t))), el('div', { class: 'do-rang' }, vitrine('fiche', 5).map(p => perso(p, 'repos', 3)))]; },
   programme() { return [el('h1', {}, 'Au programme'), plan.length ? el('ol', { class: 'do-prog' }, plan.map(e => el('li', {}, el('b', {}, heure(e.t)), el('span', {}, e.nom)))) : el('p', {}, 'Le programme arrive…'), el('div', { class: 'do-rang' }, vitrine('programme', 3).map(p => perso(p, 'repos', 4)))]; }
 };
+const simpleNom = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '_');
 const feuille = el('section', { class: `doc` }), cadre = el('div', { class: 'cadre-pl' }, feuille), msg = el('p', { role: 'status' });
 const fic = el('input', { type: 'file', accept: '.txt', class: 'hors', async onchange(e) { const t = await e.target.files[0].text(); e.target.value = ''; const o = Object.fromEntries([...t.matchAll(/^(.+?) : ([A-Z0-9]{6})\s*$/gm)].map(m => [m[1].trim(), m[2]])); codes = Object.keys(o).length ? o : null; msg.textContent = codes ? `${Object.keys(o).length} codes affichés. Garde cette feuille pour toi.` : 'Ce fichier ne contient pas de codes.'; dessine(); } });
 const perCodes = el('div', { class: 'do-codes' }, el('p', {}, 'La liste montre les prénoms. Elle peut montrer les codes à la place.'), aCoffre() ? serrure('', async () => { const o = await codesPublies(); codes = Object.fromEntries(D.personnages.filter(p => o[p.empreinte]).map(p => [p.nom, o[p.empreinte]])); msg.textContent = `${Object.keys(codes).length} codes affichés. Garde cette feuille pour toi.`; dessine(); }) : '', el('label', { class: 'bouton discret' }, 'Ou choisir le fichier des codes', fic), msg);
 function dessine() { feuille.className = `doc doc-${doc}`; feuille.replaceChildren(...FEUILLES[doc]()); perCodes.classList.toggle('cache', doc !== 'liste'); feuille.style.setProperty('--zoom', Math.min(1, cadre.clientHeight / 1123, cadre.clientWidth / 794)); for (const b of choix.children) b.setAttribute('aria-pressed', String(b.dataset.d === doc)); document.title = `${DOCS[doc]}, ${D.config.jeu.nom}`; }
 const choix = el('div', { class: 'do-choix' }, Object.entries(DOCS).map(([k, t]) => el('button', { type: 'button', class: 'reg-choix', 'data-d': k, onclick() { doc = k; history.replaceState(null, '', `?doc=${k}`); dessine(); } }, el('b', {}, t))));
-$('#p').append(el('section', { class: 'panneau reglages' }, choix, perCodes, el('button', { class: 'bouton', onclick: () => print() }, 'Imprimer')), cadre); dessine(); addEventListener('resize', dessine); addEventListener('donnees', dessine); suis({ maj(l) { plan = l; if (doc === 'programme') dessine(); }, change() { }, bientot() { } });
+$('#p').append(el('section', { class: 'panneau reglages' }, choix, perCodes, el('div', { class: 'rangee' }, boutonPdf(() => simpleNom(DOCS[doc]), h => { const k = feuille.cloneNode(true), src = feuille.querySelectorAll('canvas'); k.style.setProperty('--zoom', 1); k.querySelectorAll('canvas').forEach((c, i) => c.getContext('2d').drawImage(src[i], 0, 0)); h.append(el('div', { class: 'cadre-pl' }, k)); return [k]; }), el('button', { class: 'bouton discret', onclick: () => print() }, 'Imprimer'))), cadre); dessine(); addEventListener('resize', dessine); addEventListener('donnees', dessine); suis({ maj(l) { plan = l; if (doc === 'programme') dessine(); }, change() { }, bientot() { } });

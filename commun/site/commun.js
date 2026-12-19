@@ -1,10 +1,11 @@
 // Chargement des données, thème, sauvegarde et petits outils communs à toutes les pages.
-import { TEXTES } from './textes.js?v=97';
-import qrcode from '../lib/qrcode.mjs?v=97';
-import * as G from './tresors.js?v=97';
+import { TEXTES } from './textes.js?v=103';
+import qrcode from '../lib/qrcode.mjs?v=103';
+import * as G from './tresors.js?v=103';
 export const racine = new URL('.', location.href); // dossier du jeu ouvert (Olympe/, ...)
 const brut = {}; // texte de chaque fichier de données, tel qu'il a été lu
-const lire = async n => { const txt = n.endsWith('.txt'), r = await fetch(new URL(txt ? `${n}?v=${Date.now()}` : `data/${n}.json`, racine), { cache: txt ? 'no-store' : 'no-cache' }); if (!r.ok) throw new Error(n); return r.text(); };
+// au départ, les fichiers ont déjà été demandés par commun/chargeur.js (window.donnees) ; « frais » : relu sur le réseau
+const lire = async (n, frais) => { const txt = n.endsWith('.txt'), d = !frais && window.donnees?.[n]; if (d) delete window.donnees[n]; const r = await (d || fetch(new URL(txt ? `${n}?v=${Date.now()}` : `data/${n}.json`, racine), { cache: txt ? 'no-store' : 'no-cache' })); if (!r.ok) throw new Error(n); return r.text(); };
 export const D = {};
 export const mot = k => D.textes?.[k] ?? TEXTES[k] ?? k; // un mot de l'univers
 export const $ = (s, p = document) => p.querySelector(s);
@@ -49,34 +50,38 @@ function monte() {
   G.habilleTous();
 }
 // Les fichiers qu'on modifie sur GitHub pendant la soirée sont relus régulièrement, sur tous les écrans, sans recharger la page. L'événement « donnees » prévient la page.
-const VIVANTS = ['personnages', 'repliques', 'rivalites', 'textes', 'garderobe', 'nouveaux.txt', 'joueurs.txt', 'tresors.txt'], TOUTES_LES = 30000; let releve = false;
-export async function relis() {
-  if (releve || document.hidden && telephone) return; releve = true;
-  try {
-    const av = { ...brut }; let change = false; await Promise.all(VIVANTS.map(async n => { const t = await lire(n).catch(() => null); if (t !== null && t !== brut[n]) { brut[n] = t; change = true; } }));
+const VIVANTS = ['personnages', 'repliques', 'rivalites', 'textes', 'garderobe', 'nouveaux.txt', 'joueurs.txt', 'tresors.txt'], TOUTES_LES = 30000; let releve = null, tours = 0;
+// tout : sans quoi les gros fichiers JSON, rarement touchés, ne sont relus qu'une fois sur quatre (le wifi peut être lent)
+export function relis(tout = true) {
+  if (document.hidden && telephone) return Promise.resolve(); return releve ||= (async () => {
+    const av = { ...brut }, l = VIVANTS.filter(n => tout !== false || n.endsWith('.txt') || tours % 4 === 0); tours++; let change = false; await Promise.all(l.map(async n => { const t = await lire(n, true).catch(() => null); if (t !== null && t !== brut[n]) { brut[n] = t; change = true; } }));
     if (change) { try { monte(); dispatchEvent(new Event('donnees')); } catch (e) { console.warn('Données illisibles, les anciennes restent :', e.message); Object.assign(brut, av); monte(); } }
-  } finally { releve = false; }
+  })().finally(() => releve = null);
 }
 // leger : la page n'affiche aucun personnage, inutile de charger les dessins de l'univers
 export async function init({ leger } = {}) {
   try {
     await Promise.all([...OBLIGES.map(async n => brut[n] = await lire(n)), ...LIBRES.map(async n => brut[n] = await lire(n).catch(() => ''))]);
-    monte(); if (!leger) await import(new URL('univers/index.js?v=97', racine));
+    monte(); if (!leger) await import(new URL('univers/index.js?v=103', racine));
   } catch (e) {
     document.documentElement.classList.add('pret');
     document.body.prepend(el('p', { class: 'alerte' }, location.protocol === 'file:' ? "Le site doit être ouvert depuis GitHub Pages ou un petit serveur local : le navigateur refuse de lire les fichiers JSON en double-cliquant sur la page." : `Un fichier de données est introuvable ou mal écrit : ${e.message}`));
     throw e;
   }
   addEventListener('storage', e => { if (e.key === null || G.clesTresors().includes(e.key)) { G.habilleTous(); dispatchEvent(new Event('tresors')); } });
-  setInterval(relis, TOUTES_LES); for (const e of ['online', 'pageshow']) addEventListener(e, relis); document.addEventListener('visibilitychange', () => document.hidden || relis());
+  setInterval(relis, TOUTES_LES, false); setTimeout(relis, 1500); addEventListener('online', relis); addEventListener('pageshow', e => e.persisted && relis()); document.addEventListener('visibilitychange', () => document.hidden || relis());
   if (!telephone) document.documentElement.classList.add('pc');
-  theme(D.theme); await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1500))]);
+  theme(D.theme); await window.styleCharge; await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1500))]);
   document.documentElement.classList.add('pret'); gardeHorsLigne();
 }
-// sans réseau, la page se recharge quand même : voir sw.js à la racine
-function gardeHorsLigne() {
-  if (!navigator.serviceWorker || !isSecureContext) return; const v = new URL(import.meta.url).searchParams.get('v'), page = new URL(location.pathname, location.href).href;
-  navigator.serviceWorker.register(new URL('../sw.js?v=97', racine)).then(() => navigator.serviceWorker.ready).then(r => setTimeout(() => { const urls = performance.getEntriesByType('resource').map(e => e.name).filter(u => u.startsWith(new URL('../', racine).href) && !u.endsWith('sw.js')); for (const f of ['../lib/jsqr.mjs?v=97', './lecteur.js?v=97', './scanner.js?v=97']) urls.push(new URL(`${f}?v=${v}`, import.meta.url).href); r.active?.postMessage({ t: 'garde', page, urls, v }); }, 2500)).catch(() => { });
+// la page est prête : sw.js télécharge toutes les autres en arrière-plan, et un petit temple se construit dans le coin. Ensuite tout s'ouvre depuis l'appareil, même sans réseau.
+export function gardeHorsLigne() {
+  const S = navigator.serviceWorker; if (!S || !isSecureContext) return;
+  S.addEventListener('message', ({ data: m }) => {
+    if (m?.t !== 'charge' || window !== top) return; const calme = !document.body.matches('.combat,.ecran,.portes,.veille'); window.temple?.petit(m.fini ? null : calme ? m.fait / m.total : null);
+    if (m.neuf && performance.now() < 20000 && navigator.userActivation?.hasBeenActive === false && calme && !$('.voile,dialog[open]')) location.reload(); // une nouvelle version vient d'arriver, et personne n'a encore touché à rien
+  });
+  S.register(new URL('../../sw.js?v=103', import.meta.url)).then(() => S.ready).then(r => setTimeout(() => r.active?.postMessage({ t: 'tout', page: new URL(location.pathname, location.href).href, tel: telephone }), 1200)).catch(() => { });
 }
 
 export function theme(t, racineT = racine) {
@@ -176,7 +181,8 @@ export async function empreinte(code) {
   const b = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: oct.encode(`arena:${D.config.jeu.id}`), iterations: 300000 }, k, 512); return { public: enHex(b.slice(0, 16)), cle: enHex(b.slice(32)) };
 }
 // renvoie { p, cle } ou null si aucun personnage n'a ce code
-export async function identifie(code) { const e = await empreinte(nettoie(code)), p = D.personnages.find(q => q.empreinte === e.public); return p ? { p, cle: e.cle } : null; }
+export async function identifie(code) { const e = await empreinte(nettoie(code)), la = () => D.personnages.find(q => q.empreinte === e.public); let p = la(); if (!p && navigator.onLine !== false && nettoie(code).length === 6) { await Promise.race([relis(), new Promise(r => setTimeout(r, 6000))]); p = la(); } // ajouté à l'instant sur GitHub
+  return p ? { p, cle: e.cle } : null; }
 // le QR code d'une carte imprimée : seulement le code. Celui de la fiche en dit plus, voir lienFiche dans sceau.js
 export const lienCode = code => { const u = new URL('./', racine); u.searchParams.set('c', code); return u.href; };
 const CLE_J = () => `${D.config.jeu.id}.joueur`;
@@ -231,7 +237,7 @@ export function champCode(input, suite) {
 const CHEMIN = { jouer: ['Jouer', './#jouer'], arene: ['1v1', 'arene.html', 'jouer'], tournoi: ['Tournoi', 'tournoi.html', 'jouer'], ressources: ['Ressources', 'ressources.html'], cartes: ['Cartes à imprimer', 'cartes.html', 'ressources'], documents: ['Documents à imprimer', 'documents.html', 'ressources'], scoreboard: ['Classement', 'scoreboard.html', 'ressources'], nouveau: ['Nouveau personnage', 'nouveau.html', 'ressources'], tresors: ['Trésors et sondage', 'tresors.html', 'ressources'] };
 export const fil = page => { const l = []; for (let k = page; CHEMIN[k]; k = CHEMIN[k][2]) l.unshift(CHEMIN[k]); return [['Arena', '../'], [D.config.jeu.nom, './'], ...l].map(([t, h], i, a) => i === a.length - 1 ? el('span', { 'aria-current': 'page' }, t) : el('a', { href: h }, t)); };
 export async function entete(page) {
-  const O = await import('./officielle.js?v=97'); await (page === 'scoreboard' ? O.reserve() : O.prepare());
-  const V = await import('./verrou.js?v=97'), { reglages } = await import('./reglages.js?v=97'), jeu = page === 'arene' || page === 'tournoi';
+  const O = await import('./officielle.js?v=103'); await (page === 'scoreboard' ? O.reserve() : O.prepare());
+  const V = await import('./verrou.js?v=103'), { reglages } = await import('./reglages.js?v=103'), jeu = page === 'arene' || page === 'tournoi';
   document.body.prepend(el('header', { class: 'entete' }, el('b', { class: 'marque' }, D.config.jeu.nom), el('nav', { class: 'fil', 'aria-label': 'Tu es ici' }, fil(page)), reglages(['son', 'musique', ...(jeu ? ['manette', 'effets', 'identite', 'portes'] : []), 'veille', 'cadenas'], page))); V.installe();
 }

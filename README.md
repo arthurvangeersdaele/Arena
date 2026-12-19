@@ -109,6 +109,17 @@ Refaire la clé (`node outils/cle_arene.mjs Olympe ../secrets`) annule les QR co
 ## Codes et cartes : publiés, mais sous clé
 Les codes des personnages (`data/codes.json`) et les secrets des trésors (`coffre`, à la fin de chaque ligne de `tresors.txt`, avec la cachette) sont dans le dépôt sous enveloppe chiffrée (ECDH P-256 et AES-256). Tout le monde peut en fermer une, seule la clé de l'arène les ouvre. Cartes des personnages, Cartes des trésors et la liste avec les codes la demandent à chaque ouverture, même sur l'ordinateur central. Après un changement de code : `node outils/coffre.mjs Olympe ../fichier_des_codes.txt`. La clé d'Olympe est publiée dans `Olympe/cle_arene.txt`, par choix : le jeu compte sur la bonne foi de tout le monde, et la clé évite surtout d'ouvrir les codes par accident. Pour un univers qui doit rester secret, la garder hors du dépôt.
 
+## Chargement et préchargement
+- `python3 outils/version.py` après chaque modification du code. Il change `?v=N`, recopie `commun/chargeur.js` (le Parthénon en construction) dans chaque page avec la liste de ses fichiers, et écrit `precache.json`.
+- `sw.js` garde tout le site sur l'appareil dès la première visite (un petit temple se construit dans le coin) : les pages s'ouvrent ensuite sans attendre, même hors ligne. À une nouvelle version, seuls les fichiers changés sont téléchargés ; elle s'affiche à l'ouverture suivante de la page.
+- Les données (`data/*.json`, `*.txt`) s'affichent depuis la copie, puis sont relues sur le réseau.
+
+## PDF
+« Télécharger le PDF » (`commun/site/pdf.js`) redessine les feuilles en A4, 300 points par pouce, sans la fenêtre d'impression. Cartes des personnages, cartes des trésors et documents.
+
+## Questions des trésors
+Les 25 objets ont chacun un trésor prêt dans `tresors.txt`. On change une question dans Ressources, « Trésors et sondage », sans changer la carte imprimée. Pour en ajouter beaucoup : `node outils/tresors.mjs Olympe questions.json`.
+
 ## Ordinateur central
 Le classement, les réponses du sondage et les portes sont réservés à l'arène officielle (celle où la clé de l'arène a été donnée) : ailleurs, ils seraient vides ou faux (`reserve()` dans `commun/site/officielle.js`). Partout, sans clé : le planning, l'entraînement (1v1 et tournoi, sans effet sur les fiches) et la préparation (cartes, documents, trésors, nouveau personnage). Un univers sans `data/sceau.json` a tout d'ouvert.
 

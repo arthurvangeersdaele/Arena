@@ -1,9 +1,10 @@
-import { mot, init, D, $, el, entete, etat, niveau, cadre, teinte, qr, lienCode, identifie, empreinte, nettoie, telephone, prenom } from '../site/commun.js?v=97';
-import { encadre } from '../site/tableau.js?v=97';
-import { U } from '../combat/univers.js?v=97';
-import { serrure, codesPublies, aCoffre } from '../site/coffre.js?v=97';
-import { ciel } from '../site/ciel.js?v=97';
-import { planche } from '../combat/sprites.js?v=97';
+import { mot, init, D, $, el, entete, etat, niveau, cadre, teinte, qr, lienCode, identifie, empreinte, nettoie, telephone, prenom } from '../site/commun.js?v=103';
+import { encadre } from '../site/tableau.js?v=103';
+import { U } from '../combat/univers.js?v=103';
+import { serrure, codesPublies, aCoffre } from '../site/coffre.js?v=103';
+import { boutonPdf } from '../site/pdf.js?v=103';
+import { ciel } from '../site/ciel.js?v=103';
+import { planche } from '../combat/sprites.js?v=103';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); } await entete('cartes'); ciel();
 const { DECORS, toujoursJour } = U; toujoursJour();
 // le personnage en grand devant son décor
@@ -31,7 +32,7 @@ function montre(n = vue) {
   $('#tourne').replaceChildren(...(nb > 1 ? [el('button', { class: 'bouton discret', 'aria-label': 'Feuille précédente', disabled: vue ? null : '', onclick: () => montre(vue - 1) }, '◀'), el('span', {}, `Feuille ${vue + 1} sur ${nb}, recto et verso`), el('button', { class: 'bouton discret', 'aria-label': 'Feuille suivante', disabled: vue < nb - 1 ? null : '', onclick: () => montre(vue + 1) }, '▶')] : []));
 } addEventListener('resize', () => montre());
 const dessine = () => {
-  const L = D.personnages.filter(p => ch.has(p.id)), pl = $('#pl'); pl.replaceChildren(); $('#imp').disabled = !L.length;
+  const L = D.personnages.filter(p => ch.has(p.id)), pl = $('#pl'); pl.replaceChildren(); $('#imp').disabled = !L.length; if ($('#suite .bouton')) $('#suite .bouton').disabled = !L.length;
   for (let i = 0; i < L.length; i += 9) { const r = el('section', { class: 'feuille' }), v = el('section', { class: 'feuille verso' });
     for (const p of L.slice(i, i + 9)) { const k = cadre(niveau(etat(p.id).xp));
       const a = el('article', { class: 'carte' + (p.legende ? ' or' : '') }, image(p), el('div', { class: 'bas' }, p.legende ? el('small', { class: 'rang' }, mot('rare')) : '', el('h3', {}, p.legende ? D.parId[p.base].nom : p.nom), prenom(p)));
@@ -54,4 +55,6 @@ function affiche() {
 if (aCoffre()) $('#cle').append(serrure("Les cartes portent les codes secrets. Tape la clé de l'arène pour les voir et les imprimer.", async () => { const o = await codesPublies(); codes = Object.fromEntries(D.personnages.filter(p => o[p.empreinte]).map(p => [p.id, o[p.empreinte]])); $('#fichier label').classList.add('cache'); affiche(); }));
 $('#l').before(el('div', { class: 'rangee series' }, [[0, mot('rares')], [1, '1ers codes'], [2, '2es codes'], [3, '3es codes']].map(([n, t]) => el('button', { type: 'button', class: 'bouton discret', 'data-s': n, onclick() { const l = serie(n), t = l.every(i => ch.has(i)); for (const i of l) t ? ch.delete(i) : ch.add(i); dessine(); } }, t))));
 $('#tous').onclick = () => { ch = new Set(Object.keys(codes)); dessine(); }; $('#aucun').onclick = () => { ch.clear(); dessine(); }; $('#imp').onclick = () => print();
+// copie en grandeur réelle, hors de l'écran ; une feuille verso suit chaque recto
+const fpdf = boutonPdf('cartes_personnages', h => { const p = $('#pl'), k = p.cloneNode(true), src = p.querySelectorAll('canvas'); k.removeAttribute('id'); k.style.setProperty('--zoom', 1); k.querySelectorAll('canvas').forEach((c, i) => c.getContext('2d').drawImage(src[i], 0, 0)); for (const f of k.children) f.classList.add('vue'); h.append(k); return [...k.children]; }); $('#imp').before(fpdf); $('#imp').classList.add('discret');
 $('#nv').oninput = async e => { e.target.value = nettoie(e.target.value); const c = e.target.value; $('#emp').textContent = c.length === 6 ? `"empreinte": "${(await empreinte(c)).public}"` : ''; };

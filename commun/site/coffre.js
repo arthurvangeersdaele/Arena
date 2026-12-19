@@ -1,7 +1,7 @@
 // Les codes des personnages et les secrets des trésors sont publiés dans des enveloppes : pour les lire et les imprimer, il faut taper la clé de l'arène.
 // La clé est redemandée à chaque page, même sur l'ordinateur central : pendant la soirée, tout le monde passe devant.
-import { D, el } from './commun.js?v=97';
-import * as E from '../lib/enveloppe.js?v=97';
+import { D, el } from './commun.js?v=103';
+import * as E from '../lib/enveloppe.js?v=103';
 let cle = null; export const aCoffre = () => !!D.sceau?.coffre, enferme = t => D.sceau?.publique ? E.ferme(D.sceau.publique, t) : Promise.resolve('');
 export const lit = env => E.ouvre(cle, env);
 // un champ pour la clé ; pret() est appelé une fois le coffre ouvert

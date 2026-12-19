@@ -1,10 +1,11 @@
 // Carte d'un trésor, recto seul : la récompense est posée sur le cadre du QR code.
-import { D, el, qr, racine } from './commun.js?v=97';
-import { encadre } from './tableau.js?v=97';
-import { TYPES, objetDe, avec } from './tresors.js?v=97';
-import { planche, imageArme } from '../combat/sprites.js?v=97';
-import { dessineFamilier } from '../combat/familiers.js?v=97';
-import { parure, fiole, bulle } from '../combat/parure.js?v=97';
+import { D, el, qr, racine } from './commun.js?v=103';
+import { icone } from './icones.js?v=103';
+import { encadre } from './tableau.js?v=103';
+import { TYPES, objetDe, avec } from './tresors.js?v=103';
+import { planche, imageArme } from '../combat/sprites.js?v=103';
+import { dessineFamilier } from '../combat/familiers.js?v=103';
+import { parure, fiole, bulle } from '../combat/parure.js?v=103';
 const L = 108, H = 158, S = 8, SOL = 57, OR = ['#4a2c06', '#8a5a14', '#c98f26', '#f0bf45', '#fdeeb4'], BLEU = ['#1b4a94', '#2460b4', '#2f78cf', '#4d97e2', '#7fbcf2', '#b4dcfb']; // un pixel du dessin = un demi-millimètre
 const T4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], POSE = { labrys: 180, braise: 0, sarisse: 104, baguette: 90, amphore: 180 }; // façon de poser chaque arme : 180 debout, 90 couchée, 0 plantée
 let fond; const decor = () => { if (fond) return fond; fond = el('canvas', { width: L, height: H }); const g = fond.getContext('2d'), px = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
@@ -25,5 +26,5 @@ function pose(g, o) { // y : le dessus de la tablette
 }
 const bords = im => { const { width: w, height: h } = im, d = im.getContext('2d').getImageData(0, 0, w, h).data; let a = w, b = h, c = 0, e = 0; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 40) { a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); e = Math.max(e, y); } return { x: a, y: b, w: c - a + 1, h: e - b + 1 }; };
 const dessins = {}; function dessin(o) { const c = el('canvas', { width: L * S, height: H * S }), g = c.getContext('2d'); if (dessins[o.code]) { g.drawImage(dessins[o.code], 0, 0); return c; } g.imageSmoothingEnabled = false; g.drawImage(decor(), 0, 0, L * S, H * S); pose(g, o); dessins[o.code] = c; return c; }
-export function carteTresor(t) { const o = objetDe(t.objet), u = new URL('./', racine); u.searchParams.set('x', t.secret);
-  const a = el('article', { class: 'tr-carte' }, dessin(o), qr(u.href, `QR code de ${o.nom}`), el('div', {}, el('h3', {}, o.nom), el('p', {}, `${TYPES[o.type][0]}. Scanne-moi avec ta fiche !`))); encadre(a, 'or'); return el('div', { class: 'tr-place' }, a, el('small', {}, t.lieu || ' ')); }
+export function carteTresor(t) { const o = objetDe(t.objet), u = new URL('./', racine); u.searchParams.set('x', t.secret || '');
+  const a = el('article', { class: 'tr-carte' }, dessin(o), t.secret ? qr(u.href, `QR code de ${o.nom}`) : el('span', { class: 'qr tr-clos' }, icone('cadenas')), el('div', {}, el('h3', {}, o.nom), el('p', {}, `${TYPES[o.type][0]}. Scanne-moi avec ta fiche !`))); encadre(a, 'or'); return el('div', { class: 'tr-place' }, a, el('small', {}, t.lieu || ' ')); }

@@ -29,5 +29,6 @@ export function suis(r) {
     } catch { r.maj(liste, lu, true); } finally { enRoute = false; }
   };
   const tic = () => { if (document.hidden || brut === null) return; const n = maintenant(); for (const e of liste) { const d = e.t - n, k = e.t + e.nom; if (d > 0 && d <= 5 && !prevenus.has(k)) { prevenus.add(k); r.bientot(e); } } r.maj(liste, lu, Date.now() - lu > 90000); };
+  const su = garde(); if (Array.isArray(su) && su.length) setTimeout(() => { if (brut === null) { liste = su; r.maj(su, Date.now(), false); } }); // tout de suite, le dernier programme connu
   lit(); const a = setInterval(lit, TOUTES_LES), b = setInterval(tic, 5000); for (const e of ['visibilitychange', 'focus', 'online', 'pageshow']) addEventListener(e, lit); return () => { clearInterval(a); clearInterval(b); };
 }

@@ -1,6 +1,6 @@
 // Objets signature des personnages, dessinés en grand. Règles : même palette et même trait que les autres attaques du personnage (voir CHARTE_ATTAQUES.md).
-import { planche } from '../sprites.js?v=97';
-import * as MT from '../matiere.js?v=97';
+import { planche } from '../sprites.js?v=103';
+import * as MT from '../matiere.js?v=103';
 const { P, nappe, film, corps, lueur, disqueP, br, h1, css, pt } = MT, TAU = 6.283, APLAT = .55, lis = (a, b, v) => { v = Math.max(0, Math.min(1, (v - a) / (b - a))); return v * v * (3 - 2 * v); };
 const toile = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h }), im = (u, n) => ((u * n | 0) % n + n) % n, OR = P.or, plein = MT.FXplein;
 const opaque = p => p.map(c => [...c.slice(0, 3), 255]);
