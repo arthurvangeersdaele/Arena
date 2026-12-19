@@ -1,7 +1,7 @@
 // Chargement des données, thème, sauvegarde et petits outils communs à toutes les pages.
-import { TEXTES } from './textes.js?v=150';
-import qrcode from '../lib/qrcode.mjs?v=150';
-import * as G from './tresors.js?v=150';
+import { TEXTES } from './textes.js?v=157';
+import qrcode from '../lib/qrcode.mjs?v=157';
+import * as G from './tresors.js?v=157';
 export const racine = new URL('.', location.href); // dossier du jeu ouvert (Olympe/, ...)
 const brut = {}; // texte de chaque fichier de données, tel qu'il a été lu
 // au départ, les fichiers ont déjà été demandés par commun/chargeur.js (window.donnees) ; « frais » : relu sur le réseau
@@ -71,7 +71,7 @@ export function relis(tout = true) {
 export async function init({ leger } = {}) {
   try {
     await Promise.all([...OBLIGES.map(async n => brut[n] = await lire(n)), ...LIBRES.map(async n => brut[n] = await lire(n).catch(() => ''))]);
-    monte(); if (!leger) await import(new URL('univers/index.js?v=150', racine));
+    monte(); if (!leger) await import(new URL('univers/index.js?v=157', racine));
   } catch (e) {
     document.documentElement.classList.add('pret');
     document.body.prepend(el('p', { class: 'alerte' }, location.protocol === 'file:' ? "Le site doit être ouvert depuis GitHub Pages ou un petit serveur local : le navigateur refuse de lire les fichiers JSON en double-cliquant sur la page." : `Un fichier de données est introuvable ou mal écrit : ${e.message}`));
@@ -91,7 +91,7 @@ export function gardeHorsLigne() {
     if (m?.t !== 'charge' || window !== top) return; const calme = !document.body.matches('.combat,.ecran,.portes,.veille'); window.temple?.petit(m.fini ? null : calme ? m.fait / m.total : null);
     if (m.neuf && performance.now() < 20000 && navigator.userActivation?.hasBeenActive === false && calme && !$('.voile,dialog[open]')) location.reload(); // une nouvelle version vient d'arriver, et personne n'a encore touché à rien
   });
-  S.register(new URL('../../sw.js?v=150', import.meta.url)).then(() => S.ready).then(r => setTimeout(() => r.active?.postMessage({ t: 'tout', page: new URL(location.pathname, location.href).href, tel: telephone }), 1200)).catch(() => { });
+  S.register(new URL('../../sw.js?v=157', import.meta.url)).then(() => S.ready).then(r => setTimeout(() => r.active?.postMessage({ t: 'tout', page: new URL(location.pathname, location.href).href, tel: telephone }), 1200)).catch(() => { });
 }
 
 export function theme(t, racineT = racine) {
@@ -157,7 +157,8 @@ function donne(code, e, gain, ids) {
 }
 // j = [{id, gagne, parfait, pv, colonnes, ambroisie, foudroye, final}], rival : booléen
 export function finCombat(j, rival) {
-  return j.map((m, i) => {
+  return j.map((m, i) => { // absent : un bot joue à sa place, sa fiche ne bouge pas
+    if (m.absent) { const n = niveau(etat(m.id).xp); return { code: m.id, gain: 0, neufs: [], avant: n, apres: n, ok: true }; }
     const e = etat(m.id), adv = D.parId[j[1 - i].id], p = D.parId[m.id], ids = [];
     e.combats++;
     if (m.ambroisie) ids.push('ambroisie');
@@ -220,10 +221,15 @@ export const nettoie = s => [...s.toLowerCase()].map(c => c in AZ ? AZ[c] : c).j
 const CLE_T = () => `${D.config.jeu.id}.tournoi`;
 export const tournoi = { lit() { try { return JSON.parse(localStorage.getItem(CLE_T())); } catch { return null; } }, ecrit(t) { try { t ? localStorage.setItem(CLE_T(), JSON.stringify(t)) : localStorage.removeItem(CLE_T()); } catch { } } };
 // Les bots : des monstres d'abord, puis des personnages que personne ne joue. Ils n'ont pas de fiche : t.bots donne leur force.
-// Un duel contre un bot ne change aucune fiche. Le laurier du tournoi compte s'il y a au moins autant de personnes que de bots.
+// Un duel contre un bot ne change aucune fiche, sauf si le bot remplace quelqu'un qui a abandonné : l'adversaire gagne comme prévu. Le laurier du tournoi compte s'il y a au moins autant de personnes que de bots.
 export const estBot = (t, id) => !!t?.bots?.[id];
 export const botLibre = pris => { const l = [D.monstres, D.modeles.filter(p => !p.legende && !prenoms.de(p.id)), D.modeles.filter(p => !p.legende)]; for (const k of l) { const n = k.filter(p => !pris.includes(p.id)); if (n.length) return n[Math.random() * n.length | 0].id; } };
-export const tournoiCompte = t => { const n = t.tours[0].length * 2, b = Object.keys(t.bots || {}).length; return n - b >= b; };
+export const aQuitte = (t, id) => !!t?.partis?.includes(id);
+export const tournoiCompte = t => { const n = t.tours[0].length * 2, b = Object.keys(t.bots || {}).filter(id => !aQuitte(t, id)).length; return n - b >= b; };
+// quelqu'un abandonne : un bot joue le même personnage à sa place, avec ses statistiques et une force de son niveau. Les autres n'y perdent rien.
+export function remplace(id) { const t = tournoi.lit(); if (!t || t.champion || estBot(t, id)) return null; (t.bots ||= {})[id] = { bronze: 'mortel', argent: 'heros', or: 'dieu' }[cadre(niveau(etat(id).xp))] || 'heros'; (t.partis ||= []).push(id); tournoi.ecrit(t); return t.bots[id]; }
+// les personnes encore en course
+export const enCourse = t => t.tours[0].flatMap(m => m.slice(0, 2)).filter(id => !estBot(t, id) && !t.tours.flat().some(m => m[2] && m[2] !== id && m.slice(0, 2).includes(id)));
 // les combats entre bots, réglés sans les jouer ; tous : jusqu'au prochain combat où il faut quelqu'un
 export function regleBots(tous) { for (let t = tournoi.lit(), fait = true; fait && !t.champion; t = tournoi.lit()) { fait = false; for (const [r, l] of t.tours.entries()) { const i = l.findIndex(m => m[0] && m[1] && !m[2] && estBot(t, m[0]) && estBot(t, m[1])); if (i >= 0) { resultatMatch(r, i, l[i][Math.random() * 2 | 0], false); fait = !!tous; break; } } } return tournoi.lit(); }
 // inscrits : [{id, cle}] ou [{id, bot: 'mortel' | 'heros' | 'dieu'}]
@@ -233,9 +239,9 @@ export function creeTournoi(inscrits) {
   const t = { tours, cles, champion: null }, bots = inscrits.filter(i => i.bot); if (bots.length) t.bots = Object.fromEntries(bots.map(i => [i.id, i.bot])); tournoi.ecrit(t); return t;
 }
 // inscrit le vainqueur d'un match ; renvoie le gain du champion si c'était la finale
-export function resultatMatch(r, m, code, compte = true, forfait = false) { // compte = false : arène non officielle, le tournoi avance sans rien changer aux fiches
+export function resultatMatch(r, m, code, compte = true) { // compte = false : arène non officielle, le tournoi avance sans rien changer aux fiches
   const t = tournoi.lit(), k = t?.tours[r]?.[m]; if (!k || k[2] || !k.slice(0, 2).includes(code)) return null;
-  k[2] = code; if (forfait) k[3] = 'forfait'; let gain = null; if (r + 1 < t.tours.length) t.tours[r + 1][m >> 1][m % 2] = code; else { t.champion = code; gain = compte && !estBot(t, code) ? gagneTournoi(code) : { gain: 0, neufs: [] }; t.laurier = compte && !estBot(t, code); }
+  k[2] = code; let gain = null; if (r + 1 < t.tours.length) t.tours[r + 1][m >> 1][m % 2] = code; else { t.champion = code; gain = compte && !estBot(t, code) ? gagneTournoi(code) : { gain: 0, neufs: [] }; t.laurier = compte && !estBot(t, code); }
   tournoi.ecrit(t); return gain;
 }
 
@@ -250,14 +256,14 @@ export const rivalite = (x, y) => { const a = base(x), b = base(y); return a ===
 // champ masqué : sur un écran partagé, personne ne doit lire le code du voisin. suite({p, cle}) ou suite(null)
 export function champCode(input, suite) {
   let n = 0;
-  input.addEventListener('input', async () => { input.value = nettoie(input.value); const moi = ++n; if (input.value.length < 6) return; const code = input.value; input.setAttribute('aria-busy', 'true'); const r = await identifie(code); if (moi === n) { input.removeAttribute('aria-busy'); suite(r && { ...r, code }); if (r) import('./identite.js?v=150').then(I => I.alertePapier('Code tapé')); } });
+  input.addEventListener('input', async () => { input.value = nettoie(input.value); const moi = ++n; if (input.value.length < 6) return; const code = input.value; input.setAttribute('aria-busy', 'true'); const r = await identifie(code); if (moi === n) { input.removeAttribute('aria-busy'); suite(r && { ...r, code }); if (r) import('./identite.js?v=157').then(I => I.alertePapier('Code tapé')); } });
 }
 // où se trouve chaque page : un seul chemin, du plus large au plus précis
 const CHEMIN = { jouer: ['Jouer', './#jouer'], arene: ['1v1', 'arene.html', 'jouer'], tournoi: ['Tournoi', 'tournoi.html', 'jouer'], ressources: ['Ressources', 'ressources.html'], scoreboard: ['Classement', 'scoreboard.html', 'ressources'], nouveau: ['Nouveau personnage', 'nouveau.html', 'ressources'], tresors: ['Trésors et sondage', 'tresors.html', 'ressources'] };
 export const fil = page => { const l = []; for (let k = page; CHEMIN[k]; k = CHEMIN[k][2]) l.unshift(CHEMIN[k]); return [['Arena', '../'], [D.config.jeu.nom, './'], ...l].map(([t, h], i, a) => i === a.length - 1 ? el('span', { 'aria-current': 'page' }, t) : el('a', { href: h }, t)); };
 export async function entete(page) {
-  const V = await import('./verrou.js?v=150'); V.installe(); // d'abord le verrou : une page réservée est verrouillée comme les autres
-  const O = await import('./officielle.js?v=150'); await (page === 'scoreboard' ? O.reserve() : O.prepare());
-  const { reglages } = await import('./reglages.js?v=150'), jeu = page === 'arene' || page === 'tournoi';
+  const V = await import('./verrou.js?v=157'); V.installe(); // d'abord le verrou : une page réservée est verrouillée comme les autres
+  const O = await import('./officielle.js?v=157'); await (page === 'scoreboard' ? O.reserve() : O.prepare());
+  const { reglages } = await import('./reglages.js?v=157'), jeu = page === 'arene' || page === 'tournoi';
   document.body.prepend(el('header', { class: 'entete' }, el('b', { class: 'marque' }, D.config.jeu.nom), el('nav', { class: 'fil', 'aria-label': 'Tu es ici' }, fil(page)), reglages(['son', 'musique', ...(jeu ? ['manette', 'effets', 'identite', 'portes'] : []), 'veille', 'cadenas'], page)));
 }

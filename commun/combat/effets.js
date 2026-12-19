@@ -1,4 +1,4 @@
-import { lueur } from './matiere.js?v=150';
+import { lueur } from './matiere.js?v=157';
 // Effets de mise en scène : arcs de frappe, impacts, éclairs, lignes de vitesse, bandeau de coup spécial.
 const al = (a, b) => a + Math.random() * (b - a), ENCRE = '#0b1024';
 const graine = n => { let s = (n * 7919 + 13) % 2147483647 || 1; return () => (s = s * 16807 % 2147483647) / 2147483647; };
@@ -45,6 +45,8 @@ export function foudre(g, e, T) {
 }
 // petits arcs électriques qui courent sur le sol
 export function arcs(g, x, y, r, T, v, n) { const R = graine((T * 18 | 0) + (x | 0)); for (let i = 0; i < n * v; i++) { const a = R() * 6.283, d = r * (.3 + R() * .4), b = a + R() - .5; trace(g, ligne(R, x + Math.cos(a) * d, y + Math.sin(a) * d * .5, x + Math.cos(b) * r, y + Math.sin(b) * r * .5, 7), 1, i % 2 ? '#f6f5ee' : '#9fb2da'); } }
+// le même éclair en petit, pour les étincelles d'une tenue ; r(x, y, l, h, couleur) peint un rectangle
+export function etincelle(r, n, x0, y0, x1, y1) { const p = ligne(graine(n), x0, y0, x1, y1, 5), g = { fillRect(x, y, w, h) { r(x, y, w, h, this.fillStyle); } }; trace(g, p, 3, '#a9bbe0'); trace(g, p, 1, '#fbfaf4'); }
 // nuée noire qui se forme avant l'impact
 export function nuee(g, x, u, T) { const n = 7; for (let i = 0; i < n; i++) { const r = (8 + i * 5 % 9) * Math.min(1, u * 1.8), X = x + (i - 3) * 11 * (2 - u), Y = 12 + i * 7 % 10; for (const [k, c] of [[0, '#1f232b'], [-3, '#3f454f']]) { g.fillStyle = c; for (let j = -r; j < r * .7; j++) { const w = Math.sqrt(Math.max(0, r * r - j * j)); g.fillRect(X - w + k * .4 | 0, Y + j + k | 0, w * 2 + k, 1); } } } if (u > .45 && Math.sin(T * 47) > .2) { const R = graine(T * 30 | 0); trace(g, ligne(R, x + (R() - .5) * 40, 22, x + (R() - .5) * 26, 40 + u * 60, 10), 1, '#dfe4ea'); } }
 

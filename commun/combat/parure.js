@@ -1,9 +1,10 @@
 // Ce qui habille un personnage : effets autour de lui, potions, et le dessin de chaque objet de la garde-robe.
-import { planche, imageArme } from './sprites.js?v=150';
-import { dessineFamilier } from './familiers.js?v=150';
-import { habit } from './habit.js?v=150';
-import { boucle } from './boucle.js?v=150';
-import * as MT from './matiere.js?v=150';
+import { etincelle } from './effets.js?v=157';
+import { planche, imageArme } from './sprites.js?v=157';
+import { dessineFamilier } from './familiers.js?v=157';
+import { habit } from './habit.js?v=157';
+import { boucle } from './boucle.js?v=157';
+import * as MT from './matiere.js?v=157';
 const TAU = 6.283, h1 = n => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
 const croix = (r, x, y, c, b) => { r(x - b, y, b * 2 + 1, 1, c); r(x, y - b, 1, b * 2 + 1, c); };
 // (r, T, H, couche, va) : r(x, y, w, h, couleur) dessine par rapport aux pieds ; H hauteur du personnage ; couche 0 derrière lui, 1 devant ; va : il se déplace
@@ -11,7 +12,7 @@ export const EFFETS = {
   braises(r, T, H, c) { if (!c) for (let i = 0; i < 9; i++) { const u = (T * 1.1 + h1(i)) % 1, x = (h1(i + 9) - .5) * 30 * (1 - u * .4), w = Math.round(7 * (1 - u)); r(x - w / 2, -u * H * .8 - 4, w, 5 + 6 * (1 - u), u < .3 ? '#ffe08a' : u < .6 ? '#f39a2e' : '#c9431c'); } else for (let i = 0; i < 12; i++) { const u = (T * .8 + h1(i + 40)) % 1; r(Math.sin(T * 3 + i * 2) * 4 + (h1(i + 60) - .5) * 34, -u * H * 1.15, 2, 2, i % 3 ? '#ffb84a' : '#fff0b0'); } },
   constellation(r, T, H, c) { const P = Array.from({ length: 8 }, (_, i) => { const a = T * .7 + i * TAU / 8; return [Math.cos(a) * 24, -H * .52 + Math.sin(a) * 9 + Math.sin(i * 2.4) * H * .3, Math.sin(a) > 0]; }); P.forEach(([x, y, d], i) => { if (d !== !!c) return; const [X, Y] = P[(i + 1) % 8]; for (let k = 1; k < 6; k++) r(x + (X - x) * k / 6, y + (Y - y) * k / 6, 1, 1, '#9fb8ee'); const b = Math.sin(T * 4 + i * 1.7) > .2; croix(r, x, y, '#ffffff', b ? 2 : 1); r(x, y, 1, 1, '#ffe89a'); }); },
   petales(r, T, H, c) { for (let i = 0; i < 12; i++) { const u = (T * .32 + h1(i)) % 1, a = T * 1.4 + i * 1.9, d = Math.sin(a) > 0; if (d !== !!c) continue; const x = Math.cos(a) * (17 + i % 3 * 5), y = -H * 1.1 * (1 - u); r(x, y, 3, 2, i % 3 ? '#f3a3b8' : '#ffd9e2'); r(x + 1, y + (Math.sin(a * 3) > 0 ? 2 : -1), 2, 1, '#d9688a'); } },
-  eclairs(r, T, H, c) { for (let i = 0; i < 4; i++) { const n = Math.floor(T * 7 + i * 1.7), v = h1(n + i * 31); if (v < .45 || (i % 2 === 1) !== !!c) continue; let x = (h1(n * 3 + i) - .5) * 34, y = -H * (.3 + h1(n + i * 7) * .7); for (let k = 0; k < 6; k++) { const X = x + (h1(n * 5 + k + i) - .5) * 9; r(Math.min(x, X), y, Math.abs(X - x) + 2, 1, '#ffffff'); r(X, y, 2, 4, k % 2 ? '#bfe6ff' : '#ffffff'); x = X; y += 4; } } },
+  eclairs(r, T, H, c) { for (let i = 0; i < 4; i++) { const n = Math.floor(T * 7 + i * 1.7), v = h1(n + i * 31); if (v < .45 || (i % 2 === 1) !== !!c) continue; const x = (h1(n * 3 + i) - .5) * 34, y = -H * (.3 + h1(n + i * 7) * .7); etincelle(r, n + i * 97 + 1, x, y, x + (h1(n * 5 + i) - .5) * 22, y + 24); } },
   papillons(r, T, H, c) { const C = ['#5cc4ff', '#ffb84a', '#c08cff', '#7fd68a']; for (let i = 0; i < 5; i++) { const a = T * (.6 + i * .09) + i * 1.3, d = Math.sin(a) > 0; if (d !== !!c) continue; const x = Math.cos(a) * 25, y = -H * .55 + Math.sin(a * 2.3 + i) * H * .4, w = Math.abs(Math.sin(T * 13 + i)) * 3 + 1; r(x - w, y - 2, w, 3, C[i % 4]); r(x + 1, y - 2, w, 3, C[i % 4]); r(x - w + 1, y + 1, w - 1, 2, '#fff6dc'); r(x + 1, y + 1, w - 1, 2, '#fff6dc'); r(x, y - 2, 1, 5, '#201826'); } },
   arcenciel(r, T, H, c, va) { const C = ['#ff5a5a', '#ffab3d', '#ffe45c', '#5fd47a', '#4ea8ff', '#a274ff']; if (!c) C.forEach((q, k) => { for (let i = 0; i < 15; i++) { const x = -6 - i * (va ? 3 : 1.7), y = -H * .62 + k * 4 + Math.sin(T * 6 - i * .5) * 2.4; r(x, y, 3, 4, i > 11 && (i + k) % 2 ? 'transparent' : q); } }); else for (let i = 0; i < 5; i++) { const u = (T * .9 + i / 5) % 1; croix(r, (h1(i + 3) - .5) * 40, -H * h1(i + 8), '#ffffff', u < .3 ? 2 : 1); } }
 };
