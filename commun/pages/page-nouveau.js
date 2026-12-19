@@ -1,9 +1,9 @@
 // Créer un personnage en urgence : il reprend les coups, la voix et les forces d'un autre, avec son nom et ses couleurs.
 // La page prépare une ligne à coller dans nouveaux.txt sur GitHub. Le code secret reste ici, rien n'est envoyé.
-import { init, D, $, el, entete, qr, lienCode, empreinte, telephone } from '../site/commun.js?v=133';
-import { enferme } from '../site/coffre.js?v=133';
-import { ciel } from '../site/ciel.js?v=133';
-import { planche } from '../combat/sprites.js?v=133';
+import { nettoie, init, D, $, el, entete, qr, lienCode, empreinte, telephone } from '../site/commun.js?v=140';
+import { enferme } from '../site/coffre.js?v=140';
+import { ciel } from '../site/ciel.js?v=140';
+import { planche } from '../combat/sprites.js?v=140';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); } await entete('nouveau'); ciel();
 const simple = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, ''), modeles = () => D.modeles.filter(p => !p.legende);
 const champ = (t, n) => el('label', { class: 'no-champ' }, el('span', {}, t), n), texte = (ph, max) => el('input', { type: 'text', placeholder: ph, maxlength: max, autocomplete: 'off', spellcheck: 'false', oninput: maj }), couleur = t => { const i = el('input', { type: 'color', oninput() { i.dataset.mis = '1'; maj(); } }); return { i, n: el('label', { class: 'no-coul' }, i, t) }; };
@@ -25,4 +25,5 @@ async function cree() {
   grille.classList.add('cree'); const la = () => { if (D.personnages.some(p => p.empreinte === e)) { etat.textContent = `${N} est dans le jeu. Sa carte s'imprime dans Ressources.`; etat.classList.add('oui'); removeEventListener('donnees', la); } }; addEventListener('donnees', la);
 }
 const grille = el('div', { class: 'no-grille' }, el('section', { class: 'panneau no-form' }, champ('Nom', nom), champ('Se bat comme', comme), champ('Titre', titre), el('div', { class: 'no-couls' }, Object.values(C).map(c => c.n)), el('fieldset', {}, el('legend', {}, 'Ses phrases, si tu veux'), dits)), el('section', { class: 'panneau no-apercu' }, vue, qui, sous, err, go), fin);
-$('#p').append(grille); depart(); addEventListener('donnees', remplit);
+const neufCode = el('input', { class: 'code', maxlength: 6, 'aria-label': 'Nouveau code', placeholder: '••••••', async oninput() { const c = neufCode.value = nettoie(neufCode.value); empr.textContent = c.length === 6 ? `"empreinte": "${(await empreinte(c)).public}"` : "Tape-le, puis remplace la ligne « empreinte » du personnage dans data/personnages.json. Les codes publiés sont à refaire ensuite (README)."; } }), empr = el('p', { role: 'status' }); neufCode.dispatchEvent(new Event('input'));
+$('#p').append(grille, el('section', { class: 'panneau no-change' }, el('b', {}, "Changer le code d'un personnage"), neufCode, empr)); depart(); addEventListener('donnees', remplit);

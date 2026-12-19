@@ -1,9 +1,9 @@
 // Le programme de la soirée, seul, en plein écran : pour les ordinateurs qui ne servent pas à l'arène.
-import { init, D, $, el, telephone } from '../site/commun.js?v=133';
-import { demande, installe, verrouille } from '../site/verrou.js?v=133';
-import { icone } from '../site/icones.js?v=133';
-import { ciel } from '../site/ciel.js?v=133';
-import { suis, etatPlanning, dans, heure, maintenant, phrase } from '../site/planning.js?v=133';
+import { init, D, $, el, telephone } from '../site/commun.js?v=140';
+import { demande, installe, verrouille } from '../site/verrou.js?v=140';
+import { icone } from '../site/icones.js?v=140';
+import { ciel } from '../site/ciel.js?v=140';
+import { suis, etatPlanning, dans, heure, maintenant, phrase } from '../site/planning.js?v=140';
 await init({ leger: true }); if (telephone) { location.replace('./'); await new Promise(() => { }); } ciel(); document.body.classList.add('plein');
 const R = $('#p'), h = el('time', {}), grand = el('section', { class: 'panneau pg-grand' }), liste = el('ol', { class: 'pg-liste' }), avis = el('div', { class: 'pg-avis cache', role: 'status' }), pied = el('p', { class: 'pg-pied' });
 R.append(el('header', {}, el('h1', {}, 'Au programme'), h), grand, el('section', { class: 'panneau pg-tout' }, liste), pied, avis);
@@ -21,6 +21,6 @@ const dit = (t, l) => { avis.replaceChildren(el('b', {}, t), ...l.slice(0, 3).ma
 suis({ maj(l, lu, p) { plan = l; perdu = !!p; maj(); }, change: c => performance.now() > 8000 && dit('Le programme change', c.map(phrase)), bientot: e => dit('Dans cinq minutes', [e.nom]) });
 maj(); setInterval(maj, 1000); addEventListener('resize', maj);
 // commandes discrètes, visibles seulement quand la souris bouge
-let cache; const petit = (n, t, f) => { const b = el('button', { type: 'button', class: 'ico', 'aria-label': t, 'data-t': t, onclick: f }, icone(n)); return b; }, cad = petit('cadenas', "Verrouiller l'écran", demande), outils = el('div', { class: 'pg-outils reg' }, petit('plein', 'Plein écran', () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => { })), cad, petit('quitter', 'Quitter', () => location.assign('./'))); document.body.append(outils); if (verrouille()) { cad.setAttribute('aria-label', 'Déverrouiller'); cad.dataset.t = 'Déverrouiller'; }
+let cache; const petit = (n, t, f) => { const b = el('button', { type: 'button', class: 'ico', 'aria-label': t, 'data-t': t, onclick: () => { b.blur(); f(); } }, icone(n)); return b; }, cad = petit('cadenas', "Verrouiller l'écran", demande), outils = el('div', { class: 'pg-outils reg' }, cad, petit('quitter', 'Quitter', () => location.assign('./'))); document.body.append(outils); const majCad = () => { const t = verrouille() ? 'Déverrouiller' : "Verrouiller l'écran"; cad.setAttribute('aria-label', t); cad.dataset.t = t; }; majCad(); addEventListener('verrou', majCad); // le code est choisi après l'ouverture de la page
 installe(); const montre = () => { document.body.classList.add('souris'); clearTimeout(cache); cache = setTimeout(() => document.body.classList.remove('souris'), 2500); }; for (const t of ['pointermove', 'keydown']) addEventListener(t, montre); montre();
 const veille = () => document.hidden || navigator.wakeLock?.request('screen').catch(() => { }); veille(); document.addEventListener('visibilitychange', veille);

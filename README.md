@@ -92,7 +92,7 @@ Arena (choix de l'univers) › Olympe : Jouer, Planning ou Ressources › Jouer 
 - **Se présenter** : avec le QR code de la fiche, affiché sur le téléphone, devant la caméra de l'ordinateur (`commun/site/identite.js`). Taper le code est un secours, éteint par défaut : icône QR code, « QR code ou code à taper ». La caméra se choisit au même endroit. La carte papier est une carte d'invocation : elle ouvre la fiche sur le téléphone. La présenter à l'arène, ou y taper son code, permet de jouer, mais une alerte rappelle que l'expérience et les trésors sont dans le QR code de la fiche.
 - **Les portes** (`portes.html`, `commun/pages/page-portes.js`) : une deuxième fenêtre, seulement si un deuxième écran est branché. On y présente son QR code pendant que d'autres se battent, sans clavier ni souris : garder le QR code devant la caméra, ou le présenter une deuxième fois, fait entrer dans la file (1v1) ou dans le tournoi. Les réglages de la file apparaissent avec la roue, en bougeant la souris. Sans deuxième écran, on se présente directement à la caméra de l'arène et il n'y a pas de file.
 - **Ensuite** (`commun/site/ensuite.js`) : pendant un combat, le bas de l'écran annonce le duel suivant, avec les prénoms, ou la place libre.
-- **Ressources** (`ressources.html`, `documents.html`, `cartes.html`) : cartes, listes et affiches à imprimer, classement, sauvegarde, liens vers les fichiers à modifier (`jeu.depot` dans `config.json`).
+- **Ressources** (`ressources.html`) : outils de préparation, tout ce qui s'imprime (un aperçu par-dessus la page, `commun/site/impression.js` ; `?imprimer=personnages`, `tresors`, `emploi`, `commandes`, `programme` ou `cle`), classement et sondage pendant l'évènement, sauvegarde. Les fichiers à modifier s'ouvrent sur GitHub (`jeu.depot` dans `config.json`).
 
 ## Plusieurs ordinateurs
 Un seul ordinateur est **l'arène officielle**, l'ordinateur central : Jouer, « En faire l'arène officielle », puis la clé de l'arène (`cle_arene.txt`). Ailleurs, on peut s'entraîner et préparer la soirée, mais rien ne change les fiches.
@@ -140,7 +140,7 @@ Modifier `Olympe/planning.txt` directement sur GitHub (crayon, puis « Commit ch
 
 ## Codes et récompenses
 - Les codes ne sont **jamais en clair** dans le dépôt : `personnages.json` n'en contient que l'empreinte (PBKDF2). Ne pas publier le fichier des codes.
-- Changer un code : `cartes.html`, « Changer le code d'un personnage », puis coller la nouvelle empreinte.
+- Changer un code : `nouveau.html`, « Changer le code d'un personnage », puis coller la nouvelle empreinte.
 - En fin de combat, chaque joueur a son QR code, signé (HMAC) avec une clé tirée de son code. Un autre personnage ne peut pas l'utiliser, et toute modification le rend invalide. Une ancienne récompense ne peut pas faire reculer une fiche.
 - Limite d'un site statique : un joueur qui sait programmer peut fabriquer une fausse récompense pour lui-même, sur son propre téléphone. L'ordinateur de l'arène reste la référence.
 
@@ -153,7 +153,7 @@ Polices Caesar Dressing et Jersey 20 (SIL Open Font License). QR codes : `qrcode
 
 Réglages : `commun/site/reglages.js` (son, musique, commandes, effets, écran d'attente, cadenas) avec les icônes de `commun/site/icones.js`.
 
-Mode verrouillé : le cadenas ouvre `verrou.html`, qui affiche la page dans un cadre et garde le plein écran d'une page à l'autre. Quatre chiffres pour entrer, les mêmes pour sortir, avec le cadenas en haut à droite. Code oublié : ajouter `?deverrouille` à l'adresse.
+Mode verrouillé : le cadenas ouvre `verrou.html`, qui affiche la page dans un cadre et garde le plein écran d'une page à l'autre. Quatre chiffres pour entrer, les mêmes pour sortir, avec le cadenas en haut à droite. Code oublié : « Code oublié ? », puis la clé de l'arène.
 
 ## Dialogues
 

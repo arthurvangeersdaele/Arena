@@ -1,18 +1,18 @@
 // Page arène : saisie des codes, claviers et manettes, déroulé du combat, résultats.
-import { mot, base, init, D, $, el, entete, champCode, etat, niveau, stats, STATS, rivalite, miroir, voix, finCombat, resultatMatch, tournoi, qr, teinte, telephone, nbSpeciaux, lieuDe, prenom } from '../site/commun.js?v=133';
-import { U } from '../combat/univers.js?v=133';
-import { ciel } from '../site/ciel.js?v=133';
-import { Combat, Ordi, regleDecor } from '../combat/moteur.js?v=133';
-import { anime } from '../combat/sprites.js?v=133';
-import * as son from '../combat/son.js?v=133';
-import { surveille, enVeille } from '../site/attente.js?v=133';
-import { reglages, commandes, effetsDoux } from '../site/reglages.js?v=133';
-import { icone } from '../site/icones.js?v=133';
-import { bandeau } from '../site/ensuite.js?v=133';
-import { guichet, saisieCode } from '../site/identite.js?v=133';
-import { lienGain, officielle, prepare as prepareSceau } from '../site/sceau.js?v=133';
-import { guette, portesOuvertes } from '../site/portes.js?v=133';
-import { finale } from '../site/finale.js?v=133';
+import { mot, base, init, D, $, el, entete, champCode, etat, niveau, stats, STATS, rivalite, miroir, voix, finCombat, resultatMatch, tournoi, qr, teinte, telephone, nbSpeciaux, lieuDe, prenom } from '../site/commun.js?v=140';
+import { U } from '../combat/univers.js?v=140';
+import { ciel } from '../site/ciel.js?v=140';
+import { Combat, Ordi, regleDecor } from '../combat/moteur.js?v=140';
+import { anime } from '../combat/sprites.js?v=140';
+import * as son from '../combat/son.js?v=140';
+import { surveille, enVeille } from '../site/attente.js?v=140';
+import { reglages, commandes, effetsDoux } from '../site/reglages.js?v=140';
+import { icone } from '../site/icones.js?v=140';
+import { bandeau } from '../site/ensuite.js?v=140';
+import { guichet, saisieCode } from '../site/identite.js?v=140';
+import { lienGain, officielle, prepare as prepareSceau } from '../site/sceau.js?v=140';
+import { guette, portesOuvertes } from '../site/portes.js?v=140';
+import { finale } from '../site/finale.js?v=140';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); }
 const { DECORS } = U; await prepareSceau();
 let lieu = 0, choisi = false; regleDecor(DECORS[0]);
@@ -227,6 +227,6 @@ if (!ecran) surveille({ occupe: () => enCombat || enFete, delai: () => $('#res')
 ciel(); majSources(); son.ambiance('calme');
 if (match) { const t = tournoi.lit(), m = t?.tours[match[0]]?.[match[1]]; if (!m?.[0] || !m[1]) location.replace('tournoi.html'); else [0, 1].forEach(i => { cles[i] = t.cles[m[i]]; place(i, D.parId[m[i]]); }); }
 requestAnimationFrame(tour);
-if (ecran) soiree = (await import('../site/ecran.js?v=133')).ouvre({ C, source, cles, ordi, place, vide, combattre, prepare, metPause, commande, T, majSources, enPause: () => pause, enCombat: () => enCombat, touche(code, b) { if (code === 'Escape') { if (b && enCombat) metPause(!pause); } else if (b) bas.add(code); else bas.delete(code); }, relache: () => document.hasFocus() || bas.clear() });
+if (ecran) soiree = (await import('../site/ecran.js?v=140')).ouvre({ C, source, cles, ordi, place, vide, combattre, prepare, metPause, commande, T, majSources, enPause: () => pause, enCombat: () => enCombat, touche(code, b) { if (code === 'Escape') { if (b && enCombat) metPause(!pause); } else if (b) bas.add(code); else bas.delete(code); }, relache: () => document.hasFocus() || bas.clear() });
 if (ecran) { let t; const montre = () => { document.body.classList.add('souris'); clearTimeout(t); t = setTimeout(() => document.body.classList.remove('souris'), 3000); }; for (const x of ['pointermove', 'pointerdown']) addEventListener(x, montre); } // la barre du haut ne se montre qu'avec la souris
 window.arena = { C, source, combattre, commande, lu: G?.vu }; // pratique pour régler le jeu depuis la console
