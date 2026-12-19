@@ -1,22 +1,22 @@
 // Se présenter aux portes : la fenêtre du deuxième écran. On montre son QR code, la fiche se met à jour, et on entre dans la file si on le souhaite.
 // Rien ici ne demande le clavier : deux personnes s'en servent peut-être pour se battre.
-import { mot, init, D, $, el, entete, etat, niveau, telephone, prenom, tournoi, deuxEcrans, surEcrans } from '../site/commun.js?v=126';
-import { U } from '../combat/univers.js?v=126';
-import { parure } from '../combat/parure.js?v=126';
-import { dessineFamilier } from '../combat/familiers.js?v=126';
-import { boucle } from '../combat/boucle.js?v=126';
-import { FACADE } from '../site/facade.js?v=126';
-import { ciel } from '../site/ciel.js?v=126';
-import { planche } from '../combat/sprites.js?v=126';
-import { reserve } from '../site/officielle.js?v=126';
-import { canal } from '../site/portes.js?v=126';
-import { guichet } from '../site/identite.js?v=126';
-import { icone } from '../site/icones.js?v=126';
-import { seuil } from '../site/seuil.js?v=126';
-import { installe, demande, verrouille } from '../site/verrou.js?v=126';
-import { prepare, centrale } from '../site/sceau.js?v=126';
-import { reponsesEnBarres, survol } from '../site/reponses.js?v=126';
-import * as son from '../combat/son.js?v=126';
+import { mot, init, D, $, el, entete, etat, niveau, telephone, prenom, tournoi, deuxEcrans, surEcrans } from '../site/commun.js?v=127';
+import { U } from '../combat/univers.js?v=127';
+import { parure } from '../combat/parure.js?v=127';
+import { dessineFamilier } from '../combat/familiers.js?v=127';
+import { boucle } from '../combat/boucle.js?v=127';
+import { FACADE } from '../site/facade.js?v=127';
+import { ciel } from '../site/ciel.js?v=127';
+import { planche } from '../combat/sprites.js?v=127';
+import { reserve } from '../site/officielle.js?v=127';
+import { canal } from '../site/portes.js?v=127';
+import { guichet } from '../site/identite.js?v=127';
+import { icone } from '../site/icones.js?v=127';
+import { seuil } from '../site/seuil.js?v=127';
+import { installe, demande, verrouille } from '../site/verrou.js?v=127';
+import { prepare, centrale } from '../site/sceau.js?v=127';
+import { reponsesEnBarres, survol } from '../site/reponses.js?v=127';
+import * as son from '../combat/son.js?v=127';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); } await reserve(); ciel(); document.body.classList.add('portes'); document.body.dataset.fenetre = 'portes';
 const CLE = `${D.config.jeu.id}.file`, R = { victoires_max: 3, duree_combat: 240, ...D.config.soiree }, ch = canal(), dis = (t, x = {}) => ch.postMessage({ de: 'portes', t, ...x });
 const VIDE = { file: [], courant: [], auto: true, reste: false, durees: [], serie: null, debut: 0 };
@@ -103,7 +103,7 @@ const porte = (() => {
 const bt = (t, f, d) => el('button', { type: 'button', class: 'bouton' + (d & 1 ? ' discret' : '') + (d & 2 ? ' orga' : ''), onclick(e) { e.currentTarget.blur(); f(); } }, t);
 const texte = el('div', { class: 'po-texte', role: 'status' }), suite = el('section', { class: 'panneau rg-file' }), bascule = (k, t) => el('label', { class: 'rg-opt' }, el('input', { type: 'checkbox', 'data-k': k, onchange(e) { S[k] = e.target.checked; e.target.blur(); garde(); avance(); } }), t);
 const options = el('div', { class: 'rangee rg-options orga' }, bascule('auto', 'Enchaîner tout seul'), bascule('reste', `Celleux qui gagnent restent (${R.victoires_max} combats au plus)`));
-$('#p').append(el('h1', {}, mot('portes_titre')), el('section', { class: 'panneau po-camera' }, el('div', { class: 'po-vue' }, G.n), el('p', {}, el('b', {}, 'Montre ton QR code'), el('span', {}, 'Celui de ta carte, ou celui de ta fiche sur ton téléphone'))), el('div', { class: 'rg-droite' }, el('section', { class: 'panneau po-porte' }, porte.c, texte), suite, options));
+$('#p').append(el('h1', {}, mot('portes_titre')), el('section', { class: 'panneau po-camera' }, el('div', { class: 'po-vue' }, G.n), el('p', {}, el('b', {}, 'Montre ton QR code'), el('span', {}, 'Celui de ta fiche, sur ton téléphone'))), el('div', { class: 'rg-droite' }, el('section', { class: 'panneau po-porte' }, porte.c, texte), suite, options));
 // les réponses du sondage : à la souris seulement, sur l'ordinateur central seulement. La caméra continue, et quelqu'un qui se présente les referme.
 const sondage = reponsesEnBarres({ secret: true }), acces = survol(el('button', { type: 'button', class: 'bouton discret po-sondage cache' }, 'Réponses du sondage'), () => montreSondage(!document.body.classList.contains('sondage'))); let finSondage;
 function montreSondage(oui) { clearTimeout(finSondage); document.body.classList.toggle('sondage', oui); acces.textContent = oui ? 'Revenir aux portes' : 'Réponses du sondage'; if (oui) { sondage.maj(); finSondage = setTimeout(montreSondage, 60000, false); } else dessine(); }

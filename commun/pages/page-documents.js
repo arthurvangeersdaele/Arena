@@ -1,13 +1,13 @@
 // Documents à imprimer : une feuille A4, son aperçu à gauche des réglages, et rien d'autre.
-import { mot, vitrine, init, D, $, el, entete, qr, telephone } from '../site/commun.js?v=126';
-import { serrure, codesPublies, aCoffre } from '../site/coffre.js?v=126';
-import { boutonPdf } from '../site/pdf.js?v=126';
-import { dessins } from '../site/affiche.js?v=126';
-import { encadre } from '../site/tableau.js?v=126';
-import { ciel } from '../site/ciel.js?v=126';
-import { planche } from '../combat/sprites.js?v=126';
-import { icone } from '../site/icones.js?v=126';
-import { suis, heure } from '../site/planning.js?v=126';
+import { mot, vitrine, init, D, $, el, entete, qr, telephone } from '../site/commun.js?v=127';
+import { serrure, codesPublies, aCoffre } from '../site/coffre.js?v=127';
+import { boutonPdf } from '../site/pdf.js?v=127';
+import { dessins } from '../site/affiche.js?v=127';
+import { encadre } from '../site/tableau.js?v=127';
+import { ciel } from '../site/ciel.js?v=127';
+import { planche } from '../combat/sprites.js?v=127';
+import { icone } from '../site/icones.js?v=127';
+import { suis, heure } from '../site/planning.js?v=127';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); } await entete('documents'); ciel();
 const DOCS = { liste: 'Liste des personnages', commandes: 'Affiche des commandes', emploi: "Affiche du mode d'emploi", programme: 'Programme', cle: 'Carte de la clé' }; let doc = new URLSearchParams(location.search).get('doc'); if (doc === 'fiche') doc = 'emploi'; if (!DOCS[doc]) doc = 'liste'; let codes = null, plan = [], cleA = null;
 const perso = (p, n = 'repos', z = 1) => { const im = planche(p)[n].images[2 % planche(p)[n].images.length], c = el('canvas', { width: im.width, height: im.height, class: 'do-perso', style: `--z:${z}` }); c.getContext('2d').drawImage(im, 0, 0); return c; };
@@ -17,9 +17,9 @@ const FEUILLES = {
   commandes() { const T = D.config.touches, L = [['bouger', 'Bouger', 'Stick'], ['attaque', 'Attaquer', 'A'], ['special', 'Mouvement spécial', 'Y'], ['esquive', 'Esquiver', 'B']]; return [el('h1', {}, 'Comment se battre'), el('div', { class: 'do-duel' }, vitrine('commandes', 2).map((p, i) => perso(p, i ? 'special' : 'attaque', 5))), el('table', { class: 'do-cmd' }, el('thead', {}, el('tr', {}, ['', 'À gauche', 'À droite', 'Manette'].map(t => el('th', {}, t)))), el('tbody', {}, L.map(([i, t, m], k) => el('tr', {}, el('th', {}, icone(i), t), el('td', {}, touches(T.gauche.libelle[k])), el('td', {}, touches(T.droite.libelle[k])), el('td', {}, el('kbd', {}, m)))))), el('ul', {}, ['Trois attaques de suite : la troisième fait très mal.', 'Remplis la jauge divine, puis lance ton mouvement spécial.', "Attaquer ou esquiver sans arrêt fatigue. Souffle un peu.", `Deux manches gagnées, et la victoire est à toi.`].map(t => el('li', {}, t)))]; },
   emploi() {
     const A = dessins(), t = (i, c) => el('span', { class: `em-bt ${c || ''}` }, icone(i)), E = [
-      ['Scanne ta carte', "Le QR code est au dos. L'appareil photo de ton téléphone suffit : ta fiche s'ouvre."],
+      ['Invoque ta fiche', "Scanne le QR code au dos de ta carte. L'appareil photo de ton téléphone suffit : ta fiche s'ouvre."],
       ['Trouve des trésors', 'Des cartes dorées se cachent dans la soirée. Scanne-les avec ', t('scan'), ", réponds à la question, et l'objet est à toi."],
-      ["Présente-toi à l'arène", 'Ouvre ton QR code avec ', t('identite'), ' et montre-le à la caméra. Ta carte marche aussi, mais sans tes trésors.'],
+      ["Présente-toi à l'arène", 'Ouvre ton QR code avec ', t('identite'), ' et montre ton téléphone à la caméra : il porte ton expérience et tes trésors.'],
       ['Gagne en puissance', "Après le combat, scanne avec ", t('scan'), " le QR code affiché à l'écran : ta fiche reçoit ton expérience."]];
     return [el('h1', {}, "Mode d'emploi"), el('ol', { class: 'em' }, E.map(([h, ...d], k) => el('li', {}, A[k], el('div', {}, el('h2', {}, h), el('p', {}, ...d))))), el('p', { class: 'em-pied' }, 'Garde ta carte sur toi : elle porte ton code secret. Carte perdue ? Viens nous voir.')];
   },

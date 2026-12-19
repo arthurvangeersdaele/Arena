@@ -1,13 +1,13 @@
 // Les réglages, en icônes : son, musique, manettes, effets, écran d'attente, verrouillage. Les mêmes en haut des pages et dans la pause du combat.
-import { mot, D, el } from './commun.js?v=126';
-import { centrale } from './sceau.js?v=126';
-import { statut } from './officielle.js?v=126';
-import { icone } from './icones.js?v=126';
-import { estMuet, coupe, demarre, volume, regleVolume } from '../combat/son.js?v=126';
-import { verrouille, demande } from './verrou.js?v=126';
-import { saisieCode, regleSaisie, cameras, cameraChoisie, regleCamera } from './identite.js?v=126';
-import { ouvrePortes, portesOuvertes, guette } from './portes.js?v=126';
-import { deuxEcrans, surEcrans } from './commun.js?v=126';
+import { mot, D, el } from './commun.js?v=127';
+import { centrale } from './sceau.js?v=127';
+import { statut } from './officielle.js?v=127';
+import { icone } from './icones.js?v=127';
+import { estMuet, coupe, demarre, volume, regleVolume } from '../combat/son.js?v=127';
+import { verrouille, demande } from './verrou.js?v=127';
+import { saisieCode, regleSaisie, cameras, cameraChoisie, regleCamera } from './identite.js?v=127';
+import { ouvrePortes, portesOuvertes, guette } from './portes.js?v=127';
+import { deuxEcrans, surEcrans } from './commun.js?v=127';
 export const effetsDoux = () => { try { return (localStorage.getItem('arena.effets') ?? (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'doux' : 'complets')) === 'doux'; } catch { return false; } };
 const touches = t => t.split(' ou ').flatMap((x, i) => [...(i ? [el('span', { class: 'ou' }, 'ou')] : []), ...x.split(' ').map(k => el('kbd', {}, k))]);
 // rappel compact des commandes, pour les panneaux des joueurs
@@ -32,7 +32,7 @@ const PANNEAUX = {
   effets: ['Effets', () => { const l = [['complets', 'Complets', 'Secousses et éclairs'], ['doux', 'Doux', 'Sans secousse ni flash']], bs = l.map(([v, t, d]) => el('button', { type: 'button', class: 'reg-choix', onclick() { try { localStorage.setItem('arena.effets', v); } catch { } maj(); change(); } }, el('b', {}, t), el('span', {}, d))), maj = () => bs.forEach((b, i) => b.setAttribute('aria-pressed', String((l[i][0] === 'doux') === effetsDoux()))); maj(); return bs; }]
 };
 PANNEAUX.identite = ['Se présenter', () => {
-  const l = [[false, 'QR code', 'Celui de la carte ou de la fiche'], [true, 'QR code ou code à taper', 'En secours, si une carte est perdue']], bs = l.map(([v, t, d]) => el('button', { type: 'button', class: 'reg-choix', onclick() { regleSaisie(v); maj(); } }, el('b', {}, t), el('span', {}, d))), maj = () => bs.forEach((b, i) => b.setAttribute('aria-pressed', String(l[i][0] === saisieCode()))); maj();
+  const l = [[false, 'QR code', 'Celui de la fiche, sur le téléphone'], [true, 'QR code ou code à taper', 'En secours, sans les gains ni les trésors']], bs = l.map(([v, t, d]) => el('button', { type: 'button', class: 'reg-choix', onclick() { regleSaisie(v); maj(); } }, el('b', {}, t), el('span', {}, d))), maj = () => bs.forEach((b, i) => b.setAttribute('aria-pressed', String(l[i][0] === saisieCode()))); maj();
   const sel = el('select', { 'aria-label': 'Caméra', onchange() { sel.blur(); regleCamera(sel.value); } }), bloc = el('label', { class: 'reg-cam cache' }, 'Caméra', sel), remplit = async () => { const c = await cameras(); bloc.classList.toggle('cache', c.length < 2); sel.replaceChildren(...c.map(x => el('option', { value: x.id }, x.nom))); if (cameraChoisie()) sel.value = cameraChoisie(); }; remplit(); addEventListener('camera', remplit, { once: true }); return [...bs, bloc, statut()];
 }];
 const NOMS = { son: 'Son', musique: 'Musique', manette: 'Commandes et manettes', effets: 'Effets', veille: "Écran d'attente", identite: 'Se présenter', portes: 'Ouvrir les portes' }; // « portes » suit le mot de l'univers
@@ -41,7 +41,7 @@ export function reglages(quoi, page) {
   for (const q of quoi) {
     const P = PANNEAUX[q], b = el('button', { type: 'button', class: `ico ico-${q}`, ...(P ? { 'aria-expanded': 'false', 'aria-haspopup': 'true' } : {}) }), place = el('span', { class: 'reg-place' }, b); g.append(place);
     b.onclick = async () => {
-      if (q === 'cadenas') { b.blur(); ferme(); demande(); return; } if (q === 'portes') { b.blur(); ferme(); if (await ouvrePortes(page === 'arene' ? '1v1' : 'tournoi') && page === 'arene' && !document.body.classList.contains('ecran') && !/tournoi=/.test(location.search)) location.assign('arene.html?portes=1'); return; } if (q === 'veille') { b.blur(); ferme(); demarre(); (await import('./attente.js?v=126')).attente(); return; }
+      if (q === 'cadenas') { b.blur(); ferme(); demande(); return; } if (q === 'portes') { b.blur(); ferme(); if (await ouvrePortes(page === 'arene' ? '1v1' : 'tournoi') && page === 'arene' && !document.body.classList.contains('ecran') && !/tournoi=/.test(location.search)) location.assign('arene.html?portes=1'); return; } if (q === 'veille') { b.blur(); ferme(); demarre(); (await import('./attente.js?v=127')).attente(); return; }
       const deja = ouvert?.b === b; ferme(); if (deja) return; const p = el('section', { class: 'reg-panneau', 'aria-label': P[0] }, el('h3', {}, P[0]), P[1]()); place.append(p); ouvert = { b, p }; b.setAttribute('aria-expanded', 'true');
     };
     const maj = () => { if (!b.isConnected && b.childNodes.length) { removeEventListener('reglages', maj); removeEventListener('verrou', maj); return; } const v = verrouille(), nom = q === 'cadenas' ? v ? 'Déverrouiller' : "Verrouiller l'écran" : q === 'portes' ? mot('portes_ouvrir') : NOMS[q], non = q === 'son' ? estMuet() || !volume('effets') : q === 'musique' ? estMuet() || !volume('musique') : q === 'effets' && effetsDoux(); b.replaceChildren(icone(q, non)); b.setAttribute('aria-label', nom + (non ? q === 'effets' ? ', doux' : ', coupé' : '')); b.dataset.t = nom; };

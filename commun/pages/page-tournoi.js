@@ -1,11 +1,11 @@
-import { init, D, $, el, entete, teinte, tournoi, creeTournoi, champCode, telephone, prenom, niveau, etat } from '../site/commun.js?v=126';
-import { ciel } from '../site/ciel.js?v=126';
-import { portrait, anime, planche, PX, PY } from '../combat/sprites.js?v=126';
-import { joue, joueDes, demarre } from '../combat/son.js?v=126';
-import { guichet, saisieCode } from '../site/identite.js?v=126';
-import { canal } from '../site/portes.js?v=126';
-import { surveille } from '../site/attente.js?v=126';
-import { finale } from '../site/finale.js?v=126';
+import { init, D, $, el, entete, teinte, tournoi, creeTournoi, champCode, telephone, prenom, niveau, etat } from '../site/commun.js?v=127';
+import { ciel } from '../site/ciel.js?v=127';
+import { portrait, anime, planche, PX, PY } from '../combat/sprites.js?v=127';
+import { joue, joueDes, demarre } from '../combat/son.js?v=127';
+import { guichet, saisieCode } from '../site/identite.js?v=127';
+import { canal } from '../site/portes.js?v=127';
+import { surveille } from '../site/attente.js?v=127';
+import { finale } from '../site/finale.js?v=127';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); } await entete('tournoi'); ciel();
 const R = $('#p'); R.classList.add('tournoi'); let taille = 4, fete = false;
 const vide = () => { while (R.children.length > 1) R.lastChild.remove(); };
@@ -17,7 +17,7 @@ const ch = canal(), annonce = () => ch.postMessage({ de: 'tournoi', ...(inscript
 ch.onmessage = ({ data: m }) => { if (m.de !== 'portes') return; if (m.t === 'inscrit') inscription?.ajoute({ p: D.parId[m.id], cle: m.cle, neuf: [] }); if (m.t === 'allo') annonce(); };
 
 function selection() {
-  vide(); quitte(); R.classList.remove('fini'); let inscrits = []; const grille = el('ol', { class: 'places' }), dit = el('p', { class: 'to-dit', role: 'status' }), cpt = el('p', {}), INVITE = [el('b', {}, 'Présente ta carte'), el('span', {}, 'ou le QR code de ta fiche, chacun·e son tour')]; let efface;
+  vide(); quitte(); R.classList.remove('fini'); let inscrits = []; const grille = el('ol', { class: 'places' }), dit = el('p', { class: 'to-dit', role: 'status' }), cpt = el('p', {}), INVITE = [el('b', {}, 'Montre ton téléphone'), el('span', {}, 'avec le QR code de ta fiche, chacun·e son tour')]; let efface;
   const parle = (t, k) => { dit.className = `to-dit ${k || ''}`; dit.replaceChildren(...(t ? [].concat(t) : INVITE)); clearTimeout(efface); if (t) efface = setTimeout(() => parle(), 5000); };
   const go = el('button', { class: 'bouton', onclick() { quitte(); const t = creeTournoi(inscrits); joue('tirage'); arbre(t, true); annonce(); } }, 'Tirer au sort');
   const inp = el('input', { class: 'code', id: 'code', maxlength: 6, placeholder: '••••••', spellcheck: 'false', autocomplete: 'off' }), clavier = el('label', { class: 'to-code' }, 'ou tape ton code', inp);
@@ -36,7 +36,7 @@ function selection() {
 }
 // pendant le tournoi : une fiche gagne un trésor, son personnage le reçoit ici
 function rafraichit() {
-  const dit = el('p', { role: 'status' }, 'Présente ta carte ou le QR code de ta fiche.'), g = guichet({ lu(r) { dit.textContent = r.erreur || (r.neuf.length ? `${r.p.nom} : ${r.neuf.map(f => f.nom).join(', ')} dans la garde-robe.` : r.faux ? `${r.p.nom} : la progression de ce QR code n'est pas authentique. Elle est ignorée.` : r.maj ? `${r.p.nom} : niveau ${niveau(etat(r.p.id).xp)}, fiche mise à jour.` : `${r.p.nom} est à jour.`); joue(r.erreur ? 'tic' : 'laurier'); } });
+  const dit = el('p', { role: 'status' }, 'Présente le QR code de ta fiche, sur ton téléphone.'), g = guichet({ lu(r) { dit.textContent = r.erreur || (r.neuf.length ? `${r.p.nom} : ${r.neuf.map(f => f.nom).join(', ')} dans la garde-robe.` : r.faux ? `${r.p.nom} : la progression de ce QR code n'est pas authentique. Elle est ignorée.` : r.maj ? `${r.p.nom} : niveau ${niveau(etat(r.p.id).xp)}, fiche mise à jour.` : `${r.p.nom} est à jour.`); joue(r.erreur ? 'tic' : 'laurier'); } });
   const f = () => { g.eteint(); d.close(); d.remove(); const t = tournoi.lit(); if (t) arbre(t); }, d = el('dialog', { class: 'panneau to-fiche', oncancel: f }, el('h2', {}, 'Mettre une fiche à jour'), g.n, dit, el('button', { class: 'bouton', onclick: f }, 'Fermer')); document.body.append(d); d.showModal(); g.allume();
 }
 function arbre(t, neuf) {

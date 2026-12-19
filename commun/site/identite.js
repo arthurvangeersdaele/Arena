@@ -1,18 +1,18 @@
 // Reconnaître quelqu'un à la caméra de l'ordinateur : QR code de la carte, ou de la fiche sur téléphone.
 // La fiche transporte aussi la progression, sous sceau, et les trésors trouvés : ils entrent dans la mémoire de cet ordinateur à chaque présentation.
-import { D, el, identifie, nettoie, relis } from './commun.js?v=126';
-import { recoitTresors, recoitPorte, aObjet } from './tresors.js?v=126';
-import { recoit, active } from './sceau.js?v=126';
-import * as X from './scanner.js?v=126';
+import { D, el, identifie, nettoie, relis } from './commun.js?v=127';
+import { recoitTresors, recoitPorte, aObjet } from './tresors.js?v=127';
+import { recoit, active } from './sceau.js?v=127';
+import * as X from './scanner.js?v=127';
 const lis = k => { try { return localStorage.getItem(k); } catch { return null; } }, ecris = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { } dispatchEvent(new Event('identite')); };
 // la saisie du code au clavier est un secours, éteint par défaut
 export const saisieCode = () => lis(`${D.config.jeu.id}.saisie`) === '1', regleSaisie = v => ecris(`${D.config.jeu.id}.saisie`, v ? '1' : null);
 export const cameraChoisie = () => lis('arena.camera'), regleCamera = id => ecris('arena.camera', id);
 export const cameras = async () => (await navigator.mediaDevices?.enumerateDevices?.().catch(() => []) || []).filter(d => d.kind === 'videoinput' && d.deviceId).map((d, i) => ({ id: d.deviceId, nom: d.label.replace(/\s*\([0-9a-f:]+\)$/i, '') || `Caméra ${i + 1}` }));
 
-// la carte imprimée ne dit que qui on est : ce qui a été gagné voyage avec le QR code de la fiche. L'alerte ne prend ni le clavier ni la souris.
+// La carte imprimée sert à invoquer sa fiche sur le téléphone. Présentée ici, comme un code tapé, elle ne dit que qui on est : ce qui a été gagné voyage avec le QR code de la fiche. L'alerte ne prend ni le clavier ni la souris.
 let rappel = null;
-export function alertePapier() { clearTimeout(rappel?.t); rappel?.n.remove(); const n = el('div', { class: 'alerte-papier', role: 'alert', popover: 'manual' }, el('b', {}, 'Carte papier'), el('span', {}, "Pour avoir accès à vos gains d'expérience et à vos trésors, scannez votre QR code numérique.")); document.body.append(n); n.showPopover?.(); rappel = { n, t: setTimeout(() => n.remove(), 9000) }; }
+export function alertePapier(titre = 'Carte papier') { clearTimeout(rappel?.t); rappel?.n.remove(); const n = el('div', { class: 'alerte-papier', role: 'alert', popover: 'manual' }, el('b', {}, titre), el('span', {}, "Pour avoir accès à vos gains d'expérience et à vos trésors, scannez votre QR code numérique.")); document.body.append(n); n.showPopover?.(); rappel = { n, t: setTimeout(() => n.remove(), 9000) }; }
 
 const connus = new Map();
 export async function identite(texte) { // { p, cle, neuf: [objets], maj, change, faux } ou { erreur }, ou { arene } pour la clé de l'arène
