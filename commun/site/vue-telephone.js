@@ -1,19 +1,25 @@
 // Téléphone : un portail, puis la fiche du joueur. Rien ne défile et rien ne mène ailleurs.
-import { relis, mot, qr, D, $, el, etat, niveau, cadre, stats, STATS, titre, aSucces, nbSpeciaux, prenom, teinte, nettoie, identifie, emballe, session, surChangement } from './commun.js?v=103';
-import { TYPES, tresorDe, objetDe, possedes, porte, equipe, ajoute, juste, propre, trouves, note } from './tresors.js?v=103';
-import { montreObjet, dessineObjet, dessineComplet } from '../combat/parure.js?v=103';
-import { boucle } from '../combat/boucle.js?v=103';
-import { recoit, lienFiche, plusRecent } from './sceau.js?v=103';
-import { ciel } from './ciel.js?v=103';
-import { scene } from '../combat/scene.js?v=103';
-import { speciaux } from '../combat/speciaux.js?v=103';
-import * as son from '../combat/son.js?v=103';
-import * as X from './scanner.js?v=103';
-import * as P from './planning.js?v=103';
+import { relis, mot, qr, D, $, el, etat, niveau, cadre, stats, STATS, titre, aSucces, nbSpeciaux, prenom, teinte, nettoie, identifie, emballe, session, surChangement } from './commun.js?v=104';
+import { TYPES, tresorDe, objetDe, possedes, porte, equipe, ajoute, juste, propre, trouves, note } from './tresors.js?v=104';
+import { montreObjet, dessineObjet, dessineComplet } from '../combat/parure.js?v=104';
+import { boucle } from '../combat/boucle.js?v=104';
+import { recoit, lienFiche, plusRecent } from './sceau.js?v=104';
+import { ciel } from './ciel.js?v=104';
+import { scene } from '../combat/scene.js?v=104';
+import { speciaux } from '../combat/speciaux.js?v=104';
+import * as son from '../combat/son.js?v=104';
+import * as X from './scanner.js?v=104';
+import * as P from './planning.js?v=104';
 const icone = s => { const n = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); n.setAttribute('viewBox', '0 0 8 8'); n.setAttribute('shape-rendering', 'crispEdges'); n.setAttribute('aria-hidden', 'true'); n.innerHTML = `<path d="${s.icone.flatMap((l, y) => [...l].map((c, x) => c === '#' ? `M${x} ${y}h1v1h-1z` : '')).join('')}"/>`; return n; };
 const CINTRE = ['...##...', '..#..#..', '.....#..', '...##...', '..####..', '.##..##.', '##....##', '########'], GENRES = { tenue: ['.##..##.', '########', '########', '#.####.#', '..####..', '..####..', '..####..', '..####..'], arme: ['......##', '.....###', '....###.', '#..###..', '##.##...', '.###....', '..##....', '.#.##...'], effet: ['...#....', '...#....', '.#####..', '...#..#.', '...#.###', '.#....#.', '###.....', '.#......'], familier: ['..#..#..', '..#..#..', '#......#', '#.####.#', '..####..', '.######.', '.######.', '..#..#..'], potion: ['..####..', '...##...', '...##...', '..#..#..', '.#....#.', '.######.', '.######.', '..####..'], dialogue: ['.######.', '########', '#.#.#.##', '########', '########', '.######.', '..##....', '..#.....'] }, INFO = ['...##...', '...##...', '........', '..###...', '...##...', '...##...', '..####..', '........'], CARTE = ['###..###', '#.#..#.#', '###..###', '........', '###..#.#', '#.#.#.#.', '###..#.#', '......##'], SCAN = ['###..###', '#......#', '#.####.#', '..#..#..', '..#..#..', '#.####.#', '#......#', '###..###'], LAURIER = ['.#....#.', '##....##', '.##..##.', '#.#..#.#', '##.##.##', '.##..##.', '..####..', '...##...'];
+// Plein écran au premier toucher : les navigateurs le refusent sans geste. Il revient après une absence, pas si on en est sorti exprès. Sur iPhone, Safari ne le permet pas : rien ne se passe.
+function pleinEcran() {
+  const R = document.documentElement; if (!document.fullscreenEnabled || !R.requestFullscreen || matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches) return; let voulu = true, absent = false;
+  addEventListener('click', () => { if (voulu && !document.fullscreenElement) R.requestFullscreen({ navigationUI: 'hide' }).then(() => voulu = false, () => { }); }, true);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) absent = true; else if (absent) { absent = false; voulu = true; } });
+}
 export async function ouvre() {
-  document.documentElement.classList.add('tel'); const A = $('#app'), q = new URLSearchParams(location.search), code = nettoie(q.get('c') || '');
+  document.documentElement.classList.add('tel'); pleinEcran(); const A = $('#app'), q = new URLSearchParams(location.search), code = nettoie(q.get('c') || '');
   let gain = q.get('g'), don = q.get('x'), cam = null, montre = '', s = session.lit(), message = null, avant = null, heros, ecoute, trouve = null, habits = false, enSuite = false, plan = { l: [], lu: 0, perdu: false, notes: [], nonLus: 0 }, page = null; if (gain || code || don) history.replaceState(null, '', './'); // ni code ni récompense dans l'historique
   if (!s && !code) ciel(null);
   if (code) await carte(code);

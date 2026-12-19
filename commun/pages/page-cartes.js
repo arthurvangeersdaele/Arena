@@ -1,10 +1,10 @@
-import { mot, init, D, $, el, entete, etat, niveau, cadre, teinte, qr, lienCode, identifie, empreinte, nettoie, telephone, prenom } from '../site/commun.js?v=103';
-import { encadre } from '../site/tableau.js?v=103';
-import { U } from '../combat/univers.js?v=103';
-import { serrure, codesPublies, aCoffre } from '../site/coffre.js?v=103';
-import { boutonPdf } from '../site/pdf.js?v=103';
-import { ciel } from '../site/ciel.js?v=103';
-import { planche } from '../combat/sprites.js?v=103';
+import { mot, init, D, $, el, entete, etat, niveau, cadre, teinte, qr, lienCode, identifie, empreinte, nettoie, telephone, prenom } from '../site/commun.js?v=104';
+import { encadre } from '../site/tableau.js?v=104';
+import { U } from '../combat/univers.js?v=104';
+import { serrure, codesPublies, aCoffre } from '../site/coffre.js?v=104';
+import { boutonPdf } from '../site/pdf.js?v=104';
+import { ciel } from '../site/ciel.js?v=104';
+import { planche } from '../combat/sprites.js?v=104';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); } await entete('cartes'); ciel();
 const { DECORS, toujoursJour } = U; toujoursJour();
 // le personnage en grand devant son décor
