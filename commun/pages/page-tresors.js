@@ -1,14 +1,14 @@
 // Trésors et sondage : associer un objet de la garde-robe à une question, imprimer les QR codes à cacher, puis lire les réponses.
 // Les secrets restent dans la mémoire de cet ordinateur et dans le fichier qu'on enregistre. GitHub ne reçoit que des empreintes.
-import { init, D, $, el, entete, empreinte, telephone } from '../site/commun.js?v=110';
-import { TYPES, objetDe, numero, propre } from '../site/tresors.js?v=110';
-import { montreObjet } from '../combat/parure.js?v=110';
-import { reponsesEnBarres } from '../site/reponses.js?v=110';
-import { serrure, enferme, lit as litCoffre, aCoffre } from '../site/coffre.js?v=110';
-import { prepare, centrale } from '../site/sceau.js?v=110';
-import { carteTresor } from '../site/carte-tresor.js?v=110';
-import { boutonPdf } from '../site/pdf.js?v=110';
-import { ciel } from '../site/ciel.js?v=110';
+import { init, D, $, el, entete, empreinte, telephone } from '../site/commun.js?v=124';
+import { TYPES, objetDe, numero, propre } from '../site/tresors.js?v=124';
+import { montreObjet } from '../combat/parure.js?v=124';
+import { reponsesEnBarres } from '../site/reponses.js?v=124';
+import { serrure, enferme, lit as litCoffre, aCoffre } from '../site/coffre.js?v=124';
+import { prepare, centrale } from '../site/sceau.js?v=124';
+import { carteTresor } from '../site/carte-tresor.js?v=124';
+import { boutonPdf } from '../site/pdf.js?v=124';
+import { ciel } from '../site/ciel.js?v=124';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); } await entete('tresors'); ciel();
 const CLE = `${D.config.jeu.id}.atelier`, lit = () => { try { return JSON.parse(localStorage.getItem(CLE)) || []; } catch { return []; } }; let lot = lit(), page = 0, edite = null; const garde = () => { try { localStorage.setItem(CLE, JSON.stringify(lot)); } catch { } };
 const L = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', jour = () => { const d = new Date(); return [d.getFullYear() % 100, d.getMonth() + 1, d.getDate()].map(v => String(v).padStart(2, '0')).join(''); }, modele = D.modeles.find(p => !p.legende);
@@ -49,7 +49,7 @@ const toutes = () => tous().filter(t => objetDe(t.objet)).map(t => t.secret || !
 function planches() {
   const L = toutes(), nb = Math.max(1, Math.ceil(L.length / 9)), reste = L.filter(t => !t.secret).length, pl = k => el('section', { class: 'tr-feuille' }, L.slice(k * 9, k * 9 + 9).map(carteTresor)); vue9 = Math.min(vue9, nb - 1);
   feuille.replaceChildren(...L.length && !reste ? Array.from({ length: nb }, (_, k) => pl(k)) : []); apercuC.replaceChildren(L.length ? pl(vue9) : ''); impC.disabled = pdfC.disabled = !L.length || !!reste; combienC.textContent = L.length ? `${L.length} carte${L.length > 1 ? 's' : ''}, ${nb} feuille${nb > 1 ? 's' : ''} A4. Recto seul, à l'échelle 100 %, avec les graphismes d'arrière-plan.` : 'Aucun trésor pour le moment. Ajoute-les dans « Créer ».';
-  fermes.textContent = reste ? "Tape la clé de l'arène pour faire apparaître les QR codes et imprimer." : ''; place.classList.toggle('cache', !reste);
+  fermes.textContent = reste ? "Il faut la clé de l'arène pour faire apparaître les QR codes et imprimer." : ''; place.classList.toggle('cache', !reste);
   tourneC.replaceChildren(...(nb > 1 ? [el('button', { type: 'button', 'aria-label': 'Feuille précédente', onclick() { vue9 = (vue9 + nb - 1) % nb; planches(); } }, '◀'), el('span', {}, `Feuille ${vue9 + 1} sur ${nb}`), el('button', { type: 'button', 'aria-label': 'Feuille suivante', onclick() { vue9 = (vue9 + 1) % nb; planches(); } }, '▶')] : [])); zoom();
 }
 const zoom = () => { const r = cartes.lastChild.getBoundingClientRect(); if (r.height) apercuC.style.setProperty('--zoom', Math.min(1, (r.height - 48) / 1119, r.width / 794)); }; addEventListener('resize', () => zoom());

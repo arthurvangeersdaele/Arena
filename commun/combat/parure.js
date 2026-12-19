@@ -1,9 +1,9 @@
 // Ce qui habille un personnage : effets autour de lui, potions, et le dessin de chaque objet de la garde-robe.
-import { planche, imageArme } from './sprites.js?v=110';
-import { dessineFamilier } from './familiers.js?v=110';
-import { habit } from './habit.js?v=110';
-import { boucle } from './boucle.js?v=110';
-import * as MT from './matiere.js?v=110';
+import { planche, imageArme } from './sprites.js?v=124';
+import { dessineFamilier } from './familiers.js?v=124';
+import { habit } from './habit.js?v=124';
+import { boucle } from './boucle.js?v=124';
+import * as MT from './matiere.js?v=124';
 const TAU = 6.283, h1 = n => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
 const croix = (r, x, y, c, b) => { r(x - b, y, b * 2 + 1, 1, c); r(x, y - b, 1, b * 2 + 1, c); };
 // (r, T, H, couche, va) : r(x, y, w, h, couleur) dessine par rapport aux pieds ; H hauteur du personnage ; couche 0 derrière lui, 1 devant ; va : il se déplace
@@ -24,6 +24,9 @@ export function fiole(g, x, y, c, T = 0, z = 1) {
   for (const [b, w] of [[-11, 12], [-10, 14], [-9, 16], [-8, 16], [-7, 16], [-6, 16], [-5, 16], [-4, 16], [-3, 14], [-2, 12]]) r(-w / 2, b, w, 1, b < -8 ? '#eef7ff' : b < -5 ? m : f); r(-8, -8, 16, 1, cl); r(-6, -7, 2, 4, cl); r(-2, -17, 1, 6, '#ffffff');
   for (let i = 0; i < 4; i++) { const u = (T * .7 + i * .27) % 1; r(-5 + i * 3, -3 - u * 5, 1, 1, '#ffffff'); if (i < 3) r(-2 + i * 2, -23 - u * 9, 1, 1, cl); }
 }
+// la même, à la grille du personnage : un point du dessin = un point du héros
+const FLACON = ['...ooooo...', '...obbbo...', '...ooooo...', '....owo....', '....owo....', '...oovoo...', '..ovvvvvo..', '.ovwvvvvvo.', '.ocwccccco.', 'omwmmmmmmmo', 'ommmmmmffmo', '.offfffffo.', '..offfffo..', '...ooooo...'];
+export function petiteFiole(g, [f, m, cl], T = 0) { const K = { o: '#10203c', b: '#a5713e', w: '#ffffff', v: '#dcecf8', c: cl, m, f }; FLACON.forEach((l, y) => [...l].forEach((k, x) => { if (K[k]) { g.fillStyle = K[k]; g.fillRect(x - 5, y - 14, 1, 1); } })); for (let i = 0; i < 2; i++) { const u = (T * .6 + i * .5) % 1; g.fillStyle = cl; g.fillRect(i * 2 - 1, -16 - Math.floor(u * 7), 1, 1); } }
 export function majPotion(C, j) { // C : combat en cours
   const P = j.p.potion; if (!P || j.bu || C.mode !== 'combat' || (P.quand === 'bas' && j.pv > j.pvMax * .35)) return; j.bu = true; const u = P.gorgee || {};
   if (u.soin) j.pv = Math.min(j.pvMax, j.pv + u.soin); if (u.faveur) C.gagne(j, u.faveur); for (const k of ['force', 'vitesse', 'garde']) if (u[k]) j.elan = { ...(j.elan || {}), [k]: u[k], t: u.duree || 12, c: P.couleurs[1] };

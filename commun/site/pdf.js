@@ -27,7 +27,7 @@ async function feuille(n) {
     if (s.overflow === 'hidden' || s.overflowX === 'hidden') { g.beginPath(); g.rect(x + b[3], y + b[0], w - b[1] - b[3], h - b[0] - b[2]); g.clip(); }
     if (e.tagName === 'CANVAS') {
       g.imageSmoothingEnabled = false; let a = 0, o = 0, u = e.width, v = e.height; if (s.objectFit === 'cover') { const k = Math.max(w / u, h / v), U = w / k, V = h / k; a = (u - U) / 2; o = v - V; u = U; v = V; } // calé en bas, comme sur les cartes
-      if (/^matrix\(-1/.test(s.transform)) { g.translate(2 * x + w, 0); g.scale(-1, 1); } g.drawImage(e, a, o, u, v, x, y, w, h);
+      if (/^matrix\(-1/.test(s.transform)) { g.translate(2 * x + w, 0); g.scale(-1, 1); } g.imageSmoothingEnabled = w < u; g.imageSmoothingQuality = 'high'; g.drawImage(e, a, o, u, v, x, y, w, h);
     } else if (e.tagName === 'svg') {
       const V = e.viewBox.baseVal, cx = x + b[3], cy = y + b[0], k = (w - b[1] - b[3]) / V.width; for (const p of e.querySelectorAll('path')) { const f = p.getAttribute('fill'); g.fillStyle = !f || f === 'currentColor' ? s.color : f; const d = p.getAttribute('d'); if (/^(M-?[\d.]+ -?[\d.]+h[\d.]+v[\d.]+h-?[\d.]+z)+$/i.test(d)) for (const m of d.matchAll(/M(-?[\d.]+) (-?[\d.]+)h([\d.]+)v([\d.]+)/gi)) { const l = Math.round(cx + m[1] * k), t = Math.round(cy + m[2] * k); g.fillRect(l, t, Math.round(cx + (+m[1] + +m[3]) * k) - l, Math.round(cy + (+m[2] + +m[4]) * k) - t); } else { g.save(); g.translate(cx, cy); g.scale(k, k); g.fill(new Path2D(d)); g.restore(); } }
     } else {

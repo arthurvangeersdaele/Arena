@@ -1,10 +1,10 @@
-import { mot, init, D, $, el, entete, etat, niveau, cadre, teinte, qr, lienCode, identifie, empreinte, nettoie, telephone, prenom } from '../site/commun.js?v=110';
-import { encadre } from '../site/tableau.js?v=110';
-import { U } from '../combat/univers.js?v=110';
-import { serrure, codesPublies, aCoffre } from '../site/coffre.js?v=110';
-import { boutonPdf } from '../site/pdf.js?v=110';
-import { ciel } from '../site/ciel.js?v=110';
-import { planche } from '../combat/sprites.js?v=110';
+import { mot, init, D, $, el, entete, etat, niveau, cadre, teinte, qr, lienCode, identifie, empreinte, nettoie, telephone, prenom } from '../site/commun.js?v=124';
+import { encadre } from '../site/tableau.js?v=124';
+import { U } from '../combat/univers.js?v=124';
+import { serrure, codesPublies, aCoffre } from '../site/coffre.js?v=124';
+import { boutonPdf } from '../site/pdf.js?v=124';
+import { ciel } from '../site/ciel.js?v=124';
+import { planche } from '../combat/sprites.js?v=124';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); } await entete('cartes'); ciel();
 const { DECORS, toujoursJour } = U; toujoursJour();
 // le personnage en grand devant son décor
@@ -52,7 +52,7 @@ function affiche() {
   const n = Object.keys(codes).length, m = $('#msg'); m.textContent = n ? `${n} code${n > 1 ? 's' : ''} reconnu${n > 1 ? 's' : ''}.` : "Aucun code de ce fichier ne correspond à un personnage."; $('#suite').classList.toggle('cache', !n); ch = new Set(Object.keys(codes)); $('#l').replaceChildren();
   for (const p of D.modeles.filter(p => groupe(p.id).length)) { const b = el('button', { type: 'button', 'data-c': p.id, onclick() { const l = groupe(p.id), t = l.some(i => ch.has(i)); for (const i of l) t ? ch.delete(i) : ch.add(i); dessine(); } }, p.nom, el('small', {})); teinte(b, p); $('#l').append(b); } dessine();
 }
-if (aCoffre()) $('#cle').append(serrure("Les cartes portent les codes secrets. Tape la clé de l'arène pour les voir et les imprimer.", async () => { const o = await codesPublies(); codes = Object.fromEntries(D.personnages.filter(p => o[p.empreinte]).map(p => [p.id, o[p.empreinte]])); $('#fichier label').classList.add('cache'); affiche(); }));
+if (aCoffre()) $('#cle').append(serrure("Les cartes portent les codes secrets : il faut la clé de l'arène pour les voir et les imprimer.", async () => { const o = await codesPublies(); codes = Object.fromEntries(D.personnages.filter(p => o[p.empreinte]).map(p => [p.id, o[p.empreinte]])); $('#fichier label').classList.add('cache'); affiche(); }));
 $('#l').before(el('div', { class: 'rangee series' }, [[0, mot('rares')], [1, '1ers codes'], [2, '2es codes'], [3, '3es codes']].map(([n, t]) => el('button', { type: 'button', class: 'bouton discret', 'data-s': n, onclick() { const l = serie(n), t = l.every(i => ch.has(i)); for (const i of l) t ? ch.delete(i) : ch.add(i); dessine(); } }, t))));
 $('#tous').onclick = () => { ch = new Set(Object.keys(codes)); dessine(); }; $('#aucun').onclick = () => { ch.clear(); dessine(); }; $('#imp').onclick = () => print();
 // copie en grandeur réelle, hors de l'écran ; une feuille verso suit chaque recto

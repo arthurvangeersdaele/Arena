@@ -1,14 +1,15 @@
 // Documents à imprimer : une feuille A4, son aperçu à gauche des réglages, et rien d'autre.
-import { mot, vitrine, init, D, $, el, entete, qr, telephone } from '../site/commun.js?v=110';
-import { serrure, codesPublies, aCoffre } from '../site/coffre.js?v=110';
-import { boutonPdf } from '../site/pdf.js?v=110';
-import { dessins } from '../site/affiche.js?v=110';
-import { ciel } from '../site/ciel.js?v=110';
-import { planche } from '../combat/sprites.js?v=110';
-import { icone } from '../site/icones.js?v=110';
-import { suis, heure } from '../site/planning.js?v=110';
+import { mot, vitrine, init, D, $, el, entete, qr, telephone } from '../site/commun.js?v=124';
+import { serrure, codesPublies, aCoffre } from '../site/coffre.js?v=124';
+import { boutonPdf } from '../site/pdf.js?v=124';
+import { dessins } from '../site/affiche.js?v=124';
+import { encadre } from '../site/tableau.js?v=124';
+import { ciel } from '../site/ciel.js?v=124';
+import { planche } from '../combat/sprites.js?v=124';
+import { icone } from '../site/icones.js?v=124';
+import { suis, heure } from '../site/planning.js?v=124';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); } await entete('documents'); ciel();
-const DOCS = { liste: 'Liste des personnages', commandes: 'Affiche des commandes', emploi: "Affiche du mode d'emploi", programme: 'Programme' }; let doc = new URLSearchParams(location.search).get('doc'); if (doc === 'fiche') doc = 'emploi'; if (!DOCS[doc]) doc = 'liste'; let codes = null, plan = [];
+const DOCS = { liste: 'Liste des personnages', commandes: 'Affiche des commandes', emploi: "Affiche du mode d'emploi", programme: 'Programme', cle: 'Carte de la clé' }; let doc = new URLSearchParams(location.search).get('doc'); if (doc === 'fiche') doc = 'emploi'; if (!DOCS[doc]) doc = 'liste'; let codes = null, plan = [], cleA = null;
 const perso = (p, n = 'repos', z = 1) => { const im = planche(p)[n].images[2 % planche(p)[n].images.length], c = el('canvas', { width: im.width, height: im.height, class: 'do-perso', style: `--z:${z}` }); c.getContext('2d').drawImage(im, 0, 0); return c; };
 const touches = t => t.split(' ou ').flatMap((x, i) => [...(i ? [el('span', { class: 'ou' }, 'ou')] : []), ...x.split(' ').map(k => el('kbd', {}, k))]), de = (b, n) => D.personnages.find(p => n === 1 ? p.id === b.id : p.modele === b.id && p.numero === n), case_ = p => !p ? '' : codes ? codes[p.nom] || '' : p.nom_reel || '';
 const FEUILLES = {
@@ -22,12 +23,14 @@ const FEUILLES = {
       ['Gagne en puissance', "Après le combat, scanne avec ", t('scan'), " le QR code affiché à l'écran : ta fiche reçoit ton expérience."]];
     return [el('h1', {}, "Mode d'emploi"), el('ol', { class: 'em' }, E.map(([h, ...d], k) => el('li', {}, A[k], el('div', {}, el('h2', {}, h), el('p', {}, ...d))))), el('p', { class: 'em-pied' }, 'Garde ta carte sur toi : elle porte ton code secret. Carte perdue ? Viens nous voir.')];
   },
+  cle() { const u = new URL('./', location.href); u.search = ''; if (cleA) u.searchParams.set('o', cleA); const c = el('article', { class: 'tr-carte cl-carte' }, el('h3', {}, "Clé de l'arène"), cleA ? qr(u.href, "QR code de la clé de l'arène") : el('span', { class: 'qr tr-clos' }, icone('cadenas')), el('b', {}, cleA || '••••-••••-••••-••••'), el('p', {}, 'Montre-moi à la caméra')); encadre(c, 'or'); return [el('div', { class: 'cl-place' }, c), el('p', { class: 'cl-note' }, `${D.config.jeu.nom}. Elle désigne l'ordinateur central et ouvre les codes. À garder par l'équipe qui organise.`)]; },
   programme() { return [el('h1', {}, 'Au programme'), plan.length ? el('ol', { class: 'do-prog' }, plan.map(e => el('li', {}, el('b', {}, heure(e.t)), el('span', {}, e.nom)))) : el('p', {}, 'Le programme arrive…'), el('div', { class: 'do-rang' }, vitrine('programme', 3).map(p => perso(p, 'repos', 4)))]; }
 };
 const simpleNom = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '_');
 const feuille = el('section', { class: `doc` }), cadre = el('div', { class: 'cadre-pl' }, feuille), msg = el('p', { role: 'status' });
 const fic = el('input', { type: 'file', accept: '.txt', class: 'hors', async onchange(e) { const t = await e.target.files[0].text(); e.target.value = ''; const o = Object.fromEntries([...t.matchAll(/^(.+?) : ([A-Z0-9]{6})\s*$/gm)].map(m => [m[1].trim(), m[2]])); codes = Object.keys(o).length ? o : null; msg.textContent = codes ? `${Object.keys(o).length} codes affichés. Garde cette feuille pour toi.` : 'Ce fichier ne contient pas de codes.'; dessine(); } });
 const perCodes = el('div', { class: 'do-codes' }, el('p', {}, 'La liste montre les prénoms. Elle peut montrer les codes à la place.'), aCoffre() ? serrure('', async () => { const o = await codesPublies(); codes = Object.fromEntries(D.personnages.filter(p => o[p.empreinte]).map(p => [p.nom, o[p.empreinte]])); msg.textContent = `${Object.keys(codes).length} codes affichés. Garde cette feuille pour toi.`; dessine(); }) : '', el('label', { class: 'bouton discret' }, 'Ou choisir le fichier des codes', fic), msg);
-function dessine() { feuille.className = `doc doc-${doc}`; feuille.replaceChildren(...FEUILLES[doc]()); perCodes.classList.toggle('cache', doc !== 'liste'); feuille.style.setProperty('--zoom', Math.min(1, cadre.clientHeight / 1123, cadre.clientWidth / 794)); for (const b of choix.children) b.setAttribute('aria-pressed', String(b.dataset.d === doc)); document.title = `${DOCS[doc]}, ${D.config.jeu.nom}`; }
+const perCle = el('div', { class: 'do-codes' }, aCoffre() ? serrure('Le QR code de la clé, sur une carte : plus besoin de la taper.', async k => { cleA = k.toUpperCase().replace(/[^A-Z0-9]/g, '').match(/.{4}/g).join('-'); dessine(); }, { titre: 'Carte de la clé' }) : el('p', {}, "Cet univers n'a pas de clé."));
+function dessine() { feuille.className = `doc doc-${doc}`; feuille.replaceChildren(...FEUILLES[doc]()); perCodes.classList.toggle('cache', doc !== 'liste'); perCle.classList.toggle('cache', doc !== 'cle'); feuille.style.setProperty('--zoom', Math.min(1, cadre.clientHeight / 1123, cadre.clientWidth / 794)); for (const b of choix.children) b.setAttribute('aria-pressed', String(b.dataset.d === doc)); document.title = `${DOCS[doc]}, ${D.config.jeu.nom}`; }
 const choix = el('div', { class: 'do-choix' }, Object.entries(DOCS).map(([k, t]) => el('button', { type: 'button', class: 'reg-choix', 'data-d': k, onclick() { doc = k; history.replaceState(null, '', `?doc=${k}`); dessine(); } }, el('b', {}, t))));
-$('#p').append(el('section', { class: 'panneau reglages' }, choix, perCodes, el('div', { class: 'rangee' }, boutonPdf(() => simpleNom(DOCS[doc]), h => { const k = feuille.cloneNode(true), src = feuille.querySelectorAll('canvas'); k.style.setProperty('--zoom', 1); k.querySelectorAll('canvas').forEach((c, i) => c.getContext('2d').drawImage(src[i], 0, 0)); h.append(el('div', { class: 'cadre-pl' }, k)); return [k]; }), el('button', { class: 'bouton discret', onclick: () => print() }, 'Imprimer'))), cadre); dessine(); addEventListener('resize', dessine); addEventListener('donnees', dessine); suis({ maj(l) { plan = l; if (doc === 'programme') dessine(); }, change() { }, bientot() { } });
+$('#p').append(el('section', { class: 'panneau reglages' }, choix, perCodes, perCle, el('div', { class: 'rangee' }, boutonPdf(() => simpleNom(DOCS[doc]), h => { const k = feuille.cloneNode(true), src = feuille.querySelectorAll('canvas'); k.style.setProperty('--zoom', 1); k.querySelectorAll('canvas').forEach((c, i) => c.getContext('2d').drawImage(src[i], 0, 0)); h.append(el('div', { class: 'cadre-pl' }, k)); return [k]; }), el('button', { class: 'bouton discret', onclick: () => print() }, 'Imprimer'))), cadre); dessine(); addEventListener('resize', dessine); addEventListener('donnees', dessine); suis({ maj(l) { plan = l; if (doc === 'programme') dessine(); }, change() { }, bientot() { } });

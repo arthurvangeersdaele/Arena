@@ -2,7 +2,7 @@
 """À lancer après une modification du code :
     python3 outils/version.py
 1. change le numéro de version de tous les fichiers de code (?v=N), pour que les navigateurs ne mélangent pas anciens et nouveaux ;
-2. recopie commun/chargeur.js (le Parthénon en construction) dans chaque page, avec la liste des fichiers dont elle a besoin ;
+2. recopie commun/chargeur.js (le ciel des chargements) dans chaque page, avec la liste des fichiers dont elle a besoin ;
 3. écrit precache.json : la liste de tout le site avec une empreinte par fichier. sw.js s'en sert pour tout précharger, et ne retélécharger que ce qui a changé.
 Inutile pour planning.txt, joueurs.txt, nouveaux.txt, tresors.txt et les fichiers data/*.json : ils sont toujours relus."""
 import re, json, hashlib, pathlib

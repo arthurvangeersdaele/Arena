@@ -10,14 +10,14 @@ addEventListener('fetch', e => {
   const u = new URL(e.request.url); if (e.request.method !== 'GET' || u.origin !== location.origin || /\/(precache\.json|sw\.js)$/.test(u.pathname)) return;
   e.respondWith((async () => {
     const C = await caches.open(NOM), k = cle(u.href), la = await C.match(k), code = version(u) && /\.(m?js|css)$/.test(u.pathname), frais = ['no-cache', 'no-store', 'reload'].includes(e.request.cache) && !code && !estPage(u) && !BINAIRE.test(u.pathname);
-    if (la && !frais) return la; const net = fetch(e.request).then(r => { if (r.ok && !estPage(u)) C.put(k, r.clone()).catch(() => { }); return r; }); if (!la) return net;
+    if (la && !frais) return la; if (!la) presse = Date.now(); const net = fetch(e.request).then(r => { if (r.ok && !estPage(u)) C.put(k, r.clone()).catch(() => { }); return r; }); if (!la) return net;
     net.catch(() => { }); let m; try { const r = await Promise.race([net, new Promise((_, non) => m = setTimeout(non, ATTEND))]); if (r.status < 500) return r; } catch { } finally { clearTimeout(m); } return vieille(la);
   })());
 });
 addEventListener('message', e => { if (['tout', 'garde'].includes(e.data?.t)) e.waitUntil(tout(e.data)); });
 
 // ---------- tout précharger ----------
-let enCours = null, dernier = {}; const dis = async m => { for (const c of await clients.matchAll({ type: 'window' })) c.postMessage({ t: 'charge', ...m }); };
+let enCours = null, dernier = {}, presse = 0; const dort = ms => new Promise(r => setTimeout(r, ms)); const dis = async m => { for (const c of await clients.matchAll({ type: 'window' })) c.postMessage({ t: 'charge', ...m }); };
 const hex = async b => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 12), empreinte = async (r, bin) => hex(bin ? await r.arrayBuffer() : new TextEncoder().encode((await r.text()).replace(/\?v=\d+/g, '')));
 function tout(m) { const base = registration.scope, u = new URL(m.page).pathname.slice(new URL(base).pathname.length).split('/').slice(0, -1)[0] || '', q = `${u} ${!!m.tel}`; if (enCours) return enCours; if (Date.now() - (dernier[q] || 0) < 20000) return; return enCours = precharge(u, m.tel).then(() => dernier[q] = Date.now(), () => dis({ fini: true })).finally(() => enCours = null); }
 async function precharge(univers, tel) {
@@ -36,7 +36,7 @@ async function precharge(univers, tel) {
     for (const o of page ? [{ cache: 'no-store' }, { cache: 'reload' }] : [{}, { cache: 'reload' }]) { const x = await fetch(url, o); if (x.ok && await empreinte(x.clone(), bin) === M.f[f][0] && (bin || !page || (await x.clone().text()).includes(`?v=${M.v}"`))) { r = x; break; } }
     if (!r) throw new Error(f); if (page) pose.set(k, r); else await C.put(k, r); fait += M.f[f][1]; dis({ fait, total });
   };
-  manque.sort((a, b) => a.endsWith('.html') - b.endsWith('.html')); await Promise.all([0, 1, 2].map(async () => { for (let f; f = manque.shift();) await un(f); }));
+  manque.sort((a, b) => a.endsWith('.html') - b.endsWith('.html')); await Promise.all([0, 1, 2].map(async () => { for (let f; f = manque.shift();) { while (Date.now() - presse < 1200) await dort(250); await un(f); } }));
   for (const d of M.d) if (!d.includes('/') || d.startsWith(univers + '/')) { const k = cle(new URL(d, base).href); if (M.vivants.includes(d.split('/').pop().replace(/\.json$/, '')) && await C.match(k)) continue; try { const r = await fetch(k, { cache: 'no-cache' }); if (r.ok) await C.put(k, r); } catch { } } // celles que les pages relisent elles-mêmes ne sont prises qu'une fois
   // tout est là : on bascule d'un coup
   for (const [k, r] of pose) await C.put(k, r); const neuf = meta.v && meta.v !== M.v; await C.put(META, new Response(JSON.stringify({ v: M.v, avant: neuf ? meta.v : meta.avant, f: { ...(neuf ? {} : meta.f), ...Object.fromEntries(L.map(f => [f, M.f[f][0]])) } })));
