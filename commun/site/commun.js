@@ -1,7 +1,7 @@
 // Chargement des données, thème, sauvegarde et petits outils communs à toutes les pages.
-import { TEXTES } from './textes.js?v=161';
-import qrcode from '../lib/qrcode.mjs?v=161';
-import * as G from './tresors.js?v=161';
+import { TEXTES } from './textes.js?v=162';
+import qrcode from '../lib/qrcode.mjs?v=162';
+import * as G from './tresors.js?v=162';
 export const racine = new URL('.', location.href); // dossier du jeu ouvert (Olympe/, ...)
 const brut = {}; // texte de chaque fichier de données, tel qu'il a été lu
 // au départ, les fichiers ont déjà été demandés par commun/chargeur.js (window.donnees) ; « frais » : relu sur le réseau
@@ -71,7 +71,7 @@ export function relis(tout = true) {
 export async function init({ leger } = {}) {
   try {
     await Promise.all([...OBLIGES.map(async n => brut[n] = await lire(n)), ...LIBRES.map(async n => brut[n] = await lire(n).catch(() => ''))]);
-    monte(); if (!leger) await import(new URL('univers/index.js?v=161', racine));
+    monte(); if (!leger) await import(new URL('univers/index.js?v=162', racine));
   } catch (e) {
     document.documentElement.classList.add('pret');
     document.body.prepend(el('p', { class: 'alerte' }, location.protocol === 'file:' ? "Le site doit être ouvert depuis GitHub Pages ou un petit serveur local : le navigateur refuse de lire les fichiers JSON en double-cliquant sur la page." : `Un fichier de données est introuvable ou mal écrit : ${e.message}`));
@@ -85,9 +85,10 @@ export async function init({ leger } = {}) {
   document.documentElement.classList.add('pret'); gardeHorsLigne();
 }
 // la page est prête : sw.js télécharge toutes les autres en arrière-plan, et une petite constellation se dessine dans le coin. Ensuite tout s'ouvre depuis l'appareil, même sans réseau.
+// sw.js garde toujours la même adresse : sous une adresse neuve à chaque version, le navigateur le remplaçait pour rien, et un rechargement pendant l'échange pouvait rester bloqué.
 // Le contrôle se refait tout seul (toutes les deux minutes, au retour sur la page, au retour du réseau, et vite après un échec). Si la page affichée est dépassée, elle le dit.
 export function gardeHorsLigne() {
-  const S = navigator.serviceWorker; if (!S || !isSecureContext || window !== top) return; const ici = +(new URL(import.meta.url).searchParams.get('v') || 0); let neuve = false, part = false, rates = 0, rappel; const recharge = () => { if (part) return; part = true; clearTimeout(rappel); location.reload(); }; // une seule fois : deux rechargements coup sur coup bloquent le navigateur
+  const S = navigator.serviceWorker; if (!S || !isSecureContext || window !== top) return; const ici = +(new URL(import.meta.url).searchParams.get('v') || 0); let neuve = false, part = false, rates = 0, rappel; const recharge = () => { if (part) return; part = true; clearTimeout(rappel); location.reload(); }; // une seule fois
  
   const calme = () => !document.body.matches('.combat,.ecran,.portes,.veille') && !$('.voile,dialog[open],.finale'), demande = () => { if (!document.hidden && !neuve && !part) S.ready.then(r => r.active?.postMessage({ t: 'tout', page: new URL(location.pathname, location.href).href, tel: telephone })).catch(() => { }); };
   const annonce = () => { if (telephone || $('.maj-prete')) return; document.body.append(el('button', { type: 'button', class: 'bouton maj-prete', title: 'Une nouvelle version du site est prête', onclick: recharge }, 'Mettre à jour')); };
@@ -96,7 +97,7 @@ export function gardeHorsLigne() {
     clearTimeout(rappel); if (m.rate) { rappel = setTimeout(demande, Math.min(60000, 5000 * 2 ** rates++)); return; } rates = 0;
     if (neuve || !(m.v > ici) || location.pathname.endsWith('/verrou.html')) return; neuve = true; if (performance.now() < 20000 && navigator.userActivation?.hasBeenActive === false && calme()) recharge(); else annonce(); // personne n'a encore touché à rien : la page se recharge seule. Écran verrouillé : rien à toucher, la page du cadre suivante est déjà la nouvelle
   });
-  S.register(new URL('../../sw.js?v=161', import.meta.url)).then(() => setTimeout(demande, 1200)).catch(() => { });
+  S.register(new URL('../../sw.js?v=162', import.meta.url), { updateViaCache: 'none' }).then(() => setTimeout(demande, 1200)).catch(() => { });
   setInterval(demande, 120000); addEventListener('online', demande); addEventListener('pageshow', e => e.persisted && demande()); document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (neuve && telephone && calme()) recharge(); else demande(); });
 }
 
@@ -262,14 +263,14 @@ export const rivalite = (x, y) => { const a = base(x), b = base(y); return a ===
 // champ masqué : sur un écran partagé, personne ne doit lire le code du voisin. suite({p, cle}) ou suite(null)
 export function champCode(input, suite) {
   let n = 0;
-  input.addEventListener('input', async () => { input.value = nettoie(input.value); const moi = ++n; if (input.value.length < 6) return; const code = input.value; input.setAttribute('aria-busy', 'true'); const r = await identifie(code); if (moi === n) { input.removeAttribute('aria-busy'); suite(r && { ...r, code }); if (r) import('./identite.js?v=161').then(I => I.alertePapier('Code tapé')); } });
+  input.addEventListener('input', async () => { input.value = nettoie(input.value); const moi = ++n; if (input.value.length < 6) return; const code = input.value; input.setAttribute('aria-busy', 'true'); const r = await identifie(code); if (moi === n) { input.removeAttribute('aria-busy'); suite(r && { ...r, code }); if (r) import('./identite.js?v=162').then(I => I.alertePapier('Code tapé')); } });
 }
 // où se trouve chaque page : un seul chemin, du plus large au plus précis
 const CHEMIN = { jouer: ['Jouer', './#jouer'], arene: ['1v1', 'arene.html', 'jouer'], tournoi: ['Tournoi', 'tournoi.html', 'jouer'], ressources: ['Ressources', 'ressources.html'], scoreboard: ['Classement', 'scoreboard.html', 'ressources'], nouveau: ['Nouveau personnage', 'nouveau.html', 'ressources'], tresors: ['Trésors et sondage', 'tresors.html', 'ressources'] };
 export const fil = page => { const l = []; for (let k = page; CHEMIN[k]; k = CHEMIN[k][2]) l.unshift(CHEMIN[k]); return [['Arena', '../'], [D.config.jeu.nom, './'], ...l].map(([t, h], i, a) => i === a.length - 1 ? el('span', { 'aria-current': 'page' }, t) : el('a', { href: h }, t)); };
 export async function entete(page) {
-  const V = await import('./verrou.js?v=161'); V.installe(); // d'abord le verrou : une page réservée est verrouillée comme les autres
-  const O = await import('./officielle.js?v=161'); await (page === 'scoreboard' ? O.reserve() : O.prepare());
-  const { reglages } = await import('./reglages.js?v=161'), jeu = page === 'arene' || page === 'tournoi';
+  const V = await import('./verrou.js?v=162'); V.installe(); // d'abord le verrou : une page réservée est verrouillée comme les autres
+  const O = await import('./officielle.js?v=162'); await (page === 'scoreboard' ? O.reserve() : O.prepare());
+  const { reglages } = await import('./reglages.js?v=162'), jeu = page === 'arene' || page === 'tournoi';
   document.body.prepend(el('header', { class: 'entete' }, el('b', { class: 'marque' }, D.config.jeu.nom), el('nav', { class: 'fil', 'aria-label': 'Tu es ici' }, fil(page)), reglages(['son', 'musique', ...(jeu ? ['manette', 'effets', 'identite', 'portes'] : []), 'veille', 'cadenas'], page)));
 }
