@@ -1,19 +1,19 @@
 // Se présenter aux portes : la fenêtre du deuxième écran. On montre son QR code, la fiche se met à jour, et on entre dans la file si on le souhaite.
 // Rien ici ne demande le clavier : deux personnes s'en servent peut-être pour se battre.
-import { mot, init, D, $, el, entete, etat, niveau, telephone, prenom, tournoi, deuxEcrans, surEcrans } from '../site/commun.js?v=83';
-import { U } from '../combat/univers.js?v=83';
-import { parure } from '../combat/parure.js?v=83';
-import { dessineFamilier } from '../combat/familiers.js?v=83';
-import { boucle } from '../combat/boucle.js?v=83';
-import { FACADE } from '../site/facade.js?v=83';
-import { ciel } from '../site/ciel.js?v=83';
-import { planche } from '../combat/sprites.js?v=83';
-import { canal } from '../site/portes.js?v=83';
-import { guichet } from '../site/identite.js?v=83';
-import { icone } from '../site/icones.js?v=83';
-import { seuil } from '../site/seuil.js?v=83';
-import { installe, demande, verrouille } from '../site/verrou.js?v=83';
-import * as son from '../combat/son.js?v=83';
+import { mot, init, D, $, el, entete, etat, niveau, telephone, prenom, tournoi, deuxEcrans, surEcrans } from '../site/commun.js?v=85';
+import { U } from '../combat/univers.js?v=85';
+import { parure } from '../combat/parure.js?v=85';
+import { dessineFamilier } from '../combat/familiers.js?v=85';
+import { boucle } from '../combat/boucle.js?v=85';
+import { FACADE } from '../site/facade.js?v=85';
+import { ciel } from '../site/ciel.js?v=85';
+import { planche } from '../combat/sprites.js?v=85';
+import { canal } from '../site/portes.js?v=85';
+import { guichet } from '../site/identite.js?v=85';
+import { icone } from '../site/icones.js?v=85';
+import { seuil } from '../site/seuil.js?v=85';
+import { installe, demande, verrouille } from '../site/verrou.js?v=85';
+import * as son from '../combat/son.js?v=85';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); } ciel(); document.body.classList.add('portes'); document.body.dataset.fenetre = 'portes';
 const CLE = `${D.config.jeu.id}.file`, R = { victoires_max: 3, duree_combat: 240, ...D.config.soiree }, ch = canal(), dis = (t, x = {}) => ch.postMessage({ de: 'portes', t, ...x });
 const VIDE = { file: [], courant: [], auto: true, reste: false, durees: [], serie: null, debut: 0 };

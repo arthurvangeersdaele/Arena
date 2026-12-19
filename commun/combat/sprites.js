@@ -1,7 +1,7 @@
 // Dessine les personnages pixel par pixel, à partir du champ "apparence" de personnages.json.
 // Aucun fichier image : corps articulé + cheveux, barbe, tenue, coiffe et arme interchangeables.
-import { boucle as anim } from './boucle.js?v=83';
-import { U } from './univers.js?v=83';
+import { boucle as anim } from './boucle.js?v=85';
+import { U } from './univers.js?v=85';
 const RR = new Map(), rp = h => { if (!RR.has(h)) RR.set(h, rampe(h)); return RR.get(h); };
 export const LARG = 112, HAUT = 100, PX = 50, PY = 90; // taille d'une image et position des pieds
 export const NOIR = [11, 9, 7];
@@ -402,7 +402,7 @@ function arme(T, ap, m, ang, m2) {
 }
 
 // une arme seule, posée en biais, dans une image de 64 × 64
-const rangees = new Map(); export function imageArme(nom, aura = '#ffe9a0') { if (!rangees.has(nom)) { const T = new Toile(1), c = document.createElement('canvas'); arme(T, { arme: nom, aura, metal: '#d3dce8' }, [46, 52], 140); c.width = c.height = 64; const b = T.boite(), g = c.getContext('2d'), w = b[2] - b[0] + 1, h = b[3] - b[1] + 1, k = Math.min(2.4, 58 / Math.max(w, h)); g.imageSmoothingEnabled = false; g.drawImage(enCanvas(T), b[0], b[1], w, h, 32 - w * k / 2, 32 - h * k / 2, w * k, h * k); rangees.set(nom, c); } return rangees.get(nom); }
+const rangees = new Map(); export function imageArme(nom, aura = '#ffe9a0', angle = 140) { const cle = nom + angle; if (!rangees.has(cle)) { const T = new Toile(1), c = document.createElement('canvas'); arme(T, { arme: nom, aura, metal: '#d3dce8' }, angle === 140 ? [46, 52] : [64, 64], angle); c.width = c.height = 64; const b = T.boite(), g = c.getContext('2d'), w = b[2] - b[0] + 1, h = b[3] - b[1] + 1, k = Math.min(2.4, 58 / Math.max(w, h)); g.imageSmoothingEnabled = false; g.drawImage(enCanvas(T), b[0], b[1], w, h, 32 - w * k / 2, 32 - h * k / 2, w * k, h * k); rangees.set(cle, c); } return rangees.get(cle); }
 const enCanvas = T => { const c = document.createElement('canvas'); c.width = T.W; c.height = T.H; c.getContext('2d').putImageData(new ImageData(T.d, T.W, T.H), 0, 0); return c; };
 const cache = new Map();
 const paresseux = fs => { const a = new Array(fs.length); fs.forEach((f, i) => { let v; Object.defineProperty(a, i, { enumerable: true, get: () => v || (v = f()) }); }); return a; };

@@ -1,12 +1,12 @@
 // Les réglages, en icônes : son, musique, manettes, effets, écran d'attente, verrouillage. Les mêmes en haut des pages et dans la pause du combat.
-import { mot, D, el } from './commun.js?v=83';
-import { statut } from './officielle.js?v=83';
-import { icone } from './icones.js?v=83';
-import { estMuet, coupe, demarre, volume, regleVolume } from '../combat/son.js?v=83';
-import { verrouille, demande } from './verrou.js?v=83';
-import { saisieCode, regleSaisie, cameras, cameraChoisie, regleCamera } from './identite.js?v=83';
-import { ouvrePortes, portesOuvertes, guette } from './portes.js?v=83';
-import { deuxEcrans, surEcrans } from './commun.js?v=83';
+import { mot, D, el } from './commun.js?v=85';
+import { statut } from './officielle.js?v=85';
+import { icone } from './icones.js?v=85';
+import { estMuet, coupe, demarre, volume, regleVolume } from '../combat/son.js?v=85';
+import { verrouille, demande } from './verrou.js?v=85';
+import { saisieCode, regleSaisie, cameras, cameraChoisie, regleCamera } from './identite.js?v=85';
+import { ouvrePortes, portesOuvertes, guette } from './portes.js?v=85';
+import { deuxEcrans, surEcrans } from './commun.js?v=85';
 export const effetsDoux = () => { try { return (localStorage.getItem('arena.effets') ?? (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'doux' : 'complets')) === 'doux'; } catch { return false; } };
 const touches = t => t.split(' ou ').flatMap((x, i) => [...(i ? [el('span', { class: 'ou' }, 'ou')] : []), ...x.split(' ').map(k => el('kbd', {}, k))]);
 // rappel compact des commandes, pour les panneaux des joueurs
@@ -40,7 +40,7 @@ export function reglages(quoi, page) {
   for (const q of quoi) {
     const P = PANNEAUX[q], b = el('button', { type: 'button', class: `ico ico-${q}`, ...(P ? { 'aria-expanded': 'false', 'aria-haspopup': 'true' } : {}) }), place = el('span', { class: 'reg-place' }, b); g.append(place);
     b.onclick = async () => {
-      if (q === 'cadenas') { b.blur(); ferme(); demande(); return; } if (q === 'portes') { b.blur(); ferme(); if (await ouvrePortes(page === 'arene' ? '1v1' : 'tournoi') && page === 'arene' && !document.body.classList.contains('ecran') && !/tournoi=/.test(location.search)) location.assign('arene.html?portes=1'); return; } if (q === 'veille') { b.blur(); ferme(); demarre(); (await import('./attente.js?v=83')).attente(); return; }
+      if (q === 'cadenas') { b.blur(); ferme(); demande(); return; } if (q === 'portes') { b.blur(); ferme(); if (await ouvrePortes(page === 'arene' ? '1v1' : 'tournoi') && page === 'arene' && !document.body.classList.contains('ecran') && !/tournoi=/.test(location.search)) location.assign('arene.html?portes=1'); return; } if (q === 'veille') { b.blur(); ferme(); demarre(); (await import('./attente.js?v=85')).attente(); return; }
       const deja = ouvert?.b === b; ferme(); if (deja) return; const p = el('section', { class: 'reg-panneau', 'aria-label': P[0] }, el('h3', {}, P[0]), P[1]()); place.append(p); ouvert = { b, p }; b.setAttribute('aria-expanded', 'true');
     };
     const maj = () => { if (!b.isConnected && b.childNodes.length) { removeEventListener('reglages', maj); removeEventListener('verrou', maj); return; } const v = verrouille(), nom = q === 'cadenas' ? v ? 'Déverrouiller' : "Verrouiller l'écran" : q === 'portes' ? mot('portes_ouvrir') : NOMS[q], non = q === 'son' ? estMuet() || !volume('effets') : q === 'musique' ? estMuet() || !volume('musique') : q === 'effets' && effetsDoux(); b.replaceChildren(icone(q, non)); b.setAttribute('aria-label', nom + (non ? q === 'effets' ? ', doux' : ', coupé' : '')); b.dataset.t = nom; };
