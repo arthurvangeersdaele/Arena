@@ -1,4 +1,4 @@
-import { lueur } from './matiere.js?v=159';
+import { lueur } from './matiere.js?v=160';
 // Effets de mise en scène : arcs de frappe, impacts, éclairs, lignes de vitesse, bandeau de coup spécial.
 const al = (a, b) => a + Math.random() * (b - a), ENCRE = '#0b1024';
 const graine = n => { let s = (n * 7919 + 13) % 2147483647 || 1; return () => (s = s * 16807 % 2147483647) / 2147483647; };

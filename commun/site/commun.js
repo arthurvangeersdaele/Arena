@@ -1,7 +1,7 @@
 // Chargement des données, thème, sauvegarde et petits outils communs à toutes les pages.
-import { TEXTES } from './textes.js?v=159';
-import qrcode from '../lib/qrcode.mjs?v=159';
-import * as G from './tresors.js?v=159';
+import { TEXTES } from './textes.js?v=160';
+import qrcode from '../lib/qrcode.mjs?v=160';
+import * as G from './tresors.js?v=160';
 export const racine = new URL('.', location.href); // dossier du jeu ouvert (Olympe/, ...)
 const brut = {}; // texte de chaque fichier de données, tel qu'il a été lu
 // au départ, les fichiers ont déjà été demandés par commun/chargeur.js (window.donnees) ; « frais » : relu sur le réseau
@@ -71,7 +71,7 @@ export function relis(tout = true) {
 export async function init({ leger } = {}) {
   try {
     await Promise.all([...OBLIGES.map(async n => brut[n] = await lire(n)), ...LIBRES.map(async n => brut[n] = await lire(n).catch(() => ''))]);
-    monte(); if (!leger) await import(new URL('univers/index.js?v=159', racine));
+    monte(); if (!leger) await import(new URL('univers/index.js?v=160', racine));
   } catch (e) {
     document.documentElement.classList.add('pret');
     document.body.prepend(el('p', { class: 'alerte' }, location.protocol === 'file:' ? "Le site doit être ouvert depuis GitHub Pages ou un petit serveur local : le navigateur refuse de lire les fichiers JSON en double-cliquant sur la page." : `Un fichier de données est introuvable ou mal écrit : ${e.message}`));
@@ -93,9 +93,9 @@ export function gardeHorsLigne() {
   S.addEventListener('message', ({ data: m }) => {
     if (m?.t !== 'charge') return; window.temple?.petit(m.fini ? null : calme() ? m.fait / m.total : null); if (!m.fini) return;
     clearTimeout(rappel); if (m.rate) { rappel = setTimeout(demande, Math.min(60000, 5000 * 2 ** rates++)); return; } rates = 0;
-    if (!(m.v > ici)) return; neuve = true; if (performance.now() < 20000 && navigator.userActivation?.hasBeenActive === false && calme()) location.reload(); else annonce(); // personne n'a encore touché à rien : la page se recharge seule
+    if (!(m.v > ici) || location.pathname.endsWith('/verrou.html')) return; neuve = true; if (performance.now() < 20000 && navigator.userActivation?.hasBeenActive === false && calme()) location.reload(); else annonce(); // personne n'a encore touché à rien : la page se recharge seule. Écran verrouillé : rien à toucher, la page du cadre suivante est déjà la nouvelle
   });
-  S.register(new URL('../../sw.js?v=159', import.meta.url)).then(() => setTimeout(demande, 1200)).catch(() => { }); S.addEventListener('controllerchange', () => setTimeout(demande, 1500));
+  S.register(new URL('../../sw.js?v=160', import.meta.url)).then(() => setTimeout(demande, 1200)).catch(() => { }); S.addEventListener('controllerchange', () => setTimeout(demande, 1500));
   setInterval(demande, 120000); addEventListener('online', demande); addEventListener('pageshow', e => e.persisted && demande()); document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (neuve && telephone && calme()) location.reload(); else demande(); });
 }
 
@@ -261,14 +261,14 @@ export const rivalite = (x, y) => { const a = base(x), b = base(y); return a ===
 // champ masqué : sur un écran partagé, personne ne doit lire le code du voisin. suite({p, cle}) ou suite(null)
 export function champCode(input, suite) {
   let n = 0;
-  input.addEventListener('input', async () => { input.value = nettoie(input.value); const moi = ++n; if (input.value.length < 6) return; const code = input.value; input.setAttribute('aria-busy', 'true'); const r = await identifie(code); if (moi === n) { input.removeAttribute('aria-busy'); suite(r && { ...r, code }); if (r) import('./identite.js?v=159').then(I => I.alertePapier('Code tapé')); } });
+  input.addEventListener('input', async () => { input.value = nettoie(input.value); const moi = ++n; if (input.value.length < 6) return; const code = input.value; input.setAttribute('aria-busy', 'true'); const r = await identifie(code); if (moi === n) { input.removeAttribute('aria-busy'); suite(r && { ...r, code }); if (r) import('./identite.js?v=160').then(I => I.alertePapier('Code tapé')); } });
 }
 // où se trouve chaque page : un seul chemin, du plus large au plus précis
 const CHEMIN = { jouer: ['Jouer', './#jouer'], arene: ['1v1', 'arene.html', 'jouer'], tournoi: ['Tournoi', 'tournoi.html', 'jouer'], ressources: ['Ressources', 'ressources.html'], scoreboard: ['Classement', 'scoreboard.html', 'ressources'], nouveau: ['Nouveau personnage', 'nouveau.html', 'ressources'], tresors: ['Trésors et sondage', 'tresors.html', 'ressources'] };
 export const fil = page => { const l = []; for (let k = page; CHEMIN[k]; k = CHEMIN[k][2]) l.unshift(CHEMIN[k]); return [['Arena', '../'], [D.config.jeu.nom, './'], ...l].map(([t, h], i, a) => i === a.length - 1 ? el('span', { 'aria-current': 'page' }, t) : el('a', { href: h }, t)); };
 export async function entete(page) {
-  const V = await import('./verrou.js?v=159'); V.installe(); // d'abord le verrou : une page réservée est verrouillée comme les autres
-  const O = await import('./officielle.js?v=159'); await (page === 'scoreboard' ? O.reserve() : O.prepare());
-  const { reglages } = await import('./reglages.js?v=159'), jeu = page === 'arene' || page === 'tournoi';
+  const V = await import('./verrou.js?v=160'); V.installe(); // d'abord le verrou : une page réservée est verrouillée comme les autres
+  const O = await import('./officielle.js?v=160'); await (page === 'scoreboard' ? O.reserve() : O.prepare());
+  const { reglages } = await import('./reglages.js?v=160'), jeu = page === 'arene' || page === 'tournoi';
   document.body.prepend(el('header', { class: 'entete' }, el('b', { class: 'marque' }, D.config.jeu.nom), el('nav', { class: 'fil', 'aria-label': 'Tu es ici' }, fil(page)), reglages(['son', 'musique', ...(jeu ? ['manette', 'effets', 'identite', 'portes'] : []), 'veille', 'cadenas'], page)));
 }
