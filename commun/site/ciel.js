@@ -1,5 +1,5 @@
 // Ciel en pixels derrière les pages : les couleurs passent lentement d'une ambiance à l'autre, ou suivent le personnage.
-import { D } from './commun.js?v=140';
+import { D } from './commun.js?v=143';
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), mel = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), css = c => `rgb(${c.map(Math.round)})`;
 export function ciel(perso) {
   const c = document.createElement('canvas'), g = c.getContext('2d'), calme = matchMedia('(prefers-reduced-motion: reduce)').matches; c.className = 'ciel'; c.setAttribute('aria-hidden', 'true'); document.body.prepend(c);

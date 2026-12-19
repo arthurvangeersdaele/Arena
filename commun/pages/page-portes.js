@@ -1,22 +1,22 @@
 // Se présenter aux portes : la fenêtre du deuxième écran. On montre son QR code, la fiche se met à jour, et on entre dans la file si on le souhaite.
 // Rien ici ne demande le clavier : deux personnes s'en servent peut-être pour se battre.
-import { mot, init, D, $, el, entete, etat, niveau, telephone, prenom, tournoi, deuxEcrans, surEcrans } from '../site/commun.js?v=140';
-import { U } from '../combat/univers.js?v=140';
-import { parure } from '../combat/parure.js?v=140';
-import { dessineFamilier } from '../combat/familiers.js?v=140';
-import { boucle } from '../combat/boucle.js?v=140';
-import { FACADE } from '../site/facade.js?v=140';
-import { ciel } from '../site/ciel.js?v=140';
-import { planche } from '../combat/sprites.js?v=140';
-import { reserve } from '../site/officielle.js?v=140';
-import { canal } from '../site/portes.js?v=140';
-import { guichet } from '../site/identite.js?v=140';
-import { icone } from '../site/icones.js?v=140';
-import { seuil } from '../site/seuil.js?v=140';
-import { installe, demande, verrouille } from '../site/verrou.js?v=140';
-import { prepare, centrale } from '../site/sceau.js?v=140';
-import { reponsesEnBarres, survol } from '../site/reponses.js?v=140';
-import * as son from '../combat/son.js?v=140';
+import { mot, init, D, $, el, entete, etat, niveau, telephone, prenom, tournoi, deuxEcrans, surEcrans } from '../site/commun.js?v=143';
+import { U } from '../combat/univers.js?v=143';
+import { parure } from '../combat/parure.js?v=143';
+import { dessineFamilier } from '../combat/familiers.js?v=143';
+import { boucle } from '../combat/boucle.js?v=143';
+import { FACADE } from '../site/facade.js?v=143';
+import { ciel } from '../site/ciel.js?v=143';
+import { minois, planche } from '../combat/sprites.js?v=143';
+import { reserve } from '../site/officielle.js?v=143';
+import { canal } from '../site/portes.js?v=143';
+import { guichet } from '../site/identite.js?v=143';
+import { icone } from '../site/icones.js?v=143';
+import { seuil } from '../site/seuil.js?v=143';
+import { installe, demande, verrouille } from '../site/verrou.js?v=143';
+import { prepare, centrale } from '../site/sceau.js?v=143';
+import { reponsesEnBarres, survol } from '../site/reponses.js?v=143';
+import * as son from '../combat/son.js?v=143';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); } await reserve(); ciel(); document.body.classList.add('portes'); document.body.dataset.fenetre = 'portes';
 const CLE = `${D.config.jeu.id}.file`, R = { victoires_max: 3, duree_combat: 240, appel: 90, scan: 40, ...D.config.soiree }, ch = canal(), dis = (t, x = {}) => ch.postMessage({ de: 'portes', t, ...x });
 const VIDE = { file: [], courant: [], auto: true, reste: false, tours: [], serie: null, debut: 0 };
@@ -25,7 +25,7 @@ function lit() { try { return { ...VIDE, ...JSON.parse(localStorage.getItem(CLE)
 const garde = () => { try { localStorage.setItem(CLE, JSON.stringify(S)); } catch { } dis('file', { ids: S.file.map(x => x.id) }); dessine(); };
 addEventListener('storage', e => { if (e.key === CLE) S = lit(); dessine(); });
 const relie = () => Date.now() - vu < 3500, P = x => D.parId[x.id ?? x], note = t => { avis = t; motFin = Date.now() + 9000; }, regleMode = m => { if (m !== mode) { mode = m; ferme(); } };
-const tete = p => { const Q = planche(p), c = el('canvas', { width: 24, height: 24, 'aria-hidden': 'true' }); c.getContext('2d').drawImage(Q.repos.images[0], -(Q.ox - 10), -Math.round(Q.oy - 58 * Q.k)); return c; };
+const tete = minois;
 
 // ---------- la file ----------
 const moyenne = () => { const l = S.tours.slice(-8); return (l.reduce((a, b) => a + b, 0) + (R.duree_combat + R.appel / 3 + R.scan) * 2) / (l.length + 2); };

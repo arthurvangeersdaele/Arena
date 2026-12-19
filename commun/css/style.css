@@ -473,3 +473,6 @@ body.combat:has(.ensuite:not(.cache)),body.ecran:has(.ensuite:not(.cache)){paddi
 .doc-cle .cl-place{margin-top:20mm}.vr-boite .vr-lien{color:var(--c-encreDouce);font-size:1rem;padding:.1rem 1rem .2rem}
 .no-change{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:1.2rem;align-items:center;max-width:66rem;width:100%;margin:0 auto;box-sizing:border-box;padding:.1rem .8rem .2rem!important}.no-change b{font-weight:400;font-size:1.15rem}.no-change .code{width:9rem;font-size:1.3rem;padding:.05rem 0}.no-change p{overflow-wrap:anywhere;line-height:1.2}
 .re-pile{gap:.7rem}.re-pile .re-groupe{gap:.1rem}.re-pile .res{padding:.22rem .6rem .3rem}
+/* les bots du tournoi */
+.places .bot{background:var(--c-marbreOmbre);border-style:dashed}.places .libre{align-content:center;gap:.3rem}.to-places .rangee{gap:.7rem;align-items:center}.to-places select{font:inherit;border:3px solid var(--c-encre);background:#fff;color:var(--c-encre);padding:.15rem .5rem .25rem;border-radius:0}.tournoi-match .adversaires{display:none!important}
+.match .tete-p.entier{object-fit:contain;image-rendering:auto}
