@@ -1,5 +1,5 @@
 // Les cinq arènes. Chacune reprend decor.js (le Panthéon) et change sol, pierre, ciel, végétation et premier plan.
-import * as B from '../../commun/combat/decor.js?v=93';
+import * as B from '../../commun/combat/decor.js?v=94';
 const { al, toile, bruit, poly, fut, bloc, nuage, melange, graine, L, H, bord } = B;
 const degrade = (g, l, h = 108) => { const N = 18; for (let i = 0; i < N; i++) { const f = i / (N - 1) * (l.length - 1), a = Math.min(l.length - 2, f | 0); g.fillStyle = melange(l[a], l[a + 1], f - a); g.fillRect(0, i * h / N | 0, L, h / N + 2 | 0); } };
 const rond = (g, x, y, r, c, k = 1) => { g.fillStyle = c; for (let j = -r * k; j < r * k; j++) { const w = Math.sqrt(Math.max(0, 1 - (j / (r * k)) ** 2)) * r; g.fillRect(x - w | 0, y + j | 0, w * 2 | 0, 1); } };

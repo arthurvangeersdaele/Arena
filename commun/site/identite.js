@@ -1,9 +1,9 @@
 // Reconnaître quelqu'un à la caméra de l'ordinateur : QR code de la carte, ou de la fiche sur téléphone.
 // La fiche transporte aussi la progression, sous sceau, et les trésors trouvés : ils entrent dans la mémoire de cet ordinateur à chaque présentation.
-import { D, el, identifie, nettoie, relis } from './commun.js?v=93';
-import { recoitTresors, recoitPorte, aObjet } from './tresors.js?v=93';
-import { recoit, active } from './sceau.js?v=93';
-import * as X from './scanner.js?v=93';
+import { D, el, identifie, nettoie, relis } from './commun.js?v=94';
+import { recoitTresors, recoitPorte, aObjet } from './tresors.js?v=94';
+import { recoit, active } from './sceau.js?v=94';
+import * as X from './scanner.js?v=94';
 const lis = k => { try { return localStorage.getItem(k); } catch { return null; } }, ecris = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { } dispatchEvent(new Event('identite')); };
 // la saisie du code au clavier est un secours, éteint par défaut
 export const saisieCode = () => lis(`${D.config.jeu.id}.saisie`) === '1', regleSaisie = v => ecris(`${D.config.jeu.id}.saisie`, v ? '1' : null);
@@ -29,11 +29,15 @@ export function guichet({ lu, tient, parti, secours } = {}) {
   }
   setInterval(() => { if (texte && !occupe && Date.now() - dernier > 1200) { texte = ''; res = null; parti?.(); } }, 200);
   const coupe = () => { cam?.stop(); cam = null; };
+  // pas de caméra : on réessaie, ou on tape son code. Une fois le champ affiché, l'avis tient sur une ligne et lui laisse la place
+  const bt = (t, f) => el('button', { type: 'button', class: 'bouton discret', onclick(e) { e.currentTarget.blur(); f(); } }, t); let panne = null;
+  const alerte = (titre, aide, reessaie) => { panne = () => { const tape = secours && saisieCode(); dit(el('b', {}, titre), tape ? null : el('span', {}, aide), reessaie ? bt('Réessayer', () => ouvre()) : null, secours && !tape ? bt('Taper le code', () => { regleSaisie(true); document.querySelector('input.code')?.focus(); }) : null); n.classList.toggle('tape', !!tape); }; panne(); };
+  addEventListener('identite', () => panne?.());
   function ouvre(id = cameraChoisie()) {
-    coupe(); const bt = (t, f) => el('button', { type: 'button', class: 'bouton discret', onclick(e) { e.currentTarget.blur(); f(); } }, t), reste = () => secours && !saisieCode() ? bt('Taper le code', () => regleSaisie(true)) : null;
-    if (!X.possible()) return dit(el('b', {}, 'Pas de caméra'), el('span', {}, 'Ce navigateur ne la donne pas.'), reste()); dit(el('span', {}, 'La caméra s’allume…'));
+    coupe(); panne = null; n.classList.remove('tape');
+    if (!X.possible()) return alerte('Pas de caméra', 'Ce navigateur ne la donne pas.', false); dit(el('span', {}, 'La caméra s’allume…'));
     const moi = cam = X.camera(video, vue, vu, { appareil: id, aPart: true });
-    moi.pret.then(() => { if (cam === moi) dit(); dispatchEvent(new Event('camera')); }, e => { if (cam !== moi) return; coupe(); if (id && /Overconstrained|NotFound/.test(e.name)) return ouvre(null); dit(el('b', {}, e.name === 'NotAllowedError' ? 'Caméra bloquée' : e.name === 'NotFoundError' ? 'Aucune caméra' : 'La caméra ne répond pas'), el('span', {}, e.name === 'NotAllowedError' ? "Autorise-la à gauche de l'adresse du site." : 'Vérifie le branchement.'), bt('Réessayer', () => ouvre()), reste()); });
+    moi.pret.then(() => { if (cam === moi) dit(); dispatchEvent(new Event('camera')); }, e => { if (cam !== moi) return; coupe(); if (id && /Overconstrained|NotFound/.test(e.name)) return ouvre(null); alerte(e.name === 'NotAllowedError' ? 'Caméra bloquée' : e.name === 'NotFoundError' ? 'Aucune caméra' : 'La caméra ne répond pas', e.name === 'NotAllowedError' ? "Autorise-la à gauche de l'adresse du site." : 'Vérifie le branchement.', true); });
   }
   let choisie = cameraChoisie(); addEventListener('identite', () => { if (choisie !== cameraChoisie()) { choisie = cameraChoisie(); if (veut) ouvre(); } });
   return { n, vu, allume() { if (!veut) { veut = true; ouvre(); } }, eteint() { if (veut) { veut = false; coupe(); } } };
