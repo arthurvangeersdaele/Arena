@@ -1,10 +1,10 @@
 // Grand final du tournoi : le podium sort de terre, le champion tombe du ciel, la couronne descend, tout le monde fête.
-import { foudre } from '../combat/effets.js?v=157';
-import { mot, D, el, prenom } from './commun.js?v=157';
-import { U } from '../combat/univers.js?v=157';
-import { ilot, nuee } from './ilots.js?v=157';
-import { planche } from '../combat/sprites.js?v=157';
-import { joue, ambiance } from '../combat/son.js?v=157';
+import { foudre } from '../combat/effets.js?v=158';
+import { mot, D, el, prenom } from './commun.js?v=158';
+import { U } from '../combat/univers.js?v=158';
+import { ilot, nuee } from './ilots.js?v=158';
+import { planche } from '../combat/sprites.js?v=158';
+import { joue, ambiance } from '../combat/son.js?v=158';
 const doux = u => 1 - (1 - Math.max(0, Math.min(1, u))) ** 3, OR = ['#ffd24a', '#fff2b0', '#e0992a', '#9cc44a', '#ffffff'];
 const COURONNE = ['..g...............g..', '.gGg.............gGg.', 'gGg.g...........g.gGg', 'gg.gGg.........gGg.gg', '.gGgg.gg.....gg.ggGg.', '..ggGgGgg.o.ggGgGgg..', '....gggGggoggGggg....', '.......gg.o.gg.......'];
 // t : tournoi terminé. Renvoie une promesse tenue quand l'écran est fermé.
@@ -24,7 +24,7 @@ export async function finale(t, calme, bouton = 'Continuer') {
   const perso = (m, y, nom, T) => { const P = planche(m.p), a = P[nom] || P.repos, i = a.images[Math.floor(T * a.fps) % a.images.length]; g.drawImage(i, m.x - P.ox, y - P.oy); };
   // le podium : trois morceaux d'arène que la roche soulève, chacun avec sa couronne de métal
   const METAL = { 1: ['#7a4a08', '#f0b429', '#fff2b0'], 2: ['#4a5878', '#c4d0e2', '#ffffff'], 3: ['#8a4c1c', '#e2924a', '#ffd9b0'] }, CHIFFRE = { 1: ['.#.', '##.', '.#.', '.#.', '###'], 2: ['##.', '..#', '.#.', '#..', '###'], 3: ['##.', '..#', '.#.', '..#', '##.'] };
-  for (const m of M) { const i = ilot(dec, m.l + 12, { forme: 'pilier', objets: false, grain: m.rang * 3 + m.x % 5, pied: m.h + 8 }), c = el('canvas', { width: i.c.width, height: i.c.height }), q = c.getContext('2d'), [o, k, l] = METAL[m.rang], r = (x, y, w, h, f) => { q.fillStyle = f; q.fillRect(Math.round(x), Math.round(y), w, h); }, y = i.sol + i.b + 15; q.drawImage(i.c, 0, 0); for (let j = -11; j <= 11; j++) { const w = Math.round(13 * Math.sqrt(1 - (j / 11.6) ** 2)); r(i.cx - w, y + j, w * 2 + 1, 1, '#10203c'); }
+  for (const m of M) { const i = ilot(dec, m.l + 12, { forme: 'pilier', objets: false, grain: m.rang * 3 + m.x % 5, pied: m.h + 8 }), c = el('canvas', { width: i.c.width, height: i.c.height }), q = c.getContext('2d'), [o, k, l] = METAL[m.rang], r = (x, y, w, h, f) => { q.fillStyle = f; q.fillRect(Math.round(x), Math.round(y), w, h); }, y = i.sol + i.b + (m.rang === '3' ? 8 : 15); q.drawImage(i.c, 0, 0); for (let j = -11; j <= 11; j++) { const w = Math.round(13 * Math.sqrt(1 - (j / 11.6) ** 2)); r(i.cx - w, y + j, w * 2 + 1, 1, '#10203c'); }
     for (const s of [-1, 1]) for (let a = 0; a < 6; a++) { const t = Math.PI / 2 + s * (.35 + a * .42), x = i.cx + Math.cos(t) * 12, z = y + Math.sin(t) * 10; r(x - 2, z - 2, 5, 5, '#10203c'); } for (const s of [-1, 1]) for (let a = 0; a < 6; a++) { const t = Math.PI / 2 + s * (.35 + a * .42), x = i.cx + Math.cos(t) * 12, z = y + Math.sin(t) * 10; r(x - 1, z - 1, 3, 3, k); r(x - 1, z - 1, 2, 1, l); r(x + 1, z + 1, 1, 1, o); }
     CHIFFRE[m.rang].forEach((L, b) => [...L].forEach((h, a) => h === '#' && r(i.cx - 3 + a * 2, y - 5 + b * 2, 3, 3, '#10203c'))); CHIFFRE[m.rang].forEach((L, b) => [...L].forEach((h, a) => h === '#' && r(i.cx - 3 + a * 2, y - 5 + b * 2, 2, 2, b < 2 ? l : k))); m.roc = { c, i }; }
   const ecl = { x: M[0].x, y: BASE - M[0].h, r: 46, fin: .7, double: true }; // la foudre de Zeus, la même qu'au combat
