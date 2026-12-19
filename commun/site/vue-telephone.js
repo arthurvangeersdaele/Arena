@@ -1,15 +1,15 @@
 // Téléphone : un portail, puis la fiche du joueur. Rien ne défile et rien ne mène ailleurs.
-import { relis, mot, qr, D, $, el, etat, niveau, cadre, stats, STATS, titre, aSucces, nbSpeciaux, prenom, teinte, nettoie, identifie, emballe, session, surChangement } from './commun.js?v=89';
-import { TYPES, tresorDe, objetDe, possedes, porte, equipe, ajoute, juste, propre, trouves, note } from './tresors.js?v=89';
-import { montreObjet, dessineObjet, dessineComplet } from '../combat/parure.js?v=89';
-import { boucle } from '../combat/boucle.js?v=89';
-import { recoit, lienFiche, plusRecent } from './sceau.js?v=89';
-import { ciel } from './ciel.js?v=89';
-import { scene } from '../combat/scene.js?v=89';
-import { speciaux } from '../combat/speciaux.js?v=89';
-import * as son from '../combat/son.js?v=89';
-import * as X from './scanner.js?v=89';
-import * as P from './planning.js?v=89';
+import { relis, mot, qr, D, $, el, etat, niveau, cadre, stats, STATS, titre, aSucces, nbSpeciaux, prenom, teinte, nettoie, identifie, emballe, session, surChangement } from './commun.js?v=91';
+import { TYPES, tresorDe, objetDe, possedes, porte, equipe, ajoute, juste, propre, trouves, note } from './tresors.js?v=91';
+import { montreObjet, dessineObjet, dessineComplet } from '../combat/parure.js?v=91';
+import { boucle } from '../combat/boucle.js?v=91';
+import { recoit, lienFiche, plusRecent } from './sceau.js?v=91';
+import { ciel } from './ciel.js?v=91';
+import { scene } from '../combat/scene.js?v=91';
+import { speciaux } from '../combat/speciaux.js?v=91';
+import * as son from '../combat/son.js?v=91';
+import * as X from './scanner.js?v=91';
+import * as P from './planning.js?v=91';
 const icone = s => { const n = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); n.setAttribute('viewBox', '0 0 8 8'); n.setAttribute('shape-rendering', 'crispEdges'); n.setAttribute('aria-hidden', 'true'); n.innerHTML = `<path d="${s.icone.flatMap((l, y) => [...l].map((c, x) => c === '#' ? `M${x} ${y}h1v1h-1z` : '')).join('')}"/>`; return n; };
 const CINTRE = ['...##...', '..#..#..', '.....#..', '...##...', '..####..', '.##..##.', '##....##', '########'], GENRES = { tenue: ['.##..##.', '########', '########', '#.####.#', '..####..', '..####..', '..####..', '..####..'], arme: ['......##', '.....###', '....###.', '#..###..', '##.##...', '.###....', '..##....', '.#.##...'], effet: ['...#....', '...#....', '.#####..', '...#..#.', '...#.###', '.#....#.', '###.....', '.#......'], familier: ['..#..#..', '..#..#..', '#......#', '#.####.#', '..####..', '.######.', '.######.', '..#..#..'], potion: ['..####..', '...##...', '...##...', '..#..#..', '.#....#.', '.######.', '.######.', '..####..'], dialogue: ['.######.', '########', '#.#.#.##', '########', '########', '.######.', '..##....', '..#.....'] }, INFO = ['...##...', '...##...', '........', '..###...', '...##...', '...##...', '..####..', '........'], CARTE = ['###..###', '#.#..#.#', '###..###', '........', '###..#.#', '#.#.#.#.', '###..#.#', '......##'], SCAN = ['###..###', '#......#', '#.####.#', '..#..#..', '..#..#..', '#.####.#', '#......#', '###..###'], LAURIER = ['.#....#.', '##....##', '.##..##.', '#.#..#.#', '##.##.##', '.##..##.', '..####..', '...##...'];
 export async function ouvre() {

@@ -1,9 +1,9 @@
 // Ressources : tout ce qui entoure le jeu, rangé par usage.
-import { init, D, $, el, entete, exporte, importe, efface, telephone } from '../site/commun.js?v=89';
-import { surveille } from '../site/attente.js?v=89';
-import { prepare, officielle } from '../site/sceau.js?v=89';
-import { ciel } from '../site/ciel.js?v=89';
-import { icone } from '../site/icones.js?v=89';
+import { init, D, $, el, entete, exporte, importe, efface, telephone } from '../site/commun.js?v=91';
+import { surveille } from '../site/attente.js?v=91';
+import { prepare, officielle } from '../site/sceau.js?v=91';
+import { ciel } from '../site/ciel.js?v=91';
+import { icone } from '../site/icones.js?v=91';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); } await entete('ressources'); ciel(); surveille();
 const dossier = location.pathname.split('/').at(-2), git = f => `https://github.com/${D.config.jeu.depot}/edit/main/${dossier}/${f}`, msg = el('p', { class: 're-msg', role: 'status' });
 const sondage = el('a', { class: 'res cache', href: 'tresors.html?vue=reponses' }, icone('liste'), el('span', {}, el('b', {}, 'Réponses du sondage'), el('small', {}, 'Ce que les trésors ont appris')));

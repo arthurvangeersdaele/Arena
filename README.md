@@ -106,6 +106,9 @@ Refaire la clé (`node outils/cle_arene.mjs Olympe ../secrets`) annule les QR co
 ## Sans réseau
 `sw.js` garde sur l'appareil les pages déjà ouvertes. Recharger sans réseau redonne la fiche, sa progression, son QR code et le dernier programme connu.
 
+## Ordinateur central
+Sur ordinateur, toutes les pages sont réservées à l'arène officielle (celle où la clé de l'arène a été donnée), sauf `planning.html`. Ailleurs, elles proposent le planning ou la clé (`reserve()` dans `commun/site/officielle.js`). Les téléphones gardent leur portail et leur fiche. Un univers sans `data/sceau.json` reste ouvert.
+
 ## Trésors, garde-robe et sondage
 Un trésor est un QR code caché ou donné pendant la soirée (`…/Olympe/?x=SECRET`). Le téléphone montre l'objet trouvé, pose sa question, puis l'équipe. « Mon QR code » porte ensuite les trésors, les réponses et la tenue choisie jusqu'à l'arène, qui les vérifie, les retient et les ajoute au sceau.
 
