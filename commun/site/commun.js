@@ -1,6 +1,7 @@
 // Chargement des données, thème, sauvegarde et petits outils communs à toutes les pages.
-import { TEXTES } from './textes.js?v=77';
-import qrcode from '../lib/qrcode.mjs?v=77';
+import { TEXTES } from './textes.js?v=83';
+import qrcode from '../lib/qrcode.mjs?v=83';
+import * as G from './tresors.js?v=83';
 export const racine = new URL('.', location.href); // dossier du jeu ouvert (Olympe/, ...)
 const brut = {}; // texte de chaque fichier de données, tel qu'il a été lu
 const lire = async n => { const txt = n.endsWith('.txt'), r = await fetch(new URL(txt ? `${n}?v=${Date.now()}` : `data/${n}.json`, racine), { cache: txt ? 'no-store' : 'no-cache' }); if (!r.ok) throw new Error(n); return r.text(); };
@@ -25,7 +26,7 @@ function variante(p, empreinte, n) { const f = n === 2 ? h => tourneTeinte(h, 35
 export const base = id => { const p = D.parId[id]; return p?.base || p?.modele || id; }; // le personnage du mythe derrière un joueur ou une légende
 export const deuxEcrans = () => !telephone && screen.isExtended === true;
 export const surEcrans = f => { try { screen.addEventListener?.('change', f); } catch { } let a = deuxEcrans(); setInterval(() => { const b = deuxEcrans(); if (a !== b) { a = b; f(); } }, 2000); };
-const OBLIGES = ['theme', 'config', 'personnages', 'succes', 'rivalites', 'monstres', 'repliques'], LIBRES = ['textes', 'transformations', 'sauvegarde', 'sceau', 'nouveaux.txt', 'joueurs.txt'];
+const OBLIGES = ['theme', 'config', 'personnages', 'succes', 'rivalites', 'monstres', 'repliques'], LIBRES = ['textes', 'garderobe', 'sauvegarde', 'sceau', 'nouveaux.txt', 'joueurs.txt', 'tresors.txt'];
 const simple = t => t.normalize('NFD').replace(/[^a-z]/gi, '').toLowerCase(), json = (n, vide) => { try { return JSON.parse(brut[n]); } catch (e) { if (OBLIGES.includes(n)) throw new Error(`${n}.json`); return vide; } };
 // nouveaux.txt : un personnage par ligne, ajouté depuis GitHub. Il reprend tout du personnage nommé par « comme », sauf ce que la ligne change.
 function ajoute(l, n) {
@@ -37,18 +38,18 @@ function ajoute(l, n) {
 // construit D à partir des textes lus. Appelé au départ, puis à chaque changement : les listes et les personnages gardent la même adresse en mémoire, une page ouverte voit donc tout de suite les nouveautés.
 function monte() {
   const neuf = !D.parId; for (const n of OBLIGES) if (neuf || ['personnages', 'repliques', 'rivalites'].includes(n)) D[`_${n}`] = json(n);
-  if (neuf) for (const n of ['theme', 'config', 'succes', 'monstres']) D[n] = D[`_${n}`]; D.repliques = D._repliques; D.rivalites = D._rivalites; D.textes = json('textes', {}); D.transformations = json('transformations', {}).liste || []; D.partage = json('sauvegarde', { joueurs: {} }); D.sceau = json('sceau', null);
+  if (neuf) for (const n of ['theme', 'config', 'succes', 'monstres']) D[n] = D[`_${n}`]; D.repliques = D._repliques; D.rivalites = D._rivalites; D.textes = json('textes', {}); D.garderobe = json('garderobe', {}).objets || []; D.tresors = (brut['tresors.txt'] || '').split(/\r?\n/).filter(l => l.trim() && !l.trim().startsWith('#')).map((l, i) => G.ligne(l) || console.warn(`tresors.txt, ligne ${i + 1} : illisible`)).filter(Boolean).filter((t, k, l) => !l.slice(k + 1).some(x => x.i === t.i)); D.partage = json('sauvegarde', { joueurs: {} }); D.sceau = json('sceau', null);
   const anciens = D.parId || {}, memeModeles = D.modeles || [], memeTous = D.personnages || []; D.modeles = [...D._personnages];
   (brut['nouveaux.txt'] || '').split(/\r?\n/).forEach((l, i) => { if (l.trim() && !l.trim().startsWith('#')) { const p = ajoute(l, i + 1); if (p) D.modeles.push(p); } });
   // un personnage peut avoir plusieurs codes : chacun ouvre un joueur à part entière, avec sa fiche, sa progression et une variante de couleurs
-  const tous = D.modeles.flatMap(p => [p, ...(p.empreintes_bis || []).map((e, i) => variante(p, e, i + 2))]).map(p => { const a = anciens[p.id]; return a ? Object.assign(a, { origine: undefined, forme: undefined, atouts: undefined }, p) : p; }); D.parId = Object.fromEntries([...tous, ...D.monstres].map(p => [p.id, p]));
+  const tous = D.modeles.flatMap(p => [p, ...(p.empreintes_bis || []).map((e, i) => variante(p, e, i + 2))]).map(p => { const a = anciens[p.id]; return a ? Object.assign(a, { nu: undefined, forme: undefined, numero: undefined }, p) : p; }); D.parId = Object.fromEntries([...tous, ...D.monstres].map(p => [p.id, p]));
   memeModeles.splice(0, Infinity, ...D.modeles.map(p => D.parId[p.id])); memeTous.splice(0, Infinity, ...tous); D.modeles = memeModeles; D.personnages = memeTous;
   // joueurs.txt, modifiable à la main : « Zeus - Thomas »
   for (const l of (brut['joueurs.txt'] || '').split(/\r?\n/)) { const m = /^\s*([^#\-–—:=]+?)\s*[-–—:=]\s*(.*?)\s*$/.exec(l), p = m && D.personnages.find(p => simple(p.nom) === simple(m[1])); if (p) p.nom_reel = m[2].slice(0, 24); }
-  for (const id in toutF()) habille(id);
+  G.habilleTous();
 }
 // Les fichiers qu'on modifie sur GitHub pendant la soirée sont relus régulièrement, sur tous les écrans, sans recharger la page. L'événement « donnees » prévient la page.
-const VIVANTS = ['personnages', 'repliques', 'rivalites', 'textes', 'transformations', 'nouveaux.txt', 'joueurs.txt'], TOUTES_LES = 30000; let releve = false;
+const VIVANTS = ['personnages', 'repliques', 'rivalites', 'textes', 'garderobe', 'nouveaux.txt', 'joueurs.txt', 'tresors.txt'], TOUTES_LES = 30000; let releve = false;
 export async function relis() {
   if (releve || document.hidden && telephone) return; releve = true;
   try {
@@ -60,13 +61,13 @@ export async function relis() {
 export async function init({ leger } = {}) {
   try {
     await Promise.all([...OBLIGES.map(async n => brut[n] = await lire(n)), ...LIBRES.map(async n => brut[n] = await lire(n).catch(() => ''))]);
-    monte(); if (!leger) await import(new URL('univers/index.js?v=77', racine));
+    monte(); if (!leger) await import(new URL('univers/index.js?v=83', racine));
   } catch (e) {
     document.documentElement.classList.add('pret');
     document.body.prepend(el('p', { class: 'alerte' }, location.protocol === 'file:' ? "Le site doit être ouvert depuis GitHub Pages ou un petit serveur local : le navigateur refuse de lire les fichiers JSON en double-cliquant sur la page." : `Un fichier de données est introuvable ou mal écrit : ${e.message}`));
     throw e;
   }
-  addEventListener('storage', e => { if (e.key === CLE_F() || e.key === null) for (const id in D.parId) habille(id); });
+  addEventListener('storage', e => { if (e.key === null || G.clesTresors().includes(e.key)) { G.habilleTous(); dispatchEvent(new Event('tresors')); } });
   setInterval(relis, TOUTES_LES); for (const e of ['online', 'pageshow']) addEventListener(e, relis); document.addEventListener('visibilitychange', () => document.hidden || relis());
   if (!telephone) document.documentElement.classList.add('pc');
   theme(D.theme); await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1500))]);
@@ -75,7 +76,7 @@ export async function init({ leger } = {}) {
 // sans réseau, la page se recharge quand même : voir sw.js à la racine
 function gardeHorsLigne() {
   if (!navigator.serviceWorker || !isSecureContext) return; const v = new URL(import.meta.url).searchParams.get('v'), page = new URL(location.pathname, location.href).href;
-  navigator.serviceWorker.register(new URL('../sw.js?v=77', racine)).then(() => navigator.serviceWorker.ready).then(r => setTimeout(() => { const urls = performance.getEntriesByType('resource').map(e => e.name).filter(u => u.startsWith(new URL('../', racine).href) && !u.endsWith('sw.js')); for (const f of ['../lib/jsqr.mjs?v=77', './lecteur.js?v=77', './scanner.js?v=77']) urls.push(new URL(`${f}?v=${v}`, import.meta.url).href); r.active?.postMessage({ t: 'garde', page, urls, v }); }, 2500)).catch(() => { });
+  navigator.serviceWorker.register(new URL('../sw.js?v=83', racine)).then(() => navigator.serviceWorker.ready).then(r => setTimeout(() => { const urls = performance.getEntriesByType('resource').map(e => e.name).filter(u => u.startsWith(new URL('../', racine).href) && !u.endsWith('sw.js')); for (const f of ['../lib/jsqr.mjs?v=83', './lecteur.js?v=83', './scanner.js?v=83']) urls.push(new URL(`${f}?v=${v}`, import.meta.url).href); r.active?.postMessage({ t: 'garde', page, urls, v }); }, 2500)).catch(() => { });
 }
 
 export function theme(t, racineT = racine) {
@@ -114,25 +115,16 @@ export function fusionne(code, texte) {
   const n = deballe(texte); if (!n || !D.parId[code]) return false;
   if (n.xp > etat(code).xp) { enregistre(code, n); return true; } return false;
 }
-export const exporte = () => ({ formes: toutF(), _aide: D.partage._aide, date: new Date().toISOString(), joueurs: Object.fromEntries(D.personnages.map(p => [p.id, etat(p.id)]).filter(([c, e]) => e.xp && (e.combats || e.tournois)).map(([c, e]) => [c, emballe(e)])) });
-export const importe = o => { const f = toutF(); let n = 0; for (const [c, l] of Object.entries(o?.formes || {})) if (D.parId[c] && Array.isArray(l)) { const u = [...new Set([...(f[c] || []), ...l])].filter(i => D.transformations.some(t => t.id === i)); if (u.length > (f[c] || []).length) { f[c] = u; n++; } } ecrisF(f); return n + Object.entries(o?.joueurs || {}).filter(([c, s]) => fusionne(c, s)).length; };
-export const efface = () => { memoire = {}; try { localStorage.removeItem(CLE()); localStorage.removeItem(CLE_T()); localStorage.removeItem(CLE_F()); } catch { } };
+export const exporte = () => ({ ...G.sauve(), _aide: D.partage._aide, date: new Date().toISOString(), joueurs: Object.fromEntries(D.personnages.map(p => [p.id, etat(p.id)]).filter(([c, e]) => e.xp && (e.combats || e.tournois)).map(([c, e]) => [c, emballe(e)])) });
+export const importe = o => G.reprend(o) + Object.entries(o?.joueurs || {}).filter(([c, s]) => fusionne(c, s)).length;
+export const efface = () => { memoire = {}; try { localStorage.removeItem(CLE()); localStorage.removeItem(CLE_T()); for (const k of G.clesTresors()) localStorage.removeItem(k); } catch { } };
 export const surChangement = f => addEventListener('storage', e => { if (e.key === CLE() || e.key === null) f(); });
-
-// ---------- transformations ----------
-// gagnées sur téléphone avec des QR codes spéciaux, elles arrivent ici quand le personnage se présente à la caméra. Le secret du QR code n'est publié nulle part : data/transformations.json n'en a que l'empreinte.
-const CLE_F = () => `${D.config.jeu.id}.formes`, toutF = () => { try { return JSON.parse(localStorage.getItem(CLE_F())) || {}; } catch { return {}; } }, ecrisF = o => { try { localStorage.setItem(CLE_F(), JSON.stringify(o)); } catch { } for (const id in o) habille(id); };
-export const formeDe = async secret => { const s = String(secret).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12); if (s.length < 8 || !D.transformations.length) return null; const e = (await empreinte(s)).public; return D.transformations.find(f => f.empreinte === e) || null; };
-export const permise = (f, id) => !f.pour || f.pour.includes(base(id));
-function habille(id) { const p = D.parId[id], f = p?.empreinte && D.transformations.find(f => f.id === (toutF()[id] || []).at(-1)); if (!p || (p.forme || '') === (f?.id || '')) return; const o = p.origine || { nom: p.nom, titre: p.titre, apparence: p.apparence, palette: p.palette }; Object.assign(p, o, { origine: o, forme: f?.id, atouts: f?.stats }, f ? { titre: f.titre || o.titre, apparence: { ...o.apparence, ...f.apparence }, palette: { ...o.palette, ...f.palette } } : {}); }
-// secrets séparés par des points ; renvoie les transformations qui n'étaient pas encore connues ici
-export async function recoitFormes(id, secrets) { const o = toutF(), l = o[id] ||= [], neuf = []; for (const s of String(secrets).split('.').slice(0, 12)) { const f = await formeDe(s); if (f && permise(f, id) && !l.includes(f.id)) { l.push(f.id); neuf.push(f); } } if (neuf.length) ecrisF(o); return neuf; }
 
 // ---------- progression ----------
 export const niveau = xp => D.config.seuils_niveau.filter(s => xp >= s).length;
 export const cadre = n => Object.entries(D.config.cadres).filter(([, m]) => n >= m).sort((a, b) => b[1] - a[1])[0][0];
 export const STATS = { force: 'Force', defense: 'Défense', vitesse: 'Vitesse', vie: 'Vie', faveur: 'Faveur' };
-export function stats(p, n) { const s = { ...p.stats }; for (let i = 0; i < n - 1; i++) s[p.croissance[i % p.croissance.length]]++; for (const k in p.atouts) s[k] += p.atouts[k]; return s; }
+export function stats(p, n) { const s = { ...p.stats }; for (let i = 0; i < n - 1; i++) s[p.croissance[i % p.croissance.length]]++; return s; }
 export const nbSpeciaux = n => D.config.niveaux_speciaux.filter(x => n >= x).length;
 // les personnages qui illustrent une page ; sans choix dans config.json, les premiers de la liste
 export const vitrine = (k, n) => { const l = (D.config.vitrine?.[k] || []).map(i => D.parId[i]).filter(Boolean); for (const p of D.modeles) { if (l.length >= n) break; if (!l.includes(p)) l.push(p); } return l.slice(0, n); };
@@ -226,7 +218,7 @@ export function resultatMatch(r, m, code, compte = true) { // compte = false : a
 export const prenom = p => p.nom_reel ? el('small', { class: 'prenom' }, p.nom_reel) : null;
 const hasard = l => l[Math.random() * l.length | 0];
 // la voix d'un personnage : 0 en entrant, 1 en gagnant, 2 en perdant
-export const voix = (id, k) => (D.repliques[id] || D.repliques[D.parId[id]?.modele] || D.repliques[base(id)])?.[k] || '';
+export const voix = (id, k) => D.parId[id]?.dits?.[k] ? hasard(D.parId[id].dits[k]) : (D.repliques[id] || D.repliques[D.parId[id]?.modele] || D.repliques[base(id)])?.[k] || '';
 // même personnage en face : une scène de miroir, pour rire, sans atout ni expérience en plus
 export const miroir = (x, y) => { if (base(x) !== base(y) || D.parId[x]?.type === 'monstre') return; const a = D.parId[x], b = D.parId[y], or = !!a.legende !== !!b.legende, l = hasard(or ? D.repliques.dore : D.repliques.miroir); return { miroir: true, annonce: mot(or ? 'miroir_rare' : 'miroir'), dits: or && b.legende ? [l[1], l[0]] : l, effet: or ? "Même histoire, deux éclats." : 'Aucun avantage : que la meilleure copie gagne.' }; };
 export const rivalite = (x, y) => { const a = base(x), b = base(y); return a === b ? undefined : D.rivalites.find(r => r.entre.includes(a) && r.entre.includes(b)); };
@@ -236,9 +228,9 @@ export function champCode(input, suite) {
   input.addEventListener('input', async () => { input.value = nettoie(input.value); const moi = ++n; if (input.value.length < 6) return; const code = input.value; input.setAttribute('aria-busy', 'true'); const r = await identifie(code); if (moi === n) { input.removeAttribute('aria-busy'); suite(r && { ...r, code }); } });
 }
 // où se trouve chaque page : un seul chemin, du plus large au plus précis
-const CHEMIN = { jouer: ['Jouer', './#jouer'], arene: ['1v1', 'arene.html', 'jouer'], tournoi: ['Tournoi', 'tournoi.html', 'jouer'], ressources: ['Ressources', 'ressources.html'], cartes: ['Cartes à imprimer', 'cartes.html', 'ressources'], documents: ['Documents à imprimer', 'documents.html', 'ressources'], scoreboard: ['Classement', 'scoreboard.html', 'ressources'], nouveau: ['Nouveau personnage', 'nouveau.html', 'ressources'] };
+const CHEMIN = { jouer: ['Jouer', './#jouer'], arene: ['1v1', 'arene.html', 'jouer'], tournoi: ['Tournoi', 'tournoi.html', 'jouer'], ressources: ['Ressources', 'ressources.html'], cartes: ['Cartes à imprimer', 'cartes.html', 'ressources'], documents: ['Documents à imprimer', 'documents.html', 'ressources'], scoreboard: ['Classement', 'scoreboard.html', 'ressources'], nouveau: ['Nouveau personnage', 'nouveau.html', 'ressources'], tresors: ['Trésors et sondage', 'tresors.html', 'ressources'] };
 export const fil = page => { const l = []; for (let k = page; CHEMIN[k]; k = CHEMIN[k][2]) l.unshift(CHEMIN[k]); return [['Arena', '../'], [D.config.jeu.nom, './'], ...l].map(([t, h], i, a) => i === a.length - 1 ? el('span', { 'aria-current': 'page' }, t) : el('a', { href: h }, t)); };
 export async function entete(page) {
-  const V = await import('./verrou.js?v=77'), { reglages } = await import('./reglages.js?v=77'), jeu = page === 'arene' || page === 'tournoi';
+  const V = await import('./verrou.js?v=83'), { reglages } = await import('./reglages.js?v=83'), jeu = page === 'arene' || page === 'tournoi';
   document.body.prepend(el('header', { class: 'entete' }, el('b', { class: 'marque' }, D.config.jeu.nom), el('nav', { class: 'fil', 'aria-label': 'Tu es ici' }, fil(page)), reglages(['son', 'musique', ...(jeu ? ['manette', 'effets', 'identite', 'portes'] : []), 'veille', 'cadenas'], page))); V.installe();
 }

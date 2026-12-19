@@ -1,11 +1,11 @@
-import { init, D, $, el, entete, teinte, tournoi, creeTournoi, champCode, telephone, prenom, niveau, etat } from '../site/commun.js?v=77';
-import { ciel } from '../site/ciel.js?v=77';
-import { portrait, anime, planche, PX, PY } from '../combat/sprites.js?v=77';
-import { joue, joueDes, demarre } from '../combat/son.js?v=77';
-import { guichet, saisieCode } from '../site/identite.js?v=77';
-import { canal } from '../site/portes.js?v=77';
-import { surveille } from '../site/attente.js?v=77';
-import { finale } from '../site/finale.js?v=77';
+import { init, D, $, el, entete, teinte, tournoi, creeTournoi, champCode, telephone, prenom, niveau, etat } from '../site/commun.js?v=83';
+import { ciel } from '../site/ciel.js?v=83';
+import { portrait, anime, planche, PX, PY } from '../combat/sprites.js?v=83';
+import { joue, joueDes, demarre } from '../combat/son.js?v=83';
+import { guichet, saisieCode } from '../site/identite.js?v=83';
+import { canal } from '../site/portes.js?v=83';
+import { surveille } from '../site/attente.js?v=83';
+import { finale } from '../site/finale.js?v=83';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); } await entete('tournoi'); ciel();
 const R = $('#p'); R.classList.add('tournoi'); let taille = 4, fete = false;
 const vide = () => { while (R.children.length > 1) R.lastChild.remove(); };
@@ -26,17 +26,17 @@ function selection() {
     grille.className = `places p${taille}`; grille.replaceChildren(...Array.from({ length: taille }, (_, i) => { const j = inscrits[i]; if (!j) return el('li', { class: 'libre' }, 'Place libre'); const p = D.parId[j.id], li = el('li', {}, portrait(p), el('span', {}, p.nom, prenom(p)), el('button', { type: 'button', 'aria-label': `Retirer ${p.nom}`, onclick() { inscrits = inscrits.filter(x => x !== j); joue('retrait'); maj(); } }, 'Retirer')); teinte(li, p); return li; })); annonce();
   };
   const ajoute = r => {
-    if (!r || r.erreur) { joue('tic'); return parle(r?.erreur || 'Aucun personnage ne répond à ce code.', 'non'); } const forme = r.neuf.length ? el('span', {}, `Nouvelle forme : ${r.neuf.at(-1).nom}`) : el('span', {}, r.faux ? "Progression non authentique : ignorée." : r.maj ? 'Ta fiche est à jour.' : ''), la = inscrits.some(x => x.id === r.p.id);
-    if (la) { if (r.neuf.length) maj(); return parle([el('b', {}, r.p.nom), r.neuf.length || r.maj || r.faux ? forme : el('span', {}, 'Ta place est déjà réservée.')], 'oui'); } if (inscrits.length >= taille) return parle([el('b', {}, r.p.nom), el('span', {}, 'Toutes les places sont prises.')], 'non');
+    if (!r || r.erreur) { joue('tic'); return parle(r?.erreur || 'Aucun personnage ne répond à ce code.', 'non'); } const forme = r.neuf.length ? el('span', {}, `Trésor rangé : ${r.neuf.map(o => o.nom).join(', ')}`) : el('span', {}, r.faux ? "Progression non authentique : ignorée." : r.maj ? 'Ta fiche est à jour.' : ''), la = inscrits.some(x => x.id === r.p.id);
+    if (la) { if (r.neuf.length || r.change) maj(); return parle([el('b', {}, r.p.nom), r.neuf.length || r.maj || r.faux ? forme : el('span', {}, 'Ta place est déjà réservée.')], 'oui'); } if (inscrits.length >= taille) return parle([el('b', {}, r.p.nom), el('span', {}, 'Toutes les places sont prises.')], 'non');
     inscrits.push({ id: r.p.id, cle: r.cle }); joue('perso', r.p.son); maj(); parle([el('b', {}, `Bienvenue, ${r.p.nom}`), forme], 'oui'); if (inscrits.length >= taille) go.focus();
   };
   champCode(inp, r => { inp.value = ''; ajoute(r && { ...r, neuf: [] }); }); addEventListener('identite', maj); G = guichet({ secours: true, lu(r) { dispatchEvent(new Event('pointerdown')); ajoute(r); } }); window.tournoi = { vu: t => G.vu(t) }; inscription = { ids: () => inscrits.map(x => x.id), ajoute };
   R.append(el('div', { class: 'to-inscription' }, el('section', { class: 'panneau po-camera' }, el('div', { class: 'po-vue' }, G.n), dit, clavier), el('section', { class: 'panneau to-places' },
     el('div', { class: 'choix', role: 'radiogroup', 'aria-label': 'Nombre de places' }, [4, 8, 16].map(n => el('label', {}, el('input', { type: 'radio', name: 'n', value: n, checked: n === taille ? '' : null, onchange() { taille = n; inscrits = inscrits.slice(0, n); joue('tic'); maj(); } }), el('span', {}, `${n} places`)))), grille, el('div', { class: 'rangee' }, go, cpt)))); parle(); maj(); G.allume();
 }
-// pendant le tournoi : une fiche gagne une transformation, son personnage la reçoit ici
+// pendant le tournoi : une fiche gagne un trésor, son personnage le reçoit ici
 function rafraichit() {
-  const dit = el('p', { role: 'status' }, 'Présente ta carte ou le QR code de ta fiche.'), g = guichet({ lu(r) { dit.textContent = r.erreur || (r.neuf.length ? `${r.p.nom} : nouvelle forme, ${r.neuf.map(f => f.nom).join(', ')}.` : r.faux ? `${r.p.nom} : la progression de ce QR code n'est pas authentique. Elle est ignorée.` : r.maj ? `${r.p.nom} : niveau ${niveau(etat(r.p.id).xp)}, fiche mise à jour.` : `${r.p.nom} est à jour.`); joue(r.erreur ? 'tic' : 'laurier'); } });
+  const dit = el('p', { role: 'status' }, 'Présente ta carte ou le QR code de ta fiche.'), g = guichet({ lu(r) { dit.textContent = r.erreur || (r.neuf.length ? `${r.p.nom} : ${r.neuf.map(f => f.nom).join(', ')} dans la garde-robe.` : r.faux ? `${r.p.nom} : la progression de ce QR code n'est pas authentique. Elle est ignorée.` : r.maj ? `${r.p.nom} : niveau ${niveau(etat(r.p.id).xp)}, fiche mise à jour.` : `${r.p.nom} est à jour.`); joue(r.erreur ? 'tic' : 'laurier'); } });
   const f = () => { g.eteint(); d.close(); d.remove(); const t = tournoi.lit(); if (t) arbre(t); }, d = el('dialog', { class: 'panneau to-fiche', oncancel: f }, el('h2', {}, 'Mettre une fiche à jour'), g.n, dit, el('button', { class: 'bouton', onclick: f }, 'Fermer')); document.body.append(d); d.showModal(); g.allume();
 }
 function arbre(t, neuf) {

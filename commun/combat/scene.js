@@ -1,8 +1,10 @@
 // Scène plein écran de la fiche : le décor du personnage sur plusieurs plans, et le personnage qui y vit.
 // Plus un plan est proche, plus il glisse quand la caméra bouge : c'est ce décalage qui donne la profondeur.
-import { U } from './univers.js?v=77';
-import { boucle } from './boucle.js?v=77';
-import { planche } from './sprites.js?v=77';
+import { U } from './univers.js?v=83';
+import { parure } from './parure.js?v=83';
+import { dessineFamilier } from './familiers.js?v=83';
+import { boucle } from './boucle.js?v=83';
+import { planche } from './sprites.js?v=83';
 const toile = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }, borne = (v, a, b) => Math.max(a, Math.min(b, v)), hasard = (a, b) => a + Math.random() * (b - a);
 const HORIZON = 108, plan = y => y < 130 ? .3 : .3 + (y - 130) / 80; // vitesse de glissement d'une ligne du sol
 export function scene(zone, p) {
@@ -49,7 +51,9 @@ export function scene(zone, p) {
     const a = P[h.nom], i = Math.max(0, h.t * a.fps | 0), im = a.images[calme && h.nom === 'repos' ? 0 : ['repos', 'marche', 'victoire'].includes(h.nom) ? i % a.images.length : Math.min(i, a.images.length - 1)], haut = h.saut > 0 ? Math.sin(h.saut / .62 * Math.PI) * 34 : 0, px = Math.round((X + h.x) / 1), l = 25 * P.k * S * (1 - haut / 90);
     for (const [k, q] of [[1, .2], [.78, .26], [.5, .3]]) { g.fillStyle = `rgba(8,10,28,${q})`; const e = Math.max(1, Math.round(3 * k)); for (let j = -e; j <= e; j++) { const w = l * k * Math.sqrt(Math.max(0, 1 - (j / (e + .5)) ** 2)); g.fillRect(Math.round((px - w) / pas) * pas, Y + j * pas - pas, Math.round(w * 2 / pas) * pas, pas); } }
     if (h.nom === 'special') { const f = Math.sin(Math.min(1, h.t / h.fin) * Math.PI); g.save(); g.globalCompositeOperation = 'lighter'; for (let k = 0; k < 9; k++) { const u = (k * 37 % 9 - 4) * S * 7, w = S * (2 + k % 3 * 2); g.globalAlpha = f * .24; g.fillStyle = aura[k % 2]; g.fillRect(px + u, 0, w, Y); } g.restore(); }
-    g.save(); g.translate(px, Y - haut); g.scale(h.sens, 1); g.drawImage(im, -P.ox * S, -P.oy * S, im.width * S, im.height * S); g.restore();
+    const va = h.nom === 'marche', eff = c => p.effet && parure(g, p.effet, px, Y - haut, T, { H: 60 * P.k, z: S, dir: h.sens, couche: c, va });
+    if (p.familier) { const bx = px - h.sens * 27 * S; fx ??= bx; const d = bx - fx, v = Math.min(Math.abs(d), 3.2 * S); fx += Math.sign(d) * v; const c = Math.abs(d) > 2 * S; fs = c ? Math.sign(d) : h.sens; dessineFamilier(g, p.familier, h.nom === 'special' ? 'aboie' : c ? 'marche' : Math.floor(T / 4) % 2 ? 'repos' : 'debout', T, fx, Y + 2 * S, fs, S); }
+    eff(0); g.save(); g.translate(px, Y - haut); g.scale(h.sens, 1); g.drawImage(im, -P.ox * S, -P.oy * S, im.width * S, im.height * S); g.restore(); eff(1);
     for (const q of part) { g.globalAlpha = Math.min(1, (1 - q.t / q.d) * 1.6); g.fillStyle = q.c; g.fillRect(Math.round(q.x / 3) * 3, Math.round(q.y / 3) * 3, q.s, q.s); } g.globalAlpha = 1;
     for (const o of objets) if (o.y > derriere && Math.abs(ex(o.x + o.c.width / 2, plan(o.y)) - X) > zone.clientWidth * .42) pose(o); // rien ne cache le héros
     { const G = pre.getContext('2d'), k = pre.width / 700, big = { width: 700, height: pre.height / k }; G.setTransform(1, 0, 0, 1, 0, 0); G.clearRect(0, 0, pre.width, pre.height); G.setTransform(k, 0, 0, k, 0, 0); dec.premierPlan(new Proxy(G, { get: (o, n) => n === 'canvas' ? big : typeof o[n] === 'function' ? o[n].bind(o) : o[n], set: (o, n, v) => { o[n] = v; return true; } }), cam.x / 45, T, nuit ? 1 : 0, 1); G.setTransform(1, 0, 0, 1, 0, 0); G.globalCompositeOperation = 'destination-out'; for (let q = 0; q < 14; q++) { G.globalAlpha = q / 13; G.fillRect(0, pre.height - 14 + q, pre.width, 1); } G.globalAlpha = 1; G.globalCompositeOperation = 'source-over'; g.drawImage(pre, 0, 0, pre.width * 3, pre.height * 3); } // feuillage, algues ou rochers tout près de l'œil
@@ -57,7 +61,7 @@ export function scene(zone, p) {
   }
   const image = t => { if (t - avant < 28) return; const dt = Math.max(0, Math.min(.1, (t - avant) / 1000)); avant = t; vit(dt); const a = performance.now(); rendu(t); lent = lent * .9 + (performance.now() - a) * .1; if (lent > 20 && R > 1 && t > 4000) { R = 1; c.width = W; c.height = H; } };
   // ---------- toucher, glisser, incliner ----------
-  let arrete = () => { }, tient = false, dx0 = 0, bouge = false, dernier = 0; const special = () => { h.but = null; joue('special'); gerbe(26); dernier = performance.now(); };
+  let fx = null, fs = 1, arrete = () => { }, tient = false, dx0 = 0, bouge = false, dernier = 0; const special = () => { h.but = null; joue('special'); gerbe(26); dernier = performance.now(); };
   zone.onpointerdown = e => { tient = true; bouge = false; dx0 = e.clientX; zone.setPointerCapture?.(e.pointerId); }; zone.onpointermove = e => { if (!tient) return; const d = e.clientX - dx0; if (Math.abs(d) > 8) bouge = true; if (bouge) cam.doigt = borne(-d / 6, -24, 24); }; zone.onpointerup = zone.onpointercancel = () => { tient = false; };
   const penche = e => { if (e.gamma !== null) cam.pente = borne(e.gamma * .5, -15, 15); }; if (!calme) addEventListener('deviceorientation', penche);
   Promise.resolve(U).then(m => {

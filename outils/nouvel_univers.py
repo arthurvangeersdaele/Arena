@@ -15,5 +15,6 @@ lit = lambda p: json.loads(p.read_text()); ecrit = lambda p, o: p.write_text(jso
 c = lit(R / 'Olympe/data/config.json'); c['jeu'].update(id=ident, nom=nom); c.pop('exploit', None); c['vitrine'] = {'_aide': c['vitrine']['_aide']}; ecrit(C / 'data/config.json', c)
 for n in ('theme', 'succes'): shutil.copy(R / f'Olympe/data/{n}.json', C / f'data/{n}.json')
 j = lit(R / 'jeux.json'); j.append({'dossier': dossier, 'nom': nom, 'texte': texte}); (R / 'jeux.json').write_text('[\n' + ',\n'.join('  ' + json.dumps(x, ensure_ascii=False) for x in j) + '\n]\n')
+pathlib.Path(sortie).resolve().mkdir(parents=True, exist_ok=True)
 for o in ('codes', 'cle_arene'): subprocess.run(['node', f'outils/{o}.mjs', dossier, str(pathlib.Path(sortie).resolve())], cwd=R, check=True)
 subprocess.run([sys.executable, 'outils/version.py'], cwd=R, check=True); print(f'{dossier}/ est prêt.')

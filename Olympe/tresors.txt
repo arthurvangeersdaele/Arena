@@ -1,0 +1,3 @@
+# Les trésors : un QR code à trouver, une question, un objet pour la garde-robe. Une ligne par trésor, à coller à la fin de ce fichier.
+# Les lignes se préparent sur le site : Ressources, « Trésors et sondage ». Elles arrivent sur tous les appareils en une à deux minutes.
+# Elles contiennent l'empreinte du QR code, jamais le QR code lui-même.

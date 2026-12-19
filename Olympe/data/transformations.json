@@ -1,4 +1,0 @@
-{
-  "_aide": "Transformations gagnées avec des QR codes spéciaux. Chaque entrée : id, nom, texte, empreinte (du secret de 8 à 12 caractères du QR code, qui pointe vers ?x=SECRET), pour (facultatif : liste d'id de personnages), titre, stats (points en plus), apparence et palette (champs remplacés). La dernière gagnée est portée.",
-  "liste": []
-}

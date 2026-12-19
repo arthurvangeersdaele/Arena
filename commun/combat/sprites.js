@@ -1,7 +1,7 @@
 // Dessine les personnages pixel par pixel, à partir du champ "apparence" de personnages.json.
 // Aucun fichier image : corps articulé + cheveux, barbe, tenue, coiffe et arme interchangeables.
-import { boucle as anim } from './boucle.js?v=77';
-import { U } from './univers.js?v=77';
+import { boucle as anim } from './boucle.js?v=83';
+import { U } from './univers.js?v=83';
 const RR = new Map(), rp = h => { if (!RR.has(h)) RR.set(h, rampe(h)); return RR.get(h); };
 export const LARG = 112, HAUT = 100, PX = 50, PY = 90; // taille d'une image et position des pieds
 export const NOIR = [11, 9, 7];
@@ -13,7 +13,7 @@ export const rampe = h => { const c = hex(h); return [c.map(v => v + (255 - v) *
 export const rad = a => a * Math.PI / 180;
 export const bout = (p, l, a) => [p[0] + l * Math.sin(rad(a)), p[1] + l * Math.cos(rad(a))];
 
-class Toile { // k = échelle : les monstres sont dessinés plus grands, au même grain de pixel
+export class Toile { // k = échelle : les monstres sont dessinés plus grands, au même grain de pixel
   constructor(k = 1) { this.k = k; this.W = Math.ceil(LARG * k); this.H = Math.ceil(HAUT * k); this.ox = Math.round(PX * k); this.oy = Math.round(PY * k); this.d = new Uint8ClampedArray(this.W * this.H * 4); this.m = new Uint8Array(this.W * this.H); }
   pose(x, y, c) { if (x < 0 || y < 0 || x >= this.W || y >= this.H) return; const i = (y * this.W + x) * 4; this.d[i] = c[0]; this.d[i + 1] = c[1]; this.d[i + 2] = c[2]; this.d[i + 3] = 255; }
   px(x, y, c) {
@@ -65,6 +65,7 @@ class Toile { // k = échelle : les monstres sont dessinés plus grands, au mêm
       this.pose(x, y, pal[Math.max(0, Math.min(3, t + n))]);
     }
   }
+  boite() { const b = [1e9, 1e9, -1, -1]; for (let y = 0; y < this.H; y++) for (let x = 0; x < this.W; x++) if (this.d[(y * this.W + x) * 4 + 3]) { b[0] = Math.min(b[0], x); b[1] = Math.min(b[1], y); b[2] = Math.max(b[2], x); b[3] = Math.max(b[3], y); } return b; }
   // relief : pixels isolés ajoutés à la main
   pts(liste, c) { for (const [x, y] of liste) this.px(x, y, c); }
 }
@@ -400,6 +401,8 @@ function arme(T, ap, m, ang, m2) {
   }
 }
 
+// une arme seule, posée en biais, dans une image de 64 × 64
+const rangees = new Map(); export function imageArme(nom, aura = '#ffe9a0') { if (!rangees.has(nom)) { const T = new Toile(1), c = document.createElement('canvas'); arme(T, { arme: nom, aura, metal: '#d3dce8' }, [46, 52], 140); c.width = c.height = 64; const b = T.boite(), g = c.getContext('2d'), w = b[2] - b[0] + 1, h = b[3] - b[1] + 1, k = Math.min(2.4, 58 / Math.max(w, h)); g.imageSmoothingEnabled = false; g.drawImage(enCanvas(T), b[0], b[1], w, h, 32 - w * k / 2, 32 - h * k / 2, w * k, h * k); rangees.set(nom, c); } return rangees.get(nom); }
 const enCanvas = T => { const c = document.createElement('canvas'); c.width = T.W; c.height = T.H; c.getContext('2d').putImageData(new ImageData(T.d, T.W, T.H), 0, 0); return c; };
 const cache = new Map();
 const paresseux = fs => { const a = new Array(fs.length); fs.forEach((f, i) => { let v; Object.defineProperty(a, i, { enumerable: true, get: () => v || (v = f()) }); }); return a; };

@@ -180,6 +180,8 @@ const SONS = {
   touche: grave => { doum(0, .42, grave ? 92 : 128, { w: .1 }); souffle(0, .012, { v: .36, f: [1500, 420], q: .8, a: .001, r: .07, w: .12 }); },
   lourd: () => { doum(0, .85, 58); souffle(0, .03, { v: .6, f: [2400, 240], q: .6, a: .001, r: .2, w: .35 }); bronze(110, 0, .9, .14); },
   combo: n => lyre(amb?.mode === 'combat' ? [69, 72, 74, 76, 79, 81, 84, 86, 88][Math.min(n - 2, 8)] : MELODIE[(n - 2) % MELODIE.length] + 12, .02, .2, { d: .45, w: .12 }), // gamme montante, dans le mode de la musique de combat
+  familier: t => t === 'leche' ? (N.bulles(0, 5, .3, .1), egrene([76, 81, 85], .05, .08, .24)) : [0, .17].forEach(x => gorge(x, .07, { f: 430, f2: 270, v: .42, rug: 34, gueule: [900, 1900] })),
+  tresor: () => { egrene([69, 73, 76, 81, 85, 88], 0, .08, .34); crotale(97, .5, .06); choeur([69, 73, 76, 81], .35, 1.3, .12, { a: .3 }); },
   pare: () => { bronze(587, 0, 1.2, .24); bronze(880, 0, .8, .12); },
   esquive: () => N.vent(0, .28, .26, [500, 1900, 800]),
   faveur: () => { egrene([69, 73, 76, 81], 0, .07, .3); crotale(93, .28, .05); choeur([69, 76], .1, .5, .045); },

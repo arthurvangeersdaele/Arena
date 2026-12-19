@@ -1,17 +1,19 @@
 // Se présenter aux portes : la fenêtre du deuxième écran. On montre son QR code, la fiche se met à jour, et on entre dans la file si on le souhaite.
 // Rien ici ne demande le clavier : deux personnes s'en servent peut-être pour se battre.
-import { mot, init, D, $, el, entete, etat, niveau, telephone, prenom, tournoi, deuxEcrans, surEcrans } from '../site/commun.js?v=77';
-import { U } from '../combat/univers.js?v=77';
-import { boucle } from '../combat/boucle.js?v=77';
-import { FACADE } from '../site/facade.js?v=77';
-import { ciel } from '../site/ciel.js?v=77';
-import { planche } from '../combat/sprites.js?v=77';
-import { canal } from '../site/portes.js?v=77';
-import { guichet } from '../site/identite.js?v=77';
-import { icone } from '../site/icones.js?v=77';
-import { seuil } from '../site/seuil.js?v=77';
-import { installe, demande, verrouille } from '../site/verrou.js?v=77';
-import * as son from '../combat/son.js?v=77';
+import { mot, init, D, $, el, entete, etat, niveau, telephone, prenom, tournoi, deuxEcrans, surEcrans } from '../site/commun.js?v=83';
+import { U } from '../combat/univers.js?v=83';
+import { parure } from '../combat/parure.js?v=83';
+import { dessineFamilier } from '../combat/familiers.js?v=83';
+import { boucle } from '../combat/boucle.js?v=83';
+import { FACADE } from '../site/facade.js?v=83';
+import { ciel } from '../site/ciel.js?v=83';
+import { planche } from '../combat/sprites.js?v=83';
+import { canal } from '../site/portes.js?v=83';
+import { guichet } from '../site/identite.js?v=83';
+import { icone } from '../site/icones.js?v=83';
+import { seuil } from '../site/seuil.js?v=83';
+import { installe, demande, verrouille } from '../site/verrou.js?v=83';
+import * as son from '../combat/son.js?v=83';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); } ciel(); document.body.classList.add('portes'); document.body.dataset.fenetre = 'portes';
 const CLE = `${D.config.jeu.id}.file`, R = { victoires_max: 3, duree_combat: 240, ...D.config.soiree }, ch = canal(), dis = (t, x = {}) => ch.postMessage({ de: 'portes', t, ...x });
 const VIDE = { file: [], courant: [], auto: true, reste: false, durees: [], serie: null, debut: 0 };
@@ -53,7 +55,7 @@ for (const [t, b] of [['keydown', true], ['keyup', false]]) addEventListener(t, 
 let V = null; const TIENT = 2600;
 const prochain = id => { const t = tournoi.lit(); if (!t) return null; for (const ms of t.tours) for (const m of ms) if (!m[2] && m.slice(0, 2).includes(id)) return { adv: m.slice(0, 2).find(x => x && x !== id) }; return t.cles[id] ? {} : null; };
 function accueille(r) {
-  const p = r.p, i = S.file.findIndex(x => x.id === p.id); V = { p, cle: r.cle, neuf: r.neuf, maj: r.maj, faux: r.faux, etat: 'info', fin: Date.now() + 8000, jauge: 0 };
+  const p = r.p, i = S.file.findIndex(x => x.id === p.id); V = { p, cle: r.cle, neuf: r.neuf, maj: r.maj || r.change, faux: r.faux, etat: 'info', fin: Date.now() + 8000, jauge: 0 };
   if (mode === 'tournoi') {
     const ins = Date.now() - T.vu < 4000 && T.etape === 'inscription', m = prochain(p.id);
     if (ins && T.ids.includes(p.id)) V.texte = 'Ta place au tournoi est réservée.'; else if (ins && T.ids.length < T.taille) { V.etat = 'propose'; V.question = 'Garde ton QR code devant la caméra pour entrer dans le tournoi'; V.bouton = 'Entrer dans le tournoi'; V.detail = `${T.taille - T.ids.length} place${T.taille - T.ids.length > 1 ? 's' : ''} libre${T.taille - T.ids.length > 1 ? 's' : ''}.`; }
@@ -71,7 +73,7 @@ function entre() {
 }
 function ferme() { if (!V) return; V = null; porte.ferme(); dessine(); }
 const G = guichet({
-  lu(r) { if (r.erreur) { if (V?.etat === 'propose') return; V = { erreur: r.erreur, fin: Date.now() + 5000 }; porte.ferme(); son.joue('tic'); dessine(); return; } if (V?.p?.id === r.p.id && V.etat === 'propose') return entre(); if (V?.p?.id === r.p.id && !r.neuf.length && !r.maj) { V.fin = Date.now() + 6000; return; } accueille(r); },
+  lu(r) { if (r.erreur) { if (V?.etat === 'propose') return; V = { erreur: r.erreur, fin: Date.now() + 5000 }; porte.ferme(); son.joue('tic'); dessine(); return; } if (V?.p?.id === r.p.id && V.etat === 'propose') return entre(); if (V?.p?.id === r.p.id && !r.neuf.length && !r.maj && !r.change) { V.fin = Date.now() + 6000; return; } accueille(r); },
   tient(ms, r) { if (!V?.p || V.p.id !== r.p.id) return; V.fin = Math.max(V.fin, Date.now() + 4000); if (V.etat === 'propose') { V.jauge = Math.max(0, Math.min(1, (ms - 500) / TIENT)); jauge(); if (V.jauge >= 1) entre(); } },
   parti() { if (V?.etat === 'propose') { V.jauge = 0; jauge(); } }
 });
@@ -87,7 +89,7 @@ const porte = (() => {
     if (t - av < (o !== vise || p ? 30 : 400)) return; const dt = Math.min(.1, (t - av) / 1000); av = t; o = calme ? vise : o < vise ? Math.min(vise, o + dt * 1.5) : Math.max(vise, o - dt * 1.8); if (!o && !vise) p = null;
     const u = o * o * (3 - 2 * o); g.clearRect(0, 0, L, H); g.save(); g.translate(0, TOIT); g.beginPath(); g.rect(X0, Y0, X1 - X0, Y1 - Y0); g.clip();
     const B = ['#3a1d10', '#8a4a16', '#d98e1f', '#ffc15a', '#ffe9a8']; B.forEach((k, i) => r(g, X0 + i * 9, Y0 + i * 13, X1 - X0 - i * 18, Y1 - Y0, k));
-    if (p) { const Q = planche(p), a = Q[anim], n = calme ? 0 : Math.max(0, Math.floor((t - t0) / 1000 * a.fps)); if (anim !== 'repos' && n > a.images.length * 2) anim = 'repos'; const m = a.images[n % a.images.length], z = 1.7 / Math.max(1, (p.apparence.echelle || 1)); r(g, 144 - 34, 180, 68, 5, 'rgba(60,24,8,.4)'); g.imageSmoothingEnabled = false; g.drawImage(m, Math.round(144 - Q.ox * z), Math.round(183 - Q.oy * z), m.width * z, m.height * z); }
+    if (p) { const Q = planche(p), a = Q[anim], n = calme ? 0 : Math.max(0, Math.floor((t - t0) / 1000 * a.fps)); if (anim !== 'repos' && n > a.images.length * 2) anim = 'repos'; const m = a.images[n % a.images.length], z = 1.7 / Math.max(1, (p.apparence.echelle || 1)); r(g, 144 - 34, 180, 68, 5, 'rgba(60,24,8,.4)'); g.imageSmoothingEnabled = false; const T = t / 1000, H = 60 * Q.k; if (p.effet) parure(g, p.effet, 144, 183, T, { H, z, couche: 0 }); if (p.familier) dessineFamilier(g, p.familier, 'debout', T, 100, 184, 1, z); g.drawImage(m, Math.round(144 - Q.ox * z), Math.round(183 - Q.oy * z), m.width * z, m.height * z); if (p.effet) parure(g, p.effet, 144, 183, T, { H, z, couche: 1 }); }
     const d = Math.round(u * 74); g.drawImage(battant, X0 - d, Y0); g.save(); g.translate(X1 + d, Y0); g.scale(-1, 1); g.drawImage(battant, 0, 0); g.restore(); g.restore(); g.drawImage(fond, 0, 0);
   } boucle(dessin);
   return { c, ouvre(q) { p = q; anim = 'special'; t0 = performance.now(); if (!vise) son.joue('colonne'); vise = 1; }, ferme() { vise = 0; }, joue(n) { anim = n; t0 = performance.now(); } };
@@ -100,7 +102,7 @@ const options = el('div', { class: 'rangee rg-options orga' }, bascule('auto', '
 $('#p').append(el('h1', {}, mot('portes_titre')), el('section', { class: 'panneau po-camera' }, el('div', { class: 'po-vue' }, G.n), el('p', {}, el('b', {}, 'Montre ton QR code'), el('span', {}, 'Celui de ta carte, ou celui de ta fiche sur ton téléphone'))), el('div', { class: 'rg-droite' }, el('section', { class: 'panneau po-porte' }, porte.c, texte), suite, options));
 function dessine() {
   const C = S.courant, on = relie(), duo = (x, y) => el('div', { class: 'rg-duo' }, [x, y].map((q, i) => [i ? el('span', { class: 'vs' }, 'VS') : '', el('span', { class: 'rg-qui' + (prets.has(q.id ?? q) || q.ordi || E.etape !== 'appel' || mode === 'tournoi' ? ' la' : '') }, tete(P(q)), el('span', {}, P(q).nom, prenom(P(q))))]).flat());
-  if (V?.p) { const p = V.p, pro = V.etat === 'propose'; texte.replaceChildren(el('h2', {}, p.nom, prenom(p)), el('p', { class: 'po-niveau' }, `${p.titre}. Niveau ${niveau(etat(p.id).xp)}.`), ...(V.faux ? [el('p', { class: 'po-neuf faux' }, "La progression de ce QR code n'est pas authentique. Elle est ignorée.")] : V.maj ? [el('p', { class: 'po-neuf' }, 'Ta fiche est à jour ici')] : []), ...(V.neuf.length ? V.neuf.map(f => el('p', { class: 'po-neuf' }, `Nouvelle forme : ${f.nom}`)) : []), ...(pro ? [el('p', { class: 'po-question' }, V.question), el('div', { class: 'po-jauge' }, el('i')), el('p', {}, V.detail), el('div', { class: 'rangee' }, bt(V.bouton, entre), bt('Pas maintenant', ferme, 1))] : [el('p', { class: 'po-question' + (V.etat === 'fait' ? ' oui' : '') }, V.texte), V.sortie ? el('div', { class: 'rangee' }, bt('Quitter la file', () => { const i = S.file.findIndex(x => x.id === p.id); if (i >= 0) retire(i); ferme(); }, 1)) : ''])); jauge(); }
+  if (V?.p) { const p = V.p, pro = V.etat === 'propose'; texte.replaceChildren(el('h2', {}, p.nom, prenom(p)), el('p', { class: 'po-niveau' }, `${p.titre}. Niveau ${niveau(etat(p.id).xp)}.`), ...(V.faux ? [el('p', { class: 'po-neuf faux' }, "La progression de ce QR code n'est pas authentique. Elle est ignorée.")] : V.maj ? [el('p', { class: 'po-neuf' }, 'Ta fiche est à jour ici')] : []), ...(V.neuf.length ? V.neuf.map(f => el('p', { class: 'po-neuf' }, `Trésor rangé : ${f.nom}`)) : []), ...(pro ? [el('p', { class: 'po-question' }, V.question), el('div', { class: 'po-jauge' }, el('i')), el('p', {}, V.detail), el('div', { class: 'rangee' }, bt(V.bouton, entre), bt('Pas maintenant', ferme, 1))] : [el('p', { class: 'po-question' + (V.etat === 'fait' ? ' oui' : '') }, V.texte), V.sortie ? el('div', { class: 'rangee' }, bt('Quitter la file', () => { const i = S.file.findIndex(x => x.id === p.id); if (i >= 0) retire(i); ferme(); }, 1)) : ''])); jauge(); }
   else if (V?.erreur) texte.replaceChildren(el('h2', {}, 'Qui va là ?'), el('p', { class: 'po-question' }, V.erreur));
   else if (mode === 'tournoi') texte.replaceChildren(el('h2', {}, Date.now() - T.vu < 4000 && T.etape === 'inscription' ? 'Le tournoi se prépare' : tournoi.lit()?.champion ? 'Tournoi terminé' : 'Tournoi en cours'), el('p', {}, Date.now() - T.vu < 4000 && T.etape === 'inscription' ? `${T.ids.length} place${T.ids.length > 1 ? 's' : ''} prise${T.ids.length > 1 ? 's' : ''} sur ${T.taille}. Présente-toi pour entrer.` : tournoi.lit()?.champion ? 'Présente-toi pour mettre ta fiche à jour.' : 'Présente-toi pour mettre ta fiche à jour ou connaître ton prochain combat.'));
   else { const N = { appel: "On les attend dans l'arène", combat: E.pause ? 'Combat en pause' : 'En ce moment', resultat: 'Le combat vient de finir' };

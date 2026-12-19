@@ -5,7 +5,8 @@
 // - Le contenu est chiffré (AES-256) avec la clé secrète du joueur, tirée de son code : un QR code ne s'ouvre que pour son personnage.
 // - Un vieux QR code ne fait jamais reculer une fiche : la plus grande expérience gagne.
 // Le téléphone garde le dernier sceau reçu et le rend tel quel avec « Mon QR code ».
-import { D, racine, deHex, etat, fusionne, emballe, deballe } from './commun.js?v=77';
+import { ajoute, numeros, pourArene } from './tresors.js?v=83';
+import { D, racine, deHex, etat, fusionne, emballe, deballe } from './commun.js?v=83';
 const oct = new TextEncoder(), EC = { name: 'ECDSA', namedCurve: 'P-256' }, SIG = { name: 'ECDSA', hash: 'SHA-256' };
 export const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, ''), deB64 = s => Uint8Array.from(atob(s.replaceAll('-', '+').replaceAll('_', '/')), c => c.charCodeAt(0));
 const propre = c => String(c).toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -38,18 +39,18 @@ const detasse = o => { const l = []; let v = 0, p = 1; for (const b of o) { v +=
 const contenu = (id, o) => { const a = oct.encode(`${D.config.jeu.id}|${id}|`), m = new Uint8Array(a.length + o.length); m.set(a); m.set(o, a.length); return m; };
 const chiffre = async (cle, sig, o) => new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-CTR', counter: sig.slice(0, 16), length: 32 }, await crypto.subtle.importKey('raw', deHex(cle), 'AES-CTR', false, ['encrypt']), o)); // le même calcul chiffre et déchiffre
 export async function scelle(id, cle) {
-  if (!privee) return null; const o = tasse(emballe(etat(id))), sig = new Uint8Array(await crypto.subtle.sign(SIG, privee, contenu(id, o))), c = await chiffre(cle, sig, o), m = new Uint8Array(64 + c.length); m.set(sig); m.set(c, 64); return b64(m);
+  if (!privee) return null; const o = tasse([emballe(etat(id)), ...numeros(id).slice(-24).map(i => i.toString(36))].join('.')), sig = new Uint8Array(await crypto.subtle.sign(SIG, privee, contenu(id, o))), c = await chiffre(cle, sig, o), m = new Uint8Array(64 + c.length); m.set(sig); m.set(c, 64); return b64(m);
 }
-// renvoie la fiche sous forme de texte (voir emballe), ou null si le sceau est faux, abîmé ou destiné à un autre personnage
+// renvoie { fiche : le texte de emballe, tresors : leurs numéros }, ou null si le sceau est faux, abîmé ou destiné à un autre personnage
 export async function ouvre(id, cle, s) {
   await prepare(); if (!publique || typeof s !== 'string' || s.length > 300) return null;
-  try { const m = deB64(s), sig = m.slice(0, 64), o = await chiffre(cle, sig, m.slice(64)), t = detasse(o); return await crypto.subtle.verify(SIG, publique, sig, contenu(id, o)) && deballe(t) ? t : null; } catch { return null; }
+  try { const m = deB64(s), sig = m.slice(0, 64), o = await chiffre(cle, sig, m.slice(64)), l = detasse(o).split('.'), fiche = l.slice(0, 8).join('.'); return await crypto.subtle.verify(SIG, publique, sig, contenu(id, o)) && deballe(fiche) ? { fiche, tresors: l.slice(8).map(x => parseInt(x, 36)) } : null; } catch { return null; }
 }
 // 'recu', 'deja' (la fiche d'ici est aussi récente) ou 'autre' (faux, ou pour quelqu'un d'autre)
-export async function recoit(id, cle, s) { const t = await ouvre(id, cle, s); return t ? fusionne(id, t) ? 'recu' : 'deja' : 'autre'; }
-export const plusRecent = async (id, cle, a, b) => { const x = a && await ouvre(id, cle, a), y = b && await ouvre(id, cle, b); return !x ? b : !y ? a : deballe(y).xp >= deballe(x).xp ? b : a; };
+export async function recoit(id, cle, s) { const t = await ouvre(id, cle, s); if (!t) return 'autre'; const n = ajoute(id, t.tresors).length; return fusionne(id, t.fiche) || n ? 'recu' : 'deja'; }
+export const plusRecent = async (id, cle, a, b) => { const x = a && await ouvre(id, cle, a), y = b && await ouvre(id, cle, b); return !x ? b : !y ? a : deballe(y.fiche).xp >= deballe(x.fiche).xp ? b : a; };
 
 // ---------- liens ----------
 export async function lienGain(id, cle) { const s = await scelle(id, cle); if (!s) return null; const u = new URL('./', racine); u.searchParams.set('g', s); return u.href; }
-// le QR code de la fiche : qui je suis, mes transformations, et toute ma progression sous sceau
-export const lienFiche = s => { const u = new URL('./', racine); u.searchParams.set('c', s.code); if (s.jetons?.length) u.searchParams.set('t', s.jetons.slice(-12).join('.')); if (s.sceau) u.searchParams.set('e', s.sceau); return u.href; };
+// le QR code de la fiche : qui je suis, toute ma progression sous sceau, mes trésors et réponses que l'arène ne connaît pas encore, et ce que je porte
+export async function lienFiche(s) { const u = new URL('./', racine), o = s.sceau && await ouvre(s.id, s.cle, s.sceau), { t, w } = pourArene(s, o?.tresors); u.searchParams.set('c', s.code); if (t) u.searchParams.set('t', t); u.searchParams.set('w', w); if (s.sceau) u.searchParams.set('e', s.sceau); return u.href; }

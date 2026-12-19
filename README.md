@@ -96,7 +96,7 @@ Arena (choix de l'univers) › Olympe : Jouer, Planning ou Ressources › Jouer 
 ## Plusieurs ordinateurs
 Le site peut être ouvert partout. Un seul ordinateur est **l'arène officielle** : Jouer, « En faire l'arène officielle », puis la clé de l'arène (gardée hors du dépôt). Ailleurs, on peut s'entraîner, mais rien ne change les fiches.
 
-Tout ce qui se modifie pendant la soirée se modifie sur GitHub, et arrive sur tous les écrans ouverts en une à deux minutes, sans recharger : `planning.txt`, `joueurs.txt`, `nouveaux.txt` (Ressources, « Nouveau personnage », prépare la ligne à coller), et dans `data/` les personnages, répliques, rivalités, mots et transformations. Une ligne mal écrite est ignorée.
+Tout ce qui se modifie pendant la soirée se modifie sur GitHub, et arrive sur tous les écrans ouverts en une à deux minutes, sans recharger : `planning.txt`, `joueurs.txt`, `tresors.txt`, `nouveaux.txt` (Ressources, « Nouveau personnage », prépare la ligne à coller), et dans `data/` les personnages, répliques, rivalités, mots et garde-robe. Une ligne mal écrite est ignorée.
 
 ## Le sceau (contre la triche)
 Après un combat, l'arène officielle donne un QR code qui contient toute la progression (expérience, combats, lauriers, tournois) : signé avec sa clé (ECDSA P-256) et chiffré avec celle du joueur (AES-256). Le téléphone le garde et le rend tel quel dans « Mon QR code ». Présenté à un autre ordinateur, il y apporte le personnage au complet. Un QR code modifié, inventé ou pris à quelqu'un d'autre est refusé ; un ancien ne fait jamais reculer une fiche. Détails : `commun/site/sceau.js`.
@@ -106,8 +106,13 @@ Refaire la clé (`node outils/cle_arene.mjs Olympe ../secrets`) annule les QR co
 ## Sans réseau
 `sw.js` garde sur l'appareil les pages déjà ouvertes. Recharger sans réseau redonne la fiche, sa progression, son QR code et le dernier programme connu.
 
-## Transformations
-Un QR code spécial pointe vers `https://…/Olympe/?x=SECRET` (8 à 12 lettres et chiffres). Scanné avec le téléphone, il ajoute une forme à la fiche. Le QR code « Mon QR code » l'emporte ensuite jusqu'à l'ordinateur de l'arène, qui la vérifie et la garde. Seule l'empreinte du secret est dans `data/transformations.json` (mode d'emploi en tête du fichier). La liste est vide pour le moment.
+## Trésors, garde-robe et sondage
+Un trésor est un QR code caché ou donné pendant la soirée (`…/Olympe/?x=SECRET`). Le téléphone montre l'objet trouvé, pose sa question, puis l'équipe. « Mon QR code » porte ensuite les trésors, les réponses et la tenue choisie jusqu'à l'arène, qui les vérifie, les retient et les ajoute au sceau.
+
+- `data/garderobe.json` : les objets. Six types : `tenue` (couleurs), `arme` (coups simples seulement), `effet`, `familier`, `potion` (bue toute seule, une fois par combat), `dialogue`. Un seul objet porté par type. Le `code` de deux caractères ne se réutilise jamais.
+- `tresors.txt` : un trésor par ligne, objet, question, réponses, empreinte du secret. Préparé par Ressources, « Trésors et sondage » : on y crée, on copie les lignes pour GitHub, on imprime les QR codes, on enregistre les secrets. Une ligne recollée remplace l'ancienne. `bonnes` vide = sondage, toutes les réponses gagnent.
+- Les réponses se lisent au même endroit, sur l'ordinateur de l'arène (première réponse de chacun·e).
+- Dessins : `commun/combat/familiers.js` (Lilou et Lola), `commun/combat/parure.js` (effets, potions), `Olympe/univers/armes.js`. Logique : `commun/site/tresors.js`.
 
 ## Planning de la soirée
 Modifier `Olympe/planning.txt` directement sur GitHub (crayon, puis « Commit changes »). Une ligne par événement : `21:00 - Tournoi`. Les téléphones relisent le fichier toutes les 20 secondes ; GitHub met en général une à deux minutes à le publier.
