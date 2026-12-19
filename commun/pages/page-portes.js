@@ -1,26 +1,26 @@
 // Se présenter aux portes : la fenêtre du deuxième écran. On montre son QR code, la fiche se met à jour, et on entre dans la file si on le souhaite.
 // Rien ici ne demande le clavier : deux personnes s'en servent peut-être pour se battre.
-import { mot, init, D, $, el, entete, etat, niveau, telephone, prenom, tournoi, deuxEcrans, surEcrans } from '../site/commun.js?v=128';
-import { U } from '../combat/univers.js?v=128';
-import { parure } from '../combat/parure.js?v=128';
-import { dessineFamilier } from '../combat/familiers.js?v=128';
-import { boucle } from '../combat/boucle.js?v=128';
-import { FACADE } from '../site/facade.js?v=128';
-import { ciel } from '../site/ciel.js?v=128';
-import { planche } from '../combat/sprites.js?v=128';
-import { reserve } from '../site/officielle.js?v=128';
-import { canal } from '../site/portes.js?v=128';
-import { guichet } from '../site/identite.js?v=128';
-import { icone } from '../site/icones.js?v=128';
-import { seuil } from '../site/seuil.js?v=128';
-import { installe, demande, verrouille } from '../site/verrou.js?v=128';
-import { prepare, centrale } from '../site/sceau.js?v=128';
-import { reponsesEnBarres, survol } from '../site/reponses.js?v=128';
-import * as son from '../combat/son.js?v=128';
+import { mot, init, D, $, el, entete, etat, niveau, telephone, prenom, tournoi, deuxEcrans, surEcrans } from '../site/commun.js?v=133';
+import { U } from '../combat/univers.js?v=133';
+import { parure } from '../combat/parure.js?v=133';
+import { dessineFamilier } from '../combat/familiers.js?v=133';
+import { boucle } from '../combat/boucle.js?v=133';
+import { FACADE } from '../site/facade.js?v=133';
+import { ciel } from '../site/ciel.js?v=133';
+import { planche } from '../combat/sprites.js?v=133';
+import { reserve } from '../site/officielle.js?v=133';
+import { canal } from '../site/portes.js?v=133';
+import { guichet } from '../site/identite.js?v=133';
+import { icone } from '../site/icones.js?v=133';
+import { seuil } from '../site/seuil.js?v=133';
+import { installe, demande, verrouille } from '../site/verrou.js?v=133';
+import { prepare, centrale } from '../site/sceau.js?v=133';
+import { reponsesEnBarres, survol } from '../site/reponses.js?v=133';
+import * as son from '../combat/son.js?v=133';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); } await reserve(); ciel(); document.body.classList.add('portes'); document.body.dataset.fenetre = 'portes';
-const CLE = `${D.config.jeu.id}.file`, R = { victoires_max: 3, duree_combat: 240, ...D.config.soiree }, ch = canal(), dis = (t, x = {}) => ch.postMessage({ de: 'portes', t, ...x });
-const VIDE = { file: [], courant: [], auto: true, reste: false, durees: [], serie: null, debut: 0 };
-let S = lit(), E = { etape: null }, T = { vu: 0 }, vu = 0, page = 0, prets = new Set(), envoi = 0, mode = new URLSearchParams(location.search).get('mode') === 'tournoi' ? 'tournoi' : '1v1', avis = '', motFin = 0;
+const CLE = `${D.config.jeu.id}.file`, R = { victoires_max: 3, duree_combat: 240, appel: 90, scan: 40, ...D.config.soiree }, ch = canal(), dis = (t, x = {}) => ch.postMessage({ de: 'portes', t, ...x });
+const VIDE = { file: [], courant: [], auto: true, reste: false, tours: [], serie: null, debut: 0 };
+let S = lit(), E = { etape: null }, T = { vu: 0 }, vu = 0, page = 0, prets = new Set(), envoi = 0, fini = false, mode = new URLSearchParams(location.search).get('mode') === 'tournoi' ? 'tournoi' : '1v1', avis = '', motFin = 0;
 function lit() { try { return { ...VIDE, ...JSON.parse(localStorage.getItem(CLE)) }; } catch { return { ...VIDE }; } }
 const garde = () => { try { localStorage.setItem(CLE, JSON.stringify(S)); } catch { } dis('file', { ids: S.file.map(x => x.id) }); dessine(); };
 addEventListener('storage', e => { if (e.key === CLE) S = lit(); dessine(); });
@@ -28,9 +28,9 @@ const relie = () => Date.now() - vu < 3500, P = x => D.parId[x.id ?? x], note = 
 const tete = p => { const Q = planche(p), c = el('canvas', { width: 24, height: 24, 'aria-hidden': 'true' }); c.getContext('2d').drawImage(Q.repos.images[0], -(Q.ox - 10), -Math.round(Q.oy - 58 * Q.k)); return c; };
 
 // ---------- la file ----------
-const moyenne = () => { const l = S.durees.slice(-8); return (l.reduce((a, b) => a + b, 0) + R.duree_combat * 2) / (l.length + 2); };
-// secondes avant de jouer, pour la place i (0 = premier)
-const attente = i => { const reste = S.courant.length ? Math.max(20, moyenne() - (Date.now() - S.debut) / 1000) : 0; return reste + (i >> 1) * moyenne(); };
+const moyenne = () => { const l = S.tours.slice(-8); return (l.reduce((a, b) => a + b, 0) + (R.duree_combat + R.appel / 3 + R.scan) * 2) / (l.length + 2); };
+// secondes avant d'être appelé, pour la place i (0 = premier). Un tour compte tout : l'appel, le combat et le temps des QR codes. Quand celleux qui gagnent restent, une seule place se libère par tour.
+const attente = i => { const la = S.courant.length, reste = !la ? 0 : E.etape === 'resultat' ? Math.max(5, E.reste || 0) : Math.max(20, moyenne() - (Date.now() - S.debut) / 1000), tours = !S.reste ? i >> 1 : la ? i : Math.max(0, i - 1); return reste + tours * moyenne(); };
 const enMots = s => s < 45 ? "c'est bientôt à toi" : `environ ${Math.max(1, Math.round(s / 60))} min`;
 const place = i => i === 0 ? '1re place' : `${i + 1}e place`;
 const devant = i => i ? `${i} personne${i > 1 ? 's' : ''} devant toi, ${enMots(attente(i))}` : `personne devant toi, ${enMots(attente(0))}`;
@@ -42,11 +42,11 @@ ch.onmessage = ({ data: m }) => {
   if (m.de === 'tournoi') { T = { ...m, vu: Date.now() }; regleMode('tournoi'); dessine(); return; }
   if (m.de !== 'ecran') return; regleMode('1v1'); const neuf = !relie(); vu = Date.now(); if (neuf && m.t !== 'parti') dis('file', { ids: S.file.map(x => x.id) });
   if (m.t === 'parti') { vu = 0; dessine(); return; }
-  if (m.etape) { const av = E.etape; E = m; if (m.etape === 'appel' && m.ids.some(i => !S.courant.some(x => x.id === i))) { prets.clear(); S.courant = m.ids.map(i => S.file.find(x => x.id === i) || { id: i, ordi: P(i).type === 'monstre' }); S.file = S.file.filter(x => !m.ids.includes(x.id)); S.debut = Date.now(); garde(); } else if (m.etape === 'combat' && av === 'appel') { S.debut = Date.now(); garde(); } else if (m.etape === 'libre' && S.courant.length && m.t !== 'vie') { S.courant = []; garde(); } }
+  if (m.etape) { const av = E.etape; E = m; if (m.etape === 'appel' && m.ids.some(i => !S.courant.some(x => x.id === i))) { prets.clear(); S.courant = m.ids.map(i => S.file.find(x => x.id === i) || { id: i, ordi: P(i).type === 'monstre' }); S.file = S.file.filter(x => !m.ids.includes(x.id)); S.debut = Date.now(); garde(); } else if (m.etape === 'libre' && S.courant.length && m.t !== 'vie') { if (fini) S.tours = [...S.tours, Math.min(900, (Date.now() - S.debut) / 1000)].slice(-12); S.courant = []; garde(); } if (m.etape === 'libre') fini = false; }
   if (m.t === 'pret') prets.add(m.id);
   if (m.t === 'absent') { const c = S.courant, la = c.filter(x => !m.ids.includes(x.id) && !x.ordi), non = c.filter(x => m.ids.includes(x.id)).map(x => ({ ...x, abs: (x.abs || 0) + 1 })); S.courant = []; S.file.unshift(...la); for (const x of non) if (x.abs < 2) S.file.splice(Math.min(S.file.length, la.length + 2), 0, x); note(non.map(x => `${P(x).nom} ${x.abs < 2 ? 'ne répond pas et passe un tour' : 'sort de la file'}`).join('. ') + '.'); garde(); }
   if (m.t === 'annule') { const l = S.courant.filter(x => !x.ordi); S.courant = []; if (verrouille()) S.file.push(...l); else { S.file.unshift(...l); S.auto = false; } garde(); }
-  if (m.t === 'fini') { S.durees.push(Math.min(900, (Date.now() - S.debut) / 1000)); S.durees = S.durees.slice(-12); const g = S.courant.find(x => x.id === m.gagnant); S.serie = g && S.serie?.id === g.id ? { id: g.id, n: S.serie.n + 1 } : g ? { id: g.id, n: 1 } : null; if (S.reste && g && !g.ordi && S.serie.n < R.victoires_max && S.file.length) S.file.unshift({ ...g, abs: 0 }); garde(); }
+  if (m.t === 'fini') { fini = true; const g = S.courant.find(x => x.id === m.gagnant); S.serie = g && S.serie?.id === g.id ? { id: g.id, n: S.serie.n + 1 } : g ? { id: g.id, n: 1 } : null; if (S.reste && g && !g.ordi && S.serie.n < R.victoires_max && S.file.length) S.file.unshift({ ...g, abs: 0 }); garde(); }
   dessine(); if (E.etape === 'libre') setTimeout(avance, 1200);
 };
 // les claviers des joueurs marchent aussi quand c'est cette fenêtre qui est active
@@ -116,7 +116,7 @@ function dessine() {
   else if (mode === 'tournoi') texte.replaceChildren(el('h2', {}, Date.now() - T.vu < 4000 && T.etape === 'inscription' ? 'Le tournoi se prépare' : tournoi.lit()?.champion ? 'Tournoi terminé' : 'Tournoi en cours'), el('p', {}, Date.now() - T.vu < 4000 && T.etape === 'inscription' ? `${T.ids.length} place${T.ids.length > 1 ? 's' : ''} prise${T.ids.length > 1 ? 's' : ''} sur ${T.taille}. Présente-toi pour entrer.` : tournoi.lit()?.champion ? 'Présente-toi pour mettre ta fiche à jour.' : 'Présente-toi pour mettre ta fiche à jour ou connaître ton prochain combat.'));
   else { const N = { appel: "On les attend dans l'arène", combat: E.pause ? 'Combat en pause' : 'En ce moment', resultat: 'Le combat vient de finir' };
     texte.replaceChildren(el('h2', {}, Date.now() < motFin ? 'On appelle la suite' : on && C.length ? N[E.etape] || "L'arène est libre" : "L'arène est libre"), ...(Date.now() < motFin ? [el('p', {}, avis)] : on && C.length > 1 ? [duo(...C), el('div', { class: 'rangee' }, E.etape === 'appel' ? [bt('Commencer', () => dis('passe'), 2), bt("Annuler l'appel", () => dis('renvoie'), 3)] : E.etape === 'combat' ? bt(E.pause ? 'Reprendre' : 'Pause', () => dis('pause'), 3) : bt('Duel suivant', () => dis('passe'), 2))] : [el('p', {}, !on ? "L'écran de l'arène ne répond pas encore." : S.file.length > 1 ? 'Le prochain duel va commencer.' : S.file.length ? `${P(S.file[0]).nom} attend quelqu'un à affronter. Toi, peut-être ?` : 'Présente-toi pour entrer dans la file.'), el('div', { class: 'rangee' }, S.file.length > 1 ? bt('Appeler le prochain duel', () => avance(1), 2) : '', S.file.length && on ? bt('Contre un monstre', monstre, 3) : '')])); }
-  const par = Math.max(1, Math.floor((suite.clientHeight - 66) / 58));
+  const par = Math.max(1, Math.floor((suite.clientHeight - (suite.querySelector('header')?.offsetHeight || 60) - 12) / ((suite.querySelector('li')?.offsetHeight || 60) + 6)));
   if (mode === 'tournoi') { const t = tournoi.lit(), l = t ? t.tours.flat().filter(m => m[0] && m[1] && !m[2]) : []; suite.replaceChildren(el('header', {}, el('h2', {}, l.length ? 'Prochains combats' : t?.champion ? `${P(t.champion).nom} gagne le tournoi` : 'En attente du tirage')), el('ol', {}, l.slice(0, par).map((m, i) => el('li', {}, el('b', {}, i + 1), el('span', { class: 'rg-qui' }, tete(P(m[0])), el('span', {}, P(m[0]).nom, prenom(P(m[0])))), el('i', {}, 'contre'), el('span', { class: 'rg-qui' }, tete(P(m[1])), el('span', {}, P(m[1]).nom, prenom(P(m[1])))), el('small', {}, i ? '' : 'à suivre'))))); return; }
   const duels = []; for (let i = 0; i < S.file.length; i += 2) duels.push(i); const nb = Math.max(1, Math.ceil(duels.length / par)); page = Math.min(page, nb - 1);
   const qui = i => { const x = S.file[i]; if (!x) return el('span', { class: 'rg-qui personne' }, 'place libre'); return el('span', { class: 'rg-qui' }, tete(P(x)), el('span', {}, P(x).nom, prenom(P(x))), el('button', { type: 'button', class: 'orga', 'aria-label': `Faire passer ${P(x).nom} devant`, disabled: i ? null : '', onclick: () => monte(i) }, '▲'), el('button', { type: 'button', class: 'orga', 'aria-label': `Retirer ${P(x).nom}`, onclick: () => retire(i) }, '✕')); };

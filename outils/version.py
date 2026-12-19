@@ -4,7 +4,7 @@
 1. change le numéro de version de tous les fichiers de code (?v=N), pour que les navigateurs ne mélangent pas anciens et nouveaux ;
 2. recopie commun/chargeur.js (le ciel des chargements) dans chaque page, avec la liste des fichiers dont elle a besoin ;
 3. écrit precache.json : la liste de tout le site avec une empreinte par fichier. sw.js s'en sert pour tout précharger, et ne retélécharger que ce qui a changé.
-Inutile pour planning.txt, joueurs.txt, nouveaux.txt, tresors.txt et les fichiers data/*.json : ils sont toujours relus."""
+Inutile pour planning.txt, nouveaux.txt, tresors.txt et les fichiers data/*.json : ils sont toujours relus."""
 import re, json, hashlib, pathlib
 R = pathlib.Path(__file__).resolve().parent.parent; F = [f for m in ('commun/**/*.*js', '*/univers/*.js', '*/*/univers/*.js', '*.html', '*/*.html', '*/*/*.html') for f in R.glob(m)]
 v = max([int(x) for f in F for x in re.findall(r'\?v=(\d+)', f.read_text())] or [0]) + 1

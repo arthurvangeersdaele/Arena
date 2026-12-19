@@ -1,15 +1,15 @@
 // Téléphone : un portail, puis la fiche du joueur. Rien ne défile et rien ne mène ailleurs.
-import { relis, mot, qr, D, $, el, etat, niveau, cadre, stats, STATS, titre, aSucces, nbSpeciaux, prenom, teinte, nettoie, identifie, emballe, session, surChangement } from './commun.js?v=128';
-import { TYPES, tresorDe, objetDe, possedes, porte, equipe, ajoute, juste, propre, trouves, note } from './tresors.js?v=128';
-import { montreObjet, dessineObjet, dessineComplet } from '../combat/parure.js?v=128';
-import { boucle } from '../combat/boucle.js?v=128';
-import { recoit, lienFiche, plusRecent } from './sceau.js?v=128';
-import { ciel } from './ciel.js?v=128';
-import { scene } from '../combat/scene.js?v=128';
-import { speciaux } from '../combat/speciaux.js?v=128';
-import * as son from '../combat/son.js?v=128';
-import * as X from './scanner.js?v=128';
-import * as P from './planning.js?v=128';
+import { relis, mot, qr, D, $, el, etat, niveau, cadre, stats, STATS, titre, aSucces, nbSpeciaux, prenom, prenoms, teinte, nettoie, identifie, emballe, session, surChangement } from './commun.js?v=133';
+import { TYPES, tresorDe, objetDe, possedes, porte, equipe, ajoute, juste, propre, trouves, note } from './tresors.js?v=133';
+import { montreObjet, dessineObjet, dessineComplet } from '../combat/parure.js?v=133';
+import { boucle } from '../combat/boucle.js?v=133';
+import { recoit, lienFiche, plusRecent } from './sceau.js?v=133';
+import { ciel } from './ciel.js?v=133';
+import { scene } from '../combat/scene.js?v=133';
+import { speciaux } from '../combat/speciaux.js?v=133';
+import * as son from '../combat/son.js?v=133';
+import * as X from './scanner.js?v=133';
+import * as P from './planning.js?v=133';
 const icone = s => { const n = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); n.setAttribute('viewBox', '0 0 8 8'); n.setAttribute('shape-rendering', 'crispEdges'); n.setAttribute('aria-hidden', 'true'); n.innerHTML = `<path d="${s.icone.flatMap((l, y) => [...l].map((c, x) => c === '#' ? `M${x} ${y}h1v1h-1z` : '')).join('')}"/>`; return n; };
 const CINTRE = ['...##...', '..#..#..', '.....#..', '...##...', '..####..', '.##..##.', '##....##', '########'], GENRES = { tenue: ['.##..##.', '########', '########', '#.####.#', '..####..', '..####..', '..####..', '..####..'], arme: ['......##', '.....###', '....###.', '#..###..', '##.##...', '.###....', '..##....', '.#.##...'], effet: ['...#....', '...#....', '.#####..', '...#..#.', '...#.###', '.#....#.', '###.....', '.#......'], familier: ['..#..#..', '..#..#..', '#......#', '#.####.#', '..####..', '.######.', '.######.', '..#..#..'], potion: ['..####..', '...##...', '...##...', '..#..#..', '.#....#.', '.######.', '.######.', '..####..'], dialogue: ['.######.', '########', '#.#.#.##', '########', '########', '.######.', '..##....', '..#.....'] }, INFO = ['...##...', '...##...', '........', '..###...', '...##...', '...##...', '..####..', '........'], CARTE = ['###..###', '#.#..#.#', '###..###', '........', '###..#.#', '#.#.#.#.', '###..#.#', '......##'], SCAN = ['###..###', '#......#', '#.####.#', '..#..#..', '..#..#..', '#.####.#', '#......#', '###..###'], LAURIER = ['.#....#.', '##....##', '.##..##.', '#.#..#.#', '##.##.##', '.##..##.', '..####..', '...##...'];
 // Plein écran au premier toucher : les navigateurs le refusent sans geste. Il revient après une absence, pas si on en est sorti exprès. Sur iPhone, Safari ne le permet pas : rien ne se passe.
@@ -132,9 +132,15 @@ export async function ouvre() {
     // le × se pose exactement sur le i, quelle que soit la taille ou l'orientation de l'écran
     const x = v.querySelector('.rond'), pose = () => { const i = $('.t-info')?.getBoundingClientRect(), f = v.getBoundingClientRect(); if (!x.isConnected || !i) return removeEventListener('resize', pose); x.style.cssText = `left:${i.left - f.left}px;top:${i.top - f.top}px;width:${i.width}px;height:${i.height}px`; }; pose(); addEventListener('resize', pose);
   }
-  async function monCode() { // déconnexion cachée : garder le doigt sur le code deux secondes
+  // le prénom est demandé avant de montrer le QR code : c'est lui qui le porte jusqu'à l'arène
+  function monPrenom() {
+    const err = el('p', { class: 'erreur', role: 'alert' }), inp = el('input', { class: 't-prenom', id: 'prenom', type: 'text', maxlength: 24, autocomplete: 'given-name', autocapitalize: 'words', spellcheck: 'false', enterkeyhint: 'go', value: prenoms.de(s.id) });
+    feuille('Ton prénom', el('form', { class: 't-prenoms', onsubmit(e) { e.preventDefault(); if (!prenoms.propre(inp.value)) { err.textContent = 'Écris ton prénom, avec des lettres.'; inp.focus(); return; } prenoms.pose(s.id, inp.value); inp.blur(); $('.t-niveau .prenom')?.remove(); $('.t-niveau')?.prepend(prenom(D.parId[s.id])); monCode(); } },
+      el('label', { for: 'prenom' }, "L'arène l'affiche quand c'est à toi de jouer."), inp, err, el('button', { class: 'bouton' }, 'Voir mon QR code'))); inp.focus();
+  }
+  async function monCode() { if (!prenoms.de(s.id)) return monPrenom(); // déconnexion cachée : garder le doigt sur le code deux secondes
     let m; const sortie = el('button', { class: 'bouton discret cache', onclick() { session.garde(s); session.ecrit(null); location.reload(); } }, 'Se déconnecter'), c = el('button', { class: 't-code', 'aria-label': `Ton code : ${s.code.split('').join(' ')}`, onpointerdown() { m = setTimeout(() => sortie.classList.remove('cache'), 2000); }, oncontextmenu: e => e.preventDefault() }, s.code); for (const n of ['pointerup', 'pointerleave', 'pointercancel']) c.addEventListener(n, () => clearTimeout(m));
-    feuille('Mon QR code', el('div', { class: 't-monqr' }, qr(await lienFiche(s), 'Ton QR code', 'L')), c, el('p', {}, "Montre ce QR code aux portes ou à la caméra de l'arène. Il contient toute ta progression et ta garde-robe. Garde-le pour toi."), sortie);
+    feuille('Mon QR code', el('div', { class: 't-monqr' }, qr(await lienFiche(s), 'Ton QR code', 'L')), el('button', { type: 'button', class: 't-moi', 'aria-label': `${prenoms.de(s.id)}, changer de prénom`, onclick: monPrenom }, prenoms.de(s.id), icone({ icone: ['.....##.', '....####', '...###.#', '..###.#.', '.###.#..', '##.##...', '#..#....', '###.....'] })), c, el('p', {}, "Montre ce QR code aux portes ou à la caméra de l'arène. Il contient toute ta progression et ta garde-robe. Garde-le pour toi."), sortie);
   }
   function recompense(a, e, p) {
     const n0 = niveau(a.xp), n1 = niveau(e.xp), x = stats(p, n0), y = stats(p, n1), l = [`+${e.xp - a.xp} points d'expérience`]; if (n1 > n0) l.push(`Niveau ${n1} : ${Object.keys(STATS).filter(k => y[k] > x[k]).map(k => `${STATS[k]} +${y[k] - x[k]}`).join(', ')}`); for (let i = nbSpeciaux(n0); i < nbSpeciaux(n1); i++) l.push(`Nouveau mouvement spécial : ${speciaux(p)[i].nom}`); if (cadre(n1) !== cadre(n0)) l.push(`Nouveaux lauriers ${{ argent: "d'argent", or: "d'or" }[cadre(n1)]}`);

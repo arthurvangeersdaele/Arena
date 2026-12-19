@@ -1,10 +1,10 @@
 // Ressources : tout ce qui entoure le jeu, rangé par usage.
-import { init, D, $, el, entete, exporte, importe, efface, telephone } from '../site/commun.js?v=128';
-import { surveille } from '../site/attente.js?v=128';
-import { prepare, officielle, centrale } from '../site/sceau.js?v=128';
-import { demandeCle, aCle } from '../site/cle.js?v=128';
-import { ciel } from '../site/ciel.js?v=128';
-import { icone } from '../site/icones.js?v=128';
+import { init, D, $, el, entete, exporte, importe, efface, telephone } from '../site/commun.js?v=133';
+import { surveille } from '../site/attente.js?v=133';
+import { prepare, officielle, centrale } from '../site/sceau.js?v=133';
+import { demandeCle, aCle } from '../site/cle.js?v=133';
+import { ciel } from '../site/ciel.js?v=133';
+import { icone } from '../site/icones.js?v=133';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); } await entete('ressources'); ciel(); surveille();
 const dossier = location.pathname.split('/').at(-2), git = f => `https://github.com/${D.config.jeu.depot}/edit/main/${dossier}/${f}`, msg = el('p', { class: 're-msg', role: 'status' });
 const consulte = el('h2', {}, 'À consulter'), classement = el('a', { class: 'res cache', href: 'scoreboard.html' }, icone('podium'), el('span', {}, el('b', {}, 'Classement'), el('small', {}, 'Niveaux, victoires et lauriers'))), sondage = el('a', { class: 'res cache', href: 'tresors.html?vue=reponses' }, icone('liste'), el('span', {}, el('b', {}, 'Réponses du sondage'), el('small', {}, 'Ce que les trésors ont appris')));
@@ -19,5 +19,5 @@ const effacer = action('quitter', 'Tout effacer', "Définitif, avec la clé de l
 }); effacer.classList.add('danger');
 $('#p').append(el('div', { class: 're-grille' },
   groupe('À imprimer', lien('cartes', 'cartes.html', 'Cartes des personnages', 'Recto verso, avec leur QR code'), lien('effets', 'tresors.html?vue=cartes', 'Cartes des trésors', 'Recto seul, à cacher ou à donner'), lien('liste', 'documents.html?doc=liste', 'Liste des personnages', 'Qui joue qui, avec ou sans les codes'), lien('manette', 'documents.html?doc=commandes', 'Affiche des commandes', "À poser près de l'arène"), lien('identite', 'documents.html?doc=emploi', "Affiche du mode d'emploi", 'Carte, trésors et arène, en quatre étapes'), lien('veille', 'documents.html?doc=programme', 'Programme', 'Les horaires de la soirée'), lien('cadenas', 'documents.html?doc=cle', 'Carte de la clé', "À montrer à la caméra pour tout ouvrir")),
-  groupe('', consulte, classement, sondage, el('h2', {}, 'À modifier'), lien('portes', 'nouveau.html', 'Nouveau personnage', 'En ajouter un pendant la soirée'), lien('effets', 'tresors.html', 'Trésors et sondage', 'Objets à gagner, questions, QR codes'), lien('crayon', git('planning.txt'), 'Le programme', 'planning.txt, sur GitHub. Visible partout en une à deux minutes', 1), lien('crayon', git('joueurs.txt'), 'Les prénoms', 'joueurs.txt, sur GitHub', 1)),
+  groupe('', consulte, classement, sondage, el('h2', {}, 'À modifier'), lien('portes', 'nouveau.html', 'Nouveau personnage', 'En ajouter un pendant la soirée'), lien('effets', 'tresors.html', 'Trésors et sondage', 'Objets à gagner, questions, QR codes'), lien('crayon', git('planning.txt'), 'Le programme', 'planning.txt, sur GitHub. Visible partout en une à deux minutes', 1)),
   groupe('Sauvegarde', statutM, action('disque', 'Exporter', 'En garder une copie', () => { el('a', { href: URL.createObjectURL(new Blob([JSON.stringify(exporte(), null, 2)], { type: 'application/json' })), download: `${jour()}_sauvegarde_${D.config.jeu.id}.json` }).click(); msg.textContent = 'Copie enregistrée dans tes téléchargements.'; }), action('liste', 'Importer', 'Reprendre une copie', () => fichier.click()), effacer, fichier, msg)));

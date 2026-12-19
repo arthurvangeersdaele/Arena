@@ -1,13 +1,13 @@
 // Accueil sur ordinateur, en deux étapes : que veut-on afficher, puis comment veut-on jouer.
-import { mot, vitrine, D, $, el, entete, fil, deuxEcrans, surEcrans } from './commun.js?v=128';
-import { centrale } from './sceau.js?v=128';
-import { statut } from './officielle.js?v=128';
-import { surveille } from './attente.js?v=128';
-import { ciel } from './ciel.js?v=128';
-import { boucle } from '../combat/boucle.js?v=128';
-import { planche } from '../combat/sprites.js?v=128';
-import { ouvrePortes } from './portes.js?v=128';
-import { joue } from '../combat/son.js?v=128';
+import { mot, vitrine, D, $, el, entete, fil, deuxEcrans, surEcrans } from './commun.js?v=133';
+import { centrale } from './sceau.js?v=133';
+import { statut } from './officielle.js?v=133';
+import { surveille } from './attente.js?v=133';
+import { ciel } from './ciel.js?v=133';
+import { boucle } from '../combat/boucle.js?v=133';
+import { planche } from '../combat/sprites.js?v=133';
+import { ouvrePortes } from './portes.js?v=133';
+import { joue } from '../combat/son.js?v=133';
 export async function ouvre() {
   await entete('accueil'); ciel(); surveille(); document.body.classList.add('ordi'); const P = D.modeles, calme = matchMedia('(prefers-reduced-motion: reduce)').matches, C = D.theme.couleurs;
   const q = new URLSearchParams(location.search), venuDuQR = ['g', 'c', 'x'].some(k => q.has(k));

@@ -1,16 +1,18 @@
 // L'arène quand les portes sont ouvertes sur l'autre écran (page-portes.js) : les deux fenêtres se parlent par un canal du navigateur.
-import { mot, D, $, el, etat, niveau, prenom, rivalite, deuxEcrans, surEcrans } from './commun.js?v=128';
-import { anime } from '../combat/sprites.js?v=128';
-import { installe } from './verrou.js?v=128';
-import { canal, ouvrePortes } from './portes.js?v=128';
-import { seuil } from './seuil.js?v=128';
-import * as son from '../combat/son.js?v=128';
-import { suis, etatPlanning, dans, heure } from './planning.js?v=128';
+import { mot, D, $, el, etat, niveau, prenom, rivalite, deuxEcrans, surEcrans } from './commun.js?v=133';
+import { anime } from '../combat/sprites.js?v=133';
+import { installe } from './verrou.js?v=133';
+import { canal, ouvrePortes } from './portes.js?v=133';
+import { seuil } from './seuil.js?v=133';
+import * as son from '../combat/son.js?v=133';
+import { suis, etatPlanning, dans, heure } from './planning.js?v=133';
+import { bandeau, dEnsuite } from './ensuite.js?v=133';
 export function ouvre(A) {
   const ch = canal(), S = { appel: 90, scan: 40, ...D.config.soiree }, dit = (t, x = {}) => ch.postMessage({ de: 'ecran', t, ...x }); let etape = 'libre', ids = [], file = [], plan = [], fin = null, passe = false, depuis = Date.now(), tours = 0, reste = 0, films = [], vues = Date.now(), seules = false; // seules : plus de nouvelles des portes
   const V = el('div', { class: 'ec-voile' }), barre = el('div', { class: 'ec-bas cache' }); document.body.append(barre); $('#scene').append(V);
   const vide = () => { films.forEach(f => f.stop()); films = []; V.replaceChildren(); V.className = 'ec-voile'; };
-  const va = e => { etape = e; depuis = Date.now(); dit('etat', photo()); }, photo = () => ({ etape, ids, depuis, reste, pause: A.enPause() });
+  const B = bandeau(), LIBRE = 'Présente-toi aux portes !', duo = () => [D.parId[file[0]], D.parId[file[1]], file.length ? LIBRE : `La place est libre. ${LIBRE}`], suit = () => !seules && ['appel', 'combat'].includes(etape) ? B.montre(...duo()) : B.cache();
+  const va = e => { etape = e; depuis = Date.now(); suit(); dit('etat', photo()); }, photo = () => ({ etape, ids, depuis, reste, pause: A.enPause() });
   const paire = (x, y) => [D.parId[x], y && D.parId[y]], nom = p => [p.nom, prenom(p)];
 
   // ---------- personne sur le ring : la file et le programme ----------
@@ -33,16 +35,16 @@ export function ouvre(A) {
   }
   // ---------- résultat : le temps de scanner les QR codes, puis place aux suivants ----------
   async function recompenses(moi) {
-    passe = false; va('resultat'); dit('fini', { ids, gagnant: ids[fin.g], gains: fin.gains }); const n = el('b', {}), suite = el('span', {}), ok = [false, A.source[1].startsWith('ordi')], lache = [false, false]; barre.replaceChildren(suite, el('span', {}, 'Place libérée dans ', n, ' s')); barre.classList.remove('cache');
-    for (let ms = (fin.gains ? S.scan : 12) * 1000; ms > 0 && !passe && !ok.every(Boolean); ms -= 100) { reste = Math.ceil(ms / 1000); n.textContent = reste; const [a, b] = file; suite.textContent = a ? `Ensuite : ${D.parId[a].nom}${b ? ` contre ${D.parId[b].nom}` : ''}` : "Encore envie de jouer ? Repasse par les portes"; if (ms < (S.scan - 8) * 1000) [0, 1].forEach(i => { const c = A.commande(i, 0).attaque; if (!c) lache[i] = true; else if (lache[i]) ok[i] = true; }); await new Promise(f => setTimeout(f, 100)); if (moi !== tours) return; } finit();
+    passe = false; va('resultat'); dit('fini', { ids, gagnant: ids[fin.g], gains: fin.gains }); const n = el('b', {}), suite = el('span', { class: 'ec-suite' }), ok = [false, A.source[1].startsWith('ordi')], lache = [false, false]; barre.replaceChildren(suite, el('span', {}, 'Place libérée dans ', n, ' s')); barre.classList.remove('cache'); let dite = null;
+    for (let ms = (fin.gains ? S.scan : 12) * 1000; ms > 0 && !passe && !ok.every(Boolean); ms -= 100) { reste = Math.ceil(ms / 1000); n.textContent = reste; const cle = file.slice(0, 2).join(); if (cle !== dite) { dite = cle; suite.replaceChildren(...file.length ? dEnsuite(...duo()) : ['Encore envie de jouer ? Repasse par les portes']); } if (ms < (S.scan - 8) * 1000) [0, 1].forEach(i => { const c = A.commande(i, 0).attaque; if (!c) lache[i] = true; else if (lache[i]) ok[i] = true; }); await new Promise(f => setTimeout(f, 100)); if (moi !== tours) return; } finit();
   }
   function finit() { tours++; barre.classList.add('cache'); vide(); ids = []; reste = 0; A.prepare(); if (A.source[1].startsWith('ordi')) A.source[1] = 'droite'; [0, 1].forEach(i => A.vide(i)); A.majSources(); va('libre'); libre(); }
 
   ch.onmessage = ({ data: m }) => {
-    if (m.de !== 'portes') return; vues = m.t === 'parti' ? 0 : Date.now(); if (seules && m.t !== 'parti') { seules = false; libre(); } if (m.t === 'touche') return A.touche(m.code, m.bas); if (m.t === 'relache') return A.relache();
-    if (m.t === 'file') { const c = file.join() !== m.ids.join(); file = m.ids; if (c) libre(); } else if (m.t === 'duel' && etape === 'libre') appel(m); else if (m.t === 'passe' && ['appel', 'resultat'].includes(etape)) passe = true; else if (m.t === 'renvoie' && etape === 'appel') { dit('annule', { ids }); finit(); } else if (m.t === 'pause' && A.enCombat()) { A.metPause(!A.enPause()); dit('etat', photo()); } else if (m.t === 'allo') dit('etat', photo());
+    if (m.de !== 'portes') return; vues = m.t === 'parti' ? 0 : Date.now(); if (seules && m.t !== 'parti') { seules = false; libre(); suit(); } if (m.t === 'touche') return A.touche(m.code, m.bas); if (m.t === 'relache') return A.relache();
+    if (m.t === 'file') { const c = file.join() !== m.ids.join(); file = m.ids; if (c) libre(); suit(); } else if (m.t === 'duel' && etape === 'libre') appel(m); else if (m.t === 'passe' && ['appel', 'resultat'].includes(etape)) passe = true; else if (m.t === 'renvoie' && etape === 'appel') { dit('annule', { ids }); finit(); } else if (m.t === 'pause' && A.enCombat()) { A.metPause(!A.enPause()); dit('etat', photo()); } else if (m.t === 'allo') dit('etat', photo());
   };
-  setInterval(() => { dit('vie', photo()); if (!seules && Date.now() - vues > 7000) { seules = true; libre(); } }, 1000); addEventListener('pagehide', () => dit('parti')); suis({ maj(l) { const c = JSON.stringify(l) !== JSON.stringify(plan); plan = l; if (c) libre(); }, change() { }, bientot() { } }); setInterval(libre, 30000); surEcrans(libre);
+  setInterval(() => { dit('vie', photo()); if (!seules && Date.now() - vues > 7000) { seules = true; libre(); suit(); } }, 1000); addEventListener('pagehide', () => dit('parti')); suis({ maj(l) { const c = JSON.stringify(l) !== JSON.stringify(plan); plan = l; if (c) libre(); }, change() { }, bientot() { } }); setInterval(libre, 30000); addEventListener('donnees', () => { libre(); suit(); }); surEcrans(libre);
   seuil('', "Ici, l'arène. Les portes s'ouvrent sur l'autre écran. Clique pour commencer"); installe();
   const veille = () => document.hidden || navigator.wakeLock?.request('screen').catch(() => { }); veille(); document.addEventListener('visibilitychange', veille); libre(); dit('etat', photo());
   return { resultat(g, gains) { fin = { g, gains }; } };

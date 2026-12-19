@@ -5,8 +5,8 @@
 // - Le contenu est chiffré (AES-256) avec la clé secrète du joueur, tirée de son code : un QR code ne s'ouvre que pour son personnage.
 // - Un vieux QR code ne fait jamais reculer une fiche : la plus grande expérience gagne.
 // Le téléphone garde le dernier sceau reçu et le rend tel quel avec « Mon QR code ».
-import { ajoute, numeros, pourArene } from './tresors.js?v=128';
-import { D, racine, deHex, etat, fusionne, emballe, deballe } from './commun.js?v=128';
+import { ajoute, numeros, pourArene } from './tresors.js?v=133';
+import { prenoms, D, racine, deHex, etat, fusionne, emballe, deballe } from './commun.js?v=133';
 const oct = new TextEncoder(), EC = { name: 'ECDSA', namedCurve: 'P-256' }, SIG = { name: 'ECDSA', hash: 'SHA-256' };
 export const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, ''), deB64 = s => Uint8Array.from(atob(s.replaceAll('-', '+').replaceAll('_', '/')), c => c.charCodeAt(0));
 const propre = c => String(c).toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -53,4 +53,4 @@ export const plusRecent = async (id, cle, a, b) => { const x = a && await ouvre(
 // ---------- liens ----------
 export async function lienGain(id, cle) { const s = await scelle(id, cle); if (!s) return null; const u = new URL('./', racine); u.searchParams.set('g', s); return u.href; }
 // le QR code de la fiche : qui je suis, toute ma progression sous sceau, mes trésors et réponses que l'arène ne connaît pas encore, et ce que je porte
-export async function lienFiche(s) { const u = new URL('./', racine), o = s.sceau && await ouvre(s.id, s.cle, s.sceau), { t, w } = pourArene(s, o?.tresors); u.searchParams.set('c', s.code); if (t) u.searchParams.set('t', t); u.searchParams.set('w', w); if (s.sceau) u.searchParams.set('e', s.sceau); return u.href; }
+export async function lienFiche(s) { const u = new URL('./', racine), o = s.sceau && await ouvre(s.id, s.cle, s.sceau), { t, w } = pourArene(s, o?.tresors); u.searchParams.set('c', s.code); if (t) u.searchParams.set('t', t); u.searchParams.set('w', w); const n = prenoms.de(s.id); if (n) u.searchParams.set('n', n); if (s.sceau) u.searchParams.set('e', s.sceau); return u.href; }

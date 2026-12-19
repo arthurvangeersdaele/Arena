@@ -11,7 +11,7 @@ Jeux d'arène à deux joueurs, 100 % statiques : fiches par code, combats, tourn
 | `commun/site/` | la structure du site : navigation, fiche sur téléphone, caméra, portes, programme, verrou, sauvegarde, sceau |
 | `commun/pages/` | une page = un fichier `page-*.js` |
 | `commun/css/`, `commun/fonts/`, `commun/lib/` | style, polices, lecture et écriture des QR codes |
-| `Olympe/` | un univers : `data/` (personnages, règles chiffrées, couleurs, mots), `univers/` (décors, pièces de dessin, façade des portes), `planning.txt`, `joueurs.txt`, `nouveaux.txt`, et des pages HTML presque vides |
+| `Olympe/` | un univers : `data/` (personnages, règles chiffrées, couleurs, mots), `univers/` (décors, pièces de dessin, façade des portes), `planning.txt`, `nouveaux.txt`, et des pages HTML presque vides |
 | `modele/` | le point de départ d'un nouvel univers |
 | `outils/` | `nouvel_univers.py`, `codes.mjs`, `cle_arene.mjs`, `version.py` |
 | `jeux.json` | la liste des univers de la page d'accueil |
@@ -69,7 +69,7 @@ Police : déposer le fichier dans `commun/fonts/`, puis changer `nom` et `fichie
 
 ## Prénoms, écran d'attente et grand final
 
-- `Olympe/joueurs.txt` : qui joue qui, une ligne par joueur (`Zeus - Thomas`). Modifiable directement sur GitHub. Le fichier est public : pas de code dedans.
+- Prénoms : chacun tape le sien sur sa fiche avant de voir son QR code. Le QR code le porte, et l'ordinateur qui le lit le garde (`prenoms` dans `commun/site/commun.js`). Aucun prénom n'est sur GitHub, ni dans la sauvegarde exportée : présenter de nouveau son téléphone suffit à le retrouver.
 - `pause_manches` (secondes) dans `data/config.json` : pause entre deux manches. Elle s'arrête plus tôt si les deux joueurs appuient sur Attaque.
 - `attente_apres` (secondes) : délai sans activité avant l'écran d'attente de l'ordinateur. Il s'ouvre aussi avec le bouton du haut.
 - Le grand final se lance après la finale du tournoi. « Revoir le grand final » le rejoue depuis la page Tournoi.
@@ -91,12 +91,13 @@ Arena (choix de l'univers) › Olympe : Jouer, Planning ou Ressources › Jouer 
 
 - **Se présenter** : avec le QR code de la fiche, affiché sur le téléphone, devant la caméra de l'ordinateur (`commun/site/identite.js`). Taper le code est un secours, éteint par défaut : icône QR code, « QR code ou code à taper ». La caméra se choisit au même endroit. La carte papier est une carte d'invocation : elle ouvre la fiche sur le téléphone. La présenter à l'arène, ou y taper son code, permet de jouer, mais une alerte rappelle que l'expérience et les trésors sont dans le QR code de la fiche.
 - **Les portes** (`portes.html`, `commun/pages/page-portes.js`) : une deuxième fenêtre, seulement si un deuxième écran est branché. On y présente son QR code pendant que d'autres se battent, sans clavier ni souris : garder le QR code devant la caméra, ou le présenter une deuxième fois, fait entrer dans la file (1v1) ou dans le tournoi. Les réglages de la file apparaissent avec la roue, en bougeant la souris. Sans deuxième écran, on se présente directement à la caméra de l'arène et il n'y a pas de file.
+- **Ensuite** (`commun/site/ensuite.js`) : pendant un combat, le bas de l'écran annonce le duel suivant, avec les prénoms, ou la place libre.
 - **Ressources** (`ressources.html`, `documents.html`, `cartes.html`) : cartes, listes et affiches à imprimer, classement, sauvegarde, liens vers les fichiers à modifier (`jeu.depot` dans `config.json`).
 
 ## Plusieurs ordinateurs
 Un seul ordinateur est **l'arène officielle**, l'ordinateur central : Jouer, « En faire l'arène officielle », puis la clé de l'arène (`cle_arene.txt`). Ailleurs, on peut s'entraîner et préparer la soirée, mais rien ne change les fiches.
 
-Tout ce qui se modifie pendant la soirée se modifie sur GitHub, et arrive sur tous les écrans ouverts en une à deux minutes, sans recharger : `planning.txt`, `joueurs.txt`, `tresors.txt`, `nouveaux.txt` (Ressources, « Nouveau personnage », prépare la ligne à coller), et dans `data/` les personnages, répliques, rivalités, mots et garde-robe. Une ligne mal écrite est ignorée.
+Tout ce qui se modifie pendant la soirée se modifie sur GitHub, et arrive sur tous les écrans ouverts en une à deux minutes, sans recharger : `planning.txt`, `tresors.txt`, `nouveaux.txt` (Ressources, « Nouveau personnage », prépare la ligne à coller), et dans `data/` les personnages, répliques, rivalités, mots et garde-robe. Une ligne mal écrite est ignorée.
 
 ## Le sceau (contre la triche)
 Après un combat, l'arène officielle donne un QR code qui contient toute la progression (expérience, combats, lauriers, tournois) : signé avec sa clé (ECDSA P-256) et chiffré avec celle du joueur (AES-256). Le téléphone le garde et le rend tel quel dans « Mon QR code ». Présenté à un autre ordinateur, il y apporte le personnage au complet. Un QR code modifié, inventé ou pris à quelqu'un d'autre est refusé ; un ancien ne fait jamais reculer une fiche. Détails : `commun/site/sceau.js`.

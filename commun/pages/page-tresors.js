@@ -1,14 +1,14 @@
 // Trésors et sondage : associer un objet de la garde-robe à une question, imprimer les QR codes à cacher, puis lire les réponses.
 // Les secrets restent dans la mémoire de cet ordinateur et dans le fichier qu'on enregistre. GitHub ne reçoit que des empreintes.
-import { init, D, $, el, entete, empreinte, telephone } from '../site/commun.js?v=128';
-import { TYPES, objetDe, numero, propre } from '../site/tresors.js?v=128';
-import { montreObjet } from '../combat/parure.js?v=128';
-import { reponsesEnBarres } from '../site/reponses.js?v=128';
-import { serrure, enferme, lit as litCoffre, aCoffre } from '../site/coffre.js?v=128';
-import { prepare, centrale } from '../site/sceau.js?v=128';
-import { carteTresor } from '../site/carte-tresor.js?v=128';
-import { boutonPdf } from '../site/pdf.js?v=128';
-import { ciel } from '../site/ciel.js?v=128';
+import { init, D, $, el, entete, empreinte, telephone } from '../site/commun.js?v=133';
+import { TYPES, objetDe, numero, propre } from '../site/tresors.js?v=133';
+import { montreObjet } from '../combat/parure.js?v=133';
+import { reponsesEnBarres } from '../site/reponses.js?v=133';
+import { serrure, enferme, lit as litCoffre, aCoffre } from '../site/coffre.js?v=133';
+import { prepare, centrale } from '../site/sceau.js?v=133';
+import { carteTresor } from '../site/carte-tresor.js?v=133';
+import { boutonPdf } from '../site/pdf.js?v=133';
+import { ciel } from '../site/ciel.js?v=133';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); } await entete('tresors'); ciel();
 const CLE = `${D.config.jeu.id}.atelier`, lit = () => { try { return JSON.parse(localStorage.getItem(CLE)) || []; } catch { return []; } }; let lot = lit(), page = 0, edite = null; const garde = () => { try { localStorage.setItem(CLE, JSON.stringify(lot)); } catch { } };
 const L = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', jour = () => { const d = new Date(); return [d.getFullYear() % 100, d.getMonth() + 1, d.getDate()].map(v => String(v).padStart(2, '0')).join(''); }, modele = D.modeles.find(p => !p.legende);
