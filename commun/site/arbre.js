@@ -1,8 +1,8 @@
 // L'arbre du tournoi : deux moitiés qui avancent vers la finale, au centre. Chaque duel est une scène, sur son île ; le décor est peint d'après la place réelle des personnages, avec les morceaux d'arène d'ilots.js.
-import { D, el, estBot, prenom, lieuDe } from './commun.js?v=160';
-import { ilot, montagne, temple, nuee, OR } from './ilots.js?v=160';
-import { U } from '../combat/univers.js?v=160';
-import { detoure, anime } from '../combat/sprites.js?v=160';
+import { D, el, estBot, prenom, lieuDe } from './commun.js?v=161';
+import { ilot, montagne, temple, nuee, OR } from './ilots.js?v=161';
+import { U } from '../combat/univers.js?v=161';
+import { detoure, anime } from '../combat/sprites.js?v=161';
 const TITRES = ['Finale', 'Demies', 'Quarts', 'Huitièmes'];
 // une branche de laurier, courbée vers la droite ; l'autre est son reflet
 const branche = () => { const c = el('canvas', { width: 22, height: 40, class: 'ar-branche', 'aria-hidden': 'true' }), g = c.getContext('2d'), P = new Map(), pt = (x, y, k) => P.set(`${Math.round(x)},${Math.round(y)}`, k), tige = u => [17 - Math.sin(u * 2.75 + .25) * 10.5, 36 - u * 32];

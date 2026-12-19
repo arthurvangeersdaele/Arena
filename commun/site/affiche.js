@@ -1,9 +1,9 @@
 // Les quatre dessins du mode d'emploi à afficher : sa carte, un trésor, se présenter, gagner. 124 × 100 pixels, agrandis sans flou.
-import { D, el, vitrine } from './commun.js?v=160';
-import { U } from '../combat/univers.js?v=160';
-import { planche } from '../combat/sprites.js?v=160';
-import { FACADE } from './facade.js?v=160';
-import { dessin } from './carte-tresor.js?v=160';
+import { D, el, vitrine } from './commun.js?v=161';
+import { U } from '../combat/univers.js?v=161';
+import { planche } from '../combat/sprites.js?v=161';
+import { FACADE } from './facade.js?v=161';
+import { dessin } from './carte-tresor.js?v=161';
 const E = '#10203c', W = 248, H = 200;
 const art = f => { const c = el('canvas', { width: W, height: H, class: 'em-art' }), g = c.getContext('2d'); g.imageSmoothingEnabled = false; f(g, (x, y, w, h, k) => { g.fillStyle = k; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }); return c; };
 // un QR code pour le décor, sans rien dedans : trois repères et des carrés
