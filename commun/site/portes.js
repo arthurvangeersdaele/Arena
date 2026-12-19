@@ -1,5 +1,5 @@
 // Les portes : une fenêtre sur le deuxième écran, où l'on se présente pendant que deux autres se battent. Elle parle à l'arène par un canal du navigateur.
-import { D, deuxEcrans } from './commun.js?v=76';
+import { D, deuxEcrans } from './commun.js?v=77';
 export const canal = () => new BroadcastChannel(`${D.config.jeu.id}.soiree`);
 let vu = 0, ecoute; export const guette = () => { if (!ecoute) { ecoute = canal(); ecoute.addEventListener('message', e => { if (e.data?.de === 'portes') vu = e.data.t === 'parti' ? 0 : Date.now(); }); } return ecoute; };
 export const portesOuvertes = () => Date.now() - vu < 5000;

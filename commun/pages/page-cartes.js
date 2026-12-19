@@ -1,8 +1,8 @@
-import { mot, init, D, $, el, entete, etat, niveau, cadre, teinte, qr, lienCode, identifie, empreinte, nettoie, telephone, prenom } from '../site/commun.js?v=76';
-import { encadre } from '../site/tableau.js?v=76';
-import { U } from '../combat/univers.js?v=76';
-import { ciel } from '../site/ciel.js?v=76';
-import { planche } from '../combat/sprites.js?v=76';
+import { mot, init, D, $, el, entete, etat, niveau, cadre, teinte, qr, lienCode, identifie, empreinte, nettoie, telephone, prenom } from '../site/commun.js?v=77';
+import { encadre } from '../site/tableau.js?v=77';
+import { U } from '../combat/univers.js?v=77';
+import { ciel } from '../site/ciel.js?v=77';
+import { planche } from '../combat/sprites.js?v=77';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); } await entete('cartes'); ciel();
 const { DECORS, toujoursJour } = U; toujoursJour();
 // le personnage en grand devant son décor

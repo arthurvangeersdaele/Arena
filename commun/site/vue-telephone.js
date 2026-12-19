@@ -1,12 +1,12 @@
 // Téléphone : un portail, puis la fiche du joueur. Rien ne défile et rien ne mène ailleurs.
-import { formeDe, permise, recoitFormes, mot, qr, D, $, el, etat, niveau, cadre, stats, STATS, titre, aSucces, nbSpeciaux, prenom, teinte, nettoie, identifie, emballe, session, surChangement } from './commun.js?v=76';
-import { recoit, lienFiche, plusRecent } from './sceau.js?v=76';
-import { ciel } from './ciel.js?v=76';
-import { scene } from '../combat/scene.js?v=76';
-import { speciaux } from '../combat/speciaux.js?v=76';
-import * as son from '../combat/son.js?v=76';
-import * as X from './scanner.js?v=76';
-import * as P from './planning.js?v=76';
+import { formeDe, permise, recoitFormes, mot, qr, D, $, el, etat, niveau, cadre, stats, STATS, titre, aSucces, nbSpeciaux, prenom, teinte, nettoie, identifie, emballe, session, surChangement } from './commun.js?v=77';
+import { recoit, lienFiche, plusRecent } from './sceau.js?v=77';
+import { ciel } from './ciel.js?v=77';
+import { scene } from '../combat/scene.js?v=77';
+import { speciaux } from '../combat/speciaux.js?v=77';
+import * as son from '../combat/son.js?v=77';
+import * as X from './scanner.js?v=77';
+import * as P from './planning.js?v=77';
 const icone = s => { const n = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); n.setAttribute('viewBox', '0 0 8 8'); n.setAttribute('shape-rendering', 'crispEdges'); n.setAttribute('aria-hidden', 'true'); n.innerHTML = `<path d="${s.icone.flatMap((l, y) => [...l].map((c, x) => c === '#' ? `M${x} ${y}h1v1h-1z` : '')).join('')}"/>`; return n; };
 const INFO = ['...##...', '...##...', '........', '..###...', '...##...', '...##...', '..####..', '........'], CARTE = ['###..###', '#.#..#.#', '###..###', '........', '###..#.#', '#.#.#.#.', '###..#.#', '......##'], SCAN = ['###..###', '#......#', '#.####.#', '..#..#..', '..#..#..', '#.####.#', '#......#', '###..###'], LAURIER = ['.#....#.', '##....##', '.##..##.', '#.#..#.#', '##.##.##', '.##..##.', '..####..', '...##...'];
 export async function ouvre() {

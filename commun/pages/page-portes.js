@@ -1,17 +1,17 @@
 // Se présenter aux portes : la fenêtre du deuxième écran. On montre son QR code, la fiche se met à jour, et on entre dans la file si on le souhaite.
 // Rien ici ne demande le clavier : deux personnes s'en servent peut-être pour se battre.
-import { mot, init, D, $, el, entete, etat, niveau, telephone, prenom, tournoi, deuxEcrans, surEcrans } from '../site/commun.js?v=76';
-import { U } from '../combat/univers.js?v=76';
-import { boucle } from '../combat/boucle.js?v=76';
-import { FACADE } from '../site/facade.js?v=76';
-import { ciel } from '../site/ciel.js?v=76';
-import { planche } from '../combat/sprites.js?v=76';
-import { canal } from '../site/portes.js?v=76';
-import { guichet } from '../site/identite.js?v=76';
-import { icone } from '../site/icones.js?v=76';
-import { seuil } from '../site/seuil.js?v=76';
-import { installe, demande, verrouille } from '../site/verrou.js?v=76';
-import * as son from '../combat/son.js?v=76';
+import { mot, init, D, $, el, entete, etat, niveau, telephone, prenom, tournoi, deuxEcrans, surEcrans } from '../site/commun.js?v=77';
+import { U } from '../combat/univers.js?v=77';
+import { boucle } from '../combat/boucle.js?v=77';
+import { FACADE } from '../site/facade.js?v=77';
+import { ciel } from '../site/ciel.js?v=77';
+import { planche } from '../combat/sprites.js?v=77';
+import { canal } from '../site/portes.js?v=77';
+import { guichet } from '../site/identite.js?v=77';
+import { icone } from '../site/icones.js?v=77';
+import { seuil } from '../site/seuil.js?v=77';
+import { installe, demande, verrouille } from '../site/verrou.js?v=77';
+import * as son from '../combat/son.js?v=77';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); } ciel(); document.body.classList.add('portes'); document.body.dataset.fenetre = 'portes';
 const CLE = `${D.config.jeu.id}.file`, R = { victoires_max: 3, duree_combat: 240, ...D.config.soiree }, ch = canal(), dis = (t, x = {}) => ch.postMessage({ de: 'portes', t, ...x });
 const VIDE = { file: [], courant: [], auto: true, reste: false, durees: [], serie: null, debut: 0 };

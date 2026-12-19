@@ -1,9 +1,9 @@
 // Ressources : tout ce qui entoure le jeu, rangé par usage.
-import { init, D, $, el, entete, exporte, importe, efface, telephone } from '../site/commun.js?v=76';
-import { surveille } from '../site/attente.js?v=76';
-import { prepare, officielle } from '../site/sceau.js?v=76';
-import { ciel } from '../site/ciel.js?v=76';
-import { icone } from '../site/icones.js?v=76';
+import { init, D, $, el, entete, exporte, importe, efface, telephone } from '../site/commun.js?v=77';
+import { surveille } from '../site/attente.js?v=77';
+import { prepare, officielle } from '../site/sceau.js?v=77';
+import { ciel } from '../site/ciel.js?v=77';
+import { icone } from '../site/icones.js?v=77';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); } await entete('ressources'); ciel(); surveille();
 const dossier = location.pathname.split('/').at(-2), git = f => `https://github.com/${D.config.jeu.depot}/edit/main/${dossier}/${f}`, msg = el('p', { class: 're-msg', role: 'status' });
 const statutM = el('p', {}), majS = async () => { await prepare(); statutM.textContent = officielle() ? "Cet ordinateur est l'arène officielle : la progression de tout le monde est dans sa mémoire." : "Cet ordinateur n'est pas l'arène officielle. La progression est sur celui de l'arène, et sous sceau dans les fiches."; }; majS(); addEventListener('officielle', majS);
