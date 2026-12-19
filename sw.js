@@ -19,10 +19,11 @@ addEventListener('message', e => { if (['tout', 'garde'].includes(e.data?.t)) e.
 // ---------- tout précharger ----------
 let enCours = null, dernier = {}, presse = 0; const dort = ms => new Promise(r => setTimeout(r, ms)); const dis = async m => { for (const c of await clients.matchAll({ type: 'window' })) c.postMessage({ t: 'charge', ...m }); };
 const hex = async b => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 12), empreinte = async (r, bin) => hex(bin ? await r.arrayBuffer() : new TextEncoder().encode((await r.text()).replace(/\?v=\d+/g, '')));
-function tout(m) { const base = registration.scope, u = new URL(m.page).pathname.slice(new URL(base).pathname.length).split('/').slice(0, -1)[0] || '', q = `${u} ${!!m.tel}`; if (enCours) return enCours; if (Date.now() - (dernier[q] || 0) < 20000) return; return enCours = precharge(u, m.tel).then(() => dernier[q] = Date.now(), () => dis({ fini: true })).finally(() => enCours = null); }
-async function precharge(univers, tel) {
+function tout(m) { const base = registration.scope, u = new URL(m.page).pathname.slice(new URL(base).pathname.length).split('/').slice(0, -1)[0] || '', q = `${u} ${!!m.tel}`; if (enCours) return enCours; const bref = Date.now() - (dernier[q] || 0) < 20000; return enCours = precharge(u, m.tel, bref).then(() => { if (!bref) dernier[q] = Date.now(); }, () => dis({ fini: true, rate: true })).finally(() => enCours = null); } // une page peut redemander aussi souvent qu'elle veut : si rien n'a changé, seul precache.json est relu
+async function precharge(univers, tel, bref) {
   const base = registration.scope, M = await (await fetch(new URL(`precache.json?t=${Date.now()}`, base), { cache: 'no-store' })).json(), C = await caches.open(NOM), meta = await (await C.match(META))?.json().catch(() => null) || { v: 0, f: {} };
   univers ||= Object.keys(M.tel)[0] || ''; const L = (tel && M.tel[univers] || Object.keys(M.f).filter(f => /^(commun\/|index\.html)/.test(f) || f.startsWith(univers + '/'))).filter(f => M.f[f]), adresse = (f, v = M.v) => cle(new URL(f + (BINAIRE.test(f) || f.endsWith('.html') ? '' : `?v=${v}`), base).href);
+  if (bref && meta.v === M.v && L.every(f => meta.f[f] === M.f[f][0])) return dis({ fini: true, v: M.v });
   const la = new Map(); for (const r of [...await C.keys(), ...await (await caches.open('arena-1')).keys()]) { const u = new URL(r.url), k = u.origin + u.pathname; la.set(k, [...(la.get(k) || []), r.url]); }
   const pose = new Map(), manque = [], change = (t, f) => t.replace(/\?v=\d+/g, `?v=${M.v}`);
   for (const f of L) { // déjà là, ou identique à une copie d'une autre version : il suffit de changer le numéro
@@ -33,12 +34,13 @@ async function precharge(univers, tel) {
   const total = manque.reduce((s, f) => s + M.f[f][1], 0); let fait = 0; if (total) dis({ fait, total });
   const un = async f => {
     const k = adresse(f), bin = BINAIRE.test(f), page = f.endsWith('.html'), url = page || bin ? `${k}?m=${M.v}` : k; let r;
-    for (const o of page ? [{ cache: 'no-store' }, { cache: 'reload' }] : [{}, { cache: 'reload' }]) { const x = await fetch(url, o); if (x.ok && await empreinte(x.clone(), bin) === M.f[f][0] && (bin || !page || (await x.clone().text()).includes(`?v=${M.v}"`))) { r = x; break; } }
+    for (const o of page ? [{ cache: 'no-store' }, { cache: 'reload', neuf: 1 }] : [{}, { cache: 'reload', neuf: 1 }]) { const x = await fetch(o.neuf ? `${url}&n=${Date.now()}` : url, o); // juste après une publication, le serveur peut encore donner l'ancien fichier : le second essai demande une adresse jamais vue
+      if (x.ok && await empreinte(x.clone(), bin) === M.f[f][0] && (bin || !page || (await x.clone().text()).includes(`?v=${M.v}"`))) { r = x; break; } }
     if (!r) throw new Error(f); if (page) pose.set(k, r); else await C.put(k, r); fait += M.f[f][1]; dis({ fait, total });
   };
   manque.sort((a, b) => a.endsWith('.html') - b.endsWith('.html')); await Promise.all([0, 1, 2].map(async () => { for (let f; f = manque.shift();) { while (Date.now() - presse < 1200) await dort(250); await un(f); } }));
   for (const d of M.d) if (!d.includes('/') || d.startsWith(univers + '/')) { const k = cle(new URL(d, base).href); if (M.vivants.includes(d.split('/').pop().replace(/\.json$/, '')) && await C.match(k)) continue; try { const r = await fetch(k, { cache: 'no-cache' }); if (r.ok) await C.put(k, r); } catch { } } // celles que les pages relisent elles-mêmes ne sont prises qu'une fois
   // tout est là : on bascule d'un coup
   for (const [k, r] of pose) await C.put(k, r); const neuf = meta.v && meta.v !== M.v; await C.put(META, new Response(JSON.stringify({ v: M.v, avant: neuf ? meta.v : meta.avant, f: { ...(neuf ? {} : meta.f), ...Object.fromEntries(L.map(f => [f, M.f[f][0]])) } })));
-  for (const r of await C.keys()) { const w = version(new URL(r.url)); if (w && +w !== M.v && +w !== (neuf ? meta.v : meta.avant)) await C.delete(r); } await caches.delete('arena-1'); if (total || neuf) dis({ fini: true, neuf: !!neuf });
+  for (const r of await C.keys()) { const w = version(new URL(r.url)); if (w && +w !== M.v && +w !== (neuf ? meta.v : meta.avant)) await C.delete(r); } await caches.delete('arena-1'); dis({ fini: true, neuf: !!neuf, v: M.v });
 }

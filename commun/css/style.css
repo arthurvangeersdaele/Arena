@@ -492,3 +492,4 @@ body.combat:has(.ensuite:not(.cache)),body.ecran:has(.ensuite:not(.cache)){paddi
 .ar-abandon{width:auto!important;max-width:92vw}.ar-abandon>div{flex-wrap:wrap;gap:.7rem}.ar-abandon>div button>span{margin-top:.3rem;text-decoration:underline;font-size:1.05rem}.ar-abandon .arme{background:#c8321f!important;color:#fff!important}.ar-abandon .serre button{width:7.6rem}.ar-abandon .serre canvas{height:4.6rem}.ar-abandon .serre b{font-size:1.1rem}.ar-abandon .serre{max-width:68rem}
 html:has(.finale){background:#080e20}
 .arbre{--pt:min(1.3rem,3vh)}.ar-4{--pt:min(1.7rem,4vh)}.ar-16{--pt:min(1.1rem,2.6vh)}.ar-16 .ar-r0{--pt:min(1rem,2.35vh)}.ar-centre{--pt:min(1.5rem,3.5vh)}.ar-centre.sacre{--pt:min(1.1rem,2.6vh)}
+.maj-prete{position:fixed!important;top:.35rem;left:50%;transform:translateX(-50%);z-index:45;font-size:1rem!important}body:is(.combat,.ecran,.portes,.veille) .maj-prete{display:none}@media print{.maj-prete{display:none}}
