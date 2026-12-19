@@ -1,9 +1,10 @@
 // Documents à imprimer : une feuille A4, son aperçu à gauche des réglages, et rien d'autre.
-import { mot, vitrine, init, D, $, el, entete, qr, telephone } from '../site/commun.js?v=95';
-import { ciel } from '../site/ciel.js?v=95';
-import { planche } from '../combat/sprites.js?v=95';
-import { icone } from '../site/icones.js?v=95';
-import { suis, heure } from '../site/planning.js?v=95';
+import { mot, vitrine, init, D, $, el, entete, qr, telephone } from '../site/commun.js?v=97';
+import { serrure, codesPublies, aCoffre } from '../site/coffre.js?v=97';
+import { ciel } from '../site/ciel.js?v=97';
+import { planche } from '../combat/sprites.js?v=97';
+import { icone } from '../site/icones.js?v=97';
+import { suis, heure } from '../site/planning.js?v=97';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); } await entete('documents'); ciel();
 const DOCS = { liste: 'Liste des personnages', commandes: 'Affiche des commandes', fiche: 'Affiche de la fiche', programme: 'Programme' }; let doc = new URLSearchParams(location.search).get('doc'); if (!DOCS[doc]) doc = 'liste'; let codes = null, plan = [];
 const perso = (p, n = 'repos', z = 1) => { const im = planche(p)[n].images[2 % planche(p)[n].images.length], c = el('canvas', { width: im.width, height: im.height, class: 'do-perso', style: `--z:${z}` }); c.getContext('2d').drawImage(im, 0, 0); return c; };
@@ -16,7 +17,7 @@ const FEUILLES = {
 };
 const feuille = el('section', { class: `doc` }), cadre = el('div', { class: 'cadre-pl' }, feuille), msg = el('p', { role: 'status' });
 const fic = el('input', { type: 'file', accept: '.txt', class: 'hors', async onchange(e) { const t = await e.target.files[0].text(); e.target.value = ''; const o = Object.fromEntries([...t.matchAll(/^(.+?) : ([A-Z0-9]{6})\s*$/gm)].map(m => [m[1].trim(), m[2]])); codes = Object.keys(o).length ? o : null; msg.textContent = codes ? `${Object.keys(o).length} codes affichés. Garde cette feuille pour toi.` : 'Ce fichier ne contient pas de codes.'; dessine(); } });
-const perCodes = el('div', { class: 'do-codes' }, el('p', {}, 'La liste montre les prénoms. Elle peut montrer les codes à la place : le fichier est lu ici et n’est envoyé nulle part.'), el('label', { class: 'bouton discret' }, 'Choisir le fichier des codes', fic), msg);
+const perCodes = el('div', { class: 'do-codes' }, el('p', {}, 'La liste montre les prénoms. Elle peut montrer les codes à la place.'), aCoffre() ? serrure('', async () => { const o = await codesPublies(); codes = Object.fromEntries(D.personnages.filter(p => o[p.empreinte]).map(p => [p.nom, o[p.empreinte]])); msg.textContent = `${Object.keys(codes).length} codes affichés. Garde cette feuille pour toi.`; dessine(); }) : '', el('label', { class: 'bouton discret' }, 'Ou choisir le fichier des codes', fic), msg);
 function dessine() { feuille.className = `doc doc-${doc}`; feuille.replaceChildren(...FEUILLES[doc]()); perCodes.classList.toggle('cache', doc !== 'liste'); feuille.style.setProperty('--zoom', Math.min(1, cadre.clientHeight / 1123, cadre.clientWidth / 794)); for (const b of choix.children) b.setAttribute('aria-pressed', String(b.dataset.d === doc)); document.title = `${DOCS[doc]}, ${D.config.jeu.nom}`; }
 const choix = el('div', { class: 'do-choix' }, Object.entries(DOCS).map(([k, t]) => el('button', { type: 'button', class: 'reg-choix', 'data-d': k, onclick() { doc = k; history.replaceState(null, '', `?doc=${k}`); dessine(); } }, el('b', {}, t))));
 $('#p').append(el('section', { class: 'panneau reglages' }, choix, perCodes, el('button', { class: 'bouton', onclick: () => print() }, 'Imprimer')), cadre); dessine(); addEventListener('resize', dessine); addEventListener('donnees', dessine); suis({ maj(l) { plan = l; if (doc === 'programme') dessine(); }, change() { }, bientot() { } });

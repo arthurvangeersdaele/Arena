@@ -1,8 +1,9 @@
-import { mot, init, D, $, el, entete, etat, niveau, cadre, teinte, qr, lienCode, identifie, empreinte, nettoie, telephone, prenom } from '../site/commun.js?v=95';
-import { encadre } from '../site/tableau.js?v=95';
-import { U } from '../combat/univers.js?v=95';
-import { ciel } from '../site/ciel.js?v=95';
-import { planche } from '../combat/sprites.js?v=95';
+import { mot, init, D, $, el, entete, etat, niveau, cadre, teinte, qr, lienCode, identifie, empreinte, nettoie, telephone, prenom } from '../site/commun.js?v=97';
+import { encadre } from '../site/tableau.js?v=97';
+import { U } from '../combat/univers.js?v=97';
+import { serrure, codesPublies, aCoffre } from '../site/coffre.js?v=97';
+import { ciel } from '../site/ciel.js?v=97';
+import { planche } from '../combat/sprites.js?v=97';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); } await entete('cartes'); ciel();
 const { DECORS, toujoursJour } = U; toujoursJour();
 // le personnage en grand devant son décor
@@ -44,9 +45,13 @@ const dessine = () => {
 $('#fic').onchange = async e => {
   const m = $('#msg'), mots = [...new Set((await e.target.files[0].text()).match(/\b[A-Z0-9]{6}\b/g) || [])]; e.target.value = ''; m.textContent = 'Vérification des codes…'; codes = {};
   let fait = 0; await Promise.all(Array.from({ length: 4 }, async (_, k) => { for (let i = k; i < mots.length; i += 4) { const r = await identifie(mots[i]); if (r) codes[r.p.id] = mots[i]; m.textContent = `Vérification des codes… ${++fait} sur ${mots.length}`; } }));
-  const n = Object.keys(codes).length; m.textContent = n ? `${n} code${n > 1 ? 's' : ''} reconnu${n > 1 ? 's' : ''}.` : "Aucun code de ce fichier ne correspond à un personnage."; $('#suite').classList.toggle('cache', !n); ch = new Set(Object.keys(codes)); $('#l').replaceChildren();
-  for (const p of D.modeles.filter(p => groupe(p.id).length)) { const b = el('button', { type: 'button', 'data-c': p.id, onclick() { const l = groupe(p.id), t = l.some(i => ch.has(i)); for (const i of l) t ? ch.delete(i) : ch.add(i); dessine(); } }, p.nom, el('small', {})); teinte(b, p); $('#l').append(b); } dessine();
+  affiche();
 };
+function affiche() {
+  const n = Object.keys(codes).length, m = $('#msg'); m.textContent = n ? `${n} code${n > 1 ? 's' : ''} reconnu${n > 1 ? 's' : ''}.` : "Aucun code de ce fichier ne correspond à un personnage."; $('#suite').classList.toggle('cache', !n); ch = new Set(Object.keys(codes)); $('#l').replaceChildren();
+  for (const p of D.modeles.filter(p => groupe(p.id).length)) { const b = el('button', { type: 'button', 'data-c': p.id, onclick() { const l = groupe(p.id), t = l.some(i => ch.has(i)); for (const i of l) t ? ch.delete(i) : ch.add(i); dessine(); } }, p.nom, el('small', {})); teinte(b, p); $('#l').append(b); } dessine();
+}
+if (aCoffre()) $('#cle').append(serrure("Les cartes portent les codes secrets. Tape la clé de l'arène pour les voir et les imprimer.", async () => { const o = await codesPublies(); codes = Object.fromEntries(D.personnages.filter(p => o[p.empreinte]).map(p => [p.id, o[p.empreinte]])); $('#fichier label').classList.add('cache'); affiche(); }));
 $('#l').before(el('div', { class: 'rangee series' }, [[0, mot('rares')], [1, '1ers codes'], [2, '2es codes'], [3, '3es codes']].map(([n, t]) => el('button', { type: 'button', class: 'bouton discret', 'data-s': n, onclick() { const l = serie(n), t = l.every(i => ch.has(i)); for (const i of l) t ? ch.delete(i) : ch.add(i); dessine(); } }, t))));
 $('#tous').onclick = () => { ch = new Set(Object.keys(codes)); dessine(); }; $('#aucun').onclick = () => { ch.clear(); dessine(); }; $('#imp').onclick = () => print();
 $('#nv').oninput = async e => { e.target.value = nettoie(e.target.value); const c = e.target.value; $('#emp').textContent = c.length === 6 ? `"empreinte": "${(await empreinte(c)).public}"` : ''; };

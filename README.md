@@ -106,6 +106,9 @@ Refaire la clé (`node outils/cle_arene.mjs Olympe ../secrets`) annule les QR co
 ## Sans réseau
 `sw.js` garde sur l'appareil les pages déjà ouvertes. Recharger sans réseau redonne la fiche, sa progression, son QR code et le dernier programme connu.
 
+## Codes et cartes : publiés, mais sous clé
+Les codes des personnages (`data/codes.json`) et les secrets des trésors (`coffre`, à la fin de chaque ligne de `tresors.txt`, avec la cachette) sont dans le dépôt sous enveloppe chiffrée (ECDH P-256 et AES-256). Tout le monde peut en fermer une, seule la clé de l'arène les ouvre. Cartes des personnages, Cartes des trésors et la liste avec les codes la demandent à chaque ouverture, même sur l'ordinateur central. Après un changement de code : `node outils/coffre.mjs Olympe ../fichier_des_codes.txt`. Ne jamais publier la clé ni le fichier des codes en clair : avec la clé, toutes les enveloppes s'ouvrent, y compris celles de l'historique.
+
 ## Ordinateur central
 Le classement, les réponses du sondage et les portes sont réservés à l'arène officielle (celle où la clé de l'arène a été donnée) : ailleurs, ils seraient vides ou faux (`reserve()` dans `commun/site/officielle.js`). Partout, sans clé : le planning, l'entraînement (1v1 et tournoi, sans effet sur les fiches) et la préparation (cartes, documents, trésors, nouveau personnage). Un univers sans `data/sceau.json` a tout d'ouvert.
 
@@ -121,7 +124,7 @@ Un trésor est un QR code caché ou donné pendant la soirée (`…/Olympe/?x=SE
 Modifier `Olympe/planning.txt` directement sur GitHub (crayon, puis « Commit changes »). Une ligne par événement : `21:00 - Tournoi`. Les téléphones relisent le fichier toutes les 20 secondes ; GitHub met en général une à deux minutes à le publier.
 
 ## Codes et récompenses
-- Les codes ne sont **jamais** dans le dépôt : `personnages.json` n'en contient que l'empreinte (PBKDF2). Ne pas publier le fichier des codes.
+- Les codes ne sont **jamais en clair** dans le dépôt : `personnages.json` n'en contient que l'empreinte (PBKDF2). Ne pas publier le fichier des codes.
 - Changer un code : `cartes.html`, « Changer le code d'un personnage », puis coller la nouvelle empreinte.
 - En fin de combat, chaque joueur a son QR code, signé (HMAC) avec une clé tirée de son code. Un autre personnage ne peut pas l'utiliser, et toute modification le rend invalide. Une ancienne récompense ne peut pas faire reculer une fiche.
 - Limite d'un site statique : un joueur qui sait programmer peut fabriquer une fausse récompense pour lui-même, sur son propre téléphone. L'ordinateur de l'arène reste la référence.

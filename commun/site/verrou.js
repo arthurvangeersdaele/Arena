@@ -1,6 +1,6 @@
 // Mode verrouillé. La page choisie s'affiche dans un cadre (verrou.html) qui garde le plein écran d'une page à l'autre, sans la barre d'onglets.
 // Le cadenas, en haut à droite, demande quatre chiffres pour sortir. C'est une protection contre les curieux, pas un coffre-fort : elle vit dans ce navigateur.
-import { icone } from './icones.js?v=95';
+import { icone } from './icones.js?v=97';
 const CLE = 'arena.verrou', H = document.documentElement, lit = () => { try { return JSON.parse(localStorage.getItem(CLE)); } catch { return null; } };
 export const verrouille = () => !!lit();
 const el = (t, a = {}, ...e) => { const n = document.createElement(t); for (const k in a) k.startsWith('on') ? n.addEventListener(k.slice(2), a[k]) : n.setAttribute(k, a[k]); n.append(...e); return n; };

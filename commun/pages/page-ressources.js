@@ -1,9 +1,9 @@
 // Ressources : tout ce qui entoure le jeu, rangé par usage.
-import { init, D, $, el, entete, exporte, importe, efface, telephone } from '../site/commun.js?v=95';
-import { surveille } from '../site/attente.js?v=95';
-import { prepare, officielle, centrale } from '../site/sceau.js?v=95';
-import { ciel } from '../site/ciel.js?v=95';
-import { icone } from '../site/icones.js?v=95';
+import { init, D, $, el, entete, exporte, importe, efface, telephone } from '../site/commun.js?v=97';
+import { surveille } from '../site/attente.js?v=97';
+import { prepare, officielle, centrale } from '../site/sceau.js?v=97';
+import { ciel } from '../site/ciel.js?v=97';
+import { icone } from '../site/icones.js?v=97';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); } await entete('ressources'); ciel(); surveille();
 const dossier = location.pathname.split('/').at(-2), git = f => `https://github.com/${D.config.jeu.depot}/edit/main/${dossier}/${f}`, msg = el('p', { class: 're-msg', role: 'status' });
 const consulte = el('h2', {}, 'À consulter'), classement = el('a', { class: 'res cache', href: 'scoreboard.html' }, icone('podium'), el('span', {}, el('b', {}, 'Classement'), el('small', {}, 'Niveaux, victoires et lauriers'))), sondage = el('a', { class: 'res cache', href: 'tresors.html?vue=reponses' }, icone('liste'), el('span', {}, el('b', {}, 'Réponses du sondage'), el('small', {}, 'Ce que les trésors ont appris')));
@@ -13,6 +13,6 @@ const groupe = (t, ...l) => el('section', { class: 'panneau re-groupe' }, t ? el
 const jour = () => { const n = new Date(); return [n.getFullYear() % 100, n.getMonth() + 1, n.getDate()].map(v => String(v).padStart(2, '0')).join(''); };
 const fichier = el('input', { type: 'file', accept: '.json', class: 'hors', tabindex: -1, async onchange(e) { try { const n = importe(JSON.parse(await e.target.files[0].text())); msg.textContent = n ? `${n} fiche${n > 1 ? 's' : ''} mise${n > 1 ? 's' : ''} à jour.` : 'Cet ordinateur était déjà à jour.'; } catch { msg.textContent = "Ce fichier n'est pas une sauvegarde du jeu."; } e.target.value = ''; } });
 $('#p').append(el('div', { class: 're-grille' },
-  groupe('À imprimer', lien('cartes', 'cartes.html', 'Cartes des personnages', 'Recto verso, avec leur QR code'), lien('liste', 'documents.html?doc=liste', 'Liste des personnages', 'Qui joue qui, avec ou sans les codes'), lien('manette', 'documents.html?doc=commandes', 'Affiche des commandes', "À poser près de l'arène"), lien('identite', 'documents.html?doc=fiche', 'Affiche de la fiche', 'Pour ouvrir le jeu sur son téléphone'), lien('veille', 'documents.html?doc=programme', 'Programme', 'Les horaires de la soirée')),
+  groupe('À imprimer', lien('cartes', 'cartes.html', 'Cartes des personnages', 'Recto verso, avec leur QR code'), lien('effets', 'tresors.html?vue=cartes', 'Cartes des trésors', 'Recto seul, à cacher ou à donner'), lien('liste', 'documents.html?doc=liste', 'Liste des personnages', 'Qui joue qui, avec ou sans les codes'), lien('manette', 'documents.html?doc=commandes', 'Affiche des commandes', "À poser près de l'arène"), lien('identite', 'documents.html?doc=fiche', 'Affiche de la fiche', 'Pour ouvrir le jeu sur son téléphone'), lien('veille', 'documents.html?doc=programme', 'Programme', 'Les horaires de la soirée')),
   groupe('', consulte, classement, sondage, el('h2', {}, 'À modifier'), lien('portes', 'nouveau.html', 'Nouveau personnage', 'En ajouter un pendant la soirée'), lien('effets', 'tresors.html', 'Trésors et sondage', 'Objets à gagner, questions, QR codes'), lien('crayon', git('planning.txt'), 'Le programme', 'planning.txt, sur GitHub. Visible partout en une à deux minutes', 1), lien('crayon', git('joueurs.txt'), 'Les prénoms', 'joueurs.txt, sur GitHub', 1)),
   groupe('Sauvegarde', statutM, action('disque', 'Exporter', 'En garder une copie', () => { el('a', { href: URL.createObjectURL(new Blob([JSON.stringify(exporte(), null, 2)], { type: 'application/json' })), download: `${jour()}_sauvegarde_${D.config.jeu.id}.json` }).click(); msg.textContent = 'Copie enregistrée dans tes téléchargements.'; }), action('liste', 'Importer', 'Reprendre une copie', () => fichier.click()), action('quitter', 'Tout effacer', 'Progression, trésors et tournoi', () => { if (confirm("Effacer la progression, les trésors, les réponses et le tournoi gardés sur cet ordinateur ? C'est définitif.")) { efface(); msg.textContent = 'Tout est effacé.'; } }), fichier, msg)));

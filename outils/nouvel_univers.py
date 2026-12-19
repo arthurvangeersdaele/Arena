@@ -17,4 +17,5 @@ for n in ('theme', 'succes'): shutil.copy(R / f'Olympe/data/{n}.json', C / f'dat
 j = lit(R / 'jeux.json'); j.append({'dossier': dossier, 'nom': nom, 'texte': texte}); (R / 'jeux.json').write_text('[\n' + ',\n'.join('  ' + json.dumps(x, ensure_ascii=False) for x in j) + '\n]\n')
 pathlib.Path(sortie).resolve().mkdir(parents=True, exist_ok=True)
 for o in ('codes', 'cle_arene'): subprocess.run(['node', f'outils/{o}.mjs', dossier, str(pathlib.Path(sortie).resolve())], cwd=R, check=True)
+subprocess.run(['node', 'outils/coffre.mjs', dossier, *map(str, pathlib.Path(sortie).resolve().glob(f'*_codes_{ident}_nouveaux.txt'))], cwd=R, check=True)
 subprocess.run([sys.executable, 'outils/version.py'], cwd=R, check=True); print(f'{dossier}/ est prêt.')
