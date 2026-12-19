@@ -1,7 +1,7 @@
 // Dessine les personnages pixel par pixel, à partir du champ "apparence" de personnages.json.
 // Aucun fichier image : corps articulé + cheveux, barbe, tenue, coiffe et arme interchangeables.
-import { TETES, CORPS } from './monstres.js?v=57';
-import { ARMES, COIFFES } from './panoplie.js?v=57';
+import { TETES, CORPS } from './monstres.js?v=65';
+import { ARMES, COIFFES } from './panoplie.js?v=65';
 const RR = new Map(), rp = h => { if (!RR.has(h)) RR.set(h, rampe(h)); return RR.get(h); };
 export const LARG = 112, HAUT = 100, PX = 50, PY = 90; // taille d'une image et position des pieds
 export const NOIR = [11, 9, 7];
@@ -405,7 +405,7 @@ const cache = new Map();
 const paresseux = fs => { const a = new Array(fs.length); fs.forEach((f, i) => { let v; Object.defineProperty(a, i, { enumerable: true, get: () => v || (v = f()) }); }); return a; };
 // renvoie { anim: { fps, images:[canvas] }, ox, oy, k } ; chaque image n'est calculée qu'à la première demande. usure : 0 indemne, 1 marqué, 2 en piteux état
 export function planche(perso, usure = 0) {
-  const cle = perso.id + usure; if (cache.has(cle)) return cache.get(cle);
+  const cle = `${perso.id}|${perso.forme || ''}|${usure}`; if (cache.has(cle)) return cache.get(cle);
   const ap = perso.apparence, k = ap.echelle || 1, out = { k, ox: Math.round(PX * k), oy: Math.round(PY * k) };
   for (const n in ANIMS) {
     const poses = n === 'attaque' ? FRAPPE[ap.frappe || 'taille'](6) : n === 'lourd' && ap.frappe === 'morsure' ? FRAPPE.morsure(6) : ANIMS[n].images, fs = poses.map((p, i) => () => enCanvas(dessine(ap, { ...p, t: i / poses.length }, usure)));

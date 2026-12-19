@@ -1,19 +1,21 @@
 // Page arène : saisie des codes, claviers et manettes, déroulé du combat, résultats.
-import { base, init, D, $, el, entete, champCode, etat, niveau, stats, STATS, rivalite, miroir, voix, finCombat, resultatMatch, tournoi, qr, lienGain, teinte, telephone, nbSpeciaux, lieuDe, prenom } from './commun.js?v=57';
-import { ciel } from './ciel.js?v=57';
-import { Combat, Ordi, regleDecor } from './moteur.js?v=57';
-import { anime } from './sprites.js?v=57';
-import * as son from './son.js?v=57';
-import { surveille, enVeille } from './attente.js?v=57';
-import { reglages, commandes, effetsDoux } from './reglages.js?v=57';
-import { icone } from './icones.js?v=57';
-import { finale } from './finale.js?v=57';
+import { base, init, D, $, el, entete, champCode, etat, niveau, stats, STATS, rivalite, miroir, voix, finCombat, resultatMatch, tournoi, qr, lienGain, teinte, telephone, nbSpeciaux, lieuDe, prenom } from './commun.js?v=65';
+import { ciel } from './ciel.js?v=65';
+import { Combat, Ordi, regleDecor } from './moteur.js?v=65';
+import { anime } from './sprites.js?v=65';
+import * as son from './son.js?v=65';
+import { surveille, enVeille } from './attente.js?v=65';
+import { reglages, commandes, effetsDoux } from './reglages.js?v=65';
+import { icone } from './icones.js?v=65';
+import { guichet, saisieCode } from './identite.js?v=65';
+import { guette, portesOuvertes } from './portes.js?v=65';
+import { finale } from './finale.js?v=65';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); }
-const { DECORS } = await import(new URL('decors.js?v=57', location.href));
+const { DECORS } = await import(new URL('decors.js?v=65', location.href));
 let lieu = 0, choisi = false; regleDecor(DECORS[0]);
 const Q = new URLSearchParams(location.search), match = /^\d-\d$/.test(Q.get('tournoi') || '') ? Q.get('tournoi').split('-').map(Number) : null;
-const ecran = Q.has('ecran') && !match; if (ecran) document.body.classList.add('ecran'); else await entete(match ? 'tournoi' : 'arene');
-let soiree = null; // en mode écran, le poste d'accueil décide qui combat (voir ecran.js)
+const ecran = Q.has('portes') && !match; if (ecran) document.body.classList.add('ecran'); await entete(match ? 'tournoi' : 'arene'); // ?portes : les portes sont ouvertes sur l'autre écran, la file décide qui combat
+let soiree = null; // piloté par la file (voir ecran.js)
 const T = D.config.touches, g = $('#c').getContext('2d'), joue = son.joue;
 if (match && tournoi.lit()?.tours[match[0]]?.[match[1]]?.[2]) location.replace('tournoi.html');
 // effets complets ou doux (sans secousses ni flashs) : au choix sur la page, quel que soit le réglage de l'ordinateur
@@ -32,7 +34,9 @@ const C = new Combat(D.config, (t, d) => {
 const bas = new Set(), saisie = () => /^(INPUT|SELECT)$/.test(document.activeElement?.tagName);
 const utiles = new Set(Object.values(T).flatMap(t => Object.values(t).flat()));
 addEventListener('keydown', e => { if (saisie() || e.ctrlKey || e.metaKey) return; if (e.code === 'Escape' && enCombat) { metPause(!pause); return; } if (utiles.has(e.code)) { e.preventDefault(); bas.add(e.code); } });
-addEventListener('keyup', e => bas.delete(e.code)); addEventListener('blur', () => { bas.clear(); if (enCombat && !ecran) metPause(true); });
+addEventListener('keyup', e => bas.delete(e.code)); addEventListener('blur', () => { bas.clear(); if (enCombat && !ecran && !portesOuvertes()) metPause(true); });
+// un clic dans la fenêtre des portes lui donne le clavier : elle nous renvoie les touches
+if (!ecran) guette().addEventListener('message', ({ data: m }) => { if (m.de !== 'portes' || document.hasFocus()) return; if (m.t === 'relache') bas.clear(); else if (m.t === 'touche') { if (m.code === 'Escape') { if (m.bas && enCombat) metPause(!pause); } else if (m.bas) bas.add(m.code); else bas.delete(m.code); } });
 const manettes = () => [...(navigator.getGamepads?.() || [])].filter(Boolean), start = {};
 function commande(i, dt) {
   const s = source[i];
@@ -49,15 +53,34 @@ function commande(i, dt) {
 const monstreLibre = i => D.monstres.find(m => m.id === 'minotaure' && m.id !== C.j[1 - i]?.p.id) || D.monstres.find(m => m.id !== C.j[1 - i]?.p.id);
 const tousP = [...D.monstres, ...D.modeles], famille = p => p.famille || 'Autres';
 const camp = [0, 1].map(i => {
-  const inp = el('input', { class: 'code', maxlength: 6, spellcheck: 'false', placeholder: '••••••', 'aria-label': `Code de joueureuse ${i + 1}`, autocomplete: 'off' }), err = el('p', { class: 'erreur', role: 'alert' }), h = el('h2', { class: i ? 'b' : 'a' }, `Joueureuse ${i + 1}`), sel = el('select', { 'aria-label': `Commandes de joueureuse ${i + 1}` }), aide = el('p', { class: 'note' });
+  const inp = el('input', { class: 'code', maxlength: 6, spellcheck: 'false', placeholder: '••••••', 'aria-label': `Code de joueureuse ${i + 1}`, autocomplete: 'off' }), err = el('p', { class: 'erreur', role: 'alert' }), h = el('h2', { class: i ? 'b' : 'a' }, `Joueureuse ${i + 1}`), ident = el('div', { class: 'identite' }), sel = el('select', { 'aria-label': `Commandes de joueureuse ${i + 1}` }), aide = el('p', { class: 'note' });
   const adv = el('select', { class: 'adversaire', 'aria-label': `Adversaire de joueureuse ${2 - i}` }, ''), FAM = [...new Set(tousP.map(famille))], fam = el('select', { class: 'famille', 'aria-label': `Famille de l'adversaire de joueureuse ${2 - i}` }, FAM.map(t => el('option', {}, t))), remplit = p => { const t = famille(p); if (fam.value !== t || !adv.options.length) { fam.value = t; adv.replaceChildren(...tousP.filter(x => famille(x) === t).map(x => el('option', { value: x.id }, x.nom))); } adv.value = p.id; };
   fam.onchange = () => { fam.blur(); const p = tousP.find(x => famille(x) === fam.value && x.id !== C.j[1 - i]?.p.id); adv.replaceChildren(); remplit(p); place(i, p); }; remplit(D.monstres[0]);
   adv.onchange = () => { adv.blur(); if (adv.value === C.j[1 - i]?.p.id) { if (C.j[i]) adv.value = C.j[i].p.id; err.textContent = "Ce personnage est déjà dans l'arène."; return; } place(i, D.parId[adv.value]); };
   champCode(inp, r => entre(i, r)); sel.onchange = () => { if (source[1 - i] === sel.value && !sel.value.startsWith('ordi')) { source[1 - i] = source[i]; } source[i] = sel.value; ordi[i] = null; sel.blur(); majSources(); if (source[i].startsWith('ordi')) { if (!C.j[i] || cles[i]) place(i, monstreLibre(i)); majSources(); } else if (C.j[i] && !cles[i]) vide(i); };
-  return { inp, err, h, sel, aide, adv, remplit, n: el('div', { class: `camp camp${i + 1}` }, h, el('div', { class: 'choix-perso' }, inp, el('div', { class: 'adversaires' }, fam, adv)), err, el('div', { class: 'commande' }, icone('manette'), sel), aide) };
+  return { inp, err, h, sel, aide, adv, remplit, ident, n: el('div', { class: `camp camp${i + 1}` }, h, el('div', { class: 'choix-perso' }, ident, el('div', { class: 'adversaires' }, fam, adv)), err, el('div', { class: 'commande' }, icone('manette'), sel), aide) };
 });
 const go = el('button', { class: 'bouton', type: 'button', disabled: '', onclick: () => combattre() }, 'Combattre'), info = el('p', { class: 'note' });
 $('#camps').append(camp[0].n, el('div', { class: 'centre' }, el('span', { class: 'vs', 'aria-hidden': 'true' }, 'VS'), go, info), camp[1].n);
+// ---------- se présenter à la caméra ----------
+// une seule caméra : le viseur se place du côté de la première place libre
+const humain = i => !source[i].startsWith('ordi'), libreI = () => match || ecran ? -1 : [0, 1].findIndex(i => humain(i) && !C.j[i]);
+const G = match || ecran ? null : guichet({ secours: true, lu(r) {
+  dispatchEvent(new Event('pointerdown')); const i = libreI(); if (r.erreur) { if (i >= 0) camp[i].err.textContent = r.erreur; joue('tic'); return; } // réveille aussi l'écran d'attente
+  const la = C.j.findIndex(j => j?.p.id === r.p.id); if (la >= 0) { if (r.neuf.length) place(la, r.p); nouveau(la, r); return; } if (i >= 0) { entre(i, r); nouveau(i, r); }
+} });
+const nouveau = (i, r) => { if (r.neuf.length && C.j[i]) { C.dit(C.j[i], `Nouvelle forme : ${r.neuf.at(-1).nom} !`, 4); joue('laurier'); } };
+let pose = '';
+function majIdentite() {
+  const n = libreI(), code = saisieCode(), cle = JSON.stringify([n, code, C.j.map(j => j?.p.id), source]); if (cle !== pose) { pose = cle;
+    camp.forEach((c, i) => {
+      const j = C.j[i]; c.ident.className = 'identite' + (i === n ? ' ici' : ''); if (!humain(i)) return c.ident.replaceChildren();
+      if (j) return c.ident.replaceChildren(match ? el('p', {}, 'Combat de tournoi') : el('p', {}, j.p.titre), match ? '' : el('button', { type: 'button', class: 'bouton discret', onclick() { this.blur(); vide(i); joue('retrait'); } }, 'Laisser la place'));
+      if (i !== n) return c.ident.replaceChildren(el('p', {}, ecran ? '' : 'Ce sera ensuite à toi.')); c.ident.replaceChildren(G.n, el('div', {}, el('p', {}, el('b', {}, 'Présente ta carte'), 'ou le QR code de ta fiche'), code ? c.inp : ''));
+    }); }
+  if (G) n >= 0 && !enCombat && !$('#jeu').classList.contains('cache') ? G.allume() : G.eteint();
+}
+addEventListener('identite', majIdentite);
 // choix du décor, avec les flèches de chaque côté
 const nomLieu = el('span', { role: 'status' }), vaLieu = (n, main) => { lieu = (n + DECORS.length) % DECORS.length; choisi ||= !!main; C.changeDecor(DECORS[lieu]); C.prepare(); nomLieu.textContent = DECORS[lieu].nom; if (main) joue('choix'); };
 const fleche = (d, t) => { const b = el('button', { type: 'button', class: 'fleche', 'aria-label': t, onclick() { vaLieu(lieu + d, 1); this.blur(); } }); b.innerHTML = `<svg viewBox="0 0 11 17" shape-rendering="crispEdges" aria-hidden="true"${d > 0 ? ' style="transform:scaleX(-1)"' : ''}><path fill="#10203c" d="M7 0h4v17h-4v-1h-1v-1h-1v-1h-1v-1h-1v-1h-1v-1h-1v-1h-1v-3h1v-1h1v-1h1v-1h1v-1h1v-1h1v-1h1z"/><path fill="#ffd24a" d="M8 1h2v15h-2v-1h-1v-1h-1v-1h-1v-1h-1v-1h-1v-1h-1v-1h-1v-1h1v-1h1v-1h1v-1h1v-1h1v-1h1v-1h1z"/><path fill="#e0992a" d="M2 9h8v7h-2v-1h-1v-1h-1v-1h-1v-1h-1v-1h-1v-1h-1z"/></svg>`; return b; };
@@ -67,22 +90,23 @@ function majSources() {
   camp.forEach((c, i) => {
     if (!o.some(x => x[0] === source[i])) source[i] = i ? 'droite' : 'gauche';
     const o2 = source[i].startsWith('ordi'); c.n.classList.toggle('machine', o2); c.sel.replaceChildren(...(match ? o.filter(x => !x[0].startsWith('ordi')) : o).map(([v, t]) => el('option', { value: v }, t))); c.sel.value = source[i]; const t = T[source[i]]?.libelle;
-    c.aide.replaceChildren(t ? commandes(t) : source[i].startsWith('pad') ? commandes(['Stick', 'A', 'Y', 'B']) : `${C.j[i]?.p.titre || 'Choisis qui affronter'}. L'entraînement ne change pas les fiches.`); c.inp.disabled = !!match; if (o2 && C.j[i]) c.remplit(C.j[i].p);
+    c.aide.replaceChildren(t ? commandes(t) : source[i].startsWith('pad') ? commandes(['Stick', 'A', 'Y', 'B']) : `${C.j[i]?.p.titre || 'Choisis qui affronter'}. L'entraînement ne change pas les fiches.`); if (o2 && C.j[i]) c.remplit(C.j[i].p);
   }); etatCentre();
 }
 function etatCentre() {
+  majIdentite();
   go.disabled = !(C.j[0] && C.j[1]); const r = C.j[0] && C.j[1] && (rivalite(C.j[0].p.id, C.j[1].p.id) || miroir(C.j[0].p.id, C.j[1].p.id));
-  info.textContent = go.disabled ? 'Dès que ton code est entré, tu peux bouger et essayer tes coups.' : r?.miroir ? `${r.annonce} !` : r ? `Duel mythologique : ${r.annonce.toLowerCase()}.` : match ? 'Combat de tournoi.' : 'Tout est prêt pour le combat.';
+  info.textContent = go.disabled ? C.j[0] || C.j[1] ? 'En attendant, bouge et essaie tes coups.' : 'Présentez-vous à tour de rôle.' : r?.miroir ? `${r.annonce} !` : r ? `Duel mythologique : ${r.annonce.toLowerCase()}.` : match ? 'Combat de tournoi.' : 'Tout est prêt pour le combat.';
 }
 // dans l'aperçu, celleux qui viennent de se rencontrer se parlent
 let salut = 0; async function salue() {
   const moi = ++salut; C.tais(); const J = C.j.slice(); if (!J[0] || !J[1] || enCombat) return; const [x, y] = J.map(j => j.p.id), r = rivalite(x, y) || miroir(x, y), l = r?.dits || (r ? [x, y].map(i => r.repliques[i] ?? r.repliques[base(i)]) : [voix(x, 0), voix(y, 0)]);
   for (const i of [0, 1]) { await new Promise(f => setTimeout(f, i ? 1500 : 900)); if (moi !== salut || enCombat || C.j[i] !== J[i] || C.mode !== 'libre') return; C.dit(J[i], l[i], 3.4); }
 }
-function vide(i) { C.retire(i); cles[i] = null; camp[i].inp.value = ''; camp[i].inp.placeholder = '••••••'; camp[i].h.textContent = `Joueureuse ${i + 1}`; etatCentre(); }
+function vide(i) { C.retire(i); cles[i] = null; camp[i].inp.value = ''; camp[i].err.textContent = ''; camp[i].h.textContent = `Joueureuse ${i + 1}`; etatCentre(); }
 function entre(i, r) { // r vient du code saisi : le personnage et sa clé
   const c = camp[i]; c.err.textContent = !r ? 'Aucun personnage ne répond à ce code.' : C.j[1 - i]?.p.id === r.p.id ? `${r.p.nom} est déjà dans l'arène.` : ''; if (c.err.textContent) { c.inp.select(); return; }
-  cles[i] = r.cle; c.inp.value = ''; c.inp.placeholder = r.p.nom; c.inp.blur(); place(i, r.p); if (i === 0 && !C.j[1] && !source[1].startsWith('ordi')) camp[1].inp.focus();
+  cles[i] = r.cle; c.inp.value = ''; c.inp.blur(); place(i, r.p);
 }
 const nSpe = (i, n) => source[i].startsWith('ordi') ? { mortel: 1, heros: 2, dieu: 3 }[source[i].slice(5)] : nbSpeciaux(n);
 function place(i, p) {
@@ -104,7 +128,7 @@ const dit = t => ann.replaceChildren(...(t ? [el('div', { class: 'gros' }, t)] :
 let boiteP = null;
 function metPause(v) {
   if (v === pause) return; pause = v; boiteP?.remove(); boiteP = null; son.ambiance(v ? 'calme' : 'combat');
-  if (v) { const r = el('button', { class: 'bouton', onclick: () => metPause(false) }, 'Reprendre'); boiteP = el('div', { class: 'boite' }, el('h2', {}, 'Pause'), r, el('button', { class: 'bouton discret', onclick() { metPause(false); jeton++; finManche?.(null); prepare(); } }, 'Abandonner le combat'), reglages(['son', 'musique', 'manette', 'effets', ...(document.documentElement.classList.contains('verrou') && !ecran ? ['cadenas'] : [])])); $('#scene').append(boiteP); r.focus(); }
+  if (v) { const r = el('button', { class: 'bouton', onclick: () => metPause(false) }, 'Reprendre'); boiteP = el('div', { class: 'boite' }, el('h2', {}, 'Pause'), r, el('button', { class: 'bouton discret', onclick() { metPause(false); jeton++; finManche?.(null); prepare(); } }, 'Abandonner le combat'), reglages(['son', 'musique', 'manette', 'effets', ...(document.documentElement.classList.contains('verrou') ? ['cadenas'] : [])])); $('#scene').append(boiteP); r.focus(); }
 }
 // deux personnages qui se connaissent : chacun dit sa réplique, dans une bulle de son côté. Attaque, Entrée ou un clic passe à la suite.
 async function oracle(r) {
@@ -138,7 +162,7 @@ async function entracte(score, g) {
 // ---------- déroulé ----------
 async function combattre() {
   if (enCombat || !C.j[0] || !C.j[1]) return; son.demarre(); enCombat = true; const J = ++jeton, codes = C.j.map(j => j.p.id), r = rivalite(...codes), mir = miroir(...codes), score = [0, 0], sansOrdi = !source.some(s => s.startsWith('ordi'));
-  salut++; C.tais(); document.activeElement?.blur(); document.body.classList.add('combat'); $('#res').classList.add('cache'); $('#jeu').classList.remove('cache'); if (C.img) C.img.traces.getContext('2d').clearRect(0, 0, 640, 360); ordi[0] = ordi[1] = null;
+  salut++; C.tais(); document.activeElement?.blur(); document.body.classList.add('combat'); G?.eteint(); $('#res').classList.add('cache'); $('#jeu').classList.remove('cache'); if (C.img) C.img.traces.getContext('2d').clearRect(0, 0, 640, 360); ordi[0] = ordi[1] = null;
   C.aides = source.map((s, i) => s.startsWith('ordi') ? 'Ordinateur' : s.startsWith('pad') ? 'Bouton A' : `Touche ${T[s].libelle[1]}`); C.bonus = r ? Object.fromEntries(codes.map(c => [c, r.bonus[base(c)] || {}])) : {}; C.releve(); codes.forEach((c, i) => { const p = D.parId[c]; const ev = C.ev; C.ev = () => { }; { const n = niveau(etat(c).xp); C.place(i, p, stats(p, n), nSpe(i, n)); } C.ev = ev; });
   try {
     C.nouvelleManche(); son.ambiance('combat'); if (r || mir) await oracle(r || mir); else await defis(); let dernier;
@@ -173,7 +197,7 @@ async function resultats(g, bil, champ) {
     } return s;
   };
   soiree?.resultat(g, !!bil); const x = bloc(g), y = bloc(1 - g); y.classList.add('attend');
-  const suite = ecran ? [] : match ? [el('a', { class: 'bouton', href: 'tournoi.html?retour=1' }, 'Retour au tournoi')] : [el('button', { class: 'bouton', onclick() { prepare(); combattre(); } }, 'Revanche'), el('button', { class: 'bouton discret', onclick: () => { [0, 1].forEach(k => { if (source[k].startsWith('ordi')) source[k] = k ? 'droite' : 'gauche'; vide(k); }); prepare(); camp[0].inp.focus(); } }, 'Nouveau duel')];
+  const suite = ecran ? [] : match ? [el('a', { class: 'bouton', href: 'tournoi.html?retour=1' }, 'Retour au tournoi')] : [el('button', { class: 'bouton', onclick() { prepare(); combattre(); } }, 'Revanche'), el('button', { class: 'bouton discret', onclick: () => { [0, 1].forEach(k => { if (source[k].startsWith('ordi')) source[k] = k ? 'droite' : 'gauche'; vide(k); }); prepare(); } }, 'Nouveau duel')];
   R.classList.toggle('sans-gain', !bil); R.replaceChildren(el('h1', {}, champ ? `${p.nom} remporte le tournoi !` : perd ? `${C.j[1 - g].p.nom} a perdu` : `${p.nom} l'emporte`), el('div', { class: 'deux' }, x, y), bil ? '' : el('p', { class: 'panneau note-entr' }, "C'était un entraînement : les fiches ne changent pas."), el('div', { class: 'rangee' }, suite)); ajuste(); anims.forEach(f => f());
   if (!champ) joue(perd ? 'defaite' : 'victoire'); const d = champ ? 1200 : 2700, j0 = jeton;
   setTimeout(() => { y.classList.remove('attend'); y.classList.add('arrive'); if (j0 === jeton && !perd) joue('defaite'); }, d);
@@ -194,6 +218,7 @@ function tour(t) {
 if (!ecran) surveille({ occupe: () => enCombat || enFete, delai: () => $('#res').classList.contains('cache') ? D.config.attente_apres : D.config.attente_apres * 2 });
 ciel(); majSources(); son.ambiance('calme');
 if (match) { const t = tournoi.lit(), m = t?.tours[match[0]]?.[match[1]]; if (!m?.[0] || !m[1]) location.replace('tournoi.html'); else [0, 1].forEach(i => { cles[i] = t.cles[m[i]]; place(i, D.parId[m[i]]); }); }
-if (!match && !ecran) camp[0].inp.focus(); requestAnimationFrame(tour);
-if (ecran) soiree = (await import('./ecran.js?v=57')).ouvre({ C, source, cles, ordi, place, vide, combattre, prepare, metPause, commande, T, majSources, enPause: () => pause, enCombat: () => enCombat, touche(code, b) { if (code === 'Escape') { if (b && enCombat) metPause(!pause); } else if (b) bas.add(code); else bas.delete(code); }, relache: () => bas.clear() });
-window.arena = { C, source, combattre }; // pratique pour régler le jeu depuis la console
+requestAnimationFrame(tour);
+if (ecran) soiree = (await import('./ecran.js?v=65')).ouvre({ C, source, cles, ordi, place, vide, combattre, prepare, metPause, commande, T, majSources, enPause: () => pause, enCombat: () => enCombat, touche(code, b) { if (code === 'Escape') { if (b && enCombat) metPause(!pause); } else if (b) bas.add(code); else bas.delete(code); }, relache: () => bas.clear() });
+if (ecran) { let t; const montre = () => { document.body.classList.add('souris'); clearTimeout(t); t = setTimeout(() => document.body.classList.remove('souris'), 3000); }; for (const x of ['pointermove', 'pointerdown']) addEventListener(x, montre); } // la barre du haut ne se montre qu'avec la souris
+window.arena = { C, source, combattre, lu: G?.vu }; // pratique pour régler le jeu depuis la console

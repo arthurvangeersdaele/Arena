@@ -1,5 +1,5 @@
 // Chargement des données, thème, sauvegarde et petits outils communs à toutes les pages.
-import qrcode from './qrcode.mjs?v=57';
+import qrcode from './qrcode.mjs?v=65';
 const racine = new URL('.', location.href); // dossier du jeu ouvert (Olympe/, ...)
 const lire = n => fetch(new URL(`data/${n}.json`, racine), { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(n); return r.json(); });
 export const D = {};
@@ -26,7 +26,7 @@ export async function init() {
   try {
     const n = ['theme', 'config', 'personnages', 'succes', 'rivalites', 'monstres', 'repliques'];
     (await Promise.all(n.map(lire))).forEach((v, i) => D[n[i]] = v);
-    D.partage = await lire('sauvegarde').catch(() => ({ joueurs: {} }));
+    D.transformations = (await lire('transformations').catch(() => null))?.liste || []; D.partage = await lire('sauvegarde').catch(() => ({ joueurs: {} }));
   } catch (e) {
     document.documentElement.classList.add('pret');
     document.body.prepend(el('p', { class: 'alerte' }, location.protocol === 'file:' ? "Le site doit être ouvert depuis GitHub Pages ou un petit serveur local : le navigateur refuse de lire les fichiers JSON en double-cliquant sur la page." : `Un fichier de données est introuvable ou mal écrit : ${e.message}`));
@@ -37,18 +37,18 @@ export async function init() {
   // joueurs.txt, modifiable à la main : « Zeus - Thomas »
   const simple = t => t.normalize('NFD').replace(/[^a-z]/gi, '').toLowerCase(), qui = await fetch(new URL(`joueurs.txt?v=${Date.now()}`, racine), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').catch(() => '');
   for (const l of qui.split(/\r?\n/)) { const m = /^\s*([^#\-–—:=]+?)\s*[-–—:=]\s*(.*?)\s*$/.exec(l), p = m && D.personnages.find(p => simple(p.nom) === simple(m[1])); if (p) p.nom_reel = m[2].slice(0, 24); }
-  D.parId = Object.fromEntries([...D.personnages, ...D.monstres].map(p => [p.id, p]));
+  D.parId = Object.fromEntries([...D.personnages, ...D.monstres].map(p => [p.id, p])); for (const id in toutF()) habille(id); addEventListener('storage', e => { if (e.key === CLE_F() || e.key === null) for (const id in D.parId) habille(id); });
   if (!telephone) document.documentElement.classList.add('pc');
   theme(D.theme); await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1500))]);
   document.documentElement.classList.add('pret');
 }
 
-function theme(t) {
+export function theme(t, racineT = racine) {
   const r = document.documentElement.style, pose = (p, o) => { for (const k in o) r.setProperty(`--${p}-${k}`, o[k]); };
   let css = '';
   for (const k in t.polices) {
     const p = t.polices[k];
-    if (p.fichier) css += `@font-face{font-family:"${p.nom}";src:url("${new URL(p.fichier, racine)}");font-display:swap}`;
+    if (p.fichier) css += `@font-face{font-family:"${p.nom}";src:url("${new URL(p.fichier, racineT)}");font-display:swap}`;
     r.setProperty(`--police-${k}`, `"${p.nom}", ${p.repli}`);
   }
   document.head.append(el('style', {}, css));
@@ -79,16 +79,25 @@ export function fusionne(code, texte) {
   const n = deballe(texte); if (!n || !D.parId[code]) return false;
   if (n.xp > etat(code).xp) { enregistre(code, n); return true; } return false;
 }
-export const exporte = () => ({ _aide: D.partage._aide, date: new Date().toISOString(), joueurs: Object.fromEntries(D.personnages.map(p => [p.id, etat(p.id)]).filter(([c, e]) => e.xp && (e.combats || e.tournois)).map(([c, e]) => [c, emballe(e)])) });
-export const importe = o => Object.entries(o?.joueurs || {}).filter(([c, s]) => fusionne(c, s)).length;
-export const efface = () => { memoire = {}; try { localStorage.removeItem(CLE()); localStorage.removeItem(CLE_T()); } catch { } };
+export const exporte = () => ({ formes: toutF(), _aide: D.partage._aide, date: new Date().toISOString(), joueurs: Object.fromEntries(D.personnages.map(p => [p.id, etat(p.id)]).filter(([c, e]) => e.xp && (e.combats || e.tournois)).map(([c, e]) => [c, emballe(e)])) });
+export const importe = o => { const f = toutF(); let n = 0; for (const [c, l] of Object.entries(o?.formes || {})) if (D.parId[c] && Array.isArray(l)) { const u = [...new Set([...(f[c] || []), ...l])].filter(i => D.transformations.some(t => t.id === i)); if (u.length > (f[c] || []).length) { f[c] = u; n++; } } ecrisF(f); return n + Object.entries(o?.joueurs || {}).filter(([c, s]) => fusionne(c, s)).length; };
+export const efface = () => { memoire = {}; try { localStorage.removeItem(CLE()); localStorage.removeItem(CLE_T()); localStorage.removeItem(CLE_F()); } catch { } };
 export const surChangement = f => addEventListener('storage', e => { if (e.key === CLE() || e.key === null) f(); });
+
+// ---------- transformations ----------
+// gagnées sur téléphone avec des QR codes spéciaux, elles arrivent ici quand le personnage se présente à la caméra. Le secret du QR code n'est publié nulle part : data/transformations.json n'en a que l'empreinte.
+const CLE_F = () => `${D.config.jeu.id}.formes`, toutF = () => { try { return JSON.parse(localStorage.getItem(CLE_F())) || {}; } catch { return {}; } }, ecrisF = o => { try { localStorage.setItem(CLE_F(), JSON.stringify(o)); } catch { } for (const id in o) habille(id); };
+export const formeDe = async secret => { const s = String(secret).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12); if (s.length < 8 || !D.transformations.length) return null; const e = (await empreinte(s)).public; return D.transformations.find(f => f.empreinte === e) || null; };
+export const permise = (f, id) => !f.pour || f.pour.includes(base(id));
+function habille(id) { const p = D.parId[id], f = p && D.transformations.find(f => f.id === (toutF()[id] || []).at(-1)); if (!p || (p.forme || '') === (f?.id || '')) return; const o = p.origine || { nom: p.nom, titre: p.titre, apparence: p.apparence, palette: p.palette }; Object.assign(p, o, { origine: o, forme: f?.id, atouts: f?.stats }, f ? { titre: f.titre || o.titre, apparence: { ...o.apparence, ...f.apparence }, palette: { ...o.palette, ...f.palette } } : {}); }
+// secrets séparés par des points ; renvoie les transformations qui n'étaient pas encore connues ici
+export async function recoitFormes(id, secrets) { const o = toutF(), l = o[id] ||= [], neuf = []; for (const s of String(secrets).split('.').slice(0, 12)) { const f = await formeDe(s); if (f && permise(f, id) && !l.includes(f.id)) { l.push(f.id); neuf.push(f); } } if (neuf.length) ecrisF(o); return neuf; }
 
 // ---------- progression ----------
 export const niveau = xp => D.config.seuils_niveau.filter(s => xp >= s).length;
 export const cadre = n => Object.entries(D.config.cadres).filter(([, m]) => n >= m).sort((a, b) => b[1] - a[1])[0][0];
 export const STATS = { force: 'Force', defense: 'Défense', vitesse: 'Vitesse', vie: 'Vie', faveur: 'Faveur' };
-export function stats(p, n) { const s = { ...p.stats }; for (let i = 0; i < n - 1; i++) s[p.croissance[i % p.croissance.length]]++; return s; }
+export function stats(p, n) { const s = { ...p.stats }; for (let i = 0; i < n - 1; i++) s[p.croissance[i % p.croissance.length]]++; for (const k in p.atouts) s[k] += p.atouts[k]; return s; }
 export const nbSpeciaux = n => D.config.niveaux_speciaux.filter(x => n >= x).length;
 export const lieuDe = p => p.decor || 'pantheon';
 export const aSucces = (e, id) => !!(e.succes & 1 << D.succes.findIndex(s => s.id === id));
@@ -139,7 +148,7 @@ export async function empreinte(code) {
 export async function identifie(code) { const e = await empreinte(nettoie(code)), p = D.personnages.find(q => q.empreinte === e.public); return p ? { p, cle: e.cle } : null; }
 async function signature(id, texte, cle) { const k = await crypto.subtle.importKey('raw', deHex(cle), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']); return enHex(await crypto.subtle.sign('HMAC', k, oct.encode(`${D.config.jeu.id}|${id}|${texte}`))).slice(0, 20); }
 export async function lienGain(id, cle) { const t = emballe(etat(id)), u = new URL('./', racine); u.searchParams.set('g', `${t}.${await signature(id, t, cle)}`); return u.href; }
-export const lienCode = code => { const u = new URL('./', racine); u.searchParams.set('c', code); return u.href; };
+export const lienCode = (code, jetons = []) => { const u = new URL('./', racine); u.searchParams.set('c', code); if (jetons.length) u.searchParams.set('t', jetons.slice(-12).join('.')); return u.href; };
 // 'recu', 'deja' (plus ancien ou identique), 'autre' (destiné à quelqu'un d'autre ou modifié)
 export async function recoit(id, cle, g) { const i = g.lastIndexOf('.'), t = g.slice(0, i), s = g.slice(i + 1); if (!deballe(t) || await signature(id, t, cle) !== s) return 'autre'; return fusionne(id, t) ? 'recu' : 'deja'; }
 const CLE_J = () => `${D.config.jeu.id}.joueur`;
@@ -190,9 +199,10 @@ export function champCode(input, suite) {
   let n = 0;
   input.addEventListener('input', async () => { input.value = nettoie(input.value); const moi = ++n; if (input.value.length < 6) return; const code = input.value; input.setAttribute('aria-busy', 'true'); const r = await identifie(code); if (moi === n) { input.removeAttribute('aria-busy'); suite(r && { ...r, code }); } });
 }
+// où se trouve chaque page : un seul chemin, du plus large au plus précis
+const CHEMIN = { jouer: ['Jouer', './#jouer'], arene: ['1v1', 'arene.html', 'jouer'], tournoi: ['Tournoi', 'tournoi.html', 'jouer'], ressources: ['Ressources', 'ressources.html'], cartes: ['Cartes à imprimer', 'cartes.html', 'ressources'], documents: ['Documents à imprimer', 'documents.html', 'ressources'], scoreboard: ['Classement', 'scoreboard.html', 'ressources'] };
+export const fil = page => { const l = []; for (let k = page; CHEMIN[k]; k = CHEMIN[k][2]) l.unshift(CHEMIN[k]); return [['Arena', '../'], [D.config.jeu.nom, './'], ...l].map(([t, h], i, a) => i === a.length - 1 ? el('span', { 'aria-current': 'page' }, t) : el('a', { href: h }, t)); };
 export async function entete(page) {
-  const V = await import('./verrou.js?v=57'), { reglages } = await import('./reglages.js?v=57'), R = ['son', 'musique', 'manette', ...(page === 'arene' || page === 'tournoi' ? ['effets'] : []), 'veille', 'cadenas'];
-  const liens = [['../', 'Tous les jeux', 'jeux'], ['./', D.config.jeu.nom, 'accueil'], ['arene.html', '1v1', 'arene'], ['tournoi.html', 'Tournoi', 'tournoi'], ['scoreboard.html', 'Scoreboard', 'scoreboard'], ['file.html', "File d'attente", 'file'], ['planning.html', 'Planning', 'planning']];
-  document.body.prepend(el('header', { class: 'entete' }, el('b', { class: 'marque' }, D.config.jeu.nom), el('nav', { 'aria-label': 'Pages' }, liens.map(([h, t, p]) => el('a', { href: h, class: p === 'file' && !deuxEcrans() ? 'cache' : null, 'data-p': p, 'aria-current': p === page ? 'page' : null }, t))), reglages(R)));
-  V.installe(); surEcrans(() => $('.entete [data-p=file]').classList.toggle('cache', !deuxEcrans()));
+  const V = await import('./verrou.js?v=65'), { reglages } = await import('./reglages.js?v=65'), jeu = page === 'arene' || page === 'tournoi';
+  document.body.prepend(el('header', { class: 'entete' }, el('b', { class: 'marque' }, D.config.jeu.nom), el('nav', { class: 'fil', 'aria-label': 'Tu es ici' }, fil(page)), reglages(['son', 'musique', ...(jeu ? ['manette', 'effets', 'identite', 'portes'] : []), 'veille', 'cadenas'], page))); V.installe();
 }

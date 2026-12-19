@@ -1,31 +1,47 @@
-// Accueil sur ordinateur : choix du mode de jeu.
-import { D, $, el, entete, etat } from './commun.js?v=57';
-import { surveille } from './attente.js?v=57';
-import { ciel } from './ciel.js?v=57';
-import { planche, PX, PY } from './sprites.js?v=57';
-import { joue } from './son.js?v=57';
+// Accueil sur ordinateur, en deux étapes : que veut-on afficher, puis comment veut-on jouer.
+import { D, $, el, entete, fil, deuxEcrans, surEcrans } from './commun.js?v=65';
+import { surveille } from './attente.js?v=65';
+import { ciel } from './ciel.js?v=65';
+import { planche } from './sprites.js?v=65';
+import { ouvrePortes } from './portes.js?v=65';
+import { joue } from './son.js?v=65';
 export async function ouvre() {
-  await entete('accueil'); ciel(); surveille(); document.body.classList.add('ordi'); const P = D.modeles, calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const q = new URLSearchParams(location.search), venuDuQR = q.has('g') || q.has('c');
-  const cl = P.filter(p => !p.legende).sort((a, b) => etat(b.id).xp - etat(a.id).xp), [A, B] = D.rivalites[0].entre.map(i => D.parId[i]);
+  await entete('accueil'); ciel(); surveille(); document.body.classList.add('ordi'); const P = D.modeles, I = D.parId, calme = matchMedia('(prefers-reduced-motion: reduce)').matches, C = D.theme.couleurs;
+  const q = new URLSearchParams(location.search), venuDuQR = ['g', 'c', 'x'].some(k => q.has(k)), [A, B] = D.rivalites[0].entre.map(i => I[i]);
   const pose = (g, p, x, y, t, sens = 1, n = 'repos') => { const a = planche(p)[n], i = calme ? 0 : (t * a.fps + x | 0) % a.images.length; g.save(); g.translate(x, y); g.scale(sens, 1); g.drawImage(a.images[i], -planche(p).ox, -planche(p).oy); g.restore(); };
-  const marche = (g, x, y, w, h) => { g.fillStyle = D.theme.couleurs.encre; g.fillRect(x - 1, y - 1, w + 2, h + 2); g.fillStyle = D.theme.couleurs.marbre; g.fillRect(x, y, w, h); g.fillStyle = D.theme.couleurs.argent; g.fillRect(x, y + 4, w, h); };
-  const SCENES = {
-    '1v1'(g, t) { pose(g, A, 48, 98, t); pose(g, B, 112, 98, t, -1); },
-    tournoi(g, t) { [2, 9, 5, 7].forEach((k, i) => pose(g, P[k % P.length], 24 + i * 37, 98, t, i < 2 ? 1 : -1)); },
-    scoreboard(g, t) { marche(g, 6, 92, 44, 30); marche(g, 110, 98, 44, 24); marche(g, 55, 82, 50, 40); pose(g, cl[1], 27, 91, t); pose(g, cl[2], 133, 97, t, -1); pose(g, cl[0], 79, 81, t, 1, 'victoire'); }
+  const bloc = (g, x, y, w, h, c) => { g.fillStyle = C.encre; g.fillRect(x - 2, y - 2, w + 4, h + 4); g.fillStyle = c; g.fillRect(x, y, w, h); }, trait = (g, x, y, w, c = C.encre, h = 3) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+  const DESSINS = {
+    jouer(g, t) { pose(g, A, 48, 98, t); pose(g, B, 112, 98, t, -1); },
+    planning(g, t) { bloc(g, 60, 16, 88, 72, C.marbre); trait(g, 60, 16, 88, C.or, 12); for (let i = 0; i < 4; i++) { const ici = (calme ? 1 : (t / 2 | 0) % 4) === i; if (ici) trait(g, 64, 33 + i * 13, 80, '#ffe08a', 11); trait(g, 68, 37 + i * 13, 13); trait(g, 87, 37 + i * 13, [48, 36, 52, 30][i], ici ? C.encre : '#8796b0'); } pose(g, I.hermes, 34, 98, t); },
+    ressources(g, t) { for (const [x, y, c, a] of [[92, 30, '#d4567c', -.16], [108, 25, '#3f7f6d', 0], [124, 30, '#c98a1e', .16]]) { g.save(); g.translate(x, y + 60); g.rotate(a); bloc(g, -19, -56, 38, 54, C.marbre); trait(g, -16, -53, 32, c, 34); trait(g, -11, -14, 22); trait(g, -7, -8, 14, '#8796b0'); g.restore(); } pose(g, I.athena, 38, 98, t); },
+    arene(g, t) { pose(g, I.achille, 48, 98, t); pose(g, I.nyx, 112, 98, t, -1); },
+    tournoi(g, t) { const l = (x, y, w, h) => { g.fillStyle = '#fff3c9'; g.fillRect(x, y, w, h); }; l(24, 22, 3, 12); l(61, 22, 3, 12); l(24, 22, 40, 3); l(98, 22, 3, 12); l(135, 22, 3, 12); l(98, 22, 40, 3); l(43, 10, 3, 12); l(117, 10, 3, 12); l(43, 10, 77, 3); ['zeus', 'hera', 'poseidon', 'hades'].forEach((k, i) => pose(g, I[k], 25 + i * 37, 98, t, i < 2 ? 1 : -1)); }
   };
-  const MODES = [['1v1', 'arene.html', '1v1', "À deux, au clavier ou à la manette. Ou en solo contre les monstres."], ['tournoi', 'tournoi.html', 'Tournoi', 'À quatre, huit ou seize, pour une seule couronne.'], ['scoreboard', 'scoreboard.html', 'Scoreboard', 'Niveaux, victoires et lauriers de tout le monde.']];
-  const cvs = {}, frise = el('canvas', { 'aria-label': 'Tous les personnages réunis' }), qui = el('p', {}, "Clique sur un personnage pour l'entendre.");
-  $('#app').className = 'accueil'; $('#app').append(el('h1', {}, D.config.jeu.nom), venuDuQR ? el('p', { class: 'panneau' }, 'Ce QR code est prévu pour un téléphone. Scanne-le avec le téléphone de la personne concernée.') : '',
-    el('nav', { class: 'modes', 'aria-label': 'Modes de jeu' }, MODES.map(([k, h, n, t]) => el('a', { href: h, class: `mode ${'m-' + k}`, onpointerenter: () => joue('tic') }, cvs[k] = el('canvas', { width: 160, height: 106, 'aria-hidden': 'true' }), el('h2', {}, n), el('p', {}, t)))), el('div', { class: 'frise' }, frise, qui));
+  const ETAPES = {
+    '': { titre: D.config.jeu.nom, choix: [['jouer', '#jouer', 'Jouer', "Ouvrir l'arène sur cet écran."], ['planning', 'planning.html', 'Planning', 'Afficher le programme de la soirée en grand.'], ['ressources', 'ressources.html', 'Ressources', 'Cartes à imprimer, listes, classement, sauvegarde.']] },
+    jouer: { titre: 'Jouer', choix: [['arene', 'arene.html', '1v1', 'Ouvert à tout le monde. On se présente, on se bat, on laisse la place.'], ['tournoi', 'tournoi.html', 'Tournoi', 'À quatre, huit ou seize, pour une seule couronne.']] }
+  };
+  const H = $('#app'), h1 = el('h1', {}), modes = el('nav', { class: 'modes', 'aria-label': 'Choix' }), portes = el('div', { class: 'ac-portes' }), frise = el('canvas', { 'aria-label': 'Tous les personnages réunis' }), qui = el('p', {}, "Clique sur un personnage pour l'entendre."); let cvs = {}, etape, avecPortes = true;
+  H.className = 'accueil'; H.append(h1, venuDuQR ? el('p', { class: 'panneau' }, 'Ce QR code est prévu pour un téléphone. Scanne-le avec le téléphone de la personne concernée.') : '', modes, portes, el('div', { class: 'frise' }, frise, qui));
+  // au clic, les portes s'ouvrent sur le deuxième écran, puis le jeu s'affiche ici
+  const lance = (k, h) => async e => { if (!deuxEcrans() || !avecPortes || !['arene', 'tournoi'].includes(k)) return; e.preventDefault(); const ok = await ouvrePortes(k === 'arene' ? '1v1' : 'tournoi'); location.assign(k === 'arene' && ok ? 'arene.html?portes=1' : h); };
+  function affiche() {
+    etape = location.hash === '#jouer' ? 'jouer' : ''; const E = ETAPES[etape]; cvs = {}; h1.textContent = E.titre; document.title = etape ? `Jouer, ${D.config.jeu.nom}` : D.config.jeu.nom; $('.fil').replaceChildren(...fil(etape || 'accueil'));
+    modes.className = `modes n${E.choix.length}`; modes.replaceChildren(...E.choix.map(([k, h, n, t]) => el('a', { href: h, class: `mode m-${k}`, onpointerenter: () => joue('tic'), onclick: lance(k, h) }, cvs[k] = el('canvas', { width: 160, height: 106, 'aria-hidden': 'true' }), el('h2', {}, n), el('p', {}, t)))); majPortes();
+  }
+  function majPortes() { // le deuxième écran change ce qui est proposé, pas les étapes
+    portes.classList.toggle('cache', etape !== 'jouer'); if (etape !== 'jouer') return;
+    portes.replaceChildren(...(deuxEcrans() ? [el('label', { class: 'rg-opt' }, el('input', { type: 'checkbox', checked: avecPortes ? '' : null, onchange: e => avecPortes = e.target.checked }), 'Ouvrir les portes sur le deuxième écran'), el('span', {}, "On s'y présente pendant que les autres se battent.")] : [el('span', {}, "Branche un deuxième écran, en « étendre ces affichages », pour y ouvrir les portes et leur file d'attente.")]));
+  }
+  addEventListener('hashchange', () => { affiche(); modes.querySelector('a')?.focus({ preventScroll: true }); }); surEcrans(majPortes); affiche();
+
   const PAR = 16, nb = Math.ceil(P.length / PAR); let page = 0, chg = performance.now(); const vus = () => P.slice(page * PAR, (page + 1) * PAR), va = d => { page = (page + d + nb) % nb; chg = performance.now(); };
   for (const [d, t, s] of [[-1, 'Personnages précédents', '◀'], [1, 'Personnages suivants', '▶']]) frise[d < 0 ? 'before' : 'after'](el('button', { type: 'button', class: 'tourne', 'aria-label': t, onclick: () => va(d) }, s));
-  const g = frise.getContext('2d'), act = {}, N = PAR; frise.width = N * 42; frise.height = 84;
-  const sous = e => vus()[Math.floor(e.offsetX / frise.clientWidth * N - (PAR - vus().length) / 2)];
+  const g = frise.getContext('2d'), act = {}; frise.width = PAR * 42; frise.height = 84;
+  const sous = e => vus()[Math.floor(e.offsetX / frise.clientWidth * PAR - (PAR - vus().length) / 2)];
   frise.onmousemove = e => { const p = sous(e); if (p) qui.textContent = `${p.nom}${p.nom_reel ? ` (${p.nom_reel})` : ''}, ${p.titre}`; }; frise.onclick = e => { const p = sous(e); if (p) { act[p.id] = performance.now(); joue('perso', p.son); qui.textContent = `${p.nom} : ${p.special.nom}`; } };
   const tour = t => {
     if (!calme && t - chg > 9000) va(1); g.clearRect(0, 0, frise.width, 84); const L = vus(), dx = (PAR - L.length) * 21; L.forEach((p, i) => { const s = planche(p), u = Math.max(0, (t - act[p.id]) / 1000), sp = u * s.special.fps < 6, a = sp ? s.special : s.repos; g.drawImage(a.images[sp ? u * a.fps | 0 : calme ? 0 : (t / 1000 * a.fps + i * 1.7 | 0) % a.images.length], i * 42 + 18 + dx - s.ox, 78 - s.oy); });
-    for (const k in cvs) { const c = cvs[k].getContext('2d'); c.clearRect(0, 0, 160, 106); SCENES[k](c, t / 1000); } requestAnimationFrame(tour);
+    for (const k in cvs) { const c = cvs[k].getContext('2d'); c.clearRect(0, 0, 160, 106); DESSINS[k](c, t / 1000); } requestAnimationFrame(tour);
   }; requestAnimationFrame(tour);
 }

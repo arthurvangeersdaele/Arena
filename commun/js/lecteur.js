@@ -1,3 +1,3 @@
 // Lit les QR codes dans un fil séparé.
-import jsQR from './jsqr.mjs?v=57';
+import jsQR from './jsqr.mjs?v=65';
 onmessage = e => { const { d, n } = e.data; let r = null; try { r = jsQR(d, n, n, { inversionAttempts: 'dontInvert' }); } catch { } postMessage(r?.data || null); };

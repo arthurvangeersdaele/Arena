@@ -1,12 +1,13 @@
-// L'arène en plein écran, pilotée par le poste d'accueil (page-file.js) : les deux fenêtres se parlent par un canal du navigateur.
-import { D, $, el, etat, niveau, prenom, rivalite, deuxEcrans, surEcrans } from './commun.js?v=57';
-import { anime } from './sprites.js?v=57';
-import { installe } from './verrou.js?v=57';
-import * as son from './son.js?v=57';
-import { suis, etatPlanning, dans, heure } from './planning.js?v=57';
-export const canal = () => new BroadcastChannel(`${D.config.jeu.id}.soiree`);
+// L'arène quand les portes sont ouvertes sur l'autre écran (page-portes.js) : les deux fenêtres se parlent par un canal du navigateur.
+import { D, $, el, etat, niveau, prenom, rivalite, deuxEcrans, surEcrans } from './commun.js?v=65';
+import { anime } from './sprites.js?v=65';
+import { installe } from './verrou.js?v=65';
+import { canal, ouvrePortes } from './portes.js?v=65';
+import { seuil } from './seuil.js?v=65';
+import * as son from './son.js?v=65';
+import { suis, etatPlanning, dans, heure } from './planning.js?v=65';
 export function ouvre(A) {
-  const ch = canal(), S = { appel: 90, scan: 40, ...D.config.soiree }, dit = (t, x = {}) => ch.postMessage({ de: 'ecran', t, ...x }); let etape = 'libre', ids = [], file = [], plan = [], fin = null, passe = false, depuis = Date.now(), tours = 0, reste = 0, films = [];
+  const ch = canal(), S = { appel: 90, scan: 40, ...D.config.soiree }, dit = (t, x = {}) => ch.postMessage({ de: 'ecran', t, ...x }); let etape = 'libre', ids = [], file = [], plan = [], fin = null, passe = false, depuis = Date.now(), tours = 0, reste = 0, films = [], vues = Date.now(), seules = false; // seules : plus de nouvelles des portes
   const V = el('div', { class: 'ec-voile' }), barre = el('div', { class: 'ec-bas cache' }); document.body.append(barre); $('#scene').append(V);
   const vide = () => { films.forEach(f => f.stop()); films = []; V.replaceChildren(); V.className = 'ec-voile'; };
   const va = e => { etape = e; depuis = Date.now(); dit('etat', photo()); }, photo = () => ({ etape, ids, depuis, reste, pause: A.enPause() });
@@ -15,8 +16,9 @@ export function ouvre(A) {
   // ---------- personne sur le ring : la file et le programme ----------
   function libre() {
     if (etape !== 'libre') return; if (!deuxEcrans()) { location.replace('arene.html'); return; }
+    if (seules) { vide(); V.classList.add('ec-libre'); const b = (t, d, f) => el('button', { type: 'button', class: `bouton${d}`, onclick: f }, t); V.append(el('section', {}, el('h2', {}, 'Les portes sont fermées'), el('p', {}, "Rouvre-les sur l'autre écran pour accueillir la file d'attente, ou joue directement ici."), el('div', { class: 'rangee' }, b('Ouvrir les portes', '', () => ouvrePortes('1v1')), b('Jouer sans les portes', ' discret', () => location.replace('arene.html'))))); return; }
     vide(); V.classList.add('ec-libre'); const { suivant, enCours } = etatPlanning(plan), duels = []; for (let i = 0; i < file.length && duels.length < 5; i += 2) duels.push(paire(file[i], file[i + 1]));
-    V.append(el('section', {}, el('h2', {}, duels.length ? 'Prochains combats' : "L'arène t'attend"), duels.length ? el('ol', {}, duels.map(([a, b]) => el('li', {}, el('span', {}, ...nom(a)), el('i', {}, 'contre'), b ? el('span', {}, ...nom(b)) : el('span', { class: 'qui' }, 'toi ?')))) : el('p', {}, "Montre le QR code de ta carte ou de ta fiche au poste d'accueil."), file.length > 10 ? el('p', {}, `et ${file.length - 10} personnes ensuite`) : ''),
+    V.append(el('section', {}, el('h2', {}, duels.length ? 'Prochains combats' : "L'arène t'attend"), duels.length ? el('ol', {}, duels.map(([a, b]) => el('li', {}, el('span', {}, ...nom(a)), el('i', {}, 'contre'), b ? el('span', {}, ...nom(b)) : el('span', { class: 'qui' }, 'toi ?')))) : el('p', {}, "Présente-toi aux portes avec le QR code de ta carte ou de ta fiche."), file.length > 10 ? el('p', {}, `et ${file.length - 10} personnes ensuite`) : ''),
       plan.length ? el('footer', {}, enCours ? el('span', {}, `En ce moment : ${enCours.nom}`) : '', suivant ? el('span', {}, `${heure(suivant.t)}  ${suivant.nom}, ${dans(suivant)}`) : '') : '');
   }
   // ---------- appel : chacun prend son clavier et appuie sur Attaque ----------
@@ -32,17 +34,16 @@ export function ouvre(A) {
   // ---------- résultat : le temps de scanner les QR codes, puis place aux suivants ----------
   async function recompenses(moi) {
     passe = false; va('resultat'); dit('fini', { ids, gagnant: ids[fin.g], gains: fin.gains }); const n = el('b', {}), suite = el('span', {}), ok = [false, A.source[1].startsWith('ordi')], lache = [false, false]; barre.replaceChildren(suite, el('span', {}, 'Place libérée dans ', n, ' s')); barre.classList.remove('cache');
-    for (let ms = (fin.gains ? S.scan : 12) * 1000; ms > 0 && !passe && !ok.every(Boolean); ms -= 100) { reste = Math.ceil(ms / 1000); n.textContent = reste; const [a, b] = file; suite.textContent = a ? `Ensuite : ${D.parId[a].nom}${b ? ` contre ${D.parId[b].nom}` : ''}` : "Encore envie de jouer ? Repasse au poste d'accueil"; if (ms < (S.scan - 8) * 1000) [0, 1].forEach(i => { const c = A.commande(i, 0).attaque; if (!c) lache[i] = true; else if (lache[i]) ok[i] = true; }); await new Promise(f => setTimeout(f, 100)); if (moi !== tours) return; } finit();
+    for (let ms = (fin.gains ? S.scan : 12) * 1000; ms > 0 && !passe && !ok.every(Boolean); ms -= 100) { reste = Math.ceil(ms / 1000); n.textContent = reste; const [a, b] = file; suite.textContent = a ? `Ensuite : ${D.parId[a].nom}${b ? ` contre ${D.parId[b].nom}` : ''}` : "Encore envie de jouer ? Repasse par les portes"; if (ms < (S.scan - 8) * 1000) [0, 1].forEach(i => { const c = A.commande(i, 0).attaque; if (!c) lache[i] = true; else if (lache[i]) ok[i] = true; }); await new Promise(f => setTimeout(f, 100)); if (moi !== tours) return; } finit();
   }
   function finit() { tours++; barre.classList.add('cache'); vide(); ids = []; reste = 0; A.prepare(); if (A.source[1].startsWith('ordi')) A.source[1] = 'droite'; [0, 1].forEach(i => A.vide(i)); A.majSources(); va('libre'); libre(); }
 
   ch.onmessage = ({ data: m }) => {
-    if (m.de !== 'regie') return; if (m.t === 'touche') return A.touche(m.code, m.bas); if (m.t === 'relache') return A.relache();
+    if (m.de !== 'portes') return; vues = m.t === 'parti' ? 0 : Date.now(); if (seules && m.t !== 'parti') { seules = false; libre(); } if (m.t === 'touche') return A.touche(m.code, m.bas); if (m.t === 'relache') return A.relache();
     if (m.t === 'file') { const c = file.join() !== m.ids.join(); file = m.ids; if (c) libre(); } else if (m.t === 'duel' && etape === 'libre') appel(m); else if (m.t === 'passe' && ['appel', 'resultat'].includes(etape)) passe = true; else if (m.t === 'renvoie' && etape === 'appel') { dit('annule', { ids }); finit(); } else if (m.t === 'pause' && A.enCombat()) { A.metPause(!A.enPause()); dit('etat', photo()); } else if (m.t === 'allo') dit('etat', photo());
   };
-  setInterval(() => dit('vie', photo()), 1000); addEventListener('pagehide', () => dit('parti')); suis({ maj(l) { const c = JSON.stringify(l) !== JSON.stringify(plan); plan = l; if (c) libre(); }, change() { }, bientot() { } }); setInterval(libre, 30000); surEcrans(libre);
-  // le navigateur exige un clic dans cette fenêtre pour le son et le plein écran
-  const seuil = el('button', { class: 'ec-seuil', onclick() { son.demarre(); document.documentElement.requestFullscreen?.().then(() => navigator.keyboard?.lock?.(['Escape'])).catch(() => { }); seuil.remove(); } }, el('b', {}, D.config.jeu.nom), el('span', {}, "Place cette fenêtre sur l'écran de l'arène, puis clique ici"), el('small', {}, 'pour activer le son et le plein écran')); document.body.append(seuil); installe();
+  setInterval(() => { dit('vie', photo()); if (!seules && Date.now() - vues > 7000) { seules = true; libre(); } }, 1000); addEventListener('pagehide', () => dit('parti')); suis({ maj(l) { const c = JSON.stringify(l) !== JSON.stringify(plan); plan = l; if (c) libre(); }, change() { }, bientot() { } }); setInterval(libre, 30000); surEcrans(libre);
+  seuil('', "Ici, l'arène. Les portes s'ouvrent sur l'autre écran. Clique pour commencer"); installe();
   const veille = () => document.hidden || navigator.wakeLock?.request('screen').catch(() => { }); veille(); document.addEventListener('visibilitychange', veille); libre(); dit('etat', photo());
   return { resultat(g, gains) { fin = { g, gains }; } };
 }

@@ -1,6 +1,6 @@
 // Mode verrouillé. La page choisie s'affiche dans un cadre (verrou.html) qui garde le plein écran d'une page à l'autre, sans la barre d'onglets.
 // Le cadenas, en haut à droite, demande quatre chiffres pour sortir. C'est une protection contre les curieux, pas un coffre-fort : elle vit dans ce navigateur.
-import { icone } from './icones.js?v=57';
+import { icone } from './icones.js?v=65';
 const CLE = 'arena.verrou', H = document.documentElement, lit = () => { try { return JSON.parse(localStorage.getItem(CLE)); } catch { return null; } };
 export const verrouille = () => !!lit();
 const el = (t, a = {}, ...e) => { const n = document.createElement(t); for (const k in a) k.startsWith('on') ? n.addEventListener(k.slice(2), a[k]) : n.setAttribute(k, a[k]); n.append(...e); return n; };
@@ -44,7 +44,7 @@ const cadre = (() => { try { return parent !== window && /\/verrou\.html$/.test(
 export const demande = () => cadre ? parent.dispatchEvent(new Event('cadenas')) : verrouille() ? retire() : location.assign(ici());
 let pose = false;
 export function installe() {
-  if (pose) return; pose = true; oublie(); const ecran = document.body.classList.contains('ecran'); if (verrouille() && !cadre && !ecran) { location.replace(ici()); return; }
+  if (pose) return; pose = true; oublie(); const ecran = !cadre && document.body.dataset.fenetre === 'portes'; if (verrouille() && !cadre && !ecran) { location.replace(ici()); return; }
   const suit = () => { if (verrouille() && !cadre && !ecran) location.replace(ici()); else if (ecran) couvre(verrouille() && peutPlein() && !document.fullscreenElement && !document.querySelector('.ec-seuil')); };
   surChange(suit); document.addEventListener('fullscreenchange', suit); raccourcis();
   addEventListener('click', e => { const a = e.target.closest?.('a[href]'); if (a && verrouille() && !/tournoi/.test(a.getAttribute('href'))) { e.preventDefault(); e.stopPropagation(); } }, true); // on reste sur la page choisie ; seul un tournoi circule entre ses écrans

@@ -2,7 +2,8 @@
   "_aide": "Réglages du jeu. jeu.id sépare les sauvegardes des différents jeux et sert à calculer les empreintes des codes : ne plus le changer une fois en ligne.",
   "jeu": {
     "id": "olympe",
-    "nom": "Olympe"
+    "nom": "Olympe",
+    "depot": "arthurvangeersdaele/Arena"
   },
   "manches_gagnantes": 2,
   "duree_manche": 75,

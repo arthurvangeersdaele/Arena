@@ -23,11 +23,11 @@ Une correction dans `commun/` profite à tous les jeux. Nouvelles coiffes, armes
 Pour tester sur son ordinateur : `python3 -m http.server` dans ce dossier, puis `http://localhost:8000`.
 
 ## Téléphone et ordinateur
-Même adresse pour tous. Sur téléphone : le portail, puis la fiche du joueur, sans défilement. Sur ordinateur : 1v1, tournoi, scoreboard. Pour tester l'autre vue : `?appareil=telephone` ou `?appareil=ordinateur`.
+Même adresse pour tous. Sur téléphone : le portail, puis la fiche du joueur, sans défilement. Sur ordinateur : le choix du jeu (voir « Parcours sur ordinateur »). Pour tester l'autre vue : `?appareil=telephone` ou `?appareil=ordinateur`.
 
 Bouton « Scanner » de la fiche (et « Scanner ma carte » sur le portail) : `commun/js/scanner.js` lit les QR codes du jeu avec la caméra, dans la page. L'image n'est pas envoyée. Un QR code étranger au jeu est ignoré. La caméra demande le HTTPS et l'autorisation du navigateur.
 
-Déconnexion sur téléphone : menu, Mon code, garder le doigt deux secondes sur le code.
+Déconnexion sur téléphone : « Me présenter », garder le doigt deux secondes sur le code.
 
 ## Régler un jeu (dans son dossier)
 | Fichier | Contenu |
@@ -80,6 +80,16 @@ Lancer `python3 outils/version.py` avant de publier, pour que les navigateurs ne
 Tout est dans `commun/js/son.js`, sans fichier audio. Instruments : `lyre`, `cithare`, `aulos`, `syrinx`, `salpinx`, `conque`, `choeur`, `bronze`, `crotale`, `doum`/`tek`. Bruits de la nature : objet `N`. Signatures des personnages : objet `PERSO`, relié au champ `son` des données. Volumes : `NIVEAUX`.
 Le thème calme, la victoire et les enchaînements de coups jouent un arrangement de l'épitaphe de Seikilos (Ier ou IIe siècle, domaine public).
 
+## Parcours sur ordinateur
+Arena (choix de l'univers) › Olympe : Jouer, Planning ou Ressources › Jouer : 1v1 ou Tournoi. Le fil en haut à gauche ramène à chaque étape.
+
+- **Se présenter** : avec le QR code de la carte ou de la fiche, devant la caméra de l'ordinateur (`commun/js/identite.js`). Taper le code est un secours, éteint par défaut : icône QR code, « QR code ou code à taper ». La caméra se choisit au même endroit.
+- **Les portes** (`portes.html`, `commun/js/page-portes.js`) : une deuxième fenêtre, seulement si un deuxième écran est branché. On y présente son QR code pendant que d'autres se battent, sans clavier ni souris : garder le QR code devant la caméra, ou le présenter une deuxième fois, fait entrer dans la file (1v1) ou dans le tournoi. Les réglages de la file apparaissent avec la roue, en bougeant la souris. Sans deuxième écran, on se présente directement à la caméra de l'arène et il n'y a pas de file.
+- **Ressources** (`ressources.html`, `documents.html`, `cartes.html`) : cartes, listes et affiches à imprimer, classement, sauvegarde, liens vers les fichiers à modifier (`jeu.depot` dans `config.json`).
+
+## Transformations
+Un QR code spécial pointe vers `https://…/Olympe/?x=SECRET` (8 à 12 lettres et chiffres). Scanné avec le téléphone, il ajoute une forme à la fiche. Le QR code « Me présenter » l'emporte ensuite jusqu'à l'ordinateur de l'arène, qui la vérifie et la garde. Seule l'empreinte du secret est dans `data/transformations.json` (mode d'emploi en tête du fichier). La liste est vide pour le moment.
+
 ## Planning de la soirée
 Modifier `Olympe/planning.txt` directement sur GitHub (crayon, puis « Commit changes »). Une ligne par événement : `21:00 - Tournoi`. Les téléphones relisent le fichier toutes les 20 secondes ; GitHub met en général une à deux minutes à le publier.
 
@@ -89,7 +99,7 @@ Modifier `Olympe/planning.txt` directement sur GitHub (crayon, puis « Commit ch
 - En fin de combat, chaque joueur a son QR code, signé (HMAC) avec une clé tirée de son code. Un autre personnage ne peut pas l'utiliser, et toute modification le rend invalide. Une ancienne récompense ne peut pas faire reculer une fiche.
 - Limite d'un site statique : un joueur qui sait programmer peut fabriquer une fausse récompense pour lui-même, sur son propre téléphone. L'ordinateur de l'arène reste la référence.
 
-L'ordinateur garde la progression de tous. Scoreboard, Organisation : exporter, importer, cartes à imprimer.
+L'ordinateur de l'arène garde la progression de tout le monde. Exporter, importer, effacer : page Ressources, Sauvegarde.
 
 ## Licences
 Polices Caesar Dressing et Jersey 20 (SIL Open Font License). QR codes : `qrcode-generator` de Kazuhiko Arase (MIT). Lecture : `jsQR` de Cosmo Wolfe (Apache 2.0), dans `commun/js/jsqr.mjs`. Dessins et sons générés par le code.
