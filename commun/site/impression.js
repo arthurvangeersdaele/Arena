@@ -1,14 +1,14 @@
 // Tout ce qui s'imprime, au même endroit : un aperçu par-dessus la page Ressources, avec la clé si elle est utile, le PDF et l'impression.
-import { D, el, typo, identifie } from './commun.js?v=163';
-import { serrure, codesPublies, aCoffre, lit } from './coffre.js?v=163';
-import { boutonPdf } from './pdf.js?v=163';
-import { objetDe } from './tresors.js?v=163';
-import { carteTresor } from './carte-tresor.js?v=163';
-import { planche9 } from './cartes-personnages.js?v=163';
-import * as F from './feuilles.js?v=163';
-import { suis } from './planning.js?v=163';
+import { D, el, typo, identifie } from './commun.js?v=169';
+import { serrure, codesPublies, aCoffre, lit } from './coffre.js?v=169';
+import { boutonPdf } from './pdf.js?v=169';
+import { objetDe } from './tresors.js?v=169';
+import { carteTresor } from './carte-tresor.js?v=169';
+import { planche9 } from './cartes-personnages.js?v=169';
+import * as F from './feuilles.js?v=169';
+import { suis } from './planning.js?v=169';
 const doc = (k, c) => { const n = el('section', { class: `doc doc-${k}` }); n.append(...c); return n; }, neuf = l => Array.from({ length: Math.ceil(l.length / 9) }, (_, i) => l.slice(i * 9, i * 9 + 9)), bt = (t, f, c = '') => el('button', { type: 'button', class: `bouton ${c}`, onclick: f }, t);
-let plan = [], codes = null, cle = null, clairs = {}, choisis = null, vue = null; suis({ maj(l) { plan = l; if (vue?.k === 'programme') vue.dessine(); }, change() { }, bientot() { } });
+let plan = [], codes = null, cle = null, clairs = {}, choisis = null, vue = null; suis({ maj(l) { plan = l; if (['programme', 'inscriptions'].includes(vue?.k)) vue.dessine(); }, change() { }, bientot() { } });
 const prepares = () => { try { return JSON.parse(localStorage.getItem(`${D.config.jeu.id}.atelier`)) || []; } catch { return []; } };
 const tresors = () => { const lot = prepares(); return [...lot, ...D.tresors.filter(t => !lot.some(x => x.empreinte === t.empreinte))].filter(t => objetDe(t.objet)).map(t => t.secret || !clairs[t.empreinte] ? t : { ...t, ...clairs[t.empreinte], lieu: t.lieu || clairs[t.empreinte].lieu }); };
 const persos = () => D.personnages.filter(p => !choisis || choisis.has(p.id)), pl = (n, t) => `${n} ${t}${n > 1 ? 's' : ''}`;
@@ -18,6 +18,8 @@ export const DOCS = {
   tresors: { nom: 'Cartes des trésors', fichier: 'cartes_tresors', pages: () => neuf(tresors()).map(l => () => [el('section', { class: 'tr-feuille' }, l.map(carteTresor))]), ferme: () => tresors().some(t => !t.secret), note: () => tresors().length ? `${pl(tresors().length, 'carte')}, à cacher ou à donner.` : 'Aucun trésor pour le moment. Ils se créent dans « Trésors et sondage ».', ouvre: () => Promise.all(tresors().filter(t => t.coffre && !t.secret).map(async t => { try { const [secret, lieu] = JSON.parse(await lit(t.coffre)); clairs[t.empreinte] = { secret, lieu }; } catch { } })) },
   commandes: { nom: 'Affiche des commandes', fichier: 'affiche_des_commandes', pages: () => [() => [doc('commandes', F.commandes())]], note: () => "À poser près de l'arène." },
   emploi: { nom: "Affiche du mode d'emploi", fichier: 'affiche_du_mode_d_emploi', pages: () => [() => [doc('emploi', F.emploi())]], note: () => "À l'entrée, ou à côté des cartes." },
+  file: { nom: "Affiche de la file d'attente", fichier: 'affiche_de_la_file_d_attente', pages: () => [() => [doc('affiche', F.file())]], note: () => "À côté de l'écran des portes. La file n'existe qu'avec un deuxième écran." },
+  inscriptions: { nom: 'Affiche des inscriptions au tournoi', fichier: 'affiche_des_inscriptions_au_tournoi', pages: () => [() => [doc('affiche', F.inscriptions(plan))]], note: () => "À côté de la caméra. L'heure vient de planning.txt ; sinon, la ligne reste à remplir à la main." },
   programme: { nom: 'Programme', fichier: 'programme', pages: () => [() => [doc('programme', F.programme(plan))]], note: () => 'Les horaires viennent de planning.txt.' },
   cle: { nom: "Clé de l'arène", fichier: 'cle_de_l_arene', recto: true, pages: () => [() => F.cle(cle).map(c => doc('cle', c))], ferme: () => !cle, note: () => 'Montrée à la caméra, elle ouvre tout ce qui est protégé.', ouvre: k => { cle = k.toUpperCase().replace(/[^A-Z0-9]/g, '').match(/.{4}/g).join('-'); } }
 };

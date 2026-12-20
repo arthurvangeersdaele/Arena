@@ -1,11 +1,13 @@
 // Les quatre dessins du mode d'emploi à afficher : sa carte, un trésor, se présenter, gagner. 124 × 100 pixels, agrandis sans flou.
-import { D, el, vitrine } from './commun.js?v=163';
-import { U } from '../combat/univers.js?v=163';
-import { planche } from '../combat/sprites.js?v=163';
-import { FACADE } from './facade.js?v=163';
-import { dessin } from './carte-tresor.js?v=163';
+import { D, el, vitrine } from './commun.js?v=169';
+import { U } from '../combat/univers.js?v=169';
+import { planche } from '../combat/sprites.js?v=169';
+import { FACADE } from './facade.js?v=169';
+import { feuille, lointains, terrasse } from './mont.js?v=169';
+import { podium } from './arbre.js?v=169';
+import { dessin } from './carte-tresor.js?v=169';
 const E = '#10203c', W = 248, H = 200;
-const art = f => { const c = el('canvas', { width: W, height: H, class: 'em-art' }), g = c.getContext('2d'); g.imageSmoothingEnabled = false; f(g, (x, y, w, h, k) => { g.fillStyle = k; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }); return c; };
+const art = (f, W = 248, H = 200, k = 'em-art') => { const c = el('canvas', { width: W, height: H, class: k }), g = c.getContext('2d'); g.imageSmoothingEnabled = false; f(g, (x, y, w, h, k) => { g.fillStyle = k; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }); return c; };
 // un QR code pour le décor, sans rien dedans : trois repères et des carrés
 function qr(r, x, y, n) { const m = n / 15; r(x - m, y - m, n + 2 * m, n + 2 * m, '#ffffff'); for (let j = 0; j < 15; j++) for (let i = 0; i < 15; i++) { const coin = [[0, 0], [10, 0], [0, 10]].find(([a, b]) => i >= a - 1 && i < a + 6 && j >= b - 1 && j < b + 6); if (!coin && (i * 7 + j * 13 + (i * j) % 5) % 3 === 0) r(x + i * m, y + j * m, m, m, E); } for (const [a, b] of [[0, 0], [10, 0], [0, 10]]) { r(x + a * m, y + b * m, 5 * m, 5 * m, E); r(x + (a + 1) * m, y + (b + 1) * m, 3 * m, 3 * m, '#ffffff'); r(x + (a + 2) * m, y + (b + 2) * m, m, m, E); } }
 function telephone(r, x, y, w, h) { r(x + 4, y, w - 8, h, E); r(x, y + 4, w, h - 8, E); r(x + 2, y + 2, w - 4, h - 4, E); r(x + 6, y + 12, w - 12, h - 26, '#8ec3f4'); r(x + w / 2 - 8, y + 5, 16, 3, '#3a4c6e'); r(x + w / 2 - 5, y + h - 10, 10, 5, '#3a4c6e'); return [x + 6, y + 12, w - 12, h - 26]; }
@@ -20,3 +22,23 @@ export function dessins() {
     art((g, r) => { rayons(g, 124, 100, 160, '#dcebfb'); r(10, 172, 228, 6, '#8fbf5f'); r(10, 178, 228, 3, '#5f8f2c'); perso(g, a, 78, 174, 2, 'attaque', 1, 3); perso(g, b, 176, 174, 2, 'touche', -1); const x = 124, y = 22; for (const s of [-1, 1]) for (let i = 0; i < 6; i++) { const t = .5 + i * .42, X = x + s * Math.sin(t) * 19, Y = y + 4 - Math.cos(t) * -15; r(X - 4, Y - 3, 8, 6, '#a66d14'); r(X - 3, Y - 2, 6, 4, '#f0bf45'); r(X - 3, Y - 2, 6, 1, '#fff0b0'); } r(x - 5, y + 2, 10, 10, '#a66d14'); r(x - 4, y + 3, 8, 8, '#ffd65a'); })
   ];
 }
+
+// ---------- les grandes affiches : une scène en largeur, un pixel = un demi-millimètre ----------
+const L0 = 364, ciel = (r, h) => ['#4f9ce4', '#69aeeb', '#86c0f0', '#a5d3f5', '#c6e5f8', '#e2f2f6'].forEach((k, i) => r(0, i * h / 6, L0, h / 6 + 1, k)), cadre = r => { for (const [x, y, w, h] of [[0, 0, L0, 3], [0, 0, 3, 400], [L0 - 3, 0, 3, 400]]) r(x, y, w, h, E); }, gens = () => D.modeles.filter(p => !p.legende);
+export const artFile = () => art((g, r) => { // la file, des portes du temple jusqu'au bord
+  ciel(r, 150); g.drawImage(lointains(L0, 210, 92, 3, false), 0, 0); g.drawImage(lointains(L0, 210, 118, 8, true), 0, 0);
+  const pl = []; for (let i = 0; i < 9; i++) pl.push([i % 3 ? 'cypres' : 'olivier', 178 + i * 23, 140 + i * 5 % 7, 50 + i * 17 % 24]); for (let i = 0; i < 16; i++) pl.push(['fleurs', i * 47 % L0, 196 + i * 5 % 14, 5]);
+  g.drawImage(terrasse({ W: L0, H: 214, b: 44, l: L0, y: () => 172, arenes: [{ x: 86, y: 178, a: 84, b: 15 }], plantes: pl, s: 9 }).c, 0, 0);
+  const F = U.facade || FACADE; g.save(); g.translate(2, 24); const k = 168 / F.L; g.scale(k, k); g.fillStyle = '#ffc15a'; g.fillRect(F.X0, F.Y0 + F.TOIT, F.X1 - F.X0, F.Y1 - F.Y0); g.fillStyle = '#ffe9a8'; g.fillRect(F.X0 + 26, F.Y0 + F.TOIT + 30, F.X1 - F.X0 - 52, F.Y1 - F.Y0 - 30); F.devant(g); g.restore();
+  r(66, 5, 40, 24, E); r(68, 7, 36, 20, '#3a4c6e'); r(78, 9, 16, 16, E); r(81, 12, 10, 10, '#6fb0f0'); r(83, 13, 3, 3, '#ffffff'); r(98, 9, 3, 3, '#d8431f'); // la caméra
+  const l = gens(); [0, 1, 2, 3, 4].forEach(i => { const x = i ? 168 + (i - 1) * 49 : 88, y = i ? 192 + i % 2 * 5 : 160; g.fillStyle = 'rgba(40,24,30,.3)'; g.fillRect(x - 15, y - 2, 30, 4); perso(g, l[(i * 5 + 1) % l.length], x, y, 1, i ? 'repos' : 'victoire', i ? -1 : 1, i); });
+  r(131, 118, 22, 32, E); r(133, 120, 18, 28, '#ffffff'); qr(r, 135, 123, 14); for (let i = 0; i < 3; i++) r(112 + i * 6, 100 + i * 5, 4, 4, '#f0b93a'); cadre(r); r(0, 211, L0, 3, E);
+}, L0, 214, 'af-art');
+export const artTournoi = () => art((g, r) => { // la montée vers le podium
+  ciel(r, 190); g.fillStyle = 'rgba(255,246,208,.35)'; for (let k = 0; k < 11; k++) { const a = -Math.PI + (k + .3) * Math.PI / 11; g.beginPath(); g.moveTo(182, 84); g.lineTo(182 + Math.cos(a) * 400, 84 + Math.sin(a) * 400); g.lineTo(182 + Math.cos(a + .14) * 400, 84 + Math.sin(a + .14) * 400); g.fill(); }
+  g.drawImage(lointains(L0, 262, 128, 3, false), 0, 0); g.drawImage(lointains(L0, 262, 160, 8, true), 0, 0); const l = gens(), P = podium(U.DECORS[0], 3), pose = (i, x, y, s, n = 'repos') => { g.fillStyle = 'rgba(40,24,30,.3)'; g.fillRect(x - 15, y - 2, 30, 4); perso(g, l[i % l.length], x, y, 1, n, s, 1); };
+  g.drawImage(terrasse({ W: L0, H: 262, b: 18, l: 104, y: () => 146, arenes: [{ x: 182, y: 148, a: 98, b: 15 }], marches: [{ de: [150, 160], vers: [84, 222], l: 8, allume: true }, { de: [214, 160], vers: [280, 222], l: 8, allume: true }], plantes: [['cypres', 88, 132, 62], ['cypres', 102, 130, 46], ['olivier', 276, 134, 50], ['colonne', 96, 142, 52], ['colonne', 268, 142, 52], ['cypres', 40, 186, 54], ['olivier', 326, 190, 50], ['buisson', 182, 190, 9], ['olivier', 160, 206, 34], ['cypres', 206, 208, 36]], s: 5 }).c, 0, 0);
+  g.drawImage(P.c, 182 - P.L / 2, 150 - P.base); const b = P.P.find(b => b.rang === '1'); perso(g, l[0], Math.round(182 - P.L / 2 + b.x), 150 - b.h + 1, 1, 'victoire', 1, 1);
+  g.drawImage(terrasse({ W: L0, H: 262, b: 22, l: L0, y: x => 240 - ((x - 182) / 182) ** 2 * 5, arenes: [{ x: 84, y: 240, a: 74, b: 17 }, { x: 280, y: 240, a: 74, b: 17 }], plantes: [['colonne', 12, 226, 62], ['colonne', 352, 226, 62], ['colonne', 170, 226, 24], ['buisson', 192, 228, 9], ['fleurs', 182, 252, 8], ['fleurs', 30, 256, 6], ['fleurs', 330, 256, 6]], s: 12 }).c, 0, 0);
+  pose(3, 52, 240, 1); pose(7, 116, 240, -1); pose(5, 248, 240, 1); pose(9, 312, 240, -1); cadre(r); r(0, 259, L0, 3, E);
+}, L0, 262, 'af-art');

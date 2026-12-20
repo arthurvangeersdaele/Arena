@@ -1,5 +1,5 @@
 // « Ensuite : Nyx (Léa) contre Pan (Tom) » : le prochain duel, affiché en bas de l'écran pendant qu'on se bat.
-import { el, prenoms } from './commun.js?v=163';
+import { el, prenoms } from './commun.js?v=169';
 const nom = p => { const n = p.bot ? 'bot' : prenoms.de(p.id); return el('span', { class: 'en-nom' }, el('b', {}, p.nom), n ? ` (${n})` : ''); };
 // a et b : les personnages suivants, ou rien ; place : ce qu'on dit quand il manque quelqu'un
 export const dEnsuite = (a, b, place) => !a ? [el('i', {}, 'Ensuite'), el('span', {}, place)] : [el('i', {}, 'Ensuite'), nom(a), el('span', {}, 'contre'), b ? nom(b) : el('span', {}, `toi ? ${place}`)];

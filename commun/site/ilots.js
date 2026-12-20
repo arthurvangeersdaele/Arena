@@ -1,4 +1,4 @@
-// Des morceaux d'arène : le vrai sol d'un décor, découpé aux bords irréguliers, posé sur de la roche. Servent d'îles à l'arbre du tournoi et de podium au grand final.
+// Des morceaux d'arène : le vrai sol d'un décor, découpé aux bords irréguliers, posé sur de la roche. Servent de podium, au sommet du tournoi et au grand final.
 // Tout est peint à la taille des pixels du jeu, puis agrandi comme les personnages : mêmes dalles, même herbe, mêmes colonnes qu'au combat.
 const toile = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); return c; };
 const h1 = n => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); }, h2 = (x, y, s) => h1(x * 1.37 + y * 57.31 + s * 3.11), lisse = t => t * t * (3 - 2 * t);
@@ -34,13 +34,13 @@ export function ilot(dec, L, o = {}) {
   }
   const f = { c, cx, sol: Math.round(cy + b * .18), b, ombre: (x, l) => ombre(x, cy + b * .18, l) }; cache.set(cle, f); return f;
 }
-// la montagne : arêtes, neige qui coule dans les creux, escalier usé. w : largeur du sommet
-export function montagne(W, H, w) {
-  const cle = ['mont', W | 0, H | 0, w | 0].join(); if (cache.has(cle)) return cache.get(cle);
-  const c = toile(W, H), g = c.getContext('2d'), m = W / 2, R = ['#5a3a24', '#875c36', '#b28350', '#d1a56e', '#e6c695', '#f8e4ba'], px = (x, y, a, b, k) => { g.fillStyle = k; g.fillRect(Math.round(x), Math.round(y), a, b); };
-  for (let y = 0; y < H; y++) { const l = w / 2 + y * .5 + y * y / H * .35, g0 = m - l + (bruit(y / 7, 1, 4) - .5) * 14 * Math.min(1, y / 12 + .25), d0 = m + l + (bruit(y / 7, 8, 4) - .5) * 14 * Math.min(1, y / 12 + .25); for (let x = Math.max(0, Math.round(g0)); x < Math.min(W, d0); x++) { const u = (x - g0) / (d0 - g0), ar = bruit(x / 15 + y / 30 * (x < m ? 1 : -1), y / 34, 12), creux = bruit(x / 8, y / 22, 22), n = y / H < .16 + creux * .42 - Math.abs(u - .5) * .1 && ar > .28; px(x, y, 1, 1, n ? (ar + bruit(x / 4, y / 5, 3) * .35 > (u > .5 ? .72 : .5) ? '#ffffff' : u > .5 ? '#bccbe8' : '#dfe9f8') : teinte(R, x, y, u * .9 + (ar < .35 ? .35 : -.12), 6)); } }
-  for (let y = 0, k = 0; y < H; k++) { const p = 2 + (y / H * 3 | 0), l = 8 + y * .085, x = m + Math.sin(y / 26) * (3 + y * .03), j = (h1(k) - .5) * 1.6; px(x - l - 1 + j, y, 2 * l + 2, p + 1, '#6b4526'); px(x - l + j, y, 2 * l, p, k % 2 ? '#f3dfb4' : '#fff6de'); px(x - l + j, y + p - 1, 2 * l, 1, '#c99f66'); if (h1(k * 3) > .8) px(x - l + h1(k) * l, y, 3, p, '#dcbc86'); y += p + 1; }
-  cache.set(cle, c); return c;
+// une marche du podium : un rocher de l'arène, avec sa couronne de métal. rang : '1', '2' ou '3'
+const METAL = { 1: ['#7a4a08', '#f0b429', '#fff2b0'], 2: ['#4a5878', '#c4d0e2', '#ffffff'], 3: ['#8a4c1c', '#e2924a', '#ffd9b0'] }, CHIFFRE = { 1: ['.#.', '##.', '.#.', '.#.', '###'], 2: ['##.', '..#', '.#.', '#..', '###'], 3: ['##.', '..#', '.#.', '..#', '##.'] };
+export function pilier(dec, l0, pied, rang, grain) {
+  const i = ilot(dec, l0, { forme: 'pilier', objets: false, grain, pied }), c = toile(i.c.width, i.c.height), q = c.getContext('2d'), [o, k, l] = METAL[rang], r = (x, y, w, h, f) => { q.fillStyle = f; q.fillRect(Math.round(x), Math.round(y), w, h); }, y = i.sol + i.b + (rang === '3' ? 8 : 15); q.drawImage(i.c, 0, 0);
+  for (let j = -11; j <= 11; j++) { const w = Math.round(13 * Math.sqrt(1 - (j / 11.6) ** 2)); r(i.cx - w, y + j, w * 2 + 1, 1, '#10203c'); }
+  for (const f of [0, 1]) for (const s of [-1, 1]) for (let a = 0; a < 6; a++) { const t = Math.PI / 2 + s * (.35 + a * .42), x = i.cx + Math.cos(t) * 12, z = y + Math.sin(t) * 10; if (!f) { r(x - 2, z - 2, 5, 5, '#10203c'); continue; } r(x - 1, z - 1, 3, 3, k); r(x - 1, z - 1, 2, 1, l); r(x + 1, z + 1, 1, 1, o); }
+  for (const f of [0, 1]) CHIFFRE[rang].forEach((L, b) => [...L].forEach((h, a) => h === '#' && r(i.cx - 3 + a * 2, y - 5 + b * 2, f ? 2 : 3, f ? 2 : 3, f ? b < 2 ? l : k : '#10203c'))); return { c, i };
 }
 // le temple de l'Olympe céleste, tel qu'il se dresse au bout de l'arène
 export function temple(dec) { if (cache.has('temple')) return cache.get('temple'); const c = toile(236, 124), g = c.getContext('2d'); g.drawImage(dec.fond(), 202, 8, 236, 124, 0, 0, 236, 124); const d = g.getImageData(0, 0, 236, 124); for (let y = 72; y < 124; y++) for (let x = 0; x < 236; x++) { const e = Math.abs(x - 118) / 118; if (e > .93 - (y - 72) / 400 + (bruit(x / 4, y / 5, 2) - .5) * .16) d.data[(y * 236 + x) * 4 + 3] = 0; } g.putImageData(d, 0, 0); cache.set('temple', c); return c; }
