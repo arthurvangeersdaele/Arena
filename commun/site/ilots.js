@@ -34,13 +34,5 @@ export function ilot(dec, L, o = {}) {
   }
   const f = { c, cx, sol: Math.round(cy + b * .18), b, ombre: (x, l) => ombre(x, cy + b * .18, l) }; cache.set(cle, f); return f;
 }
-// une marche du podium : un rocher de l'arène, avec sa couronne de métal. rang : '1', '2' ou '3'
-const METAL = { 1: ['#7a4a08', '#f0b429', '#fff2b0'], 2: ['#4a5878', '#c4d0e2', '#ffffff'], 3: ['#8a4c1c', '#e2924a', '#ffd9b0'] }, CHIFFRE = { 1: ['.#.', '##.', '.#.', '.#.', '###'], 2: ['##.', '..#', '.#.', '#..', '###'], 3: ['##.', '..#', '.#.', '..#', '##.'] };
-export function pilier(dec, l0, pied, rang, grain) {
-  const i = ilot(dec, l0, { forme: 'pilier', objets: false, grain, pied }), c = toile(i.c.width, i.c.height), q = c.getContext('2d'), [o, k, l] = METAL[rang], r = (x, y, w, h, f) => { q.fillStyle = f; q.fillRect(Math.round(x), Math.round(y), w, h); }, y = i.sol + i.b + (rang === '3' ? 8 : 15); q.drawImage(i.c, 0, 0);
-  for (let j = -11; j <= 11; j++) { const w = Math.round(13 * Math.sqrt(1 - (j / 11.6) ** 2)); r(i.cx - w, y + j, w * 2 + 1, 1, '#10203c'); }
-  for (const f of [0, 1]) for (const s of [-1, 1]) for (let a = 0; a < 6; a++) { const t = Math.PI / 2 + s * (.35 + a * .42), x = i.cx + Math.cos(t) * 12, z = y + Math.sin(t) * 10; if (!f) { r(x - 2, z - 2, 5, 5, '#10203c'); continue; } r(x - 1, z - 1, 3, 3, k); r(x - 1, z - 1, 2, 1, l); r(x + 1, z + 1, 1, 1, o); }
-  for (const f of [0, 1]) CHIFFRE[rang].forEach((L, b) => [...L].forEach((h, a) => h === '#' && r(i.cx - 3 + a * 2, y - 5 + b * 2, f ? 2 : 3, f ? 2 : 3, f ? b < 2 ? l : k : '#10203c'))); return { c, i };
-}
 // le temple de l'Olympe céleste, tel qu'il se dresse au bout de l'arène
 export function temple(dec) { if (cache.has('temple')) return cache.get('temple'); const c = toile(236, 124), g = c.getContext('2d'); g.drawImage(dec.fond(), 202, 8, 236, 124, 0, 0, 236, 124); const d = g.getImageData(0, 0, 236, 124); for (let y = 72; y < 124; y++) for (let x = 0; x < 236; x++) { const e = Math.abs(x - 118) / 118; if (e > .93 - (y - 72) / 400 + (bruit(x / 4, y / 5, 2) - .5) * .16) d.data[(y * 236 + x) * 4 + 3] = 0; } g.putImageData(d, 0, 0); cache.set('temple', c); return c; }

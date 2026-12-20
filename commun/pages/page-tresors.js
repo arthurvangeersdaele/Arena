@@ -1,12 +1,12 @@
 // Trésors et sondage : associer un objet de la garde-robe à une question, puis lire les réponses.
 // Les secrets restent dans la mémoire de cet ordinateur et dans le fichier qu'on enregistre. GitHub ne reçoit que des empreintes.
-import { init, D, $, el, entete, empreinte, telephone } from '../site/commun.js?v=172';
-import { TYPES, objetDe, numero, propre } from '../site/tresors.js?v=172';
-import { montreObjet } from '../combat/parure.js?v=172';
-import { reponsesEnBarres } from '../site/reponses.js?v=172';
-import { enferme } from '../site/coffre.js?v=172';
-import { prepare, centrale } from '../site/sceau.js?v=172';
-import { ciel } from '../site/ciel.js?v=172';
+import { init, D, $, el, entete, empreinte, telephone } from '../site/commun.js?v=174';
+import { TYPES, objetDe, numero, propre } from '../site/tresors.js?v=174';
+import { montreObjet } from '../combat/parure.js?v=174';
+import { reponsesEnBarres } from '../site/reponses.js?v=174';
+import { enferme } from '../site/coffre.js?v=174';
+import { prepare, centrale } from '../site/sceau.js?v=174';
+import { ciel } from '../site/ciel.js?v=174';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); } await entete('tresors'); ciel();
 const CLE = `${D.config.jeu.id}.atelier`, lit = () => { try { return JSON.parse(localStorage.getItem(CLE)) || []; } catch { return []; } }; let lot = lit(), page = 0, edite = null; const garde = () => { try { localStorage.setItem(CLE, JSON.stringify(lot)); } catch { } };
 const L = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', jour = () => { const d = new Date(); return [d.getFullYear() % 100, d.getMonth() + 1, d.getDate()].map(v => String(v).padStart(2, '0')).join(''); }, modele = D.modeles.find(p => !p.legende);

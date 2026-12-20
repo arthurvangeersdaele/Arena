@@ -1,11 +1,11 @@
 // Grand final du tournoi : le podium sort de terre, le champion tombe du ciel, la couronne descend, tout le monde fête.
-import { foudre } from '../combat/effets.js?v=172';
-import { mot, D, el, prenom } from './commun.js?v=172';
-import { U } from '../combat/univers.js?v=172';
-import { pilier, nuee, temple } from './ilots.js?v=172';
-import { feuille, lointains, terrasse, premierPlan, PLANTES } from './mont.js?v=172';
-import { planche } from '../combat/sprites.js?v=172';
-import { joue, ambiance } from '../combat/son.js?v=172';
+import { foudre } from '../combat/effets.js?v=174';
+import { mot, D, el, prenom } from './commun.js?v=174';
+import { U } from '../combat/univers.js?v=174';
+import { nuee, temple } from './ilots.js?v=174';
+import { lointains, terrasse, premierPlan, marche } from './mont.js?v=174';
+import { planche } from '../combat/sprites.js?v=174';
+import { joue, ambiance } from '../combat/son.js?v=174';
 const doux = u => 1 - (1 - Math.max(0, Math.min(1, u))) ** 3, OR = ['#ffd24a', '#fff2b0', '#e0992a', '#9cc44a', '#ffffff'];
 const COURONNE = ['..g...............g..', '.gGg.............gGg.', 'gGg.g...........g.gGg', 'gg.gGg.........gGg.gg', '.gGgg.gg.....gg.ggGg.', '..ggGgGgg.o.ggGgGgg..', '....gggGggoggGggg....', '.......gg.o.gg.......'];
 // t : tournoi terminé. Renvoie une promesse tenue quand l'écran est fermé.
@@ -13,7 +13,7 @@ export async function finale(t, calme, bouton = 'Continuer') {
   const der = t.tours.at(-1)[0], champ = D.parId[t.champion], second = D.parId[der[0] === t.champion ? der[1] : der[0]], tiers = t.tours.length > 1 ? t.tours.at(-2).map(m => D.parId[m[0] === m[2] ? m[1] : m[0]]) : [];
   const { DECORS, feux } = U, dec = DECORS.find(d => d.id === D.config.vitrine?.finale) || DECORS[0];
   const c = el('canvas', { width: 1280, height: 720, 'aria-hidden': 'true' }), dit = el('p', { class: 'f-dit', role: 'status' }), titre = el('div', { class: 'f-titre' }), suite = el('button', { class: 'bouton', type: 'button' }, bouton), O = el('div', { class: 'finale' }, el('div', { class: 'f-scene' }, c, titre, dit), suite); suite.hidden = true; document.body.append(O); ambiance(null);
-  const g = c.getContext('2d'), BASE = 306, M = [{ p: champ, x: 320, h: 84, l: 92, rang: '1', t: 8.2 }, { p: second, x: 222, h: 56, l: 84, rang: '2', t: 3.8 }, ...tiers.map((p, i) => ({ p, x: i ? 504 : 418, h: 34, l: 78, rang: '3', t: 1.2 }))]; if (tiers.length > 1) M.forEach(m => m.x -= 43);
+  const g = c.getContext('2d'), BASE = 306, M = [{ p: champ, x: 320, h: 84, l: 98, rang: '1', t: 8.2 }, { p: second, x: 222, h: 64, l: 94, rang: '2', t: 3.8 }, ...tiers.map((p, i) => ({ p, x: i ? 504 : 418, h: 46, l: 88, rang: '3', t: 1.2 }))]; if (tiers.length > 1) M.forEach(m => m.x -= 43);
   // sommet de la tête du champion, pour poser la couronne
   const P1 = planche(champ), im = P1.repos.images[0], px = im.getContext('2d').getImageData(P1.ox - 7, 0, 15, im.height).data; let haut = 0; while (haut < im.height && ![...Array(15).keys()].some(x => px[(haut * 15 + x) * 4 + 3] > 99)) haut++; haut = P1.oy - haut;
   const conf = Array.from({ length: 150 }, (_, i) => ({ x: Math.random() * 640, y: -Math.random() * 420, v: 34 + Math.random() * 40, f: Math.random() * 6.3, c: OR[i % OR.length], s: i % 3 ? 2 : 3 }));
@@ -23,14 +23,13 @@ export async function finale(t, calme, bouton = 'Continuer') {
     const k = e => { if (!['Enter', 'Space', 'Escape'].includes(e.code)) return; e.preventDefault(); e.stopImmediatePropagation(); if (e.repeat) return; suite.hidden ? (performance.now() - t0 < 8200 && avance()) : ferme(); }; addEventListener('keydown', k, true); suite.onclick = ferme;
   });
   const perso = (m, y, nom, T) => { const P = planche(m.p), a = P[nom] || P.repos, i = a.images[Math.floor(T * a.fps) % a.images.length]; g.drawImage(i, m.x - P.ox, y - P.oy); };
-  // le podium : trois morceaux d'arène que la roche soulève, chacun avec sa couronne de métal
-  for (const m of M) m.roc = pilier(DECORS[0], m.l + 12, m.h + 8, m.rang, m.rang * 3 + m.x % 5);
-  for (const m of M) { const F = feuille(140, 26); for (let k = 0; k < 7; k++) PLANTES[k === 2 ? 'buisson' : 'rocher'](F, Math.round(70 + (k - 3) * m.l * .155), 16 + k % 2 * 2, 3 + (k * 5 + m.l) % 4, k * 3 + m.x); m.pied = F.fini(); } // la pierraille, une fois le rocher sorti
+  // le podium : des blocs de marbre taillé qui sortent du sol, chacun avec son numéro dans une couronne de laurier
+  for (const m of M) m.roc = marche(m.l, m.h, m.rang);
   // le sommet du mont Olympe, plan par plan, comme dans l'arbre du tournoi
   const LP = 720, HP = 420, pl = []; for (let k = 0; k < 26; k++) { const x = 14 + k * 27.6, e = k * 29 % 10, d = Math.abs(x - 360); if (d > 112) pl.push([e < 5 ? 'cypres' : e < 7 ? 'pin' : 'olivier', x, 166 + (k * 13 % 5) * 3 - d * .02, 44 + k * 17 % 24]); } for (const k of [-1, 1]) { pl.push(['colonne', 360 + k * 236, 214, 74], ['colonne', 360 + k * 150, 182, 58], ['olivier', 360 + k * 322, 262, 92], ['cypres', 360 + k * 296, 226, 96], ['buisson', 360 + k * 284, 284, 15]); for (let i = 0; i < 9; i++) pl.push(['fleurs', 360 + k * (262 + i * 37 % 90), 230 + i * 11, 6]); }
   const cime = terrasse({ W: LP, H: HP, b: 78, l: LP, y: () => 262, arenes: [{ x: 360, y: 278, a: 262, b: 84 }], plantes: pl, s: 5, relief: .16 }).c, ruine = temple(dec), PLANS = [[lointains(LP, HP, 132, 3, false), .12], [lointains(LP, HP, 158, 8, true), .32], [cime, .62], [null, .6], [premierPlan(LP, HP, 34), 1.5]], oeil = [0, 0], vise = [0, 0], suit = e => { vise[0] = e.clientX / innerWidth * 2 - 1; vise[1] = e.clientY / innerHeight * 2 - 1; vise.t = performance.now(); }; addEventListener('pointermove', suit, { passive: true });
   const ecl = { x: M[0].x, y: BASE - M[0].h, r: 46, fin: .7, double: true }; // la foudre de Zeus, la même qu'au combat
-  const bloc = m => { const u = doux((performance.now() - t0) / 1000 - (m.rang === '1' ? 6 : m.t)), h = Math.round(m.h * u); if (h < 2) return BASE; const { c, i } = m.roc, y = BASE - h, bouge = u < 1 && !calme ? Math.round(Math.sin(performance.now() / 22)) : 0; g.save(); g.beginPath(); g.rect(m.x - 120, -200, 240, BASE + 206); g.clip(); g.drawImage(c, Math.round(m.x - i.cx + bouge), Math.round(y - i.sol)); g.restore(); if (u < 1) for (let k = 0; k < 4; k++) nuee(g, m.x + (k - 1.5) * m.l * .34, BASE + 8 + k % 2 * 3, 26 + k * 3, m.x + k, '#f1dcb0', '#c9a36c'); else g.drawImage(m.pied, Math.round(m.x - 70), BASE - 14); return y; };
+  const bloc = m => { const u = doux((performance.now() - t0) / 1000 - (m.rang === '1' ? 6 : m.t)), h = Math.round(m.h * u); if (h < 2) return BASE; const { c, i } = m.roc, y = BASE - h, bouge = u < 1 && !calme ? Math.round(Math.sin(performance.now() / 22)) : 0; g.save(); g.beginPath(); g.rect(m.x - 120, -200, 240, BASE + 206); g.clip(); g.drawImage(c, Math.round(m.x - i.cx + bouge), Math.round(y - i.sol)); g.restore(); if (u < 1) for (let k = 0; k < 4; k++) nuee(g, m.x + (k - 1.5) * m.l * .34, BASE + 8 + k % 2 * 3, 26 + k * 3, m.x + k, '#f1dcb0', '#c9a36c'); return y; };
   const ombreSol = g.createLinearGradient(0, 30, 0, 110); ombreSol.addColorStop(0, 'rgba(12,14,44,0)'); ombreSol.addColorStop(1, 'rgba(30,22,44,.34)');
   // les autres participants font la fête au fond de l'arène
   const foule = t.tours[0].flatMap(m => m.slice(0, 2)).filter(id => id && !M.some(m => m.p.id === id)).map((id, k, l) => ({ p: D.parId[id], x: 320 + (k - (l.length - 1) / 2) * Math.min(46, 470 / Math.max(1, l.length)) + (k < l.length / 2 ? -34 : 34), y: 206 + k % 3 * 11, d: k * .37 })).sort((a, b) => a.y - b.y);
