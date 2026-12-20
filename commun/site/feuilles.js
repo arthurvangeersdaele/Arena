@@ -1,10 +1,10 @@
 // Les feuilles A4 à imprimer qui ne sont pas des planches de cartes : commandes, mode d'emploi, programme, et la clé de l'arène. Chacune rend son contenu ; impression.js les présente.
-import { vitrine, D, el, qr } from './commun.js?v=169';
-import { dessins, artFile, artTournoi } from './affiche.js?v=169';
-import { encadre } from './tableau.js?v=169';
-import { planche } from '../combat/sprites.js?v=169';
-import { icone } from './icones.js?v=169';
-import { heure } from './planning.js?v=169';
+import { vitrine, D, el, qr } from './commun.js?v=170';
+import { dessins, artFile, artTournoi } from './affiche.js?v=170';
+import { encadre } from './tableau.js?v=170';
+import { planche } from '../combat/sprites.js?v=170';
+import { icone } from './icones.js?v=170';
+import { heure } from './planning.js?v=170';
 const perso = (p, n = 'repos', z = 1) => { const im = planche(p)[n].images[2 % planche(p)[n].images.length], c = el('canvas', { width: im.width, height: im.height, class: 'do-perso', style: `--z:${z}` }); c.getContext('2d').drawImage(im, 0, 0); return c; };
 const touches = t => t.split(' ou ').flatMap((x, i) => [...(i ? [el('span', { class: 'ou' }, 'ou')] : []), ...x.split(' ').map(k => el('kbd', {}, k))]);
 export function commandes() { const T = D.config.touches, L = [['bouger', 'Bouger', 'Stick'], ['attaque', 'Attaquer', 'A'], ['special', 'Mouvement spécial', 'Y'], ['esquive', 'Esquiver', 'B']]; return [el('h1', {}, 'Comment se battre'), el('div', { class: 'do-duel' }, vitrine('commandes', 2).map((p, i) => perso(p, i ? 'special' : 'attaque', 5))), el('table', { class: 'do-cmd' }, el('thead', {}, el('tr', {}, ['', 'À gauche', 'À droite', 'Manette'].map(t => el('th', {}, t)))), el('tbody', {}, L.map(([i, t, m], k) => el('tr', {}, el('th', {}, icone(i), t), el('td', {}, touches(T.gauche.libelle[k])), el('td', {}, touches(T.droite.libelle[k])), el('td', {}, el('kbd', {}, m)))))), el('ul', {}, ['Trois attaques de suite : la troisième fait très mal.', 'Remplis la jauge divine, puis lance ton mouvement spécial.', "Attaquer ou esquiver sans arrêt fatigue. Souffle un peu.", `Deux manches gagnées, et la victoire est à toi.`].map(t => el('li', {}, t)))]; }
@@ -21,8 +21,9 @@ export function file() { return [el('h1', {}, "File d'attente"), artFile(), etap
   ['Montre ton QR code', 'Ouvre-le sur ta fiche avec ', bouton('identite'), ' et garde-le devant la caméra : la jauge se remplit, et tu es dans la file.'],
   ['Profite de la soirée', "L'écran affiche ta place et ton temps d'attente. Pas besoin de rester ici."],
   ["Rejoins l'arène", "Reviens un peu avant ton tour. Quand ton personnage apparaît à l'écran, c'est à toi !"]]), el('p', { class: 'em-pied' }, 'Tu changes d’avis ? Montre de nouveau ton QR code et choisis « Quitter la file ».'.replace('’', "'"))]; }
-// l'heure du tournoi vient de planning.txt ; tant qu'elle n'y est pas, ou que la ligne dit « exemple », il reste une place pour l'écrire à la main
-export function inscriptions(plan) { const e = plan.find(e => /tournoi/i.test(e.nom) && !/exemple/i.test(e.nom)); return [el('h1', {}, 'Inscriptions au tournoi'), artTournoi(), el('p', { class: 'af-heure' }, 'Début du tournoi : ', e ? el('b', {}, heure(e.t)) : el('i', {})), etapes([
+// l'heure du tournoi vient de planning.txt ; tant que la ligne est celle d'exemple (22:30), ou qu'elle manque, il reste une place pour l'écrire à la main
+export const debutTournoi = plan => { const l = plan.filter(e => /tournoi/i.test(e.nom) && !(/exemple/i.test(e.nom) && heure(e.t) === '22:30')); return l.find(e => !/inscri|final|fin du|remise|r[ée]sultat/i.test(e.nom)); };
+export function inscriptions(plan) { const e = debutTournoi(plan); return [el('h1', {}, 'Inscriptions au tournoi'), artTournoi(), el('p', { class: 'af-heure' }, 'Début du tournoi : ', e ? el('b', {}, heure(e.t)) : el('i', {})), etapes([
   ['Ouvre ton QR code', 'Sur ta fiche, touche ', bouton('identite'), '. Ton niveau et tes trésors viennent avec toi.'],
   ['Réserve ta place', 'Montre ton téléphone à la caméra. Dès que ton personnage apparaît, ta place est prise.'],
   ['Gravis le mont Olympe', "Deux manches gagnées, et tu montes d'une terrasse. Le podium t'attend au sommet !"]]), el('p', { class: 'em-pied' }, "Les places sont limitées. Un empêchement ? Préviens l'équipe : un bot prendra ta place.")]; }
