@@ -1,9 +1,9 @@
 // L'arbre du tournoi : le mont Olympe. Chaque tour est une terrasse, on monte jusqu'à la finale et son podium, au sommet. Le décor est peint par mont.js, plan par plan ; les plans glissent avec la souris.
-import { D, el, estBot, prenom } from './commun.js?v=170';
-import { pilier, temple, nuee } from './ilots.js?v=170';
-import { feuille, lointains, terrasse, premierPlan, PLANTES } from './mont.js?v=170';
-import { U } from '../combat/univers.js?v=170';
-import { detoure, anime } from '../combat/sprites.js?v=170';
+import { D, el, estBot, prenom } from './commun.js?v=172';
+import { temple, nuee } from './ilots.js?v=172';
+import { lointains, terrasse, premierPlan, podium } from './mont.js?v=172';
+import { U } from '../combat/univers.js?v=172';
+import { detoure, anime } from '../combat/sprites.js?v=172';
 const TITRES = ['Finale', 'Demies', 'Quarts', 'Huitièmes'];
 // une branche de laurier, courbée vers la droite ; l'autre est son reflet
 const branche = () => { const c = el('canvas', { width: 22, height: 40, class: 'ar-branche', 'aria-hidden': 'true' }), g = c.getContext('2d'), P = new Map(), pt = (x, y, k) => P.set(`${Math.round(x)},${Math.round(y)}`, k), tige = u => [17 - Math.sin(u * 2.75 + .25) * 10.5, 36 - u * 32];
@@ -16,9 +16,8 @@ export function deuxFois(b, texte, f, arme) {
   b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); if (b.classList.contains('arme')) { repos(); return f(); } b.textContent = texte; b.classList.add('arme'); arme?.(true); clearTimeout(t); t = setTimeout(repos, 4000); }); return b;
 }
 // la montée, en centièmes de la hauteur : taille des personnages, ligne des pieds et courbure de chaque terrasse, du pied au sommet ; nom : hauteur des noms
-const MONTEE = { 4: { ph: [26, 21], y: [84, 43], k: [3, 0], x: .25, nom: [7, 6.5], l: [.3] }, 8: { ph: [18, 16.5, 17], y: [85.5, 56.5, 33.5], k: [7, 1, 0], x: .3, nom: [6, 5.6, 5.6], l: [.215, .22] }, 16: { ph: [11.8, 12, 12.2, 14], y: [90, 67, 45.5, 29], k: [6, 5, .5, 0], x: .285, nom: [4.3, 4.6, 4.8, 4.8], l: [.117, .19, .2] } };
-const PODIUM = [['2', 46, 30], ['1', 50, 46], ['3', 42, 18], ['3', 42, 18]];
-export function podium(dec, n) { const l = PODIUM.slice(0, n), L = l.reduce((s, b) => s + b[1], 0) + 34, H = 66, c = feuille(L, H), r = feuille(L, H), P = []; let x = 17; for (const [rang, w, h] of l) { P.push({ rang, l: w, h, x: x + w / 2 }); x += w; } const base = H - 7; for (const p of [...P].sort((a, b) => a.h - b.h)) { const { c: im, i } = pilier(dec, p.l + 9, p.h + 10, p.rang, p.rang * 3 + p.x % 5); c.g.drawImage(im, Math.round(p.x - i.cx), Math.round(base - p.h - i.sol)); } c.g.clearRect(0, base + 3, L, H); for (let k = 0; k < L / 7; k++) { const X = 6 + k * 7.2, g = Math.abs(X / L - .5) > .44 ? 5 : 3 + k * 7 % 3; PLANTES[k % 4 === 1 ? 'buisson' : 'rocher'](r, Math.round(X), base + 2 + k % 2, g, k * 3); } c.g.drawImage(r.fini(), 0, 0); return { c: c.c, L, H, base, P }; }
+const MONTEE = { 4: { ph: [30, 21], y: [84, 43], k: [3, 0], x: .25, nom: [7, 6.5], l: [.3] }, 8: { ph: [20.5, 16.8, 16.5], y: [85.5, 57, 34.5], k: [7, 1, 0], x: .3, nom: [6, 5.6, 5.6], l: [.215, .22] }, 16: { ph: [13.2, 13.6, 13.2, 14], y: [90, 67, 45.5, 29], k: [6, 5, .5, 0], x: .285, nom: [4.3, 4.6, 4.8, 4.8], l: [.117, .19, .2] } };
+const PODIUM = [['2', 46, 40], ['1', 52, 58], ['3', 44, 28], ['3', 44, 28]]; // rang, largeur, hauteur
 // o : { neuf: le tirage vient d'avoir lieu, lance(r, i), revoir(), pose(k) : un son par carte qui arrive }
 export function arbre(t, o) {
   const R = t.tours.length, nb = t.tours[0].length * 2, C = MONTEE[nb], films = [], lieux = [], ch = D.parId[t.champion], ciel = U.DECORS.find(d => d.id === D.config.vitrine?.finale) || U.DECORS[0], calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -33,7 +32,7 @@ export function arbre(t, o) {
     if (o.neuf && r === 0) { n.classList.add('attend'); setTimeout(() => { n.classList.remove('attend'); n.classList.add('arrive'); o.pose?.(i); }, 700 + i * 240); } const L = el('div', { class: `ar-lieu ar-r${r}` }, n); lieux.push({ r, i, m, n: L }); return L;
   };
   // le sommet : le podium au milieu de la dernière arène ; vide avant la finale, occupé après
-  const der = t.tours[R - 1][0], tiers = t.tours[R - 2].map(m => D.parId[m[0] === m[2] ? m[1] : m[0]]), pod = podium(U.DECORS[0], ch ? 4 : 3), socle = el('div', { class: 'ar-podium' }, pod.c), sommet = { r: R - 1, i: 0, m: der, n: null };
+  const der = t.tours[R - 1][0], tiers = t.tours[R - 2].map(m => D.parId[m[0] === m[2] ? m[1] : m[0]]), pod = podium(PODIUM.slice(0, ch ? 4 : 3)), socle = el('div', { class: 'ar-podium' }, pod.c), sommet = { r: R - 1, i: 0, m: der, n: null };
   if (ch) {
     const rangs = [D.parId[der[0] === t.champion ? der[1] : der[0]], ch, ...tiers]; pod.P.forEach((b, k) => { const p = rangs[k]; let c; if (p === ch) { c = el('canvas', { 'aria-hidden': 'true' }); films.push(anime(c, ch, 'victoire')); c.style.marginBottom = 'calc(var(--zf) * -4px)'; } else { c = detoure(p); c.setAttribute('aria-hidden', 'true'); } const q = el('div', { class: `ar-heros${p === ch ? ' roi' : ''}`, style: `left:calc(var(--zf) * ${b.x}px);bottom:calc(var(--zf) * ${pod.H - pod.base + b.h}px)` }, c); c.style.height = `calc(var(--zf) * ${c.height}px)`; socle.append(q, el('span', { class: 'ar-nom', style: `left:calc(var(--zf) * ${b.x - b.l / 2 - 2}px);width:calc(var(--zf) * ${b.l + 4}px)` }, el('span', {}, p.nom))); });
     sommet.n = el('div', { class: 'ar-lieu ar-sacre' }, socle); lieux.push(sommet);
@@ -49,7 +48,7 @@ export function arbre(t, o) {
     const B = n.getBoundingClientRect(); if (!B.width) return; const haut = document.querySelector('.entete')?.getBoundingClientRect().bottom || 0, W = document.documentElement.clientWidth, H = innerHeight - haut, cle = `${W} ${H} ${Math.round(B.top)}`; if (cle === vu) return; vu = cle; mont.style.cssText = `left:${-B.left}px;top:${haut - B.top}px;width:${W}px;height:${H}px`;
     const u = H / 100, z = Math.max(2, Math.round(H / 330)), w = Math.ceil((W + 2 * MARGE) / z), h = Math.ceil((H + 2 * MARGE) / z), X = x => (x + MARGE) / z, pose = (c, im) => { c.width = im.width; c.height = im.height; c.getContext('2d').drawImage(im, 0, 0); c.style.cssText = `left:${-MARGE}px;top:${-MARGE}px;width:${im.width * z}px;height:${im.height * z}px`; };
     const pied = (r, x) => (C.y[r] - C.k[r] * (2 * x - 1) ** 2) * u, zones = [], G = [], zf = C.ph[R - 1] * u / 72;
-    for (const L of lieux) { const { r, i, n: e } = L, k = t.tours[r].length, fin = r === R - 1, ph = C.ph[r] * u, x = fin ? .5 : k === 2 ? i ? 1 - C.x : C.x : .02 + (i + .5) / k * .96, y = pied(r, x), l = fin ? pod.L * zf + (ch ? 0 : ph * 1.75) : Math.min(C.l[r] * W, ph * 2.9), nom = C.nom[r] * u; Object.assign(L, { x: x * W, y, l, ph }); e.style.cssText = `left:${x * W - l / 2}px;top:${y - ph}px;width:${l}px;--ph:${ph}px;--pn:${nom}px;--pt:${Math.min(27, nom * (nb === 16 && !r ? .56 : .5))}px;--zf:${zf}`; if (fin) socle.style.cssText = `width:${pod.L * zf}px;height:${pod.H * zf}px;top:${ph - pod.base * zf - (ch ? 0 : u * .8)}px;left:${(l - pod.L * zf) / 2}px`; zones.push({ r, x0: x * W - l / 2 - 6, x1: x * W + l / 2 + 6, y0: y - ph * (ch && fin ? 1.9 : 1), y1: y + nom + (L.m[0] && L.m[1] && !L.m[2] ? 4.4 * u : u), pieds: y }); }
+    for (const L of lieux) { const { r, i, n: e } = L, k = t.tours[r].length, fin = r === R - 1, ph = C.ph[r] * u, x = fin ? .5 : k === 2 ? i ? 1 - C.x : C.x : .02 + (i + .5) / k * .96, y = pied(r, x), l = fin ? pod.L * zf + (ch ? 0 : ph * 1.75) : Math.min(C.l[r] * W, ph * 2.9), nom = C.nom[r] * u; Object.assign(L, { x: x * W, y, l, ph }); e.style.cssText = `left:${x * W - l / 2}px;top:${y - ph}px;width:${l}px;--ph:${ph}px;--pn:${nom}px;--pt:${Math.min(27, nom * (nb === 16 && !r ? .56 : .5))}px;--zf:${zf}`; if (fin) socle.style.cssText = `width:${pod.L * zf}px;height:${pod.H * zf}px;top:${ph - pod.base * zf - (ch ? 0 : u * .8)}px;left:${(l - pod.L * zf) / 2}px`; zones.push({ r, x0: x * W - l / 2 - 6, x1: x * W + l / 2 + 6, y0: y - ph * (ch && fin ? 1.9 : 1), y1: y + nom + (L.m[0] && L.m[1] && !L.m[2] ? 1.2 * u : u), pieds: y }); }
     titres.forEach((e, r) => { if (!e) return; const fin = r === R - 1, y = fin ? pied(r, .5) - C.ph[r] * u * 1.03 - 7 * u : t.tours[r].length === 2 ? pied(r, .5) - C.ph[r] * u * .34 - 2 * u : pied(r, .5) - C.ph[r] * u - 5.2 * u; e.style.top = `${Math.max(.6 * u, y)}px`; });
     { const k = arriere.firstChild, q = zf * (ch ? 1.15 : 1.02), f = pied(R - 1, .5) - 2.2 * u; k.style.cssText = `width:${236 * q}px;height:${124 * q}px;left:${W / 2 - 118 * q}px;top:${f - 112 * q}px`; }
     pose(fond1, lointains(w, h, h * .5, 3, false)); pose(fond2, lointains(w, h, h * .62, 8, true)); pose(avant, premierPlan(w, h, 4 * u / z + MARGE / z));

@@ -1,12 +1,12 @@
 // Tout ce qui s'imprime, au même endroit : un aperçu par-dessus la page Ressources, avec la clé si elle est utile, le PDF et l'impression.
-import { D, el, typo, identifie } from './commun.js?v=170';
-import { serrure, codesPublies, aCoffre, lit } from './coffre.js?v=170';
-import { boutonPdf } from './pdf.js?v=170';
-import { objetDe } from './tresors.js?v=170';
-import { carteTresor } from './carte-tresor.js?v=170';
-import { planche9 } from './cartes-personnages.js?v=170';
-import * as F from './feuilles.js?v=170';
-import { suis, heure } from './planning.js?v=170';
+import { D, el, typo, identifie } from './commun.js?v=172';
+import { serrure, codesPublies, aCoffre, lit } from './coffre.js?v=172';
+import { boutonPdf } from './pdf.js?v=172';
+import { objetDe } from './tresors.js?v=172';
+import { carteTresor } from './carte-tresor.js?v=172';
+import { planche9 } from './cartes-personnages.js?v=172';
+import * as F from './feuilles.js?v=172';
+import { suis, heure } from './planning.js?v=172';
 const doc = (k, c) => { const n = el('section', { class: `doc doc-${k}` }); n.append(...c); return n; }, neuf = l => Array.from({ length: Math.ceil(l.length / 9) }, (_, i) => l.slice(i * 9, i * 9 + 9)), bt = (t, f, c = '') => el('button', { type: 'button', class: `bouton ${c}`, onclick: f }, t);
 let plan = [], codes = null, cle = null, clairs = {}, choisis = null, vue = null; suis({ maj(l) { plan = l; if (['programme', 'inscriptions'].includes(vue?.k)) vue.dessine(); }, change() { }, bientot() { } });
 const prepares = () => { try { return JSON.parse(localStorage.getItem(`${D.config.jeu.id}.atelier`)) || []; } catch { return []; } };

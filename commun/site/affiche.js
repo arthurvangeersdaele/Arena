@@ -1,11 +1,10 @@
 // Les quatre dessins du mode d'emploi à afficher : sa carte, un trésor, se présenter, gagner. 124 × 100 pixels, agrandis sans flou.
-import { D, el, vitrine } from './commun.js?v=170';
-import { U } from '../combat/univers.js?v=170';
-import { planche } from '../combat/sprites.js?v=170';
-import { FACADE } from './facade.js?v=170';
-import { feuille, lointains, terrasse } from './mont.js?v=170';
-import { podium } from './arbre.js?v=170';
-import { dessin } from './carte-tresor.js?v=170';
+import { D, el, vitrine } from './commun.js?v=172';
+import { U } from '../combat/univers.js?v=172';
+import { planche } from '../combat/sprites.js?v=172';
+import { FACADE } from './facade.js?v=172';
+import { lointains, terrasse, podium } from './mont.js?v=172';
+import { dessin } from './carte-tresor.js?v=172';
 const E = '#10203c', W = 248, H = 200;
 const art = (f, W = 248, H = 200, k = 'em-art') => { const c = el('canvas', { width: W, height: H, class: k }), g = c.getContext('2d'); g.imageSmoothingEnabled = false; f(g, (x, y, w, h, k) => { g.fillStyle = k; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }); return c; };
 // un QR code pour le décor, sans rien dedans : trois repères et des carrés
@@ -36,7 +35,7 @@ export const artFile = () => art((g, r) => { // la file, des portes du temple ju
 }, L0, 214, 'af-art');
 export const artTournoi = () => art((g, r) => { // la montée vers le podium
   ciel(r, 190); g.fillStyle = 'rgba(255,246,208,.35)'; for (let k = 0; k < 11; k++) { const a = -Math.PI + (k + .3) * Math.PI / 11; g.beginPath(); g.moveTo(182, 84); g.lineTo(182 + Math.cos(a) * 400, 84 + Math.sin(a) * 400); g.lineTo(182 + Math.cos(a + .14) * 400, 84 + Math.sin(a + .14) * 400); g.fill(); }
-  g.drawImage(lointains(L0, 262, 128, 3, false), 0, 0); g.drawImage(lointains(L0, 262, 160, 8, true), 0, 0); const l = gens(), P = podium(U.DECORS[0], 3), pose = (i, x, y, s, n = 'repos') => { g.fillStyle = 'rgba(40,24,30,.3)'; g.fillRect(x - 15, y - 2, 30, 4); perso(g, l[i % l.length], x, y, 1, n, s, 1); };
+  g.drawImage(lointains(L0, 262, 128, 3, false), 0, 0); g.drawImage(lointains(L0, 262, 160, 8, true), 0, 0); const l = gens(), P = podium([['2', 48, 40], ['1', 54, 58], ['3', 46, 28]]), pose = (i, x, y, s, n = 'repos') => { g.fillStyle = 'rgba(40,24,30,.3)'; g.fillRect(x - 15, y - 2, 30, 4); perso(g, l[i % l.length], x, y, 1, n, s, 1); };
   g.drawImage(terrasse({ W: L0, H: 262, b: 18, l: 104, y: () => 146, arenes: [{ x: 182, y: 148, a: 98, b: 15 }], marches: [{ de: [150, 160], vers: [84, 222], l: 8, allume: true }, { de: [214, 160], vers: [280, 222], l: 8, allume: true }], plantes: [['cypres', 88, 132, 62], ['cypres', 102, 130, 46], ['olivier', 276, 134, 50], ['colonne', 96, 142, 52], ['colonne', 268, 142, 52], ['cypres', 40, 186, 54], ['olivier', 326, 190, 50], ['buisson', 182, 190, 9], ['olivier', 160, 206, 34], ['cypres', 206, 208, 36]], s: 5 }).c, 0, 0);
   g.drawImage(P.c, 182 - P.L / 2, 150 - P.base); const b = P.P.find(b => b.rang === '1'); perso(g, l[0], Math.round(182 - P.L / 2 + b.x), 150 - b.h + 1, 1, 'victoire', 1, 1);
   g.drawImage(terrasse({ W: L0, H: 262, b: 22, l: L0, y: x => 240 - ((x - 182) / 182) ** 2 * 5, arenes: [{ x: 84, y: 240, a: 74, b: 17 }, { x: 280, y: 240, a: 74, b: 17 }], plantes: [['colonne', 12, 226, 62], ['colonne', 352, 226, 62], ['colonne', 170, 226, 24], ['buisson', 192, 228, 9], ['fleurs', 182, 252, 8], ['fleurs', 30, 256, 6], ['fleurs', 330, 256, 6]], s: 12 }).c, 0, 0);
