@@ -1,14 +1,14 @@
-import { lueur } from './matiere.js?v=181';
+import { lueur } from './matiere.js?v=183';
 // Effets de mise en scène : arcs de frappe, impacts, éclairs, lignes de vitesse, bandeau de coup spécial.
 const al = (a, b) => a + Math.random() * (b - a), ENCRE = '#0b1024';
 const graine = n => { let s = (n * 7919 + 13) % 2147483647 || 1; return () => (s = s * 16807 % 2147483647) / 2147483647; };
 
 // silhouettes teintées, gardées en mémoire (rémanences, flash blanc, pierre)
 const teintes = new WeakMap();
-const ORS = ['#3e2404', '#6b4208', '#9a5f0c', '#c98714', '#eaae2a', '#f6cd52', '#ffe68e', '#fff8d8'].map(h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16))), dores = new WeakMap();
-export function dore(img) { // une statue d'or : la lumière de chaque pixel devient de l'or, le contour reste
+const ORS = ['#5c2a06', '#8a420a', '#b86512', '#dc8a1c', '#f0a82a', '#f9c64a', '#ffe07e', '#fff2c4'].map(h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16))), dores = new WeakMap();
+export function dore(img) { // une statue d'or : la lumière de chaque pixel devient de l'or, le contour aussi (en or sombre)
   let t = dores.get(img); if (t) return t; t = document.createElement('canvas'); t.width = img.width; t.height = img.height; const g = t.getContext('2d'); g.drawImage(img, 0, 0); const I = g.getImageData(0, 0, t.width, t.height), d = I.data;
-  for (let n = 0; n < d.length; n += 4) { if (!d[n + 3]) continue; const l = (d[n] * .3 + d[n + 1] * .55 + d[n + 2] * .15) / 255; if (l < .09) continue; const c = ORS[Math.min(7, Math.round(1 + l * 6.6))]; d[n] = c[0]; d[n + 1] = c[1]; d[n + 2] = c[2]; }
+  for (let n = 0; n < d.length; n += 4) { if (!d[n + 3]) continue; const l = (d[n] * .3 + d[n + 1] * .55 + d[n + 2] * .15) / 255; const c = ORS[Math.min(7, Math.round(l * 7.4))]; d[n] = c[0]; d[n + 1] = c[1]; d[n + 2] = c[2]; }
   g.putImageData(I, 0, 0); dores.set(img, t); return t;
 }
 export function reflets(g, x, y, h, T, k = 1) { for (let i = 0; i < 4; i++) { const u = (T * .9 + i * .27) % 1; if (u > .35) continue; const a = Math.sin(u / .35 * 3.14) * k, X = x + Math.sin(i * 2.4) * 9, Y = y - h * (.2 + i * .19); g.globalAlpha = a; g.fillStyle = '#fffbe8'; g.fillRect(X - 3 | 0, Y | 0, 7, 1); g.fillRect(X | 0, Y - 3 | 0, 1, 7); g.fillRect(X - 1 | 0, Y - 1 | 0, 3, 3); } g.globalAlpha = 1; }

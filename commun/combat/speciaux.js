@@ -1,12 +1,12 @@
 // Mouvements spéciaux de niveau 2 et 3, et duel de puissance. Données : "speciaux_suivants" dans personnages.json et monstres.json.
-import { planche } from './sprites.js?v=181';
-import * as FX from './effets.js?v=181';
-import * as LG from './dessins/legendes.js?v=181';
-import * as MT from './matiere.js?v=181';
-import * as MS from './dessins/mises.js?v=181';
-import * as LB from './dessins/labyrinthe.js?v=181';
-import { objet } from './dessins/objets.js?v=181';
-import { quand } from './univers.js?v=181';
+import { planche } from './sprites.js?v=183';
+import * as FX from './effets.js?v=183';
+import * as LG from './dessins/legendes.js?v=183';
+import * as MT from './matiere.js?v=183';
+import * as MS from './dessins/mises.js?v=183';
+import * as LB from './dessins/labyrinthe.js?v=183';
+import { objet } from './dessins/objets.js?v=183';
+import { quand } from './univers.js?v=183';
 const al = (a, b) => a + Math.random() * (b - a), APLAT = .55, TAU = 6.283;
 // façon dont chaque élément tombe pendant un cataclysme ; ses trois couleurs (sombre, moyenne, claire) viennent de sa matière
 const FORMES = { foudre: 'eclair', eau: 'vague', feu: 'meteore', lave: 'geyser', lumiere: 'pilier', soleil: 'pilier', lune: 'pilier', vent: 'cyclone', rose: 'cyclone', pierre: 'roc', ames: 'ame', etoile: 'meteore', venin: 'geyser', plume: 'plume', fleche: 'fleche', argent: 'fleche', lance: 'lance', os: 'os', enfer: 'ame', jus: 'grenade',
@@ -140,7 +140,7 @@ export function dessine(g, e, T) {
   else if (e.forme === 'visee') { const n = Math.sin(T * 34) > 0; for (const [r, d] of [[e.r * (1.7 - u * .7), 1], [e.r * .62, -1.6], [e.r * .2, 0]]) { g.fillStyle = n ? '#f6f6f6' : '#e65454'; for (let i = 0; i < r * 5; i++) { const a = i / (r * 5) * TAU; if (d && Math.sin(a * 6 + T * 6 * d) < 0) continue; g.fillRect(x + Math.cos(a) * r | 0, y + Math.sin(a) * r * APLAT | 0, 2, 2); } } const Y = y - 8 - (1 - u) ** 1.4 * 330; MT.lueur(g, x, Y, 30 + u * 30, 'rgb(231,99,84)', .9); g.globalAlpha = .5; g.fillStyle = '#ee978b'; g.fillRect(x - 1 | 0, Y - 80 | 0, 2, 76); g.globalAlpha = 1; MT.grenade(g, x, Y, 11, T * 4, false, n ? .5 : 0); }
   else if (e.forme === 'dorure') { // le sol se change en or : une onde qui s'étend, puis une plaque qui luit et s'efface
     const R = e.tout ? e.r * Math.min(1, Math.max(0, (e.t - .55) / 1.95)) ** .8 : e.r * (e.prise ? 1 : Math.min(1, e.t / (e.s.delai || .7))), f = Math.min(1, (e.fin - e.t) / .7), rx = R, ry = R * APLAT; if (R < 2) return;
-    g.save(); g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 6.2832); g.clip(); g.globalAlpha = (e.prise || e.tout ? .62 : .35) * f; g.globalCompositeOperation = 'color'; g.fillStyle = '#f0b42a'; g.fillRect(x - rx - 2, y - ry - 2, rx * 2 + 4, ry * 2 + 4); g.globalCompositeOperation = 'source-over'; g.globalAlpha = .18 * f; g.fillStyle = '#ffe9a0'; g.fillRect(x - rx - 2, y - ry - 2, rx * 2 + 4, ry * 2 + 4); g.restore();
+    g.save(); g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 6.2832); g.clip(); g.globalAlpha = (e.prise || e.tout ? .62 : .35) * f; g.globalCompositeOperation = 'color'; g.fillStyle = '#f2a01e'; g.fillRect(x - rx - 2, y - ry - 2, rx * 2 + 4, ry * 2 + 4); g.globalCompositeOperation = 'source-over'; g.globalAlpha = .2 * f; g.fillStyle = '#ffd27a'; g.fillRect(x - rx - 2, y - ry - 2, rx * 2 + 4, ry * 2 + 4); g.restore();
     if (!e.tout) { g.globalAlpha = f; g.strokeStyle = '#fff3b8'; g.lineWidth = 2; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 6.2832); g.stroke(); g.globalAlpha = 1; }
     for (let i = 0; i < (e.tout ? 40 : 18); i++) { const a = i * 2.39, q = Math.sqrt((i * .618) % 1), v = (T * .8 + i * .37) % 1; if (v > .3) continue; g.globalAlpha = Math.sin(v / .3 * 3.14) * f; g.fillStyle = '#fffbe8'; const X = x + Math.cos(a) * rx * q, Y = y + Math.sin(a) * ry * q; g.fillRect(X - 2 | 0, Y | 0, 5, 1); g.fillRect(X | 0, Y - 2 | 0, 1, 5); } g.globalAlpha = 1; }
   else if (e.forme === 'devant') LG.FONDS[cle(e.j.p)].devant(g, e, T, Math.min(1, e.t * 2.6, (e.fin - e.t) * 3));
