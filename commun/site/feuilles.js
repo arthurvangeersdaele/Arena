@@ -1,10 +1,10 @@
 // Les feuilles A4 à imprimer qui ne sont pas des planches de cartes : commandes, mode d'emploi, programme, et la clé de l'arène. Chacune rend son contenu ; impression.js les présente.
-import { vitrine, D, el, qr } from './commun.js?v=231';
-import { dessins, artFile, artTournoi } from './affiche.js?v=231';
-import { encadre } from './tableau.js?v=231';
-import { planche } from '../combat/sprites.js?v=231';
-import { icone } from './icones.js?v=231';
-import { heure } from './planning.js?v=231';
+import { vitrine, D, el, qr } from './commun.js?v=232';
+import { dessins, artFile, artTournoi } from './affiche.js?v=232';
+import { encadre } from './tableau.js?v=232';
+import { planche } from '../combat/sprites.js?v=232';
+import { icone } from './icones.js?v=232';
+import { heure } from './planning.js?v=232';
 const perso = (p, n = 'repos', z = 1) => { const im = planche(p)[n].images[2 % planche(p)[n].images.length], c = el('canvas', { width: im.width, height: im.height, class: 'do-perso', style: `--z:${z}` }); c.getContext('2d').drawImage(im, 0, 0); return c; };
 const touches = t => t.split(' ou ').flatMap((x, i) => [...(i ? [el('span', { class: 'ou' }, 'ou')] : []), ...x.split(' ').map(k => el('kbd', {}, k))]);
 export function commandes() { const T = D.config.touches, L = [['bouger', 'Bouger', 'Stick'], ['attaque', 'Attaquer', 'A'], ['special', 'Mouvement spécial', 'Y'], ['esquive', 'Esquiver', 'B']]; return [el('h1', {}, 'Comment se battre'), el('div', { class: 'do-duel' }, vitrine('commandes', 2).map((p, i) => perso(p, i ? 'special' : 'attaque', 5))), el('table', { class: 'do-cmd' }, el('thead', {}, el('tr', {}, ['', 'À gauche', 'À droite', 'Manette'].map(t => el('th', {}, t)))), el('tbody', {}, L.map(([i, t, m], k) => el('tr', {}, el('th', {}, icone(i), t), el('td', {}, touches(T.gauche.libelle[k])), el('td', {}, touches(T.droite.libelle[k])), el('td', {}, el('kbd', {}, m)))))), el('ul', {}, ['Trois attaques de suite : la troisième fait très mal.', 'Remplis la jauge divine, puis lance ton mouvement spécial.', "Attaquer ou esquiver sans arrêt fatigue. Souffle un peu.", `Deux manches gagnées, et la victoire est à toi.`].map(t => el('li', {}, t)))]; }

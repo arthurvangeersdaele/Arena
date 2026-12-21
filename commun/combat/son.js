@@ -21,10 +21,10 @@ export function demarre() {
 for (const e of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(e, demarre, { capture: true, passive: true });
 for (const e of ['pageshow', 'focus']) addEventListener(e, () => cx && demarre()); document.addEventListener('visibilitychange', () => !document.hidden && cx && demarre());
 // En changeant de page, couper le son net fait un petit craquement : on l'éteint d'abord en fondu, puis on endort le contexte. Au retour (page gardée en mémoire), il se rallume.
-const eteint = () => { if (!cx || !sortie) return; const t = cx.currentTime; sortie.gain.cancelScheduledValues(t); sortie.gain.setValueAtTime(sortie.gain.value, t); sortie.gain.linearRampToValueAtTime(0, t + .25); setTimeout(() => cx.state === 'running' && cx.suspend?.().catch(() => { }), 300); };
+const eteint = () => { if (!cx || !sortie) return; const t = cx.currentTime; musique.gain.cancelScheduledValues(t); musique.gain.setValueAtTime(musique.gain.value, t); musique.gain.linearRampToValueAtTime(0, t + .25); sortie.gain.cancelScheduledValues(t); sortie.gain.setValueAtTime(sortie.gain.value, t + .2); sortie.gain.linearRampToValueAtTime(0, t + .32); setTimeout(() => cx.state === 'running' && cx.suspend?.().catch(() => { }), 380); }; // le bruit du bouton touché a le temps de sonner
 addEventListener('olympe:depart', eteint); addEventListener('pagehide', eteint);
 addEventListener('olympe:reste', () => rallume()); addEventListener('pageshow', e => e.persisted && rallume());
-const rallume = () => { if (cx && sortie) { cx.resume?.().catch(() => { }); const t = cx.currentTime; sortie.gain.cancelScheduledValues(t); sortie.gain.setValueAtTime(0, t); sortie.gain.linearRampToValueAtTime(muet ? 0 : VOL, t + .3); } };
+const rallume = () => { if (cx && sortie) { cx.resume?.().catch(() => { }); const t = cx.currentTime; sortie.gain.cancelScheduledValues(t); sortie.gain.setValueAtTime(0, t); sortie.gain.linearRampToValueAtTime(muet ? 0 : VOL, t + .3); musique.gain.cancelScheduledValues(t); musique.gain.linearRampToValueAtTime(base(), t + .5); } };
 try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { } // iPhone : jouer même quand le bouton silencieux est mis
 setTimeout(() => { try { demarre(); } catch { } }, 0);
 export const estMuet = () => muet;
