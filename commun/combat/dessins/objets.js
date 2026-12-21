@@ -1,5 +1,5 @@
 // Objets signature des dieux, Titans, philosophes et créatures : un seul dessin, employé petit au niveau 1, moyen au niveau 2, géant au niveau 3 (voir CHARTE_ATTAQUES.md).
-import * as MT from '../matiere.js?v=238';
+import * as MT from '../matiere.js?v=241';
 const { P, corps, disqueP, css, pt, nappe, h1, br, film } = MT, plein = MT.FXplein, TAU = 6.2832;
 const op = p => p.map(c => [...c.slice(0, 3), 255]), VERT = MT.pal(['#16210f', '#26381a', '#3b5526', '#567536', '#78964c', '#a0b673', '#cbd8a4', '#f0f4da']), BOIS = MT.pal(['#1d120a', '#352112', '#53361e', '#75502e', '#976c42', '#b98f62', '#d9b78e', '#f3e0c4']), ROC = op(P.pierre), FEU = op(P.feu);
 const toile = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
@@ -124,12 +124,17 @@ export const OBJ = {
       const s = zone([A, B, Bb, Ab], .4, .6, .26, .52); F(q, s, css(O, 5)); F(q, [s[0], s[1], L(s[1], s[2], .2), L(s[0], s[3], .2)], css(O, 7)); const c = Q([A, B, Bb, Ab], .5, .4); D(q, c[0], c[1], 3, css(BRUN, 0)); F(q, [[c[0] - 1.5, c[1]], [c[0] + 1.5, c[1] - 1], [c[0] + 2, c[1] + 7], [c[0] - 2, c[1] + 8]], css(BRUN, 0));
       const r = Q([B, E, Eb, Bb], .55, .55); for (let k = 0; k < 20; k++) { const a = k / 20 * TAU; pt(q, css(O, a < 3 ? 6 : 3), r[0] + Math.cos(a) * 7, r[1] + Math.sin(a) * 9, 2.5, 2.5); } return;
     }
-    const sv = .36, As = Q([A, B, Bb, Ab], 0, sv), Bs = Q([A, B, Bb, Ab], 1, sv), Es = Q([B, E, Eb, Bb], 1, sv), Ts = [As[0] + (Es[0] - Bs[0]), As[1] + (Es[1] - Bs[1])], h = 46, up = p => [p[0] + 6, p[1] - h];
-    cadre([As, Ts, up(Ts), up(As)].reverse(), 4, 3, .08, .1); cadre([Ts, Es, up(Es), up(Ts)].reverse(), 3, 2, .08, .1);
-    F(q, [As, Ts, Es, Bs], css(BRUN, 1)); F(q, [L(As, Bs, .06), L(L(As, Ts, .5), L(Bs, Es, .5), .1), L(Es, Bs, .06), L(Bs, Bs, 0).map((v, k) => v - (k ? 3 : 0))], css(BRUN, 0)); F(q, [L(As, Ts, .06), L(Ts, Es, .06), L(Ts, Es, .94), Ts].slice(0, 3).concat([L(As, Ts, .9)]), css(BRUN, 2));
-    cadre([As, Bs, Bb, Ab], 4, 3, .08, .1); cadre([Bs, Es, Eb, Bb], 3, 2, .08, .1);
-    const s2 = zone([As, Bs, Bb, Ab], .4, .6, .04, .3); F(q, s2, css(O, 5)); const c = Q([As, Bs, Bb, Ab], .5, .17); D(q, c[0], c[1], 3, css(BRUN, 0));
-    const r = Q([Bs, Es, Eb, Bb], .55, .5); for (let k = 0; k < 20; k++) { const a = k / 20 * TAU; pt(q, css(O, a < 3 ? 6 : 3), r[0] + Math.cos(a) * 7, r[1] + Math.sin(a) * 9, 2.5, 2.5); }
+    // ouvert : le corps du coffre (sous la ligne du couvercle), son intérieur vu d'en haut, et le couvercle basculé sur sa charnière arrière (arête T–E)
+    const dl = 22, d = 34, bas = p => [p[0], p[1] + dl], A1 = bas(A), T1 = bas(T), E1 = bas(E), B1 = bas(B), fond = p => [p[0], p[1] + d], hv = [10, -58];
+    const Tl = [T1[0] + hv[0], T1[1] + hv[1]], El = [E1[0] + hv[0], E1[1] + hv[1]];
+    F(q, [[T1[0] - 3, T1[1]], [Tl[0] - 5, Tl[1] + 2], Tl, T1], css(BRUN, 1)); // la tranche du couvercle
+    cadre([Tl, El, E1, T1], 5, 4, .08, .1); F(q, Array.from({ length: 13 }, (_, k) => { const p = L(Tl, El, k / 12); return [p[0], p[1] - Math.sin(k / 12 * Math.PI) * 6]; }).concat([El, Tl]), css(O, 4));
+    F(q, [A1, T1, fond(T1), fond(A1)], css(BRUN, 3)); F(q, [T1, E1, fond(E1), fond(T1)], css(BRUN, 2)); F(q, [fond(A1), fond(T1), fond(E1), fond(B1)], css(BRUN, 1));
+    for (let k = 1; k < 3; k++) { F(q, zone([A1, T1, fond(T1), fond(A1)], 0, 1, k / 3 - .02, k / 3 + .02), css(BRUN, 2)); F(q, zone([T1, E1, fond(E1), fond(T1)], 0, 1, k / 3 - .02, k / 3 + .02), css(BRUN, 1)); }
+    cadre([A1, B1, Bb, Ab], 4, 3, .08, .1, [.62]); cadre([B1, E1, Eb, Bb], 3, 2, .08, .1, [.62]);
+    for (const [a, b] of [[A1, T1], [T1, E1]]) F(q, [a, b, [b[0], b[1] + 3], [a[0], a[1] + 3]], css(O, 3));
+    const s2 = zone([A1, B1, Bb, Ab], .42, .58, .06, .3); F(q, s2, css(O, 5)); F(q, [s2[0], s2[1], L(s2[1], s2[2], .25), L(s2[0], s2[3], .25)], css(O, 7)); const c = Q([A1, B1, Bb, Ab], .5, .18); D(q, c[0], c[1], 2.6, css(BRUN, 0));
+    const r = Q([B1, E1, Eb, Bb], .55, .45); for (let k = 0; k < 20; k++) { const a = k / 20 * TAU; pt(q, css(O, a < 3 ? 6 : 3), r[0] + Math.cos(a) * 7, r[1] + Math.sin(a) * 9, 2.5, 2.5); }
   },
 
   rame(q, M, O) { C(q, [[0, -84, 5, 0, 30, 5], [0, 34, 14, 0, 76, 12]], BOIS); }
