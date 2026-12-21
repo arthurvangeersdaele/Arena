@@ -36,10 +36,10 @@
   }
   // la nuée de midi : le ciel bleu du jeu, le mont Olympe au loin, et deux bancs de nuages qui s'écartent comme un rideau à mesure que la page arrive ; p : avancement de 0 à 1
   const AZ = { haut: [27, 111, 201], milieu: [88, 169, 234], bas: [207, 238, 255], mont: [111, 147, 196] }, mel = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t)), rgb = c => `rgb(${c})`;
-  let banc = null; function bancs(W, H) { // le banc de gauche : des boules de nuage empilées, chacune ombrée par dessous ; celui de droite est son reflet
-    const w = Math.ceil(W * .66), c = document.createElement('canvas'); c.width = w; c.height = H; const q = c.getContext('2d'), u = Math.max(H, W * .6) * .2;
-    const boule = (x, y, r) => { for (const [d, k] of [[1, '#bcd5f1'], [0, '#f1f7fe']]) { q.fillStyle = k; const R = r + d; for (let j = -R; j <= R; j++) { const v = Math.sqrt(R * R - j * j); q.fillRect(Math.round(x - v), Math.round(y + j), Math.round(v * 2), 1); } } q.fillStyle = '#dbe9f8'; for (let j = r * .2; j <= r; j++) { const v = Math.sqrt(r * r - j * j), o = (j - r * .2) * .5; q.fillRect(Math.round(x - v + o), Math.round(y + j), Math.max(0, Math.round(v * 2 - o)), 1); } q.fillStyle = '#fbfdff'; const a = r * .5; for (let j = -a; j <= a * .2; j++) { const v = Math.sqrt(a * a - j * j); q.fillRect(Math.round(x - r * .25 - v), Math.round(y - r * .25 + j), Math.round(v * 2), 1); } };
-    let n = 0; for (let y = -u * .3; y < H + u; y += u * .7) for (let x = -u * .4; x < W * .5; x += u * .95) { n++; const r = u * (.62 + h1(n) * .5), X = x + (h1(n + .3) - .5) * u * .5 + (Math.floor(y / u) % 2) * u * .35; boule(Math.min(X, W * .5 - r * .2 + h1(n + .7) * u * .35), y + (h1(n + .5) - .5) * u * .3, r); }
+  let banc = null; function bancs(W, H) { // le banc de gauche, fait des mêmes nuages que le ciel du jeu (bas plat, ombre claire dessous), serrés et posés du bas vers le haut, pour que le bas plat et l'ombre de chacun se voient ; celui de droite est son reflet
+    const w = Math.ceil(W * .7), c = document.createElement('canvas'); c.width = w; c.height = H; const q = c.getContext('2d'), s = Math.max(H, W * .6) / 70, F = [[0, 0, 8], [11, -4, 11], [25, -1, 9], [36, 2, 6], [-9, 3, 5]];
+    const nuage = (x, y, k) => { for (const [dy, col] of [[2.2 * k, '#c4def6'], [0, '#ffffff']]) { q.fillStyle = col; for (const [a, b, r] of F) { const R = r * k; for (let j = -R; j < R * .55; j++) { const v = Math.sqrt(R * R - j * j); q.fillRect(x + a * k - v | 0, y + b * k + j + dy | 0, v * 2 | 0, 1); } } } };
+    let n = 0; for (let y = H + 12 * s; y > -8 * s; y -= 8.5 * s) for (let x = -30 * s; x < W * .5; x += 30 * s) { n++; const k = s * (.7 + h1(n) * .8); nuage(Math.min(x + (h1(n + .4) - .5) * 14 * s + (Math.round(y / s) % 2) * 12 * s, W * .5 - 30 * k + h1(n + .8) * 8 * s), y + (h1(n + .6) - .5) * 2 * s, k); }
     return c;
   }
   function ciel(g, W, H, p, t) {
@@ -64,11 +64,12 @@
   const ferme = () => { const v = V; V = null; if (!v) return; if (calme || !v.animate) return v.remove(); v.style.pointerEvents = 'none'; v.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420, easing: 'ease-in', fill: 'forwards' }).onfinish = () => v.remove(); setTimeout(() => v.remove(), 650); };
   function secours() { if (V.querySelector('button')) return; const b = document.createElement('button'); b.textContent = 'La connexion est lente. Recharger'; b.style.cssText = 'position:absolute;left:50%;bottom:5%;transform:translateX(-50%);font:20px "Jersey 20",system-ui,sans-serif;padding:8px 16px;border:3px solid #10203c;background:#f0b93a;color:#10203c;border-radius:0;cursor:pointer'; b.onclick = () => location.reload(); V.append(b); }
   const pret = () => R.classList.contains('pret') && document.querySelector('main,iframe')?.matches('iframe,:not(:empty)'), police = () => lettres;
-  const suite = lisS('ciel'), debut = performance.now(), MINI = suite ? 120 : 0; let visible = !!suite, der = 0; vu = suite ? +suite : 0;
+  // même quand la page arrive vite, on laisse aux nuages le temps de s'écarter (MINI)
+  const suite = lisS('ciel'), debut = performance.now(), MINI = suite ? 1100 : 700; let visible = !!suite, der = 0; vu = suite ? +suite : 0;
   const tour = t => {
     if (!V) return; requestAnimationFrame(tour); const reel = aller ? aller.p : Math.min(1, vus.size / total); if (reel !== bouge) { bouge = reel; dernier = t; V.querySelector('button')?.remove(); } if (t - dernier > 25000) secours();
-    if (!aller && pret() && t - debut > MINI) fini = true; vu = fini ? 1 : Math.max(vu, Math.min(reel * .97, vu + .05)); if (fini && !aller) return ferme(); if (t - der < 50) return; der = t;
-    const q = ciel(g, c.width, c.height, vu, Date.now()); V.setAttribute('aria-valuenow', Math.round(vu * 100)); if (police()) { if (nom.textContent !== q) nom.textContent = q; nom.style.fontFamily = 'Constellation'; nom.style.opacity = calme ? 1 : borne(((Date.now() % CY) / CY - .3) * 6) * borne((.97 - (Date.now() % CY) / CY) * 12); }
+    if (fini && !aller) return ferme(); if (t - der < 50) return; der = t; const pr = !aller && pret(); vu = Math.max(vu, Math.min(pr ? 1 : reel * .97, vu + (pr ? .07 : .05))); if (pr && vu >= .995 && t - debut > MINI) fini = true;
+    const q = ciel(g, c.width, c.height, Math.min(vu, borne((t - debut) / MINI)), Date.now()); V.setAttribute('aria-valuenow', Math.round(vu * 100)); if (police()) { if (nom.textContent !== q) nom.textContent = q; nom.style.fontFamily = 'Constellation'; nom.style.opacity = calme ? 1 : borne(((Date.now() % CY) / CY - .3) * 6) * borne((.97 - (Date.now() % CY) / CY) * 12); }
   };
   ouvre(); dernier = debut; requestAnimationFrame(tour); setInterval(() => { if (V && !aller && document.hidden && pret()) ferme(); }, 500); // onglet caché : requestAnimationFrame dort
 
