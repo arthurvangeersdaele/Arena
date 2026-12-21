@@ -1,21 +1,21 @@
 // Règles du combat. Ne touche jamais à la page : il reçoit des commandes et prévient par ev(type, données).
-import { planche, prechauffe } from './sprites.js?v=176';
-import { creeFamilier, majFamilier, dessineFamilier } from './familiers.js?v=176';
-import { parure, majPotion } from './parure.js?v=176';
-import * as FX from './effets.js?v=176';
-import * as DV from './speciaux.js?v=176';
-import * as FT from './fatal.js?v=176';
-import * as LG from './dessins/legendes.js?v=176';
-import * as MS from './dessins/mises.js?v=176';
-import * as LB from './dessins/labyrinthe.js?v=176';
-import * as MT from './matiere.js?v=176';
+import { planche, prechauffe } from './sprites.js?v=181';
+import { creeFamilier, majFamilier, dessineFamilier } from './familiers.js?v=181';
+import { parure, majPotion } from './parure.js?v=181';
+import * as FX from './effets.js?v=181';
+import * as DV from './speciaux.js?v=181';
+import * as FT from './fatal.js?v=181';
+import * as LG from './dessins/legendes.js?v=181';
+import * as MS from './dessins/mises.js?v=181';
+import * as LB from './dessins/labyrinthe.js?v=181';
+import * as MT from './matiere.js?v=181';
 // chaque jeu fournit son decor.js ; la page le transmet ici avant de créer un combat
 let D, CENTRE, RAYONS, COLONNES, ARBRES, fond, colonne, arbre, L, H;
 export const regleDecor = d => { D = d; ({ CENTRE, RAYONS, COLONNES, ARBRES, fond, colonne, arbre, L, H } = d); };
 const APLAT = .55; // écrasement vertical de la perspective
 const hasard = (a, b) => a + Math.random() * (b - a), borne = (v, a, b) => Math.max(a, Math.min(b, v));
 const dist = (a, b) => Math.hypot(a.x - b.x, (a.y - b.y) / APLAT);
-const ENTRAVES = ['etourdi', 'endormi', 'petrifie'];
+const ENTRAVES = ['etourdi', 'endormi', 'petrifie', 'dore'];
 export const PORTEE = { lance: 46, trident: 46, epee: 35, harpe: 35, marteau: 36, massue: 38, hache: 38, caducee: 33, sceptre: 37, foudre: 36, miroir: 33, lyre: 33 };
 
 export class Combat {
@@ -58,7 +58,7 @@ export class Combat {
     }
     let d = deg * (1 - c.st.defense * .032) / (c.B.defense || 1);
     if (src) d *= (.72 + src.st.force * .05) * (src.B.degats || 1) * (src.renfort > 0 ? src.p.special.multiplicateur : 1) * (src.elan?.force || 1); if (c.elan?.garde) d *= c.elan.garde;
-    if (c.entrave?.nom === 'petrifie') d *= .8;
+    if (['petrifie', 'dore'].includes(c.entrave?.nom)) d *= .8;
     if (src && src.souffle < 25 && !o.special) d *= .85;
     c.touche++; c.flash = .12; const fort = o.lourd || o.special || d > 15; c.souffle = Math.max(0, c.souffle - d * .7); if (this.mode === 'combat') c.pv -= d;
     this.gagne(c, d * .85); if (src && !o.special) this.gagne(src, d * 1.35);
@@ -74,7 +74,8 @@ export class Combat {
     }
     if (o.effet === 'brulure') { c.brule = 2.5; c.feu = o.puissance / 2.5; }
     if (o.effet === 'charme') c.charme = o.duree;
-    if (ENTRAVES.includes(o.effet) && !c.immunise) { c.entrave = { nom: o.effet, t: o.duree }; c.immunise = o.duree + 1.2; }
+    if (ENTRAVES.includes(o.effet) && !c.immunise) { c.entrave = { nom: o.effet, t: o.duree }; c.immunise = o.duree + 1.2; if (o.effet === 'dore') this.dorer(c.x, c.y, 0, 0, c); }
+    if (src?.toucher > 0 && !o.special && c.pv > 0) { src.toucher = 0; c.entrave = { nom: 'dore', t: src.p.special.duree_effet || 3 }; c.immunise = c.entrave.t + 1.2; this.dorer(c.x, c.y, 0, 0, c); } // le toucher d'or : le coup qui suit change en or
     if (c.pv <= 0) this.ko(c, src, o.special);
     return true;
   }
@@ -85,9 +86,11 @@ export class Combat {
   conclut(g, c) { this.bande = this.duel = null; if (g) { if (!g.touche) g.bilan.parfait = true; g.etat = 'libre'; g.entrave = null; } this.ent = this.ent.filter(e => e.deco || e.type === 'divin'); this.ev('finManche', { gagnant: g, perdant: c }); }
   tempsEcoule() { if (this.mode !== 'combat') return; const [a, b] = this.j; this.mode = 'fini'; const ra = a.pv / a.pvMax, rb = b.pv / b.pvMax, g = ra === rb ? (a.faveur >= b.faveur ? a : b) : ra > rb ? a : b; g.bilan.final = false; this.focus = this.autre(g); this.fatal = FT.cree(this, g, this.focus, null, false, true); this.conclut(g, this.focus); }
   gagne(j, n) { const av = j.faveur; j.faveur = Math.min(100 * j.nSpe, j.faveur + n * (.62 + j.st.faveur * .055) * (j.B.faveur || 1)); if ((av / 100 | 0) < (j.faveur / 100 | 0)) this.ev('faveur', j); }
+  // tout ce qui est à moins de r de (x, y) devient de l'or pendant t secondes : colonnes, familiers ; c : un personnage qui vient d'être doré
+  dorer(x, y, r, t, c) { if (c) { this.gerbe(c, '#ffe27a', 30, 120); this.gerbe(c, '#fff8d8', 14, 70); this.ev('impact', 'argent'); this.mot(c, 'or', 1.3, 70); return; } for (const q of this.colonnes) if (q.pv > 0 && Math.hypot(q.x - x, (q.y - y) / APLAT) < r + 12) { q.dore = t; this.gerbe(q, '#ffe27a', 12, 60, 40); } for (const j of this.j) if (j?.fam && Math.hypot(j.fam.x - x, (j.fam.y - y) / APLAT) < r + 10) j.fam.dore = t; }
   frappeColonne(x, y, r, j) { for (const c of this.colonnes) if (c.pv > 0 && Math.hypot(c.x - x, (c.y - y) / APLAT) < r + 12) this.abime(c, j); }
   abime(c, j, n = 1) {
-    if (c.pv <= 0) return; c.pv -= n; c.t = .25; const Q = D.pierre || ['#ffffff', '#e4e9f1', '#b7c2d3', '#8290a8']; this.gerbe(c, Q[1], 10, 60, 30); if (c.pv > 0) { this.ev('fissure', c); return; }
+    if (c.pv <= 0) return; if (c.dore > 0) { this.gerbe(c, '#ffe27a', 8, 50, 30); c.t = .12; return; } c.pv -= n; c.t = .25; const Q = D.pierre || ['#ffffff', '#e4e9f1', '#b7c2d3', '#8290a8']; this.gerbe(c, Q[1], 10, 60, 30); if (c.pv > 0) { this.ev('fissure', c); return; }
     c.pv = 0; this.ev('colonne', c); this.secousse = 7; this.mot(c, 'colonne', 1.4, 60); this.trace(c.x, c.y, 40, 'sol'); for (let k = 0; k < 5; k++) this.gerbe(c, [Q[0], Q[2], Q[3]][k % 3], 12, 110, 12 * k); if (j) j.bilan.colonnes++;
     for (const v of this.j) if (v && v !== j && dist(v, c) < 46) this.blesse(v, 12, null);
   }
@@ -131,6 +134,7 @@ export class Combat {
     } else if (s.type === 'ruee') { j.etat = 'ruee'; j.te = s.duree; j.invul = s.duree; j.an = vers; j.fait = false; j.opt = o; }
     else if (s.type === 'bouclier') j.bouclier = s.duree;
     else if (s.type === 'renfort') j.renfort = s.duree;
+    else if (s.type === 'toucher') { j.toucher = s.duree; this.gerbe(j, '#ffe27a', 30, 90); }
     else if (s.type === 'teleport' && a) { const x0 = j.x, y0 = j.y; this.gerbe(j, '#ffffff', 30, 120); j.x = a.x - a.dir * 26; j.y = a.y; this.contient(j); j.dir = a.x > j.x ? 1 : -1; this.gerbe(j, col.eclat, 30, 120); this.anime(j, 'attaque'); for (let k = 0; k < 6; k++) this.fantome({ ...j, x: x0 + (j.x - x0) * k / 6, y: y0 + (j.y - y0) * k / 6 }, '#dff0ff', .25 + k * .07); for (const [x, y, d] of [[x0, y0, .7], [j.x, j.y, .9]]) this.ent.push({ type: 'divin', forme: 'eclat', x, y, t: 0, fin: d, r: 26, k: .8, E: DV.ELEM.vent, el: 'vent', j, g: x | 0, deco: true }); if (dist(j, a) < 60) this.blesse(a, s.degats, j, o); }
   }
   // petite grenade qui éclate, boule de feu qui explose
@@ -152,11 +156,11 @@ export class Combat {
     for (const p of this.part) { p.t -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.vz -= (p.g || 0) * dt; if (p.z < 0) { p.z = 0; p.vz *= -.4; p.vx *= .6; } }
     this.part = this.part.filter(p => p.t > 0); if (this.part.length > 500) this.part.splice(0, this.part.length - 500);
     if (this.gel > 0) { this.gel -= dt; return; }
-    this.j.forEach((j, i) => { if (!j) return; this.majJ(j, dt, cmd[i] || {}); if (j.fam) majFamilier(this, j, dt); });
+    this.j.forEach((j, i) => { if (!j) return; this.majJ(j, dt, cmd[i] || {}); if (j.fam) { if (j.fam.dore > 0) j.fam.dore -= dt; else majFamilier(this, j, dt); } });
     const [a, b] = this.j;
     if (a && b && a.etat !== 'ko' && b.etat !== 'ko' && !a.z && !b.z) { const d = dist(a, b), m = 17; if (d < m) { const dx = (a.x - b.x) / (d || 1) || (a.i ? 1 : -1), q = (m - d) / 2; a.x += dx * q; b.x -= dx * q; this.contient(a); this.contient(b); } }
     for (const e of this.ent) this.majE(e, dt);
-    this.ent = this.ent.filter(e => !e.mort); for (const c of this.colonnes) c.t = Math.max(0, c.t - dt);
+    this.ent = this.ent.filter(e => !e.mort); for (const c of this.colonnes) { c.t = Math.max(0, c.t - dt); if (c.dore > 0) c.dore -= dt; }
     if (this.murs) { const m = this.murs; m.t += dt; if (this.mode !== 'combat' && m.t < m.fin - .5) m.t = m.fin - .5; if (m.t > m.fin) this.murs = null; }
     if (this.mode === 'combat') this.vivante(dt);
   }
@@ -173,7 +177,7 @@ export class Combat {
   }
   majJ(j, dt, k) {
     const a = this.autre(j); j.ta += dt;
-    for (const n of ['invul', 'bouclier', 'renfort', 'charme', 'immunise', 'reload', 'reEsq', 'flash', 'tCombo', 'tSuite', 'tampon']) j[n] = Math.max(0, j[n] - dt);
+    for (const n of ['invul', 'bouclier', 'renfort', 'toucher', 'charme', 'immunise', 'reload', 'reEsq', 'flash', 'tCombo', 'tSuite', 'tampon']) j[n] = Math.max(0, j[n] - dt);
     j.x += j.kx * dt; j.y += j.ky * dt; const f = Math.exp(-7 * dt); j.kx *= f; j.ky *= f;
     const pr = n => k[n] && !j.avant[n], A = pr('attaque'), S = pr('special'), Q = pr('esquive'); j.avant = { attaque: k.attaque, special: k.special, esquive: k.esquive };
     if (!j.tCombo && j.combo) { j.combo = 0; this.ev('combo', j); }
@@ -185,7 +189,7 @@ export class Combat {
     if (j.brule > 0) { j.brule -= dt; if (this.mode === 'combat') { j.pv -= j.feu * dt; if (j.pv <= 0) { this.ko(j, a, true); return; } } if (Math.random() < .5) this.part.push({ x: j.x + hasard(-7, 7), y: j.y + 1, z: hasard(0, 40), vx: 0, vy: 0, vz: 40, t: .4, c: Math.random() < .5 ? '#c8601e' : '#ebaa4c', s: 2 }); }
     if (this.mode === 'libre') j.faveur = Math.min(100 * j.nSpe, j.faveur + 30 * dt); else this.gagne(j, .9 * dt);
     if (j.renfort > 0 && Math.random() < .5) this.part.push({ x: j.x + hasard(-10, 10), y: j.y + 1, z: hasard(0, 50), vx: 0, vy: 0, vz: 30, t: .4, c: '#ffe27a', s: 1 });
-    if (j.entrave) { j.entrave.t -= dt; this.anime(j, 'etourdi'); if (j.entrave.t <= 0) { j.entrave = null; j.etat = 'libre'; } this.contient(j); return; }
+    if (j.entrave) { j.entrave.t -= dt; if (j.entrave.nom === 'dore') j.ta -= dt; else this.anime(j, 'etourdi'); if (j.entrave.t <= 0) { j.entrave = null; j.etat = 'libre'; } this.contient(j); return; }
     let mx = (k.x || 0), my = (k.y || 0); const n = Math.hypot(mx, my); if (n > 1) { mx /= n; my /= n; } if (j.charme > 0) { mx = -mx; my = -my; }
     j.te -= dt;
     j.souffle = Math.min(100, j.souffle + (j.etat !== 'libre' ? 4 : mx || my ? 15 : 27) * dt);
@@ -272,9 +276,9 @@ export class Combat {
     for (const f of this.fant) { const p = planche(f.j.p), m = p[f.n || 'repos'].images[f.i]; if (!m) continue; g.save(); g.globalAlpha = .55 * f.t / f.fin; g.translate(Math.round(f.x), Math.round(f.y - f.z)); g.scale(f.dir, 1); g.drawImage(FX.teinte(m, f.c), -p.ox, -p.oy); g.restore(); }
     // 2. tout ce qui a un volume, du plus loin au plus proche
     const z = []; if (this.murs) LB.dessine(this.murs, z, g, T);
-    for (const c of this.colonnes) z.push([c.y, () => { ombre(g, c.x - 8, c.y + 2, 18); g.drawImage(I.col[3 - c.pv], Math.round(c.x - 23 + (c.t ? Math.sin(T * 90) * 2 : 0)), Math.round(c.y - 86)); if (O > .02) { g.globalAlpha = O; g.drawImage(FX.teinte(I.col[3 - c.pv], NUIT, .42), Math.round(c.x - 23 + (c.t ? Math.sin(T * 90) * 2 : 0)), Math.round(c.y - 86)); g.globalAlpha = 1; } }]);
+    for (const c of this.colonnes) z.push([c.y, () => { ombre(g, c.x - 8, c.y + 2, 18); g.drawImage(c.dore > 0 ? FX.dore(I.col[3 - c.pv]) : I.col[3 - c.pv], Math.round(c.x - 23 + (c.t ? Math.sin(T * 90) * 2 : 0)), Math.round(c.y - 86)); if (O > .02) { g.globalAlpha = O; g.drawImage(FX.teinte(I.col[3 - c.pv], NUIT, .42), Math.round(c.x - 23 + (c.t ? Math.sin(T * 90) * 2 : 0)), Math.round(c.y - 86)); g.globalAlpha = 1; } }]);
     for (const a of I.arb) z.push([a.y, () => { balance(g, a, A * T, O); if (O > .02) { g.globalAlpha = O; balance(g, { ...a, c: FX.teinte(a.c, NUIT, .5) }, A * T, O); g.globalAlpha = 1; } }]);
-    for (const j of this.j) if (j) { z.push([j.y, () => this.dessineJ(g, j, T)]); if (j.fam) z.push([Math.max(j.fam.y, j.y + .5), () => { const F = j.fam; ombre(g, F.x, F.y - 1, 10); dessineFamilier(g, F.f, F.n, F.t, F.x, F.y - F.z, F.dir); }]); }
+    for (const j of this.j) if (j) { z.push([j.y, () => this.dessineJ(g, j, T)]); if (j.fam) z.push([Math.max(j.fam.y, j.y + .5), () => { const F = j.fam; ombre(g, F.x, F.y - 1, 10); dessineFamilier(g, F.f, F.n, F.t, F.x, F.y - F.z, F.dir, 1, F.dore > 0 ? FX.dore : null); if (F.dore > 0) FX.reflets(g, F.x, F.y - F.z, 30, T); }]); }
     if (this.ambro) z.push([this.ambro.y, () => ambroisie(g, this.ambro, T)]);
     for (const e of this.ent) if (e.type === 'divin') z.push([DV.profondeur(e), () => DV.dessine(g, e, T)]); else if (e.type !== 'cible') z.push([e.type === 'boum' ? e.y + 1 : e.type === 'choc' || e.type === 'lame' ? e.y + 8 : e.type === 'rayon' ? e.y + 2 : e.y, () => EFFETS[e.type](g, e, T)]);
     z.sort((a, b) => a[0] - b[0]).forEach(q => q[1]());
@@ -302,11 +306,13 @@ export class Combat {
     }
     if (j.invul > 0 && j.etat === 'libre' && (T * 20 | 0) % 2) return;
     if (j.p.legende && j.etat !== 'ko') { MT.lueur(g, j.x, j.y - 24 - j.z, 46, 'rgb(246,208,106)', .42 + .1 * Math.sin(T * 3)); for (let i = 0; i < 7; i++) { const u = (T * .55 + i / 7) % 1, a = i * 2.4 + T; g.globalAlpha = (1 - u) * .95; g.fillStyle = i % 2 ? '#fdeeb4' : '#f0b93a'; g.fillRect(j.x + Math.cos(a) * 17 | 0, j.y - j.z - u * 58 | 0, 2, 2); } g.globalAlpha = 1; }
-    if (j.renfort > 0) MT.aura(g, j.x, j.y, 17, 70, T, MT.P.or, Math.min(1, j.renfort * 2)); if (j.etat === 'saut' && j.spe.visuel === 'pegase') MT.pegase(g, j.x, j.y - j.z + 20, j.dir, T); if (j.etat === 'ruee' && j.spe.visuel === 'taureau' && this.bestiaire?.minotaure) { const q = planche(this.bestiaire.minotaure); MT.lueur(g, j.x, j.y - 40, 80, 'rgb(130,200,180)', .7); MT.statue(g, q.attaque.images[2], q.ox, q.oy, j.x - j.dir * 6, j.y, 1.15, j.dir, MT.P[j.p.matiere + 'S'] || MT.P.ames, T, { a: .85, bas: .25 }); } if (j.etat === 'ruee' && j.spe.visuel === 'feu') MT.boule(g, j.x + j.dir * 8, j.y - 26, 15, Math.cos(j.an), Math.sin(j.an) * APLAT, T, MT.P[j.p.matiere] || MT.P.feu, 2);
+    if (j.renfort > 0) MT.aura(g, j.x, j.y, 17, 70, T, MT.P.or, Math.min(1, j.renfort * 2));
+    if (j.toucher > 0) { const k = Math.min(1, j.toucher * 2), X = j.x + j.dir * 11, Y = j.y - j.z - 30; MT.lueur(g, X, Y, 16 + Math.sin(T * 9) * 3, 'rgb(255,214,90)', .8 * k); for (let i = 0; i < 3; i++) { const a = T * 4 + i * 2.1; g.globalAlpha = k; g.fillStyle = i ? '#ffe27a' : '#fffbe8'; g.fillRect(X + Math.cos(a) * 8 | 0, Y + Math.sin(a) * 6 | 0, 2, 2); } g.globalAlpha = 1; } // la main qui brille, prête à dorer
+    if (j.entrave?.nom === 'dore') FX.reflets(g, j.x, j.y - j.z, 56 * (j.p.apparence.echelle || 1), T); if (j.etat === 'saut' && j.spe.visuel === 'pegase') MT.pegase(g, j.x, j.y - j.z + 20, j.dir, T); if (j.etat === 'ruee' && j.spe.visuel === 'taureau' && this.bestiaire?.minotaure) { const q = planche(this.bestiaire.minotaure); MT.lueur(g, j.x, j.y - 40, 80, 'rgb(130,200,180)', .7); MT.statue(g, q.attaque.images[2], q.ox, q.oy, j.x - j.dir * 6, j.y, 1.15, j.dir, MT.P[j.p.matiere + 'S'] || MT.P.ames, T, { a: .85, bas: .25 }); } if (j.etat === 'ruee' && j.spe.visuel === 'feu') MT.boule(g, j.x + j.dir * 8, j.y - 26, 15, Math.cos(j.an), Math.sin(j.an) * APLAT, T, MT.P[j.p.matiere] || MT.P.feu, 2);
     const eff = j.p.effet && !ko ? { H: 60 * ec, dir: j.dir, va: Math.hypot(j.kx, j.ky) > 20 || ['marche', 'boite', 'esquive'].includes(j.anim) } : null; if (eff) parure(g, j.p.effet, j.x, j.y - j.z, T, { ...eff, couche: 0 });
     const tr = j.flash > 0 ? hasard(-2, 2) : j.entrave?.nom === 'etourdi' ? Math.sin(T * 40) * .6 : 0; g.save(); g.translate(Math.round(j.x + tr), Math.round(j.y - j.z)); g.scale(j.dir, 1);
     const halo = j.faveur >= 100 && !ko ? FX.teinte(im, j.p.palette.eclat) : null; if (halo) for (const [a, b] of [[1, 0], [-1, 0], [0, -1]]) g.drawImage(halo, -p.ox + a, -p.oy + b);
-    g.drawImage(j.flash > .05 ? FX.teinte(im, '#ffffff', .92) : j.flash > 0 ? FX.teinte(im, '#e0403a', .5) : j.entrave?.nom === 'petrifie' ? FX.teinte(im, '#a9a39a', .78) : j.renfort > 0 ? FX.teinte(im, '#ffd24a', .32) : im, -p.ox, -p.oy); g.restore();
+    g.drawImage(j.flash > .05 ? FX.teinte(im, '#ffffff', .92) : j.flash > 0 ? FX.teinte(im, '#e0403a', .5) : j.entrave?.nom === 'petrifie' ? FX.teinte(im, '#a9a39a', .78) : j.entrave?.nom === 'dore' ? FX.dore(im) : j.renfort > 0 ? FX.teinte(im, '#ffd24a', .32) : im, -p.ox, -p.oy); g.restore();
     if (eff) parure(g, j.p.effet, j.x, j.y - j.z, T, { ...eff, couche: 1 });
     if (j.las && !ko && this.mode === 'combat') { const u = T * 1.4 % 1; g.fillStyle = `rgba(255,255,255,${.8 - u * .8})`; const x = j.x + j.dir * (14 * ec + u * 12), y = j.y - 36 * ec - u * 5; g.fillRect(x | 0, y | 0, 4, 3); g.fillRect(x + 2 | 0, y - 2 | 0, 3, 3); } // souffle court
     const ty = j.y - j.z - 66 * ec;

@@ -4932,5 +4932,118 @@
             "5c5a684ce7d0352d48522d4a83f812c5",
             "517b9fff23bb8dfb7439bb2705a90394"
         ]
+    },
+    {
+        "id": "midas",
+        "nom": "Midas",
+        "nom_reel": "",
+        "famille": "Héros",
+        "type": "mortel",
+        "titre": "Le roi au toucher d'or",
+        "domaine": "Or et richesse",
+        "palette": {
+            "fond": "#5a3a0c",
+            "principal": "#e0a823",
+            "eclat": "#fff3c4",
+            "metal": "#f0b93a"
+        },
+        "stats": {
+            "force": 6,
+            "defense": 7,
+            "vitesse": 6,
+            "vie": 7,
+            "faveur": 8
+        },
+        "croissance": [
+            "faveur",
+            "defense",
+            "vie",
+            "force",
+            "vitesse"
+        ],
+        "hitbox": {
+            "largeur": 18,
+            "hauteur": 50,
+            "profondeur": 10
+        },
+        "special": {
+            "nom": "Le toucher d'or",
+            "type": "toucher",
+            "duree": 5,
+            "duree_effet": 3,
+            "degats": 12,
+            "effet": "dore",
+            "texte": "Sa main brille : le prochain coup change l'adversaire en statue d'or pendant 3 secondes."
+        },
+        "speciaux_suivants": [
+            {
+                "nom": "Royaume d'or",
+                "type": "dorure",
+                "rayon": 120,
+                "delai": 0.7,
+                "degats": 18,
+                "duree_effet": 3,
+                "element": "midas",
+                "texte": "Une vague d'or fige tout ce qu'elle touche pendant 3 secondes : adversaire, familiers et colonnes."
+            },
+            {
+                "nom": "Pluie de pépites",
+                "type": "cataclysme",
+                "degats": 9,
+                "final": 30,
+                "effet": "dore",
+                "duree_effet": 3,
+                "debris": "pepite",
+                "element": "midas",
+                "texte": "Une pluie de pépites change toute l'arène en or."
+            }
+        ],
+        "son": "midas",
+        "apparence": {
+            "peau": "#f6dccb",
+            "cheveux": "#6b4426",
+            "coiffure": "bouclee",
+            "tenue": "cuirasse",
+            "tissu": "#f7f4ec",
+            "second": "#f7f4ec",
+            "metal": "#f0b93a",
+            "cuir": "#f1ece0",
+            "dessous": "#fbf8f1",
+            "silhouette": "m",
+            "arme": "aucune",
+            "frappe": "taille",
+            "coiffe": "couronne",
+            "aura": "#ffe27a"
+        },
+        "variantes": [
+            {
+                "tissu": "#f7f4ec",
+                "second": "#efe9dc",
+                "metal": "#f0b93a",
+                "cuir": "#e9e3d4",
+                "cheveux": "#6b4426",
+                "tenue": "chiton",
+                "dessous": null,
+                "epaulettes": "#f0b93a"
+            },
+            {
+                "tissu": "#fbfaf6",
+                "second": "#f0b93a",
+                "metal": "#f0b93a",
+                "cuir": "#e9e3d4",
+                "cheveux": "#4e2f1a",
+                "tenue": "chiton",
+                "dessous": null,
+                "epaulettes": "#f0b93a"
+            }
+        ],
+        "decor": "pantheon",
+        "cadrage": 300,
+        "matiere": "midas",
+        "empreinte": "294525553a6dc4ec055cbdcbaf7091ff",
+        "empreintes_bis": [
+            "00f1c9f193111f8e3da3d70bc88d8de4",
+            "34a8164640bc9fd7101acac9f437563e"
+        ]
     }
 ]

@@ -1,10 +1,17 @@
-import { lueur } from './matiere.js?v=176';
+import { lueur } from './matiere.js?v=181';
 // Effets de mise en scène : arcs de frappe, impacts, éclairs, lignes de vitesse, bandeau de coup spécial.
 const al = (a, b) => a + Math.random() * (b - a), ENCRE = '#0b1024';
 const graine = n => { let s = (n * 7919 + 13) % 2147483647 || 1; return () => (s = s * 16807 % 2147483647) / 2147483647; };
 
 // silhouettes teintées, gardées en mémoire (rémanences, flash blanc, pierre)
 const teintes = new WeakMap();
+const ORS = ['#3e2404', '#6b4208', '#9a5f0c', '#c98714', '#eaae2a', '#f6cd52', '#ffe68e', '#fff8d8'].map(h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16))), dores = new WeakMap();
+export function dore(img) { // une statue d'or : la lumière de chaque pixel devient de l'or, le contour reste
+  let t = dores.get(img); if (t) return t; t = document.createElement('canvas'); t.width = img.width; t.height = img.height; const g = t.getContext('2d'); g.drawImage(img, 0, 0); const I = g.getImageData(0, 0, t.width, t.height), d = I.data;
+  for (let n = 0; n < d.length; n += 4) { if (!d[n + 3]) continue; const l = (d[n] * .3 + d[n + 1] * .55 + d[n + 2] * .15) / 255; if (l < .09) continue; const c = ORS[Math.min(7, Math.round(1 + l * 6.6))]; d[n] = c[0]; d[n + 1] = c[1]; d[n + 2] = c[2]; }
+  g.putImageData(I, 0, 0); dores.set(img, t); return t;
+}
+export function reflets(g, x, y, h, T, k = 1) { for (let i = 0; i < 4; i++) { const u = (T * .9 + i * .27) % 1; if (u > .35) continue; const a = Math.sin(u / .35 * 3.14) * k, X = x + Math.sin(i * 2.4) * 9, Y = y - h * (.2 + i * .19); g.globalAlpha = a; g.fillStyle = '#fffbe8'; g.fillRect(X - 3 | 0, Y | 0, 7, 1); g.fillRect(X | 0, Y - 3 | 0, 1, 7); g.fillRect(X - 1 | 0, Y - 1 | 0, 3, 3); } g.globalAlpha = 1; }
 export function teinte(img, c, f = 1) {
   let m = teintes.get(img); if (!m) teintes.set(img, m = {}); const k = c + f; if (m[k]) return m[k];
   const t = document.createElement('canvas'); t.width = img.width; t.height = img.height; const g = t.getContext('2d'); g.drawImage(img, 0, 0); g.globalCompositeOperation = 'source-atop'; g.globalAlpha = f; g.fillStyle = c; g.fillRect(0, 0, t.width, t.height); return m[k] = t;
@@ -65,7 +72,7 @@ export function bandeau(g, b, img, pl, police) {
   g.save(); const nom = b.nom || b.j.p.special.nom; let t = 92; g.font = `${t}px ${police}`; while (g.measureText(nom).width > W * .56) g.font = `${t -= 4}px ${police}`; g.textAlign = d > 0 ? 'right' : 'left'; g.translate((d > 0 ? W - 60 : 60) + d * Math.max(0, 1 - u * 5) * 600, cy + 18); g.transform(1, -.07 * d, 0, 1, 0, 0); ecrit(g, nom, 0, 0, t); g.font = `${t * .42}px ${police}`; ecrit(g, b.j.p.nom + ['', '', ', niveau 2', ', niveau 3'][b.niv || 1], 0, -t * .95, t * .42, '#ffffff'); g.restore();
 }
 export function ecrit(g, t, x, y, s, c = '#ffd24a') { g.lineJoin = 'round'; g.lineWidth = s * .26; g.strokeStyle = ENCRE; g.strokeText(t, x, y + s * .05); g.fillStyle = '#9a5a10'; if (c === '#ffd24a') g.fillText(t, x, y + s * .055); g.fillStyle = c; g.fillText(t, x, y); }
-export const mots = { leger: ['PAF !', 'TAC !', 'BIM !'], lourd: ['BAM !', 'KRAK !', 'VLAN !'], pare: ['TCHING !'], foudre: ['KRAAAK !'], colonne: ['BOUM !'], sol: ['BRAAM !'], atome: ['KA-BOUM !'] };
+export const mots = { leger: ['PAF !', 'TAC !', 'BIM !'], lourd: ['BAM !', 'KRAK !', 'VLAN !'], pare: ['TCHING !'], foudre: ['KRAAAK !'], colonne: ['BOUM !'], sol: ['BRAAM !'], atome: ['KA-BOUM !'], or: ['GLING !', 'DING !'] };
 // bulles de dialogue en pixels : coins crantés, pointe vers celui qui parle, et jamais l'une sur l'autre
 export function bulles(g, l, police, apercu) { // dans l'aperçu, l'arène est affichée en petit : le texte est plus gros
   const W = g.canvas.width, H = g.canvas.height, k = W / 1280 * (apercu ? 1.4 : 1), p = Math.round(4 * k), c = Math.round(30 * k); g.save(); g.font = `${c}px ${police}`; g.textAlign = 'center'; g.textBaseline = 'middle';

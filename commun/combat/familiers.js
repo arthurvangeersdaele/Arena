@@ -1,6 +1,6 @@
 // Les familiers : de petits compagnons qui suivent leur maître dans l'arène et sur la fiche. Dessinés comme les personnages, avec des pièces ombrées et cernées.
 // Un familier vient de data/garderobe.json : { espece, robe: { dos, feu }, aide: { type, toutes_les, ... } }
-import { Toile, rampe, hex as hexa } from './sprites.js?v=176';
+import { Toile, rampe, hex as hexa } from './sprites.js?v=181';
 const hasard = (a, b) => a + Math.random() * (b - a), APLAT = .55, dist = (a, b) => Math.hypot(a.x - b.x, (a.y - b.y) / APLAT);
 const X = x => 50 + x, Y = y => 90 - y, TRUFFE = [24, 18, 20], BLANC = [255, 252, 244];
 
@@ -37,7 +37,7 @@ const cycle = (n, f) => Array.from({ length: n }, (_, i) => f(i / n * Math.PI * 
   couche: { fps: 3, l: cycle(4, a => ({ c: 1, q: .2, t: [0, Math.sin(a) * .4 - .5], clos: Math.sin(a) < 0 })) }
 }, ESPECES = { cavalier }, cache = new Map();
 export function chenil(f) { const k = `${f.espece}|${JSON.stringify(f.robe)}`; if (!cache.has(k)) { const E = ESPECES[f.espece] || cavalier, o = {}; for (const n in POSES) { const P = POSES[n]; o[n] = { fps: P.fps, l: P.l.map(p => { let v; return () => v ||= E(f.robe, p); }) }; } cache.set(k, o); } return cache.get(k); }
-export function dessineFamilier(g, f, n, t, x, y, dir = 1, z = 1) { const P = chenil(f)[n] || chenil(f).repos, im = P.l[Math.floor(Math.max(0, t) * P.fps) % P.l.length](); g.save(); g.imageSmoothingEnabled = false; g.translate(Math.round(x), Math.round(y)); g.scale(dir * z, z); g.drawImage(im, -OX, -OY); g.restore(); }
+export function dessineFamilier(g, f, n, t, x, y, dir = 1, z = 1, fx) { const P = chenil(f)[n] || chenil(f).repos, im = P.l[Math.floor(Math.max(0, t) * P.fps) % P.l.length](); g.save(); g.imageSmoothingEnabled = false; g.translate(Math.round(x), Math.round(y)); g.scale(dir * z, z); g.drawImage(fx ? fx(im) : im, -OX, -OY); g.restore(); }
 
 // ---------- dans l'arène ----------
 export const creeFamilier = (f, j) => ({ f, x: j.x - j.dir * 26, y: j.y + 4, dir: j.dir, n: 'repos', t: 0, calme: 0, aide: hasard(3, 6), but: null, z: 0 });

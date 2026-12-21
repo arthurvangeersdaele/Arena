@@ -1,12 +1,12 @@
 // Mouvements spéciaux de niveau 2 et 3, et duel de puissance. Données : "speciaux_suivants" dans personnages.json et monstres.json.
-import { planche } from './sprites.js?v=176';
-import * as FX from './effets.js?v=176';
-import * as LG from './dessins/legendes.js?v=176';
-import * as MT from './matiere.js?v=176';
-import * as MS from './dessins/mises.js?v=176';
-import * as LB from './dessins/labyrinthe.js?v=176';
-import { objet } from './dessins/objets.js?v=176';
-import { quand } from './univers.js?v=176';
+import { planche } from './sprites.js?v=181';
+import * as FX from './effets.js?v=181';
+import * as LG from './dessins/legendes.js?v=181';
+import * as MT from './matiere.js?v=181';
+import * as MS from './dessins/mises.js?v=181';
+import * as LB from './dessins/labyrinthe.js?v=181';
+import { objet } from './dessins/objets.js?v=181';
+import { quand } from './univers.js?v=181';
 const al = (a, b) => a + Math.random() * (b - a), APLAT = .55, TAU = 6.283;
 // façon dont chaque élément tombe pendant un cataclysme ; ses trois couleurs (sombre, moyenne, claire) viennent de sa matière
 const FORMES = { foudre: 'eclair', eau: 'vague', feu: 'meteore', lave: 'geyser', lumiere: 'pilier', soleil: 'pilier', lune: 'pilier', vent: 'cyclone', rose: 'cyclone', pierre: 'roc', ames: 'ame', etoile: 'meteore', venin: 'geyser', plume: 'plume', fleche: 'fleche', argent: 'fleche', lance: 'lance', os: 'os', enfer: 'ame', jus: 'grenade',
@@ -31,6 +31,8 @@ export function lance(C, j, s) {
   const frappe = (p, r, deg, opt = {}) => { if (a && D(a, p) < r + 6) return C.blesse(a, deg, j, { ...o, effet: opt.fin ? o.effet : null, recul: opt.recul ?? 40, multi: !opt.fin, ox: p.x, oy: p.y }); };
   const tombe = (p, deg, opt = {}) => ajoute({ forme: 'chute', x: p.x, y: p.y, fin: opt.delai || .42, r: opt.r || 24, taille: opt.taille || 1, deco: !deg, apres: e => { impact(C, e, opt.taille || 1); if (deg) { frappe(e, e.r, deg, opt); C.frappeColonne(e.x, e.y, e.r * .7, j); } } });
   switch (s.type) {
+    case 'dorure': { // une vague d'or part de l'adversaire ; ce qu'elle touche reste d'or quelques secondes
+      const c = cible(), r = s.rayon || 120, t = s.duree_effet || 3; ajoute({ forme: 'dorure', x: c.x, y: c.y, r, fin: s.delai + t + .6, prise: false, maj(e) { if (!e.prise && e.t > s.delai) { e.prise = true; C.secousse = 6; C.eclat = .6; C.ev('impact', 'argent'); C.dorer(e.x, e.y, r, t); if (a && D(a, e) < r + 6) { C.blesse(a, s.degats, j, { ...o, effet: null, recul: 0, ox: e.x, oy: e.y }); a.entrave = { nom: 'dore', t }; a.immunise = t + 1.2; C.dorer(0, 0, 0, 0, a); } } } }); return s.delai + .5; }
     case 'pluie': { const n = s.nombre; ajoute({ forme: 'maitre', fin: .18 * n + .5, k: 0, maj(e) { while (e.k < n && e.t > e.k * .18) { const c = cible(), q = e.k % 3 === 0 ? 0 : 52; tombe({ x: c.x + al(-q, q), y: c.y + al(-q, q) * .5 }, s.degats, { r: s.rayon || 25, fin: e.k === n - 1, recul: e.k === n - 1 ? 190 : 36 }); e.k++; } } }); return .18 * n + .6; }
     case 'tourbillon': { const r = s.rayon || 36; ajoute({ forme: 'tourbillon', x: j.x + j.dir * 34, y: j.y, r, fin: 2.5, n: 0, maj(e, dt) { const c = cible(), d = D(c, e) || 1, v = 92; e.x += (c.x - e.x) / d * v * dt; e.y += (c.y - e.y) / d * v * dt; if (a && d < r * 2.1 && !a.invul) { a.x += (e.x - a.x) * 1.6 * dt; a.y += (e.y - a.y) * 1.6 * dt; } if (e.t > .35 + e.n * .3 && e.n < 7) { e.n++; frappe(e, r, s.degats, { fin: e.n === 7, recul: e.n === 7 ? 220 : 8 }); C.frappeColonne(e.x, e.y, r * .6, j); } } }); return 2.5; }
     case 'labyrinthe': { C.murs = LB.pousse(j, s.tient || 8); C.secousse = 9; C.ev('impact', 'pierre'); C.mot(j, 'sol', 1.5, 80); const r = ajoute({ forme: 'maitre', fin: .9, deco: true, maj() { C.secousse = Math.max(C.secousse, 4); if (!r.fait && r.t > .3) { r.fait = true; C.ev('impact', 'pierre'); if (a) { C.blesse(a, s.degats, j, { ...o, recul: 60 }); C.contient(a); } } } }); return .9; }
@@ -57,13 +59,14 @@ export function lance(C, j, s) {
         C.ev('atomique', 'boum'); C.eclat = 2; C.secousse = 16; C.lignes = .5; C.trace(e.x, e.y, 110, 'brule'); C.trace(e.x, e.y, 60, 'brule'); C.mot(e, 'atome', 2.1, 120); C.divin = ajoute({ forme: 'champignon', x: e.x, y: e.y, fin: 3.4, n: 0, deco: true, onde: 0, maj(o, dt) { C.secousse = Math.max(C.secousse, 6 - o.t * 2); if (!o.coup) { o.coup = true; frappe(o, 112, s.final, { fin: true, recul: 330 }); for (const q of C.colonnes) C.abime(q, j, D(q, o) < 120 ? 3 : 1); } if (o.n < 4 && o.t > 1.15 + o.n * .5) { o.n++; if (a && a.etat !== 'ko' && D(a, o) < 170) { C.blesse(a, s.degats, j, { special: true, multi: true, contact: false, recul: 14, ox: o.x, oy: o.y }); C.gerbe(a, '#da7a66', 8, 60); } } }, apres() { C.divin = null; } }); } }); return 4.4; }
     case 'faille': { const dx = Math.cos(vers), dy = Math.sin(vers) * APLAT, n = 12; C.secousse = 7; C.ev('impact', 'pierre'); for (let k = 0; k < n; k++) { const p = { x: j.x + dx * (24 + k * 26) + (k % 2 ? 5 : -5) * Math.abs(dy), y: j.y + dy * (24 + k * 26) + (k % 2 ? 3 : -3) }; if (p.x < 20 || p.x > 620 || p.y < 130 || p.y > 335) break; ajoute({ forme: 'faille', ...p, an: Math.atan2(dy, dx), k, dep: .1 + k * .05, fin: 1.7 + k * .05, r: 24, maj(e) { if (e.t > e.dep && !e.vu) { e.vu = true; C.secousse = Math.max(C.secousse, 4); if (k % 3 === 0) C.ev('impact', 'enfer'); C.gerbe(e, E[1], 5, 90, 4); } if (e.vu && e.t < e.dep + .45 && a && !C.prise && D(a, e) < 23) { C.prise = true; C.ev('mains'); frappe(e, 24, s.degats, { fin: true, recul: 30 }); C.mainsSur = { j: a, t: C.t }; } for (const c of C.colonnes) if (e.vu && !e.col && c.pv > 0 && D(c, e) < 18) { e.col = true; C.abime(c, j, 2); } }, apres() { if (k === 0) C.prise = false; } }); } C.prise = false; return 1.5; }
     case 'cataclysme': {
+      if (s.element === 'midas') ajoute({ forme: 'dorure', x: 320, y: 222, r: 1400, tout: true, fin: 3.1 + (s.duree_effet || 3), maj(e) { e.prise = e.t > 2.5; } }); // l'arène entière devient d'or
       C.divin = ajoute({ forme: 'geant', bete: C.bestiaire?.[s.bete], fin: 3.1, n: 0, deco: true, k: 0, maj(e, dt) {
         j.invul = Math.max(j.invul, .1); e.cible = e.t < 2.45 || !e.cible ? { ...cible() } : e.cible; C.secousse = Math.max(C.secousse, e.t > .6 ? 3.2 : 1.2); const f = E[3];
         while (e.t > .55 + e.k * .085 && e.t < 2.35) { e.k++; const p = { x: al(90, 550), y: al(150, 315) }; if (f === 'vague') { if (e.k % 3 === 0) impact(C, { ...p, E, el: s.element, j }, .7, true); } else tombe(p, 0, { delai: f === 'cyclone' ? .2 : .34, taille: al(.9, 1.5) }); }
         if (s.element === 'enfer' && e.t > .9 && a && a.etat !== 'ko') { a.x += (320 - a.x) * .5 * dt; a.y += (150 - a.y) * .35 * dt; }
         if (f === 'vague' && !e.mur && e.t > .7) { e.mur = true; ajoute({ forme: 'mur', x: j.dir > 0 ? -60 : 700, sens: j.dir, fin: 1.9, y: 400, deco: true, maj(m, d) { m.x += m.sens * 430 * d; } }); }
         if (e.n < 5 && e.t > .85 + e.n * .3) { e.n++; const c = cible(); tombe(c, s.degats, { delai: .2, r: 30, taille: 1.3 }); }
-        if (!e.fini && e.t > 2.5) { e.fini = true; const c = cible(); C.eclat = .9; C.secousse = 14; C.lignes = .5; impact(C, { ...c, E, el: s.element, j }, 2.6); C.mot(c, 'sol', 2, 90); C.trace(c.x, c.y, 80, ['foudre', 'feu', 'sang', 'lave', 'soleil'].includes(s.element) ? 'brule' : 'sol'); frappe(c, 60, s.final, { fin: true, recul: 300 }); for (const q of C.colonnes) C.abime(q, j, 1); if (s.murs) C.murs = LB.pousse(j, s.murs); }
+        if (!e.fini && e.t > 2.5) { e.fini = true; const c = cible(); C.eclat = .9; C.secousse = 14; C.lignes = .5; impact(C, { ...c, E, el: s.element, j }, 2.6); C.mot(c, 'sol', 2, 90); C.trace(c.x, c.y, 80, ['foudre', 'feu', 'sang', 'lave', 'soleil'].includes(s.element) ? 'brule' : 'sol'); frappe(c, 60, s.final, { fin: true, recul: s.element === 'midas' ? 0 : 300 }); if (s.element === 'midas') C.dorer(320, 222, 999, s.duree_effet || 3); else for (const q of C.colonnes) C.abime(q, j, 1); if (s.murs) C.murs = LB.pousse(j, s.murs); }
       }, apres() { C.divin = null; } }); if (LG.FONDS[cle(j.p)]?.devant) ajoute({ forme: 'devant', bete: C.bestiaire?.[s.bete], fin: 3.1, deco: true, maj(e) { e.cible = C.divin?.cible; } }); C.ev('cataclysme', j); return 3.1;
     }
   }
@@ -98,7 +101,7 @@ const Q = e => MT.palette(e.el === 'foudre' ? 'etoile' : e.el), OBJETS = { // ce
 // ce que la tornade emporte : or pour Hermès, plumes pour Bellérophon et la harpie, feuilles et embruns pour Ulysse
 const EMPORTE = { hermes: 'or', bellerophon: 'plumes', harpie: 'plumes', ulysse: 'feuilles' }, souffle = e => e.el === 'vent' ? EMPORTE[cle(e.j?.p)] || 'or' : e.el;
 const P = MT.P, OR3 = ['#6b4814', '#f0c860', '#fffbe8'];
-export const profondeur = e => ['geant', 'maitre', 'visee'].includes(e.forme) ? -1 : e.forme === 'devant' ? 900 : e.forme === 'envol' ? e.j.y + .5 : e.forme === 'mur' ? 999 : e.forme === 'onde' ? e.y - 60 : e.forme === 'faille' ? e.y - 3 : e.y + 1;
+export const profondeur = e => ['geant', 'maitre', 'visee', 'dorure'].includes(e.forme) ? -1 : e.forme === 'devant' ? 900 : e.forme === 'envol' ? e.j.y + .5 : e.forme === 'mur' ? 999 : e.forme === 'onde' ? e.y - 60 : e.forme === 'faille' ? e.y - 3 : e.y + 1;
 export function dessine(g, e, T) {
   const E = e.E, u = Math.min(1, e.t / e.fin), x = e.x, y = e.y, p = Q(e);
   if (e.forme === 'chute') { g.globalAlpha = .25 + u * .35; disque(g, x, y, e.r * (.4 + u * .6), '#0f1220', APLAT); g.globalAlpha = 1; OBJETS[E[3]]?.(g, e, u, T); }
@@ -135,6 +138,11 @@ export function dessine(g, e, T) {
   else if (e.forme === 'mine') { // à demi enterrée, elle clignote de plus en plus fort
     const c = e.chaud ? 1 : Math.max(0, Math.sin(T * 5 + e.g * 1.3)) ** 4, s = Math.min(1, e.t * 6); MT.lueur(g, x, y - 4, 20 + c * 14, 'rgb(229,76,76)', .35 + c * .65, .7); g.fillStyle = '#3a2422'; for (let i = 0; i < 26; i++) { const a = i / 26 * TAU; g.fillRect(x + Math.cos(a) * (8.5 + i % 3) | 0, y + Math.sin(a) * 4.5 | 0, 3, 2); } g.save(); g.beginPath(); g.rect(0, 0, 640, y + 2); g.clip(); MT.grenade(g, x, y - 3 * s, 7.5, Math.sin(e.g) * .3, false, c); g.restore(); g.fillStyle = c > .5 ? '#f6f6f6' : '#e65454'; g.fillRect(x - 1 | 0, y - 15 | 0, 2, 2); const R = 21; g.fillStyle = `rgba(232,93,93,${.35 + c * .5})`; for (let i = 0; i < 40; i++) { const a = i / 40 * TAU + T * .8; if (i % 4 < 2) g.fillRect(x + Math.cos(a) * R | 0, y + Math.sin(a) * R * APLAT | 0, 2, 1); } }
   else if (e.forme === 'visee') { const n = Math.sin(T * 34) > 0; for (const [r, d] of [[e.r * (1.7 - u * .7), 1], [e.r * .62, -1.6], [e.r * .2, 0]]) { g.fillStyle = n ? '#f6f6f6' : '#e65454'; for (let i = 0; i < r * 5; i++) { const a = i / (r * 5) * TAU; if (d && Math.sin(a * 6 + T * 6 * d) < 0) continue; g.fillRect(x + Math.cos(a) * r | 0, y + Math.sin(a) * r * APLAT | 0, 2, 2); } } const Y = y - 8 - (1 - u) ** 1.4 * 330; MT.lueur(g, x, Y, 30 + u * 30, 'rgb(231,99,84)', .9); g.globalAlpha = .5; g.fillStyle = '#ee978b'; g.fillRect(x - 1 | 0, Y - 80 | 0, 2, 76); g.globalAlpha = 1; MT.grenade(g, x, Y, 11, T * 4, false, n ? .5 : 0); }
+  else if (e.forme === 'dorure') { // le sol se change en or : une onde qui s'étend, puis une plaque qui luit et s'efface
+    const R = e.tout ? e.r * Math.min(1, Math.max(0, (e.t - .55) / 1.95)) ** .8 : e.r * (e.prise ? 1 : Math.min(1, e.t / (e.s.delai || .7))), f = Math.min(1, (e.fin - e.t) / .7), rx = R, ry = R * APLAT; if (R < 2) return;
+    g.save(); g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 6.2832); g.clip(); g.globalAlpha = (e.prise || e.tout ? .62 : .35) * f; g.globalCompositeOperation = 'color'; g.fillStyle = '#f0b42a'; g.fillRect(x - rx - 2, y - ry - 2, rx * 2 + 4, ry * 2 + 4); g.globalCompositeOperation = 'source-over'; g.globalAlpha = .18 * f; g.fillStyle = '#ffe9a0'; g.fillRect(x - rx - 2, y - ry - 2, rx * 2 + 4, ry * 2 + 4); g.restore();
+    if (!e.tout) { g.globalAlpha = f; g.strokeStyle = '#fff3b8'; g.lineWidth = 2; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 6.2832); g.stroke(); g.globalAlpha = 1; }
+    for (let i = 0; i < (e.tout ? 40 : 18); i++) { const a = i * 2.39, q = Math.sqrt((i * .618) % 1), v = (T * .8 + i * .37) % 1; if (v > .3) continue; g.globalAlpha = Math.sin(v / .3 * 3.14) * f; g.fillStyle = '#fffbe8'; const X = x + Math.cos(a) * rx * q, Y = y + Math.sin(a) * ry * q; g.fillRect(X - 2 | 0, Y | 0, 5, 1); g.fillRect(X | 0, Y - 2 | 0, 1, 5); } g.globalAlpha = 1; }
   else if (e.forme === 'devant') LG.FONDS[cle(e.j.p)].devant(g, e, T, Math.min(1, e.t * 2.6, (e.fin - e.t) * 3));
   else if (e.forme === 'envol') { if (!e.j.p.apparence.ailes) LG.ailes(g, e.j.x, e.j.y - e.j.z - 6, e.j.dir, T, 1.15); }
   else if (e.forme === 'plumette') { g.globalAlpha = Math.min(1, (1 - u) * 2.5); LG.duvet(g, x + Math.sin(u * 8 + e.a) * 12, y - e.h * (1 - u * .9), e.a + Math.sin(u * 8) * .8, 15, p); g.globalAlpha = 1; }

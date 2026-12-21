@@ -1,7 +1,7 @@
 // Dessine les personnages pixel par pixel, à partir du champ "apparence" de personnages.json.
 // Aucun fichier image : corps articulé + cheveux, barbe, tenue, coiffe et arme interchangeables.
-import { boucle as anim } from './boucle.js?v=176';
-import { U } from './univers.js?v=176';
+import { boucle as anim } from './boucle.js?v=181';
+import { U } from './univers.js?v=181';
 const RR = new Map(), rp = h => { if (!RR.has(h)) RR.set(h, rampe(h)); return RR.get(h); };
 export const LARG = 112, HAUT = 100, PX = 50, PY = 90; // taille d'une image et position des pieds
 export const NOIR = [11, 9, 7];
@@ -165,6 +165,7 @@ function dessine(ap, P, usure = 0) {
   const manche = ap.tenue === 'cuirasse' ? met : tis;
   T.piece([['k', ...epR, r, ...coR, r - .3], ['k', ...coR, r - .3, ...maR, r - .6], ['c', ...maR, r - .1]], peau, { sombre: 1 });
   if (!F && !nu) T.piece([['k', ...epR, r + 1, ...bout(epR, 4, P.bR[0]), r + 1]], manche, { sombre: 1 });
+  if (ap.epaulettes) T.piece([['e', epR[0], epR[1] - .5, r + 2.4, r + .6]], rampe(ap.epaulettes), { metal: 1, sombre: 1 }); // épaulettes de métal
 
   if (ap.jambes === 'cheval') { // croupe, quatre jambes et queue : le buste humain sort du poitrail
     const rob = rampe(ap.robe), cr = rampe(ap.cheveux), bx = bassin[0] - 2, by = PY - 20 + P.y * .5, a = P.jA[0], b = P.jR[0], sab = rampe('#3a3030'), pat = (x, w, n) => { const g = [x + Math.sin(rad(w)) * 9, by + 10], z = [x + Math.sin(rad(w)) * 15 - 1, PY - 1 - Math.max(0, Math.cos(rad(w * 3))) * Math.abs(w) * .06]; T.piece([['k', x, by + 1, 4.4, ...g, 2.7], ['k', ...g, 2.6, ...z, 1.9]], rob, { sombre: n }); T.piece([['p', [[z[0] - 2.4, z[1] - 1], [z[0] + 2.4, z[1] - 1], [z[0] + 3.6, z[1] + 3], [z[0] - 2.6, z[1] + 3]]]], sab, { sombre: n }); };
@@ -287,7 +288,8 @@ function dessine(ap, P, usure = 0) {
     else if (ap.coiffure === 'chignon') {
       T.piece(bc([[-13, -6, 4], [-11, -9, 2.5]]), chev, { boucles: 1 });
       T.piece(bc([...dome, [8, -4, 2], [0, -6, 2.5], [5, -5, 2.2], [-6, -2, 2.4]]), chev, { boucles: 1 });
-    } else T.piece(bc([...dome, [8, -5, 2.2], [1, -6, 2.6], [5, -5.5, 2.4], [-3, -5, 2.8], [-6, -2, 2.6]]), chev, { boucles: 1 });
+    } else if (ap.coiffure === 'bouclee') T.piece(bc([...dome.filter(([, y]) => y < 0).map(([x, y, q]) => [x, y - .6, q + .5]), [-9, 1, 2.6], [-10, -3, 2.6], [-7, -10.5, 2.6], [-2.5, -12, 2.8], [2, -12, 2.6], [6, -10.5, 2.4], [9, -7.5, 2.2], [10, -4.5, 1.8], [1, -7, 2.6], [5, -6.5, 2.4], [-3, -6, 2.8], [-6, -2, 2.6]]), chev, { boucles: 1 }); // courts et frisés
+    else T.piece(bc([...dome, [8, -5, 2.2], [1, -6, 2.6], [5, -5.5, 2.4], [-3, -5, 2.8], [-6, -2, 2.6]]), chev, { boucles: 1 });
     if (ap.coiffure === 'longue') T.piece(bc([[-7, 3, 2.6], [-7, 7, 2.4], [-6, 11, 2.2], [-5, 14, 1.8]]), chev, { boucles: 1 });
   }
   if (ap.deux) { // deuxième visage, tourné vers l'arrière : un ancien barbu derrière, un jeune homme devant
@@ -344,6 +346,7 @@ function dessine(ap, P, usure = 0) {
   T.piece([['k', ...epA, r + .2, ...coA, r], ['k', ...coA, r, ...maA, r - .5], ['c', ...maA, r]], peau, { ouvre: nu ? [[epA[0], epA[1] - 1, 4]] : [] });
   T.pts([[maA[0] + 1, maA[1]], [maA[0] + 1, maA[1] + 1]], peau[2]);
   if (ap.tenue === 'cuirasse') T.piece([['k', ...epA, r + 1.6, ...bout(epA, 4, P.bA[0]), r + 1.2]], met, { metal: 1 });
+  if (ap.epaulettes) T.piece([['e', epA[0], epA[1] - .5, r + 2.6, r + .8]], rampe(ap.epaulettes), { metal: 1 });
   else if (!nu) T.piece([['k', ...epA, r + .9, ...bout(epA, F ? 2 : 4, P.bA[0]), r + .8]], tis, { ouvre: [[epA[0], epA[1], 4]] });
   else if (ap.tenue === 'drape') T.piece([['k', epA[0], epA[1] - 1, r + .4, ...bout(epA, 1, 0), r + .4]], tis, { ouvre: [[epA[0] + 2, epA[1] + 1, 5]] });
   if (ap.brassards !== false) { const a = mix2(coA, maA, .45), b = mix2(coA, maA, .75); T.piece([['k', ...a, r - .3, ...b, r - .3]], met, { contour: false, metal: 1 }); }
