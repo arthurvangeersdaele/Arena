@@ -543,3 +543,4 @@ button:has(>.jalon){background:none!important;border:0!important;box-shadow:none
 .t-casier{overflow:hidden}.t-casier canvas{width:100%;height:100%;max-width:100%;min-width:0;object-fit:contain;display:block}
 .t-don{display:grid;justify-items:center;gap:.15em}.t-don canvas{width:min(22vw,11dvh,5.5em);height:auto;image-rendering:pixelated}.t-texte{font-size:.9em;line-height:1.25}
 .t-reste{font-size:.9em;color:#a33a20;min-height:1.2em}
+.im-panneau .rangee{align-items:stretch}.im-panneau .rangee .cr-ferme{height:auto!important;min-height:0!important;width:auto!important;min-width:0!important;aspect-ratio:1;border-width:10px!important;border-image-width:10px!important}.im-panneau .cr-ferme svg{width:70%;height:70%;display:block}
