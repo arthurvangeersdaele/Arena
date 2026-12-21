@@ -1,11 +1,11 @@
 // Ce qui habille un personnage : effets autour de lui, potions, et le dessin de chaque objet de la garde-robe.
-import { dessineArtefact } from './artefacts.js?v=232';
-import { etincelle } from './effets.js?v=232';
-import { planche, imageArme } from './sprites.js?v=232';
-import { dessineFamilier } from './familiers.js?v=232';
-import { habit } from './habit.js?v=232';
-import { boucle } from './boucle.js?v=232';
-import * as MT from './matiere.js?v=232';
+import { dessineArtefact } from './artefacts.js?v=238';
+import { etincelle } from './effets.js?v=238';
+import { planche, imageArme } from './sprites.js?v=238';
+import { dessineFamilier } from './familiers.js?v=238';
+import { habit } from './habit.js?v=238';
+import { boucle } from './boucle.js?v=238';
+import * as MT from './matiere.js?v=238';
 const TAU = 6.283, h1 = n => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
 const croix = (r, x, y, c, b) => { r(x - b, y, b * 2 + 1, 1, c); r(x, y - b, 1, b * 2 + 1, c); };
 // (r, T, H, couche, va) : r(x, y, w, h, couleur) dessine par rapport aux pieds ; H hauteur du personnage ; couche 0 derrière lui, 1 devant ; va : il se déplace
@@ -41,7 +41,7 @@ export const bulle = (g, x, y, z, signe) => { const r = (a, b, w, h, k) => { g.f
 export function dessineObjet(g, o, p, n, t) {
   g.clearRect(0, 0, n, n); g.imageSmoothingEnabled = false; const z = n / 64, x = n / 2;
   if (o.type === 'familier') return dessineFamilier(g, o, ['repos', 'debout', 'marche', 'aboie'][Math.floor(t / 2.2) % 4], t, x - 2 * z, n * .84, 1, z * 1.35);
-  if (o.type === 'artefact') return dessineArtefact(g, o, x, n * .5, z * 2.4, t);
+  if (o.type === 'artefact') return dessineArtefact(g, o, x, n * .5, z * 3.4, t);
   if (o.type === 'potion') return fiole(g, x, n * .86, o.couleurs, t, z * 1.9); if (o.type === 'dialogue') return bulle(g, x + z, n * .9, z * 1.9, o.signe);
   if (o.type === 'arme') { const im = imageArme(o.arme, o.aura); g.drawImage(im, x - 32 * z, n / 2 - 32 * z + Math.sin(t * 2) * z, 64 * z, 64 * z); return; }
   const A = p.nu || p.apparence, P = planche(o.type === 'tenue' ? { ...p, forme: `essai ${o.code}`, apparence: habit({ ...A }, o.couleurs) } : p), a = P.repos, i = a.images[Math.floor(t * a.fps) % a.images.length], k = z * .92; if (o.type === 'effet') parure(g, o.effet, x, n * .95, t, { z: k, couche: 0 }); g.drawImage(i, x - P.ox * k, n * .95 - P.oy * k, i.width * k, i.height * k); if (o.type === 'effet') parure(g, o.effet, x, n * .95, t, { z: k, couche: 1 });

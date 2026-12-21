@@ -1,12 +1,13 @@
 // La Corne d'abondance sur le téléphone : l'annonce des lots, un jeu de chance tiré au hasard parmi quatre, puis le résultat (gagné, perdu, ou un gage que la clé de l'arène valide).
 // Le résultat ne dépend pas du jeu ni du doigt : tirage() l'a fixé d'après le QR code et le personnage. Le jeu ne fait que le dévoiler.
-import { D, el } from './commun.js?v=232';
-import { objetDe, tirage, lotNumero, trouves, note, ajoute, equipe, CHANCE } from './tresors.js?v=232';
-import { dessineObjet } from '../combat/parure.js?v=232';
-import { NIVEAUX } from '../combat/artefacts.js?v=232';
-import { objet } from '../combat/dessins/objets.js?v=232';
-import { pal, css, corps, disqueP, P } from '../combat/matiere.js?v=232';
-import { boucle } from '../combat/boucle.js?v=232';
+import { D, el } from './commun.js?v=238';
+import { objetDe, tirage, lotNumero, trouves, note, ajoute, equipe, CHANCE, aObjet } from './tresors.js?v=238';
+import { dessineObjet } from '../combat/parure.js?v=238';
+import { NIVEAUX } from '../combat/artefacts.js?v=238';
+import { dessineArtefact } from '../combat/artefacts.js?v=238';
+import { objet } from '../combat/dessins/objets.js?v=238';
+import { pal, css, corps, disqueP, P } from '../combat/matiere.js?v=238';
+import { boucle } from '../combat/boucle.js?v=238';
 const TAU = 6.2832, un = n => Math.round(1 / n), toile = (w, h, c) => el('canvas', { width: w, height: h, class: c }), vignette = (o, p, n = 64) => { const c = toile(n, n, 'cr-objet'); let fin = false; const st = boucle(t => { if (!c.isConnected) { if (fin) st?.(); fin = true; } dessineObjet(c.getContext('2d'), o, p, n, t / 1000); }); return c; };
 const px = (g, x, y, w, h, k) => { g.fillStyle = k; g.fillRect(Math.round(x), Math.round(y), Math.ceil(w), Math.ceil(h)); };
 // la Corne d'abondance, dessinée comme les autres objets du jeu (matière, volume, contour d'encre) ; quelques éclats d'or scintillent autour ; t en secondes
@@ -23,6 +24,8 @@ function encre(w, h, f) { const t = toile(w, h), q = t.getContext('2d'); f(q); c
 // un bloc taillé : pierre ou bois, éclairé par le haut et la gauche ; veines : fil du bois
 function bloc(q, x, y, w, h, P, veines) { px(q, x, y, w, h, K(P, 4)); px(q, x, y, w, 2, K(P, 6)); px(q, x, y, 2, h, K(P, 5)); px(q, x, y + h - 2, w, 2, K(P, 2)); px(q, x + w - 2, y, 2, h, K(P, 3)); for (let i = 0; i < w * h / 40; i++) px(q, x + 2 + (i * 37 % Math.max(1, w - 4)), y + 2 + (i * 53 % Math.max(1, h - 4)), veines ? 5 : 1, 1, K(P, i % 3 ? 3 : 5)); }
 function lierre(q, x, y, n, d = 1) { for (let i = 0; i < n; i++) { const X = x + Math.round(Math.sin(i * 1.3) * 3) * d, Y = y + i * 4; px(q, X, Y, 1, 4, K(LIERRE, 2)); const c = i % 2 ? -d : d; px(q, X + c * 2 - 1, Y + 1, 3, 3, K(LIERRE, 3 + i % 2)); px(q, X + c * 2, Y + 1, 1, 1, K(LIERRE, 5)); } }
+// l'objet gagné sort de sa cachette, s'élève, puis vole vers le joueur en grandissant ; u : secondes depuis l'ouverture
+const envol = (g, o, x, y, u, t) => { if (!o) return; const a = Math.min(1, u / .7), b = Math.max(0, Math.min(1, (u - .9) / .8)), e = b * b * (3 - 2 * b), z = 1.1 + a * 1.1 + e * 3.2, Y = y - a * 30 + e * 70; const R = 15 * z, G = g.createRadialGradient(x, Y, 1, x, Y, R); G.addColorStop(0, `rgba(255,236,160,${.75 * a * (1 - e * .5)})`); G.addColorStop(1, 'rgba(255,236,160,0)'); g.fillStyle = G; g.beginPath(); g.arc(x, Y, R, 0, TAU); g.fill(); dessineArtefact(g, o, x, Y, z, t, true); };
 const piece = (q, x, y, r = 5) => { disqueP(q, x, y, r, K(ORM, 2), .62); disqueP(q, x, y - 1, r - 1, K(ORM, 5), .62); px(q, x - r + 2, y - 2, 2, 1, K(ORM, 7)); };
 const SECTEURS = [['gagne', 'GAGNÉ'], ['perdu', 'PERDU'], ['gage', 'GAGE'], ['perdu', 'PERDU'], ['gagne', 'GAGNÉ'], ['perdu', 'PERDU'], ['gage', 'GAGE'], ['perdu', 'PERDU']], TEINTE = { gagne: [ORM, ENCRE], perdu: [BOIS, '#f3e0c4'], gage: [OCRE, '#fbe9d8'] };
 // les quatre jeux : chacun appelle fini() quand le résultat est dévoilé
@@ -31,12 +34,12 @@ const JEUX = {
     const C = toile(240, 130, 'cr-jeu'), g = C.getContext('2d'); let choisie = -1, t0 = 0, bris = false;
     const dessine = t => { g.clearRect(0, 0, 240, 130); for (let i = 0; i < 3; i++) { const cx = 40 + i * 80, haut = 80; objet(g, 'colonne', cx, 104, .3, MARBRE, MARBRE); const u = t0 ? t - t0 : 0;
         if (i === choisie && u > .55) { const v = Math.min(1, (u - .55) * 3);
-          if (x.issue === 'gagne') { g.globalAlpha = .5 * (1 - v * .4); disqueP(g, cx, haut - 10, 18, '#ffe9a0'); g.globalAlpha = 1; for (let k = 0; k < 5; k++) piece(g, cx - 12 + k * 6, haut - 3 - (k % 2) * 3); }
+          if (x.issue === 'gagne') envol(g, x.objet, cx, haut - 10, u - .6, t);
           else if (x.issue === 'gage') { px(g, cx - 9, haut - 14, 18, 12, K(BOIS, 5)); px(g, cx - 9, haut - 14, 18, 2, K(BOIS, 6)); disqueP(g, cx + 4, haut - 6, 4, K(OCRE, 3)); disqueP(g, cx + 3, haut - 7, 2, K(OCRE, 5)); }
           else { g.globalAlpha = 1 - v; for (let k = 0; k < 6; k++) disqueP(g, cx - 12 + k * 5, haut - 6 - v * 10 - (k % 3) * 3, 4 + v * 3, K(PIERRE, 5)); g.globalAlpha = 1; }
           for (let k = 0; k < 10; k++) { const a = -2.7 + k * .6, d = 8 + v * 36; px(g, cx + Math.cos(a) * d - 2, haut - 22 + Math.sin(a) * d + v * v * 34, 4, 3, ['#7d3a1c', '#a9542b', '#c8734a', '#24100a'][k % 4]); } continue; }
         const s = i === choisie ? Math.round(Math.sin(t * 55) * 2) : 0; objet(g, 'amphore', cx + s, haut - 22, .27, OCRE, OCRE); } };
-    const st = boucle(t => { if (!C.isConnected) return st?.(); dessine(t / 1000); if (choisie >= 0 && !t0) t0 = t / 1000; if (t0 && !bris && t / 1000 - t0 > .55) { bris = true; son.joue('cr_brise'); } if (t0 && t / 1000 - t0 > 1.3 && !C.dataset.fait) { C.dataset.fait = 1; fini(); } });
+    const st = boucle(t => { if (!C.isConnected) return st?.(); dessine(t / 1000); if (choisie >= 0 && !t0) t0 = t / 1000; if (t0 && !bris && t / 1000 - t0 > .55) { bris = true; son.joue('cr_brise'); } if (t0 && t / 1000 - t0 > (x.issue === 'gagne' ? 2.6 : 1.3) && !C.dataset.fait) { C.dataset.fait = 1; fini(); } });
     C.onclick = e => { if (choisie >= 0) return; const b = C.getBoundingClientRect(); choisie = Math.max(0, Math.min(2, Math.floor((e.clientX - b.left) / b.width * 3))); son.joue('cr_secoue'); navigator.vibrate?.(60); };
     zone.append(C, el('p', {}, 'Touche une amphore.'));
   },
@@ -65,11 +68,10 @@ const JEUX = {
   coffre(zone, x, fini, son) { // le coffre d'Hermès flotte, trois grandes clés de métal : on touche celle qu'on choisit
     const C = toile(240, 170, 'cr-jeu cle-jeu'), g = C.getContext('2d'), M = [BRONZE, P.argent, P.or]; let cle = -1, t0 = 0, tour = false;
     const dessine = t => { g.clearRect(0, 0, 240, 170); const u = t0 ? t - t0 : 0, ouvert = u > 1.25 && x.issue !== 'perdu', s = x.issue === 'perdu' && u > 1.05 && u < 1.6 ? Math.round(Math.sin(t * 50) * 1.5) : 0, cy = 62 + Math.round(Math.sin(t * 1.6) * 2), lx = 120 - 32 * .6, ly = cy + 20 * .6;
-      if (ouvert && x.issue === 'gagne') { g.globalAlpha = .55; disqueP(g, 120, cy - 18, 40, '#ffe9a0'); g.globalAlpha = 1; }
       objet(g, 'coffre', 120 + s, cy, .6, BOIS_C, P.or, 0, 0, 1, ouvert ? 1 : 0);
-      if (ouvert) { if (x.issue === 'gagne') { for (let k = 0; k < 6; k++) piece(g, 100 + k * 8, cy - 12 - (k % 2) * 3); for (let k = 0; k < 10; k++) { const b = t * 2 + k; px(g, 120 + Math.cos(b) * 44, cy - 30 + Math.sin(b * 1.3) * 16, 2, 2, '#fff2b0'); } } else { px(g, 108, cy - 20, 24, 14, K(BOIS, 6)); disqueP(g, 124, cy - 13, 4, K(OCRE, 3)); } }
+      if (ouvert) { if (x.issue === 'gagne') envol(g, x.objet, 120, cy - 14, u - 1.25, t); else { px(g, 108, cy - 20, 24, 14, K(BOIS, 6)); disqueP(g, 124, cy - 13, 4, K(OCRE, 3)); } }
       for (let i = 0; i < 3; i++) { let X = 46 + i * 74, Y = 134, a = -.785, z = .4; if (i === cle) { const v = Math.min(1, u / .5), w = v * v * (3 - 2 * v); X += (lx + 14 - X) * w; Y += (ly + 10 - Y) * w; z = .4 - .18 * w; a = -.785 - w * 1.2 - (u > .55 ? Math.min(1, (u - .55) / .3) * 1.57 : 0); if (u > 1.25) continue; } objet(g, 'cle', X, Y, z, M[i], M[i], a, 0); } };
-    const st = boucle(t => { if (!C.isConnected) return st?.(); dessine(t / 1000); if (cle >= 0 && !t0) t0 = t / 1000; if (t0 && !tour && t / 1000 - t0 > .55) { tour = true; son.joue('cr_cle'); } if (t0 && t / 1000 - t0 > 1.9 && !C.dataset.fait) { C.dataset.fait = 1; fini(); } });
+    const st = boucle(t => { if (!C.isConnected) return st?.(); dessine(t / 1000); if (cle >= 0 && !t0) t0 = t / 1000; if (t0 && !tour && t / 1000 - t0 > .55) { tour = true; son.joue('cr_cle'); } if (t0 && t / 1000 - t0 > (x.issue === 'gagne' ? 3.1 : 1.9) && !C.dataset.fait) { C.dataset.fait = 1; fini(); } });
     C.onclick = e => { if (cle >= 0) return; const b = C.getBoundingClientRect(), X = (e.clientX - b.left) / b.width * 240, Y = (e.clientY - b.top) / b.height * 170; if (Y < 92) return; cle = Math.max(0, Math.min(2, Math.round((X - 46) / 74))); son.joue('choix'); navigator.vibrate?.(40); };
     zone.append(C, el('p', {}, 'Touche une clé : bronze, argent ou or.'));
   }
@@ -80,7 +82,8 @@ const tab = (o, t, ...c) => { o.feuille(t, ...c); document.querySelectorAll('.fe
 export async function joueCorne(o) {
   const { s, t, secret, p, feuille, son } = o, x = await tirage(secret, s.id, t), lots = t.lots.map(objetDe), deja = trouves(s.id).find(a => a.s === secret);
   if (deja?.r === '?') return gage(o, x); // un gage en attente : on reprend là
-  const C = toile(160, 120, 'cr-corne'); tab(o, "La Corne d'abondance", C, el('p', { class: 'cr-nom' }, t.corne), el('div', { class: 'cr-lots' }, lots.map(l => el('div', { class: `cr-lot n-${l.niveau}` }, vignette(l, p), el('b', {}, l.nom), el('small', {}, `${NIVEAUX[l.niveau][0]} · 1 chance sur ${un(CHANCE[l.niveau])}`)))), el('button', { class: 'bouton', onclick: () => { son.joue('cr_lance'); jeu(o, x); } }, 'Tenter ma chance'));
+  const desc = el('p', { class: 'cr-desc', role: 'status' }, el('span', {}, 'Touche un objet pour le découvrir.'));
+  const C = toile(160, 120, 'cr-corne'); tab(o, "La Corne d'abondance", C, el('p', { class: 'cr-nom' }, t.corne), el('div', { class: 'cr-lots' }, lots.map(l => el('button', { type: 'button', class: `cr-lot n-${l.niveau}`, 'aria-label': l.nom, onclick(e) { for (const b of e.currentTarget.parentNode.children) b.classList.toggle('choisi', b === e.currentTarget); desc.replaceChildren(el('b', { class: `n-${l.niveau}` }, l.nom), el('small', { class: `n-${l.niveau}` }, `${NIVEAUX[l.niveau][0]} · 1 chance sur ${un(CHANCE[l.niveau])}`), el('span', {}, l.texte)); son.joue('tic'); } }, vignette(l, p, 96)))), desc, el('button', { class: 'bouton', onclick: () => { son.joue('cr_lance'); jeu(o, x); } }, 'Tenter ma chance'));
   const st = boucle(q => { if (!C.isConnected) return st?.(); corne(C.getContext('2d'), 160, 120, q / 1000); }); son.joueDes('cr_corne'); navigator.vibrate?.([40, 40, 120]);
 }
 function jeu(o, x) {
@@ -88,9 +91,13 @@ function jeu(o, x) {
   // le tirage est noté avant que le jeu commence : fermer la page ne permet pas de recommencer
   note(s.id, [...trouves(s.id).filter(a => a.s !== secret), { s: secret, i: x.issue === 'perdu' ? t.i : lotNumero(t, x.lot), r: x.issue === 'gagne' ? 'W' : x.issue === 'gage' ? '?' : 'X' }]);
   tab(o, { urnes: 'Les trois urnes', roue: 'La roue de la Fortune', grattage: 'La tablette', coffre: "Le coffre d'Hermès" }[nom], zone); zone.parentNode.querySelector(':scope > .bouton:last-child').classList.add('cache');
+  x.objet = objetDe(t.lots[x.lot]);
   JEUX[nom](zone, x, () => setTimeout(() => x.issue === 'gagne' ? gagne(o, x) : x.issue === 'gage' ? gage(o, x) : perdu(o), 400), son);
 }
-function gagne(o, x) { const { s, t, p, feuille, son } = o, l = objetDe(t.lots[x.lot]); ajoute(s.id, [lotNumero(t, x.lot)]); equipe(s.id, 'artefact', l.code); o.habille?.(); tab(o, 'Gagné !', el('div', { class: 't-rayons' }, vignette(l, p, 128)), el('h3', {}, l.nom), el('p', { class: `t-genre n-${l.niveau}` }, `Artéfact ${NIVEAUX[l.niveau][0].toLowerCase()}`), el('p', {}, l.texte), el('p', { class: 'note' }, "C'est équipé. Montre ton QR code à l'arène pour t'en servir en combat.")); son.joueDes('cr_gagne'); navigator.vibrate?.([60, 60, 200]); }
+function gagne(o, x) { const { s, t, p, feuille, son } = o, l = objetDe(t.lots[x.lot]), deja = aObjet(s.id, l.code); ajoute(s.id, [lotNumero(t, x.lot)]); if (deja) return seum(o, l); equipe(s.id, 'artefact', l.code); o.habille?.(); tab(o, 'Gagné !', el('div', { class: 't-rayons' }, vignette(l, p, 128)), el('h3', {}, l.nom), el('p', { class: `t-genre n-${l.niveau}` }, `Artéfact ${NIVEAUX[l.niveau][0].toLowerCase()}`), el('p', {}, l.texte), el('p', { class: 'note' }, "C'est équipé. Montre ton QR code à l'arène pour t'en servir en combat.")); son.joueDes('cr_gagne'); navigator.vibrate?.([60, 60, 200]); }
+// gagné, mais l'objet était déjà dans la garde-robe : le seum
+const SEUM = ["Les Moires ont de l'humour : tu l'avais déjà.", "Gagné… ce que tu possédais déjà. Les dieux se moquent bien de toi.", "Un doublon ! Même Tantale a eu plus de chance.", "Les dieux t'ont reconnu… et t'ont offert la même chose."];
+function seum(o, l) { const { p, son } = o; tab(o, 'Doublon…', el('div', { class: 't-rayons cr-seum' }, vignette(l, p, 128)), el('h3', {}, l.nom), el('p', {}, SEUM[Math.floor(Math.random() * SEUM.length)]), el('p', { class: 'note' }, "Tu l'as déjà dans ta garde-robe. La carte est utilisée : tente ta chance avec une autre.")); son.joue('cr_perdu'); }
 function perdu(o) { tab(o, 'Perdu', el('p', {}, "La Corne d'abondance reste vide pour toi, cette fois."), el('p', { class: 'note' }, "Chaque carte ne se tente qu'une fois. D'autres cartes se cachent dans la soirée.")); o.son.joue('cr_perdu'); }
 function gage(o, x) {
   const { s, t, secret, p, feuille, son } = o, l = objetDe(t.lots[x.lot]), dit = el('p', { role: 'status' });

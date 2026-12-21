@@ -410,7 +410,7 @@
       "niveau": "bronze",
       "forme": "obole",
       "nom": "Obole de Charon",
-      "texte": "La pièce du passeur des Enfers. +10 % de vie en combat.",
+      "texte": "Glissée sous la langue des défunts, cette pièce paie à Charon la traversée du Styx. Qui la porte tient tête à la mort : un dixième de vie en plus à chaque combat.",
       "bonus": {
         "vie": 1.1
       }
@@ -421,7 +421,7 @@
       "niveau": "argent",
       "forme": "fiole",
       "nom": "Fiole d'ambroisie",
-      "texte": "La boisson des dieux. +10 % de force à chaque coup.",
+      "texte": "Quelques gouttes du nectar qui nourrit les dieux de l'Olympe. Une gorgée suffit : chaque coup frappe un dixième plus fort.",
       "bonus": {
         "degats": 1.1
       }
@@ -432,7 +432,7 @@
       "niveau": "or",
       "forme": "ailes",
       "nom": "Sandales d'Hermès",
-      "texte": "Elles esquivent pour toi : un coup sur sept passe à côté.",
+      "texte": "Les sandales ailées du messager des dieux, plus vif que le vent. Elles dérobent ton corps aux coups : environ un sur sept passe à côté.",
       "bonus": {
         "esquive": 0.15
       }
@@ -443,7 +443,7 @@
       "niveau": "platine",
       "forme": "miroir",
       "nom": "Miroir de Narcisse",
-      "texte": "Toutes les 14 secondes, ton reflet surgit et frappe ton adversaire.",
+      "texte": "Le miroir dont Narcisse ne put jamais détacher les yeux. Toutes les quatorze secondes, ton reflet s'en échappe et frappe ton adversaire.",
       "bonus": {
         "clone": 14
       }
@@ -454,7 +454,7 @@
       "niveau": "legende",
       "forme": "casque",
       "nom": "Casque d'Hadès",
-      "texte": "Toutes les 16 secondes, tu disparais : invisible et intouchable un instant.",
+      "texte": "Forgé par les Cyclopes pour le maître des Enfers, il rend invisible qui le coiffe. Toutes les seize secondes, tu t'effaces un instant : nul ne peut t'atteindre.",
       "bonus": {
         "invisible": 16
       }
