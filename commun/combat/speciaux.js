@@ -1,12 +1,12 @@
 // Mouvements spéciaux de niveau 2 et 3, et duel de puissance. Données : "speciaux_suivants" dans personnages.json et monstres.json.
-import { planche } from './sprites.js?v=259';
-import * as FX from './effets.js?v=259';
-import * as LG from './dessins/legendes.js?v=259';
-import * as MT from './matiere.js?v=259';
-import * as MS from './dessins/mises.js?v=259';
-import * as LB from './dessins/labyrinthe.js?v=259';
-import { objet } from './dessins/objets.js?v=259';
-import { quand } from './univers.js?v=259';
+import { planche } from './sprites.js?v=261';
+import * as FX from './effets.js?v=261';
+import * as LG from './dessins/legendes.js?v=261';
+import * as MT from './matiere.js?v=261';
+import * as MS from './dessins/mises.js?v=261';
+import * as LB from './dessins/labyrinthe.js?v=261';
+import { objet } from './dessins/objets.js?v=261';
+import { quand } from './univers.js?v=261';
 const al = (a, b) => a + Math.random() * (b - a), APLAT = .55, TAU = 6.283;
 // façon dont chaque élément tombe pendant un cataclysme ; ses trois couleurs (sombre, moyenne, claire) viennent de sa matière
 const FORMES = { foudre: 'eclair', eau: 'vague', feu: 'meteore', lave: 'geyser', lumiere: 'pilier', soleil: 'pilier', lune: 'pilier', vent: 'cyclone', rose: 'cyclone', pierre: 'roc', ames: 'ame', etoile: 'meteore', venin: 'geyser', plume: 'plume', fleche: 'fleche', argent: 'fleche', lance: 'lance', os: 'os', enfer: 'ame', jus: 'grenade',

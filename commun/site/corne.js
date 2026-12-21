@@ -1,13 +1,13 @@
 // La Corne d'abondance sur le téléphone : l'annonce des lots, un jeu de chance tiré au hasard parmi quatre, puis le résultat (gagné, perdu, ou un gage que la clé de l'arène valide).
 // Le résultat ne dépend pas du jeu ni du doigt : tirage() l'a fixé d'après le QR code et le personnage. Le jeu ne fait que le dévoiler.
-import { D, el } from './commun.js?v=259';
-import { objetDe, tirage, lotNumero, trouves, note, ajoute, equipe, CHANCE, aObjet } from './tresors.js?v=259';
-import { dessineObjet } from '../combat/parure.js?v=259';
-import { NIVEAUX } from '../combat/artefacts.js?v=259';
-import { dessineArtefact } from '../combat/artefacts.js?v=259';
-import { objet } from '../combat/dessins/objets.js?v=259';
-import { pal, css, corps, disqueP, P } from '../combat/matiere.js?v=259';
-import { boucle } from '../combat/boucle.js?v=259';
+import { D, el } from './commun.js?v=261';
+import { objetDe, tirage, lotNumero, trouves, note, ajoute, equipe, CHANCE, aObjet } from './tresors.js?v=261';
+import { dessineObjet } from '../combat/parure.js?v=261';
+import { NIVEAUX } from '../combat/artefacts.js?v=261';
+import { dessineArtefact } from '../combat/artefacts.js?v=261';
+import { objet } from '../combat/dessins/objets.js?v=261';
+import { pal, css, corps, disqueP, P } from '../combat/matiere.js?v=261';
+import { boucle } from '../combat/boucle.js?v=261';
 const TAU = 6.2832, un = n => Math.round(1 / n), toile = (w, h, c) => el('canvas', { width: w, height: h, class: c }), vignette = (o, p, n = 64) => { const c = toile(n, n, 'cr-objet'); let fin = false; const st = boucle(t => { if (!c.isConnected) { if (fin) st?.(); fin = true; } dessineObjet(c.getContext('2d'), o, p, n, t / 1000); }); return c; };
 const px = (g, x, y, w, h, k) => { g.fillStyle = k; g.fillRect(Math.round(x), Math.round(y), Math.ceil(w), Math.ceil(h)); };
 // la Corne d'abondance, dessinée comme les autres objets du jeu (matière, volume, contour d'encre) ; quelques éclats d'or scintillent autour ; t en secondes
@@ -100,7 +100,7 @@ const JEUX = {
 // chaque écran de la Corne s'affiche sur une tablette de pierre ouvragée
 // la croix de fermeture, la même que celle du menu de la fiche (8 × 8 pixels blancs)
 const croix = () => { const n = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); n.setAttribute('viewBox', '0 0 8 8'); n.setAttribute('shape-rendering', 'crispEdges'); n.setAttribute('aria-hidden', 'true'); n.innerHTML = `<path fill="#fff" d="${['........', '.#....#.', '..#..#..', '...##...', '...##...', '..#..#..', '.#....#.', '........'].flatMap((l, y) => [...l].map((c, x) => c === '#' ? `M${x} ${y}h1v1h-1z` : '')).join('')}"/>`; return n; };
-const tab = (o, t, ...c) => { o.feuille(t, ...c); for (const n of document.querySelectorAll('.feuille-t')) { n.classList.add('cr-tablette'); const f = n.querySelector(':scope > .bouton:last-child'); if (!f || f.classList.contains('cr-ferme')) continue; f.replaceChildren(croix()); f.classList.add('cr-ferme'); f.setAttribute('aria-label', 'Fermer'); f.title = 'Fermer'; // la croix blanche sur rouge, à côté du bouton principal
+const tab = (o, t, ...c) => { o.feuille(t, ...c); for (const n of document.querySelectorAll('.feuille-t')) { n.classList.add('cr-tablette'); const f = n.querySelector(':scope > .bouton:last-child'); if (!f || f.dataset.range) continue; f.dataset.range = 1; if (!f.classList.contains('cr-ferme')) { f.replaceChildren(croix()); f.classList.add('cr-ferme'); f.setAttribute('aria-label', 'Fermer'); f.title = 'Fermer'; } // la croix blanche sur rouge, à côté du bouton principal
     const pr = n.querySelector(':scope > .bouton:not(.cr-ferme)'), r = el('div', { class: 'cr-actions' }); if (pr) { pr.before(r); r.append(pr, f); } else { n.append(r); r.append(f); } } };
 // o : { s: la session, t: la carte, secret, p: le personnage, feuille, son, demandeCle, signeGage, garderobe }
 export async function joueCorne(o) {
