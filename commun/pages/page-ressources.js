@@ -1,10 +1,10 @@
 // Ressources : tout ce qui entoure le jeu, rangé par usage.
-import { init, D, $, el, entete, exporte, importe, efface, telephone } from '../site/commun.js?v=253';
-import { surveille } from '../site/attente.js?v=253';
-import { prepare, officielle, centrale } from '../site/sceau.js?v=253';
-import { demandeCle, aCle } from '../site/cle.js?v=253';
-import { ciel } from '../site/ciel.js?v=253';
-import { icone } from '../site/icones.js?v=253';
+import { init, D, $, el, entete, exporte, importe, efface, telephone } from '../site/commun.js?v=254';
+import { surveille } from '../site/attente.js?v=254';
+import { prepare, officielle, centrale } from '../site/sceau.js?v=254';
+import { demandeCle, aCle } from '../site/cle.js?v=254';
+import { ciel } from '../site/ciel.js?v=254';
+import { icone } from '../site/icones.js?v=254';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); } await entete('ressources'); ciel(); surveille();
 const dossier = location.pathname.split('/').at(-2), git = f => `https://github.com/${D.config.jeu.depot}/edit/main/${dossier}/${f}`, msg = el('p', { class: 're-msg', role: 'status' });
 const texte = (t, d) => el('span', {}, el('b', {}, t), el('small', {}, d)), lien = (i, h, t, d, dehors) => el('a', { class: 'res', href: h, ...(dehors ? { target: '_blank', rel: 'noopener' } : {}) }, icone(i), texte(t, d)), action = (i, t, d, f) => el('button', { type: 'button', class: 'res', onclick: f }, icone(i), texte(t, d));
@@ -17,15 +17,8 @@ const fichier = el('input', { type: 'file', accept: '.json', class: 'hors', tabi
 const effacer = action('quitter', 'Tout effacer', "Définitif, avec la clé de l'arène", async () => {
   const d = "La progression, les trésors gagnés, les réponses et le tournoi gardés sur cet ordinateur disparaissent pour de bon. Exporte d'abord une copie si tu as un doute."; if (aCle() ? !await demandeCle({ titre: 'Tout effacer ?', texte: d, action: 'Tout effacer', danger: true, toujours: true }) : !confirm(d)) return; efface(); msg.textContent = 'Tout est effacé.';
 }); effacer.classList.add('danger');
-// (un raté de chargement d'impression.js : on réessaie en contournant la copie, puis on recharge la page)
-// tout ce qui s'imprime : un seul endroit, un aperçu par-dessus cette page (impression.js). ?imprimer=tresors ouvre directement le bon.
-// si le module d'impression ne se charge pas, on cherche quel fichier coince et on l'écrit à l'écran (pour pouvoir le corriger)
-async function cherche(u, e0, vus = new Set()) { const bloc = document.querySelector('.diag') || document.body.appendChild(el('pre', { class: 'diag', style: 'position:fixed;left:0;right:0;bottom:0;z-index:99;background:#fff;color:#900;font:12px monospace;padding:8px;white-space:pre-wrap;max-height:40vh;overflow:auto' })); const dit = t => bloc.append(t + '\n'); if (!vus.size) dit(`Impression : ${e0?.name}: ${e0?.message}`);
-  const essai = async v => { if (vus.has(v)) return true; vus.add(v); let r; try { r = await fetch(v, { cache: 'no-store' }); } catch (e) { dit(`réseau ${v} : ${e.message}`); return false; } if (!r.ok) { dit(`${r.status} ${v}`); return false; } const t = await r.text(), ty = r.headers.get('content-type'); if (!/javascript/.test(ty || '')) dit(`type ${ty} ${v}`);
-    for (const m of t.matchAll(/^(?:import|export)[^'"\n]*from\s*'([^']+)'/gm)) if (!(await essai(new URL(m[1], v).href))) return false;
-    try { await import(v); } catch (e) { dit(`${v.split('/').slice(-2).join('/')} → ${e.name}: ${e.message}${e.lineNumber ? ` (ligne ${e.lineNumber}:${e.columnNumber})` : ''}`); return false; } return true; };
-  if (await essai(u)) dit('Tous les fichiers se chargent un par un.'); }
-const adresse = k => history.replaceState(null, '', k ? `?imprimer=${k}` : location.pathname), imprime = async k => { const I = await import('../site/impression.js?v=253').catch(() => import('../site/impression.js?v=253' + '&r=' + Date.now())).catch(e => { cherche(new URL('../site/impression.js?v=253', import.meta.url).href, e); throw e; }); if (!I.DOCS[k]) return adresse(); adresse(k); I.ouvre(k, () => adresse()); };
+// tout ce qui s'imprime : un seul endroit, un aperçu par-dessus cette page (imprimer.js : surtout pas « impression », un nom que les bloqueurs de publicité interdisent). ?imprimer=tresors ouvre directement le bon.
+const adresse = k => history.replaceState(null, '', k ? `?imprimer=${k}` : location.pathname), imprime = async k => { const I = await import('../site/imprimer.js?v=254').catch(() => import('../site/imprimer.js?v=254' + '&r=' + Date.now())).catch(e => { alert("L'aperçu d'impression ne se charge pas. Un bloqueur de publicité ou une extension l'empêche peut-être : essaie de le mettre en pause pour ce site."); throw e; }); if (!I.DOCS[k]) return adresse(); adresse(k); I.ouvre(k, () => adresse()); };
 const feuille = (i, k, t, d) => action(i, t, d, e => { e.currentTarget.blur(); imprime(k); });
 $('#p').append(el('div', { class: 're-grille re-trois' },
   groupe('Outil de préparation', lien('perso', 'nouveau.html', 'Nouveau personnage', 'En ajouter un, ou changer un code'), lien('effets', 'tresors.html', 'Trésors et sondage', 'Objets à gagner, questions et réponses'), lien('crayon', git('planning.txt'), 'Horaires de la soirée', 'planning.txt, sur GitHub. Visibles partout en une à deux minutes', 1)),
