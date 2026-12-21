@@ -5,7 +5,7 @@
 # Les lignes qui commencent par # ne s'affichent pas. L'ordre des lignes n'a pas d'importance.
 # Après « Commit changes », les téléphones se mettent à jour tout seuls en une à deux minutes.
 
-19:30 - Accueil des dieux (exemple)
+23:00 - Accueil des dieux (exemple)
 20:30 - Remise des codes (exemple)
 21:00 - Ouverture de l'arène (exemple)
 22:30 - Tournoi de l'Olympe (exemple)
