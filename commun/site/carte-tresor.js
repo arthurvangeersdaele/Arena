@@ -1,12 +1,12 @@
 // Carte d'un trésor, recto seul : la récompense est posée sur le cadre du QR code.
-import { corne } from './corne.js?v=206';
-import { D, el, qr, racine } from './commun.js?v=206';
-import { icone } from './icones.js?v=206';
-import { encadre } from './tableau.js?v=206';
-import { TYPES, objetDe, avec } from './tresors.js?v=206';
-import { planche, imageArme } from '../combat/sprites.js?v=206';
-import { dessineFamilier } from '../combat/familiers.js?v=206';
-import { parure, fiole, bulle } from '../combat/parure.js?v=206';
+import { corne } from './corne.js?v=210';
+import { D, el, qr, racine } from './commun.js?v=210';
+import { icone } from './icones.js?v=210';
+import { encadre } from './tableau.js?v=210';
+import { TYPES, objetDe, avec } from './tresors.js?v=210';
+import { planche, imageArme } from '../combat/sprites.js?v=210';
+import { dessineFamilier } from '../combat/familiers.js?v=210';
+import { parure, fiole, bulle } from '../combat/parure.js?v=210';
 const L = 108, H = 158, S = 8, SOL = 57, OR = ['#4a2c06', '#8a5a14', '#c98f26', '#f0bf45', '#fdeeb4'], BLEU = ['#1b4a94', '#2460b4', '#2f78cf', '#4d97e2', '#7fbcf2', '#b4dcfb']; // un pixel du dessin = un demi-millimètre
 const T4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 let fond; const decor = () => { if (fond) return fond; fond = el('canvas', { width: L, height: H }); const g = fond.getContext('2d'), px = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
@@ -37,7 +37,7 @@ function ecrit(c, o) {
   ligne(o.nom, 148.5, 12 * S, titre, '#ffd65a'); ligne(`${o.type === 'corne' ? "Corne d'abondance" : TYPES[o.type][0]}. Scanne-moi avec ta fiche !`, 155.5, 5.4 * S, texte, '#ffffff'); return c;
 }
 // la carte d'une Corne d'abondance : la corne qui déverse, les artéfacts qu'elle promet en petit
-const cornes = {}; function dessinCorne(t) { const k = t.lots.join(), c = el('canvas', { width: L * S, height: H * S }), g = c.getContext('2d'); g.imageSmoothingEnabled = false; if (!cornes[k]) { const q = el('canvas', { width: L * S, height: H * S }), h = q.getContext('2d'); h.imageSmoothingEnabled = false; h.drawImage(decor(), 0, 0, L * S, H * S); const v = el('canvas', { width: 160, height: 120 }); corne(v.getContext('2d'), 160, 120, 1.3); h.drawImage(v, 4 * S, -4 * S, 100 * S, 75 * S); cornes[k] = q; } g.drawImage(cornes[k], 0, 0); return c; }
+const cornes = {}; function dessinCorne(t) { const k = t.lots.join(), c = el('canvas', { width: L * S, height: H * S }), g = c.getContext('2d'); g.imageSmoothingEnabled = false; if (!cornes[k]) { const q = el('canvas', { width: L * S, height: H * S }), h = q.getContext('2d'); h.imageSmoothingEnabled = false; h.drawImage(decor(), 0, 0, L * S, H * S); const v = el('canvas', { width: 160, height: 120 }); corne(v.getContext('2d'), 160, 120, 1.3); h.drawImage(v, 8 * S, 1 * S, 92 * S, 69 * S); cornes[k] = q; } g.drawImage(cornes[k], 0, 0); return c; }
 export function carteTresor(t) { if (t.corne) { const u = new URL('./', racine); u.searchParams.set('x', t.secret || ''); const a = el('article', { class: 'tr-carte', 'aria-label': `Corne d'abondance, ${t.corne}` }, ecrit(dessinCorne(t), { nom: t.corne, type: 'corne' }), t.secret ? qr(u.href, `QR code de ${t.corne}`) : el('span', { class: 'qr tr-clos' }, icone('cadenas'))); encadre(a, 'or'); return el('div', { class: 'tr-place' }, a, el('small', {}, t.lieu || ' ')); }
   const o = objetDe(t.objet), u = new URL('./', racine); u.searchParams.set('x', t.secret || '');
   const a = el('article', { class: 'tr-carte', 'aria-label': `${o.nom}, ${TYPES[o.type][0].toLowerCase()}` }, ecrit(dessin(o), o), t.secret ? qr(u.href, `QR code de ${o.nom}`) : el('span', { class: 'qr tr-clos' }, icone('cadenas'))); encadre(a, 'or'); return el('div', { class: 'tr-place' }, a, el('small', {}, t.lieu || ' ')); }
