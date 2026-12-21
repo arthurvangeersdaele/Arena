@@ -20,6 +20,11 @@ export function demarre() {
 // Le navigateur ne laisse jouer le son qu'après un geste sur la page. On prépare tout dès l'arrivée (il joue tout de suite si le navigateur l'accepte), et chaque geste, retour sur l'onglet ou retour en arrière relance le son s'il s'est endormi.
 for (const e of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(e, demarre, { capture: true, passive: true });
 for (const e of ['pageshow', 'focus']) addEventListener(e, () => cx && demarre()); document.addEventListener('visibilitychange', () => !document.hidden && cx && demarre());
+// En changeant de page, couper le son net fait un petit craquement : on l'éteint d'abord en fondu, puis on endort le contexte. Au retour (page gardée en mémoire), il se rallume.
+const eteint = () => { if (!cx || !sortie) return; const t = cx.currentTime; sortie.gain.cancelScheduledValues(t); sortie.gain.setValueAtTime(sortie.gain.value, t); sortie.gain.linearRampToValueAtTime(0, t + .25); setTimeout(() => cx.state === 'running' && cx.suspend?.().catch(() => { }), 300); };
+addEventListener('olympe:depart', eteint); addEventListener('pagehide', eteint);
+addEventListener('olympe:reste', () => rallume()); addEventListener('pageshow', e => e.persisted && rallume());
+const rallume = () => { if (cx && sortie) { cx.resume?.().catch(() => { }); const t = cx.currentTime; sortie.gain.cancelScheduledValues(t); sortie.gain.setValueAtTime(0, t); sortie.gain.linearRampToValueAtTime(muet ? 0 : VOL, t + .3); } };
 try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { } // iPhone : jouer même quand le bouton silencieux est mis
 setTimeout(() => { try { demarre(); } catch { } }, 0);
 export const estMuet = () => muet;

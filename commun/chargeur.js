@@ -83,14 +83,14 @@
   // Le ciel s'ouvre au moment du clic, et la page suivante est demandée derrière lui avant d'y aller : certains navigateurs figent l'écran dès que le changement de page commence.
   const peint = () => new Promise(r => { requestAnimationFrame(() => setTimeout(r, 30)); setTimeout(r, 150); }), attend = (p, ms) => Promise.race([p, new Promise(r => setTimeout(r, ms))]);
   async function pars(href) {
-    if (aller) return; const u = new URL(href, location.href), A = aller = { p: 0 }; fini = false; vu = 0; bouge = -1; dernier = performance.now(); const t0 = performance.now(); ouvre(true); requestAnimationFrame(tour); await peint();
+    if (aller) return; const u = new URL(href, location.href), A = aller = { p: 0 }; fini = false; vu = 0; bouge = -1; dernier = performance.now(); const t0 = performance.now(); ouvre(true); requestAnimationFrame(tour); dispatchEvent(new Event('olympe:depart')); await peint(); // la musique s'éteint en fondu avant de partir
     try {
       const propre = new URL(u); propre.search = propre.hash = ''; const la = window.caches && await attend(caches.match(propre.href).catch(() => null), 400);
       if (!la) { A.p = .1; await attend(fetch(propre.href).then(r => r.text()), 20000); } // ses autres fichiers se comptent une fois là-bas, sous le même ciel
     } catch { }
     A.p = .2; try { sessionStorage.setItem('ciel', String(Math.max(.05, Math.min(.2, vu)))); } catch { } await new Promise(r => setTimeout(r, Math.max(0, 280 - (performance.now() - t0)))); location.assign(u.href); setTimeout(reste, 15000);
   }
-  const reste = () => { if (aller) { aller = null; ferme(); lisS('ciel'); } }; window.pars = pars;
+  const reste = () => { if (aller) { aller = null; ferme(); lisS('ciel'); dispatchEvent(new Event('olympe:reste')); } }; window.pars = pars;
   addEventListener('click', e => { const a = e.target.closest?.('a[href]'); if (!a || e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || a.target || a.hasAttribute('download') || a.origin !== location.origin || a.pathname === location.pathname && a.hash || a.href === location.href) return; e.preventDefault(); pars(a.href); }); addEventListener('pageshow', e => e.persisted && reste());
 
   // ---------- petit ciel dans un coin : les autres pages se préparent ----------
