@@ -1,12 +1,12 @@
 // La Corne d'abondance sur le téléphone : l'annonce des lots, un jeu de chance tiré au hasard parmi quatre, puis le résultat (gagné, perdu, ou un gage que la clé de l'arène valide).
 // Le résultat ne dépend pas du jeu ni du doigt : tirage() l'a fixé d'après le QR code et le personnage. Le jeu ne fait que le dévoiler.
-import { D, el } from './commun.js?v=210';
-import { objetDe, tirage, lotNumero, trouves, note, ajoute, equipe, CHANCE } from './tresors.js?v=210';
-import { dessineObjet } from '../combat/parure.js?v=210';
-import { NIVEAUX } from '../combat/artefacts.js?v=210';
-import { objet } from '../combat/dessins/objets.js?v=210';
-import { pal } from '../combat/matiere.js?v=210';
-import { boucle } from '../combat/boucle.js?v=210';
+import { D, el } from './commun.js?v=212';
+import { objetDe, tirage, lotNumero, trouves, note, ajoute, equipe, CHANCE } from './tresors.js?v=212';
+import { dessineObjet } from '../combat/parure.js?v=212';
+import { NIVEAUX } from '../combat/artefacts.js?v=212';
+import { objet } from '../combat/dessins/objets.js?v=212';
+import { pal } from '../combat/matiere.js?v=212';
+import { boucle } from '../combat/boucle.js?v=212';
 const TAU = 6.2832, un = n => Math.round(1 / n), toile = (w, h, c) => el('canvas', { width: w, height: h, class: c }), vignette = (o, p, n = 64) => { const c = toile(n, n, 'cr-objet'); let fin = false; const st = boucle(t => { if (!c.isConnected) { if (fin) st?.(); fin = true; } dessineObjet(c.getContext('2d'), o, p, n, t / 1000); }); return c; };
 const px = (g, x, y, w, h, k) => { g.fillStyle = k; g.fillRect(Math.round(x), Math.round(y), Math.ceil(w), Math.ceil(h)); };
 // la Corne d'abondance, dessinée comme les autres objets du jeu (matière, volume, contour d'encre) ; quelques éclats d'or scintillent autour ; t en secondes
