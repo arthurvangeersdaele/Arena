@@ -1,6 +1,6 @@
 // Mode verrouillé. La page choisie s'affiche dans un cadre (verrou.html) qui garde le plein écran d'une page à l'autre, sans la barre d'onglets.
 // Le cadenas, en haut à droite, demande quatre chiffres pour sortir. C'est une protection contre les curieux, pas un coffre-fort : elle vit dans ce navigateur.
-import { icone } from './icones.js?v=217';
+import { icone } from './icones.js?v=223';
 const CLE = 'arena.verrou', H = document.documentElement, lit = () => { try { return JSON.parse(localStorage.getItem(CLE)); } catch { return null; } };
 export const verrouille = () => !!lit();
 const el = (t, a = {}, ...e) => { const n = document.createElement(t); for (const k in a) k.startsWith('on') ? n.addEventListener(k.slice(2), a[k]) : n.setAttribute(k, a[k]); n.append(...e); return n; };
@@ -24,7 +24,7 @@ export const choisit = (fait, annule) => code({ titre: 'Verrouiller', montre: tr
 export const retire = (fait, annule) => code({ titre: 'Déverrouiller', texte: 'Tape tes quatre chiffres.', annule, async valide(c) {
   if (Date.now() < libre) return `Trop d'essais. Attends ${Math.ceil((libre - Date.now()) / 1000)} secondes.`; if (await empreinte(c) !== lit()?.h) { if (++rates >= 5) { rates = 0; libre = Date.now() + 30000; return "Trop d'essais. Attends 30 secondes."; } return "Ce n'est pas le bon code."; }
   await libere(fait); }, async perdu() { // la clé de l'arène remplace un code oublié
-  const { demandeCle, aCle } = await import('./cle.js?v=217'); if (!aCle()) return; boite?.remove(); boite = null; if (await demandeCle({ titre: 'Code oublié', texte: "La clé de l'arène déverrouille l'écran.", action: 'Déverrouiller', toujours: true })) await libere(fait); else annule?.(); } });
+  const { demandeCle, aCle } = await import('./cle.js?v=223'); if (!aCle()) return; boite?.remove(); boite = null; if (await demandeCle({ titre: 'Code oublié', texte: "La clé de l'arène déverrouille l'écran.", action: 'Déverrouiller', toujours: true })) await libere(fait); else annule?.(); } });
 const libere = async fait => { rates = 0; localStorage.removeItem(CLE); navigator.keyboard?.unlock?.(); if (document.fullscreenElement) await document.exitFullscreen().catch(() => { }); applique(); fait?.(); };
 
 // sorti du plein écran par mégarde : un grand bouton y ramène

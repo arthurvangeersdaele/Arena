@@ -520,3 +520,4 @@ button:has(>.jalon){background:none!important;border:0!important;box-shadow:none
 .cr-tablette .cr-lots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.25em;width:100%}.cr-tablette .cr-lot{width:auto;font-size:.6em;padding:.3em .1em;gap:0}.cr-tablette .cr-lot b{font-size:1.1em;line-height:1.05;min-height:2.1em;display:grid;align-items:center}.cr-tablette .cr-objet{width:3.2em;height:3.2em}
 .cr-tablette .cr-jeu{max-width:min(100%,19rem)}
 .art-hud{width:1.5em;height:1.5em;image-rendering:pixelated;vertical-align:-.3em;margin-left:.35em}
+.cle-jeu{cursor:pointer}

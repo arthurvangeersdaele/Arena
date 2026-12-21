@@ -1,12 +1,12 @@
 // La Corne d'abondance sur le téléphone : l'annonce des lots, un jeu de chance tiré au hasard parmi quatre, puis le résultat (gagné, perdu, ou un gage que la clé de l'arène valide).
 // Le résultat ne dépend pas du jeu ni du doigt : tirage() l'a fixé d'après le QR code et le personnage. Le jeu ne fait que le dévoiler.
-import { D, el } from './commun.js?v=217';
-import { objetDe, tirage, lotNumero, trouves, note, ajoute, equipe, CHANCE } from './tresors.js?v=217';
-import { dessineObjet } from '../combat/parure.js?v=217';
-import { NIVEAUX } from '../combat/artefacts.js?v=217';
-import { objet } from '../combat/dessins/objets.js?v=217';
-import { pal, css, corps, disqueP } from '../combat/matiere.js?v=217';
-import { boucle } from '../combat/boucle.js?v=217';
+import { D, el } from './commun.js?v=223';
+import { objetDe, tirage, lotNumero, trouves, note, ajoute, equipe, CHANCE } from './tresors.js?v=223';
+import { dessineObjet } from '../combat/parure.js?v=223';
+import { NIVEAUX } from '../combat/artefacts.js?v=223';
+import { objet } from '../combat/dessins/objets.js?v=223';
+import { pal, css, corps, disqueP, P } from '../combat/matiere.js?v=223';
+import { boucle } from '../combat/boucle.js?v=223';
 const TAU = 6.2832, un = n => Math.round(1 / n), toile = (w, h, c) => el('canvas', { width: w, height: h, class: c }), vignette = (o, p, n = 64) => { const c = toile(n, n, 'cr-objet'); let fin = false; const st = boucle(t => { if (!c.isConnected) { if (fin) st?.(); fin = true; } dessineObjet(c.getContext('2d'), o, p, n, t / 1000); }); return c; };
 const px = (g, x, y, w, h, k) => { g.fillStyle = k; g.fillRect(Math.round(x), Math.round(y), Math.ceil(w), Math.ceil(h)); };
 // la Corne d'abondance, dessinée comme les autres objets du jeu (matière, volume, contour d'encre) ; quelques éclats d'or scintillent autour ; t en secondes
@@ -17,7 +17,7 @@ export function corne(g, W, H, t) {
 }
 // les matières des jeux : bois, métal, pierre, et un peu de lierre — les mêmes rampes que les objets du jeu
 const BOIS = pal(['#1d120a', '#352112', '#53361e', '#75502e', '#976c42', '#b98f62', '#d9b78e', '#f3e0c4']), PIERRE = pal(['#3a2e22', '#5e4d3a', '#86705a', '#a8927a', '#c4b096', '#dccab0', '#eee2cc', '#faf4e8']), LIERRE = pal(['#16210f', '#26381a', '#3b5526', '#567536', '#78964c', '#a0b673', '#cbd8a4', '#f0f4da']), ARGENT = pal(['#1e2430', '#3a4458', '#5e6a80', '#8693a8', '#aab6c8', '#cdd6e2', '#e8eef5', '#ffffff']), OCRE = pal(['#200808', '#45100e', '#701c16', '#9c2c1e', '#b8462a', '#d06a42', '#e89b74', '#f8d6c2']), ENCRE = '#24140a';
-const K = css;
+const K = css, MARBRE = pal(['#3a2e22', '#6b5a44', '#9a8466', '#c2ad8c', '#dccab0', '#ece0cc', '#f6eee0', '#fffaf2']), BRONZE = pal(['#20110a', '#3e2212', '#62381c', '#8a5228', '#b06e38', '#cc8c52', '#e4b07c', '#f6dcb8']), BOIS_C = BRONZE;
 // contour d'encre autour de tout ce que f() dessine, comme pour les objets du jeu
 function encre(w, h, f) { const t = toile(w, h), q = t.getContext('2d'); f(q); const o = toile(w, h), r = o.getContext('2d'); r.drawImage(t, 0, 0); r.globalCompositeOperation = 'source-in'; r.fillStyle = ENCRE; r.fillRect(0, 0, w, h); const c = toile(w, h), g = c.getContext('2d'); for (const [u, v] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) g.drawImage(o, u, v); g.drawImage(t, 0, 0); return c; }
 // un bloc taillé : pierre ou bois, éclairé par le haut et la gauche ; veines : fil du bois
@@ -27,19 +27,18 @@ const piece = (q, x, y, r = 5) => { disqueP(q, x, y, r, K(ORM, 2), .62); disqueP
 const SECTEURS = [['gagne', 'GAGNÉ'], ['perdu', 'PERDU'], ['gage', 'GAGE'], ['perdu', 'PERDU'], ['gagne', 'GAGNÉ'], ['perdu', 'PERDU'], ['gage', 'GAGE'], ['perdu', 'PERDU']], TEINTE = { gagne: [ORM, ENCRE], perdu: [BOIS, '#f3e0c4'], gage: [OCRE, '#fbe9d8'] };
 // les quatre jeux : chacun appelle fini() quand le résultat est dévoilé
 const JEUX = {
-  urnes(zone, x, fini, son) { // trois urnes de bronze sur des socles de pierre : celle qu'on touche se brise
-    const C = toile(240, 120, 'cr-jeu'), g = C.getContext('2d'); let choisie = -1, t0 = 0, bris = false;
-    const socles = encre(240, 120, q => { for (let i = 0; i < 3; i++) { const cx = 40 + i * 80; bloc(q, cx - 24, 86, 48, 6, PIERRE); bloc(q, cx - 19, 92, 38, 20, PIERRE); bloc(q, cx - 24, 111, 48, 6, PIERRE); px(q, cx - 13, 97, 26, 1, K(PIERRE, 2)); px(q, cx - 13, 105, 26, 1, K(PIERRE, 6)); } lierre(q, 18, 88, 6, 1); lierre(q, 221, 90, 5, -1); lierre(q, 100, 108, 2, 1); });
-    const urne = encre(60, 70, q => { corps(q, 30, 66, 1, [[0, -4, 7, 0, -1, 9], [0, -26, 14, 0, -16, 16], [0, -36, 8, 0, -40, 6], [0, -44, 5, 0, -50, 5], [-7, -53, 2, 7, -53, 2], [-13, -38, 2, -18, -28, 2.4], [13, -38, 2, 18, -28, 2.4]], ORM); for (let k = -10; k <= 10; k += 4) { px(q, 30 + k, 44, 2, 2, K(ORM, 1)); px(q, 32 + k, 42, 2, 2, K(ORM, 1)); } px(q, 16, 47, 28, 1, K(ORM, 2)); });
-    const dessine = t => { g.clearRect(0, 0, 240, 120); g.drawImage(socles, 0, 0); for (let i = 0; i < 3; i++) { const cx = 40 + i * 80, cy = 86, u = t0 ? t - t0 : 0; if (i === choisie && u > .55) { const v = Math.min(1, (u - .55) * 3);
-          if (x.issue === 'gagne') { for (let k = 0; k < 5; k++) piece(g, cx - 12 + k * 6, cy - 3 - (k % 2) * 3); g.globalAlpha = .5 * (1 - v * .5); disqueP(g, cx, cy - 10, 18, '#ffe9a0'); g.globalAlpha = 1; }
-          else if (x.issue === 'gage') { px(g, cx - 9, cy - 13, 18, 12, K(BOIS, 5)); px(g, cx - 9, cy - 13, 18, 2, K(BOIS, 6)); disqueP(g, cx + 4, cy - 5, 4, K(OCRE, 3)); disqueP(g, cx + 3, cy - 6, 2, K(OCRE, 5)); }
-          else { g.globalAlpha = 1 - v; for (let k = 0; k < 6; k++) disqueP(g, cx - 12 + k * 5, cy - 6 - v * 10 - (k % 3) * 3, 4 + v * 3, K(PIERRE, 5)); g.globalAlpha = 1; }
-          for (let k = 0; k < 9; k++) { const a = -2.6 + k * .65, d = 8 + v * 34; px(g, cx + Math.cos(a) * d - 2, cy - 22 + Math.sin(a) * d + v * v * 30, 4, 3, K(ORM, k % 2 ? 3 : 5)); } continue; }
-        const s = i === choisie ? Math.round(Math.sin(t * 55) * 2) : 0; g.drawImage(urne, cx - 30 + s, cy - 66); } };
+  urnes(zone, x, fini, son) { // trois amphores sur des fûts de colonne, comme dans l'arène : celle qu'on touche se brise
+    const C = toile(240, 130, 'cr-jeu'), g = C.getContext('2d'); let choisie = -1, t0 = 0, bris = false;
+    const dessine = t => { g.clearRect(0, 0, 240, 130); for (let i = 0; i < 3; i++) { const cx = 40 + i * 80, haut = 80; objet(g, 'colonne', cx, 104, .3, MARBRE, MARBRE); const u = t0 ? t - t0 : 0;
+        if (i === choisie && u > .55) { const v = Math.min(1, (u - .55) * 3);
+          if (x.issue === 'gagne') { g.globalAlpha = .5 * (1 - v * .4); disqueP(g, cx, haut - 10, 18, '#ffe9a0'); g.globalAlpha = 1; for (let k = 0; k < 5; k++) piece(g, cx - 12 + k * 6, haut - 3 - (k % 2) * 3); }
+          else if (x.issue === 'gage') { px(g, cx - 9, haut - 14, 18, 12, K(BOIS, 5)); px(g, cx - 9, haut - 14, 18, 2, K(BOIS, 6)); disqueP(g, cx + 4, haut - 6, 4, K(OCRE, 3)); disqueP(g, cx + 3, haut - 7, 2, K(OCRE, 5)); }
+          else { g.globalAlpha = 1 - v; for (let k = 0; k < 6; k++) disqueP(g, cx - 12 + k * 5, haut - 6 - v * 10 - (k % 3) * 3, 4 + v * 3, K(PIERRE, 5)); g.globalAlpha = 1; }
+          for (let k = 0; k < 10; k++) { const a = -2.7 + k * .6, d = 8 + v * 36; px(g, cx + Math.cos(a) * d - 2, haut - 22 + Math.sin(a) * d + v * v * 34, 4, 3, ['#7d3a1c', '#a9542b', '#c8734a', '#24100a'][k % 4]); } continue; }
+        const s = i === choisie ? Math.round(Math.sin(t * 55) * 2) : 0; objet(g, 'amphore', cx + s, haut - 22, .27, OCRE, OCRE); } };
     const st = boucle(t => { if (!C.isConnected) return st?.(); dessine(t / 1000); if (choisie >= 0 && !t0) t0 = t / 1000; if (t0 && !bris && t / 1000 - t0 > .55) { bris = true; son.joue('cr_brise'); } if (t0 && t / 1000 - t0 > 1.3 && !C.dataset.fait) { C.dataset.fait = 1; fini(); } });
     C.onclick = e => { if (choisie >= 0) return; const b = C.getBoundingClientRect(); choisie = Math.max(0, Math.min(2, Math.floor((e.clientX - b.left) / b.width * 3))); son.joue('cr_secoue'); navigator.vibrate?.(60); };
-    zone.append(C, el('p', {}, 'Touche une urne.'));
+    zone.append(C, el('p', {}, 'Touche une amphore.'));
   },
   roue(zone, x, fini, son) { // la roue de la Fortune : bois peint et doré, jante de bronze cloutée
     const C = toile(200, 200, 'cr-jeu'), g = C.getContext('2d'), n = SECTEURS.length, cibles = SECTEURS.flatMap((s, i) => s[0] === x.issue ? [i] : []), fin = cibles[Math.floor(Math.random() * cibles.length)]; let a = 0, t0 = 0, A = 0, cran = 0;
@@ -63,19 +62,16 @@ const JEUX = {
     const gratte = e => { if (fait || !(e.buttons || e.pointerType === 'touch')) return; const b = C.getBoundingClientRect(), X = (e.clientX - b.left) / b.width * 240, Y = (e.clientY - b.top) / b.height * 120; q.globalCompositeOperation = 'destination-out'; q.beginPath(); q.arc(X, Y, 15, 0, TAU); q.fill(); peint(); const d = q.getImageData(12, 12, 216, 96).data; let n = 0; for (let i = 3; i < d.length; i += 64) if (!d[i]) n++; if (n / (d.length / 64) > .5) { fait = true; q.clearRect(0, 0, 240, 120); peint(); setTimeout(fini, 500); } else if (Math.random() < .35) son.joue('cr_gratte'); };
     C.addEventListener('pointerdown', e => { C.setPointerCapture(e.pointerId); gratte({ ...e, buttons: 1, clientX: e.clientX, clientY: e.clientY }); }); C.addEventListener('pointermove', gratte); C.style.touchAction = 'none'; zone.append(C, el('p', {}, 'Gratte la tablette avec ton doigt.'));
   },
-  coffre(zone, x, fini, son) { // un coffre de bois cerclé de bronze, sur des dalles de pierre : trois clés de métal
-    const C = toile(240, 120, 'cr-jeu'), g = C.getContext('2d'); let cle = -1, t0 = 0, ouvre = false;
-    const sol = encre(240, 120, q => { for (let i = 0; i < 6; i++) bloc(q, i * 40, 92, 40, 8, PIERRE); lierre(q, 64, 62, 7, 1); lierre(q, 176, 66, 6, -1); });
-    const caisse = encre(100, 60, q => { bloc(q, 8, 22, 84, 34, BOIS, true); for (const X of [16, 46, 76]) { px(q, X, 22, 8, 34, K(ORM, 3)); px(q, X, 22, 2, 34, K(ORM, 5)); for (const Y of [26, 50]) { px(q, X + 3, Y, 2, 2, K(ORM, 6)); } } bloc(q, 42, 30, 16, 16, ORM); px(q, 48, 35, 4, 7, ENCRE); });
-    const couvercle = encre(100, 30, q => { bloc(q, 8, 8, 84, 16, BOIS, true); px(q, 10, 6, 80, 3, K(BOIS, 5)); for (const X of [16, 46, 76]) { px(q, X, 6, 8, 18, K(ORM, 3)); px(q, X, 6, 2, 18, K(ORM, 5)); } });
-    const ouvert = encre(100, 40, q => { bloc(q, 8, 4, 84, 18, BOIS, true); px(q, 12, 20, 76, 14, K(BOIS, 1)); for (const X of [16, 46, 76]) { px(q, X, 4, 8, 18, K(ORM, 3)); } });
-    const cles = [ORM, ARGENT, ORM].map((P, i) => encre(32, 16, q => { const M = i === 0 ? pal(['#20110a', '#3e2212', '#62381c', '#8a5228', '#b06e38', '#cc8c52', '#e4b07c', '#f6dcb8']) : P; disqueP(q, 7, 8, 5, K(M, 3)); disqueP(q, 7, 8, 2, K(M, 0)); px(q, 11, 7, 16, 3, K(M, 4)); px(q, 11, 7, 16, 1, K(M, 6)); px(q, 22, 10, 2, 4, K(M, 3)); px(q, 26, 10, 2, 3, K(M, 3)); }));
-    const dessine = t => { g.clearRect(0, 0, 240, 120); g.drawImage(sol, 0, 0); const u = t0 ? Math.min(1, (t - t0) / 1.1) : 0, s = u > .35 && u < 1 ? Math.round(Math.sin(t * 50) * 1.5) : 0, X = 70 + s;
-      if (u >= 1 && x.issue !== 'perdu') { g.drawImage(ouvert, X, 12); if (x.issue === 'gagne') { g.globalAlpha = .55; disqueP(g, X + 50, 34, 26, '#ffe9a0'); g.globalAlpha = 1; for (let k = 0; k < 6; k++) piece(g, X + 30 + k * 8, 36 - (k % 2) * 3); for (let k = 0; k < 8; k++) { const b = t * 2 + k; px(g, X + 50 + Math.cos(b) * 34, 22 + Math.sin(b * 1.3) * 12, 2, 2, '#fff2b0'); } } else { px(g, X + 38, 26, 24, 12, K(BOIS, 6)); disqueP(g, X + 54, 33, 4, K(OCRE, 3)); } g.drawImage(caisse, X, 38); }
-      else { g.drawImage(caisse, X, 38); g.drawImage(couvercle, X, 34); }
-      for (let i = 0; i < 3; i++) { if (i === cle && u > 0) { if (u < .35) g.drawImage(cles[i], X + 36 + (1 - u / .35) * 40, 70); continue; } g.drawImage(cles[i], 26 + i * 80 + (i === 1 ? 0 : 0), 102); } };
-    const st = boucle(t => { if (!C.isConnected) return st?.(); dessine(t / 1000); if (cle >= 0 && !t0) t0 = t / 1000; if (t0 && t / 1000 - t0 > 1.5 && !C.dataset.fait) { C.dataset.fait = 1; fini(); } });
-    zone.append(C, el('div', { class: 'cr-cles' }, ['Bronze', 'Argent', 'Or'].map((n, i) => el('button', { type: 'button', class: 'bouton', onclick(e) { if (cle >= 0) return; cle = i; for (const b of e.target.parentNode.children) b.disabled = true; son.joue('cr_cle'); } }, `Clé ${n.toLowerCase()}`))));
+  coffre(zone, x, fini, son) { // le coffre d'Hermès flotte, trois grandes clés de métal : on touche celle qu'on choisit
+    const C = toile(240, 170, 'cr-jeu cle-jeu'), g = C.getContext('2d'), M = [BRONZE, P.argent, P.or]; let cle = -1, t0 = 0, tour = false;
+    const dessine = t => { g.clearRect(0, 0, 240, 170); const u = t0 ? t - t0 : 0, ouvert = u > 1.25 && x.issue !== 'perdu', s = x.issue === 'perdu' && u > 1.05 && u < 1.6 ? Math.round(Math.sin(t * 50) * 1.5) : 0, cy = 62 + Math.round(Math.sin(t * 1.6) * 2), lx = 120 - 32 * .6, ly = cy + 20 * .6;
+      if (ouvert && x.issue === 'gagne') { g.globalAlpha = .55; disqueP(g, 120, cy - 18, 40, '#ffe9a0'); g.globalAlpha = 1; }
+      objet(g, 'coffre', 120 + s, cy, .6, BOIS_C, P.or, 0, 0, 1, ouvert ? 1 : 0);
+      if (ouvert) { if (x.issue === 'gagne') { for (let k = 0; k < 6; k++) piece(g, 100 + k * 8, cy - 12 - (k % 2) * 3); for (let k = 0; k < 10; k++) { const b = t * 2 + k; px(g, 120 + Math.cos(b) * 44, cy - 30 + Math.sin(b * 1.3) * 16, 2, 2, '#fff2b0'); } } else { px(g, 108, cy - 20, 24, 14, K(BOIS, 6)); disqueP(g, 124, cy - 13, 4, K(OCRE, 3)); } }
+      for (let i = 0; i < 3; i++) { let X = 46 + i * 74, Y = 134, a = -.785, z = .4; if (i === cle) { const v = Math.min(1, u / .5), w = v * v * (3 - 2 * v); X += (lx + 14 - X) * w; Y += (ly + 10 - Y) * w; z = .4 - .18 * w; a = -.785 - w * 1.2 - (u > .55 ? Math.min(1, (u - .55) / .3) * 1.57 : 0); if (u > 1.25) continue; } objet(g, 'cle', X, Y, z, M[i], M[i], a, 0); } };
+    const st = boucle(t => { if (!C.isConnected) return st?.(); dessine(t / 1000); if (cle >= 0 && !t0) t0 = t / 1000; if (t0 && !tour && t / 1000 - t0 > .55) { tour = true; son.joue('cr_cle'); } if (t0 && t / 1000 - t0 > 1.9 && !C.dataset.fait) { C.dataset.fait = 1; fini(); } });
+    C.onclick = e => { if (cle >= 0) return; const b = C.getBoundingClientRect(), X = (e.clientX - b.left) / b.width * 240, Y = (e.clientY - b.top) / b.height * 170; if (Y < 92) return; cle = Math.max(0, Math.min(2, Math.round((X - 46) / 74))); son.joue('choix'); navigator.vibrate?.(40); };
+    zone.append(C, el('p', {}, 'Touche une clé : bronze, argent ou or.'));
   }
 };
 // chaque écran de la Corne s'affiche sur une tablette de pierre ouvragée
@@ -101,3 +97,4 @@ function gage(o, x) {
   tab(o, 'Un gage !', el('p', { class: 'cr-gage' }, x.gage), el('div', { class: 'cr-lot-seul' }, vignette(l, p), el('span', {}, 'Fais-le, et tu gagnes ', el('b', {}, l.nom), '.')), dit, el('button', { class: 'bouton', async onclick(e) { e.target.disabled = true; const k = await o.demandeCle({ titre: 'Valider le gage', texte: "Une personne qui a la clé de l'arène confirme que le gage est fait.", action: 'Valider' }); const sig = k && await o.signeGage(k, s.id, secret); if (!sig) { e.target.disabled = false; dit.textContent = k ? 'La validation a échoué. Réessaie.' : 'Pas encore validé. Reviens quand le gage est fait.'; return; } note(s.id, trouves(s.id).map(a => a.s === secret ? { ...a, r: 'G' + sig } : a)); gagne(o, x); } }, 'Gage fait : faire valider'));
   son.joue('cr_gage');
 }
+export const _jeux = JEUX; // pour les essais

@@ -1,5 +1,5 @@
 // Objets signature des dieux, Titans, philosophes et créatures : un seul dessin, employé petit au niveau 1, moyen au niveau 2, géant au niveau 3 (voir CHARTE_ATTAQUES.md).
-import * as MT from '../matiere.js?v=217';
+import * as MT from '../matiere.js?v=223';
 const { P, corps, disqueP, css, pt, nappe, h1, br, film } = MT, plein = MT.FXplein, TAU = 6.2832;
 const op = p => p.map(c => [...c.slice(0, 3), 255]), VERT = MT.pal(['#16210f', '#26381a', '#3b5526', '#567536', '#78964c', '#a0b673', '#cbd8a4', '#f0f4da']), BOIS = MT.pal(['#1d120a', '#352112', '#53361e', '#75502e', '#976c42', '#b98f62', '#d9b78e', '#f3e0c4']), ROC = op(P.pierre), FEU = op(P.feu);
 const toile = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
@@ -96,10 +96,18 @@ export const OBJ = {
     for (let a = 0; a < 3; a++) feuille(q, 52 + a * 5, 0 - a * 3, -1.1 - a * .4, 28 - a * 5, VERT);
     for (const [x, y, k] of [[74, 54, 1], [52, 60, .9], [86, 66, .8], [26, 62, .85], [66, 70, .9]]) { const r = 11 * k; F(q, Array.from({ length: 20 }, (_, i) => [x + Math.cos(i / 20 * TAU) * (r + 1.5), y + Math.sin(i / 20 * TAU) * (r * .62 + 1.2)]), css(O, 1)); F(q, Array.from({ length: 20 }, (_, i) => [x + Math.cos(i / 20 * TAU) * r, y + Math.sin(i / 20 * TAU) * r * .62]), css(O, 4)); F(q, Array.from({ length: 16 }, (_, i) => [x - 1 + Math.cos(i / 16 * TAU) * r * .6, y - 1 + Math.sin(i / 16 * TAU) * r * .36]), css(O, 6)); pt(q, css(O, 7), x - r * .5, y - 3, 3, 1); }
   },
+  coffre(q, M, O, i) { // coffre de bois cerclé de métal, vu comme les caisses de l'arène ; i = 1 : ouvert
+    const yt = x => -26 + Math.abs(x) * 34 / 70 * (x < 0 ? -1 : -1) + 34, dy = i ? 18 : 0;
+    const face = (s, k) => { const top = x => -26 + (70 - Math.abs(x)) * 34 / 70; F(q, [[s * 70, -26 + dy], [0, 8 + dy], [0, 66], [s * 70, 32]], css(BOIS, k)); for (const o of [16, 32]) F(q, Array.from({ length: 2 }, (_, n) => [n ? 0 : s * 70, (n ? 8 : -26) + Math.max(dy, o)]).concat([[0, 9 + Math.max(dy, o)], [s * 70, -25 + Math.max(dy, o)]]).slice(0, 4), css(BOIS, k - 1)); for (const X of [16, 48]) { const x0 = s * X, x1 = s * (X + 9); F(q, [[x0, top(x0) + dy], [x1, top(x1) + dy], [x1, top(x1) + 58], [x0, top(x0) + 58]], css(O, s < 0 ? 4 : 3)); F(q, [[x0, top(x0) + dy], [x0 + s * 2, top(x0 + s * 2) + dy], [x0 + s * 2, top(x0 + s * 2) + 58], [x0, top(x0) + 58]], css(O, 6)); for (const v of [10, 30, 50]) if (v > dy) D(q, (x0 + x1) / 2, top((x0 + x1) / 2) + v, 2.2, css(O, 7)); } };
+    if (i) { F(q, [[-70, -8], [0, -42], [-6, -84], [-76, -50]], css(BOIS, 3)); F(q, [[0, -42], [70, -8], [64, -50], [-6, -84]], css(BOIS, 2)); for (const X of [-48, -16, 16, 48]) { const t = x => -8 - (70 - Math.abs(x)) * 34 / 70; F(q, [[X, t(X)], [X + 9, t(X + 9)], [X + 9 - 6, t(X + 9) - 42], [X - 6, t(X) - 42]], css(O, X < 0 ? 4 : 3)); } F(q, [[-70, -8], [0, -42], [70, -8], [0, 26]], css(BOIS, 0)); F(q, [[-62, -8], [0, -38], [62, -8], [0, 20]], css(BOIS, 1)); }
+    else { F(q, [[-70, -26], [0, -60], [70, -26], [0, 8]], css(BOIS, 6)); for (const u of [.35, .5]) F(q, [[-70 + 70 * u, -26 + 34 * u], [-70 + 70 * (u + .025), -26 + 34 * (u + .025)], [70 * (u + .025), -60 + 34 * (u + .025)], [70 * u, -60 + 34 * u]], css(BOIS, 5)); for (const X of [16, 48]) for (const s of [-1, 1]) { const a = s < 0 ? (70 - X - 9) / 70 : X / 70, b = a + 9 / 70, P = u => s < 0 ? [-70 + 70 * u, -26 + 34 * u] : [70 * u, 8 - 34 * u], d = s < 0 ? [70, -34] : [-70, -34]; const [p, q2] = [P(a), P(b)]; F(q, [p, q2, [q2[0] + d[0], q2[1] + d[1]], [p[0] + d[0], p[1] + d[1]]], css(O, 3)); F(q, [p, [p[0] + (q2[0] - p[0]) * .3, p[1] + (q2[1] - p[1]) * .3], [p[0] + (q2[0] - p[0]) * .3 + d[0], p[1] + (q2[1] - p[1]) * .3 + d[1]], [p[0] + d[0], p[1] + d[1]]], css(O, 7)); } }
+    face(-1, 4); face(1, 3); F(q, [[-70, -26 + dy], [0, 8 + dy], [0, 11 + dy], [-70, -23 + dy]], css(BOIS, 6));
+    const lx = -32, ly = -26 + 38 * 34 / 70 + 26 + (i ? 4 : 0); F(q, [[lx - 9, ly - 4], [lx + 9, ly - 13], [lx + 9, ly + 9], [lx - 9, ly + 18]], css(O, 5)); F(q, [[lx - 9, ly - 4], [lx + 9, ly - 13], [lx + 9, ly - 10], [lx - 9, ly - 1]], css(O, 7)); D(q, lx, ly + 1, 3, css(BOIS, 0)); F(q, [[lx - 1, ly + 2], [lx + 1, ly + 1], [lx + 1, ly + 8], [lx - 1, ly + 9]], css(BOIS, 0));
+  },
   rame(q, M, O) { C(q, [[0, -84, 5, 0, 30, 5], [0, 34, 14, 0, 76, 12]], BOIS); }
 };
 const numM = new WeakMap(); let nm = 0;
-const ANIMES = { atre: 4, braise: 4, torche: 4, char: 4, papillon: 4, balance: 4, baton: 2, aigle: 4, fenouil: 4, torpille: 4, hydrie: 4, miroir: 4, astrolabe: 4, volcan: 4, voilure: 4 };
+const ANIMES = { coffre: 2, atre: 4, braise: 4, torche: 4, char: 4, papillon: 4, balance: 4, baton: 2, aigle: 4, fenouil: 4, torpille: 4, hydrie: 4, miroir: 4, astrolabe: 4, volcan: 4, voilure: 4 };
 const SANS_ENCRE = new Set(['pepite']); // dessinés sans contour d'encre
 export const images = n => ANIMES[n] || 1;
 // objet(g, nom, x, y, échelle, matière, métal, angle, temps, miroir)
