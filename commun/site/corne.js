@@ -1,13 +1,13 @@
 // La Corne d'abondance sur le téléphone : l'annonce des lots, un jeu de chance tiré au hasard parmi quatre, puis le résultat (gagné, perdu, ou un gage que la clé de l'arène valide).
 // Le résultat ne dépend pas du jeu ni du doigt : tirage() l'a fixé d'après le QR code et le personnage. Le jeu ne fait que le dévoiler.
-import { D, el } from './commun.js?v=258';
-import { objetDe, tirage, lotNumero, trouves, note, ajoute, equipe, CHANCE, aObjet } from './tresors.js?v=258';
-import { dessineObjet } from '../combat/parure.js?v=258';
-import { NIVEAUX } from '../combat/artefacts.js?v=258';
-import { dessineArtefact } from '../combat/artefacts.js?v=258';
-import { objet } from '../combat/dessins/objets.js?v=258';
-import { pal, css, corps, disqueP, P } from '../combat/matiere.js?v=258';
-import { boucle } from '../combat/boucle.js?v=258';
+import { D, el } from './commun.js?v=259';
+import { objetDe, tirage, lotNumero, trouves, note, ajoute, equipe, CHANCE, aObjet } from './tresors.js?v=259';
+import { dessineObjet } from '../combat/parure.js?v=259';
+import { NIVEAUX } from '../combat/artefacts.js?v=259';
+import { dessineArtefact } from '../combat/artefacts.js?v=259';
+import { objet } from '../combat/dessins/objets.js?v=259';
+import { pal, css, corps, disqueP, P } from '../combat/matiere.js?v=259';
+import { boucle } from '../combat/boucle.js?v=259';
 const TAU = 6.2832, un = n => Math.round(1 / n), toile = (w, h, c) => el('canvas', { width: w, height: h, class: c }), vignette = (o, p, n = 64) => { const c = toile(n, n, 'cr-objet'); let fin = false; const st = boucle(t => { if (!c.isConnected) { if (fin) st?.(); fin = true; } dessineObjet(c.getContext('2d'), o, p, n, t / 1000); }); return c; };
 const px = (g, x, y, w, h, k) => { g.fillStyle = k; g.fillRect(Math.round(x), Math.round(y), Math.ceil(w), Math.ceil(h)); };
 // la Corne d'abondance, dessinée comme les autres objets du jeu (matière, volume, contour d'encre) ; quelques éclats d'or scintillent autour ; t en secondes
@@ -113,7 +113,7 @@ export async function joueCorne(o) {
 function jeu(o, x) {
   const { s, t, secret, feuille, son } = o, l = Object.keys(JEUX), nom = l[Math.floor(Math.random() * l.length)], zone = el('div', { class: 'cr-zone' });
   // le tirage est noté avant que le jeu commence : fermer la page ne permet pas de recommencer
-  note(s.id, [...trouves(s.id).filter(a => a.s !== secret), { s: secret, i: x.issue === 'perdu' ? t.i : lotNumero(t, x.lot), r: x.issue === 'gagne' ? 'W' : x.issue === 'gage' ? '?' : 'X' }]);
+  note(s.id, [...trouves(s.id).filter(a => a.s !== secret || a.r?.[0] === 'D'), { s: secret, i: x.issue === 'perdu' ? t.i : lotNumero(t, x.lot), r: x.issue === 'gagne' ? 'W' : x.issue === 'gage' ? '?' : 'X' }]);
   tab(o, { urnes: 'Les trois urnes', roue: 'La roue de la Fortune', grattage: 'La tablette', coffre: "Le coffre d'Hermès" }[nom], zone); zone.parentNode.querySelector('.cr-actions')?.classList.add('cache'); // pas de fermeture pendant le jeu
   x.objet = objetDe(t.lots[x.lot]);
   JEUX[nom](zone, x, () => setTimeout(() => x.issue === 'gagne' ? gagne(o, x) : x.issue === 'gage' ? gage(o, x) : perdu(o), 400), son);
@@ -125,7 +125,7 @@ function seum(o, l) { const { p, son } = o; tab(o, 'Doublon…', el('div', { cla
 function perdu(o) { tab(o, 'Perdu', el('p', {}, "La Corne d'abondance reste vide pour toi, cette fois."), el('p', { class: 'note' }, "Chaque carte ne se tente qu'une fois. D'autres cartes se cachent dans la soirée.")); o.son.joue('cr_perdu'); }
 function gage(o, x) {
   const { s, t, secret, p, feuille, son } = o, l = objetDe(t.lots[x.lot]), dit = el('p', { role: 'status' });
-  tab(o, 'Un gage !', el('p', { class: 'cr-gage' }, x.gage), el('div', { class: 'cr-lot-seul' }, vignette(l, p), el('span', {}, 'Fais-le, et tu gagnes ', el('b', {}, l.nom), '.')), dit, el('button', { class: 'bouton', async onclick(e) { e.target.disabled = true; const k = await o.demandeCle({ titre: 'Valider le gage', texte: "Une personne qui a la clé de l'arène confirme que le gage est fait.", action: 'Valider' }); const sig = k && await o.signeGage(k, s.id, secret); if (!sig) { e.target.disabled = false; dit.textContent = k ? 'La validation a échoué. Réessaie.' : 'Pas encore validé. Reviens quand le gage est fait.'; return; } note(s.id, trouves(s.id).map(a => a.s === secret ? { ...a, r: 'G' + sig } : a)); gagne(o, x); } }, 'Gage fait : faire valider'));
+  tab(o, 'Un gage !', el('p', { class: 'cr-gage' }, x.gage), el('div', { class: 'cr-lot-seul' }, vignette(l, p), el('span', {}, 'Fais-le, et tu gagnes ', el('b', {}, l.nom), '.')), dit, el('button', { class: 'bouton', async onclick(e) { e.target.disabled = true; const k = await o.demandeCle({ titre: 'Valider le gage', texte: "Une personne qui a la clé de l'arène confirme que le gage est fait.", action: 'Valider' }); const sig = k && await o.signeGage(k, s.id, secret); if (!sig) { e.target.disabled = false; dit.textContent = k ? 'La validation a échoué. Réessaie.' : 'Pas encore validé. Reviens quand le gage est fait.'; return; } note(s.id, trouves(s.id).map(a => a.s === secret && a.r?.[0] !== 'D' ? { ...a, r: 'G' + sig } : a)); gagne(o, x); } }, 'Gage fait : faire valider'));
   son.joue('cr_gage');
 }
 export const _jeux = JEUX; // pour les essais

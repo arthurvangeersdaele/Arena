@@ -3,8 +3,8 @@
 // - data/garderobe.json : les objets possibles. tresors.txt : un trésor par ligne (objet, question, réponses, empreinte du secret). Le secret n'est que dans le QR code.
 // - Le téléphone garde { s: secret, i: numéro, r: réponse } (trouves). « Mon QR code » porte à l'arène ceux qu'elle ne connaît pas encore, les réponses, et ce que le personnage a choisi de mettre.
 // - L'arène vérifie, retient, et ajoute les trésors au sceau de la progression : le téléphone n'a plus besoin de les redire.
-import { habit } from '../combat/habit.js?v=258';
-import { D, empreinte } from './commun.js?v=258';
+import { habit } from '../combat/habit.js?v=259';
+import { D, empreinte } from './commun.js?v=259';
 export const TYPES = { tenue: ['Tenue', 'Tenues'], arme: ['Arme', 'Armes'], effet: ['Effet', 'Effets'], familier: ['Familier', 'Familiers'], potion: ['Potion', 'Potions'], dialogue: ['Dialogue', 'Dialogues'], artefact: ['Artéfact', 'Artéfacts'] };
 const lis = k => { try { return JSON.parse(localStorage.getItem(`${D.config.jeu.id}.${k}`)) || {}; } catch { return {}; } }, ecris = (k, o) => { try { localStorage.setItem(`${D.config.jeu.id}.${k}`, JSON.stringify(o)); } catch { } };
 export const propre = s => String(s).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
@@ -59,7 +59,18 @@ export const juste = (t, r) => !t.bonnes.length || t.bonnes.slice().sort().join(
 
 // ---------- du téléphone à l'arène ----------
 // « SECRET-02.SECRET-1 » : renvoie les objets qui n'étaient pas encore connus ici
-export async function recoitTresors(id, texte) { const l = []; for (const m of String(texte).split('.').slice(0, 20)) { const k = m.indexOf('-'), s = k < 0 ? m : m.slice(0, k), r = k < 0 ? '' : m.slice(k + 1), t = s && await tresorDe(s); if (!t) continue; if (t.corne) { const x = await tirage(s, id, t); if (x.issue === 'gagne' && r === 'W' || x.issue === 'gage' && r?.[0] === 'G' && await (await import('./sceau.js?v=258')).gageValide(id, s, r.slice(1))) l.push(lotNumero(t, x.lot)); continue; } if (r) repond(id, t.i, r); l.push(t.i); } return ajoute(id, l).map(t => ({ ...objetDe(t.objet) })); }
+// un lot de la Corne est-il vraiment gagné ? r : 'W' (gagné), 'G' + signature (gage validé), ou 'D' + qui l'a donné + '~' + sa preuve à lui (un don, éventuellement de main en main)
+async function lotDe(s, id, r, t, n = 0) { if (r?.[0] === 'D' && n < 8) { const k = r.indexOf('~'), de = r.slice(1, k); return k > 1 && D.parId[de] ? lotDe(s, de, r.slice(k + 1), t, n + 1) : null; } const x = await tirage(s, id, t); return x.issue === 'gagne' && r === 'W' || x.issue === 'gage' && r?.[0] === 'G' && await (await import('./sceau.js?v=259')).gageValide(id, s, r.slice(1)) ? x.lot : null; }
+export async function recoitTresors(id, texte) { const l = []; for (const m of String(texte).split('.').slice(0, 20)) { const k = m.indexOf('-'), s = k < 0 ? m : m.slice(0, k), r = k < 0 ? '' : m.slice(k + 1), t = s && await tresorDe(s); if (!t) continue; if (t.corne) { const lot = await lotDe(s, id, r, t); if (lot != null) l.push(lotNumero(t, lot)); continue; } if (r) repond(id, t.i, r); l.push(t.i); } return ajoute(id, l).map(t => ({ ...objetDe(t.objet) })); }
+// ---------- le don d'un objet : un QR code « secret-preuve », comme dans la fiche ; qui donne le perd une fois le don confirmé ----------
+const entreeDe = (id, o) => trouves(id).find(x => x.r && !['X', '?'].includes(x.r) && parNumero(x.i)?.objet === o.code && possedes(id).some(t => t.i === x.i));
+export const donnable = (id, o) => !!entreeDe(id, o);
+export function pourDon(id, o) { const e = entreeDe(id, o); if (!e) return null; return `${e.s}-${parNumero(e.i).de ? `D${id}~${e.r}` : e.r}`; }
+export async function recoitDon(id, texte) { const m = String(texte), k = m.indexOf('-'), s = k < 0 ? m : m.slice(0, k), r = k < 0 ? '' : m.slice(k + 1), t = s && await tresorDe(s); if (!t) return null; let i;
+  if (t.corne) { const lot = await lotDe(s, id, r, t); if (lot == null) return null; i = lotNumero(t, lot); } else { i = t.i; if (r) repond(id, t.i, r); }
+  const o = objetDe(parNumero(i)?.objet), deja = !!o && aObjet(id, o.code); if (!o) return null; note(id, [...trouves(id).filter(x => x.i !== i), { s, i, r }]); ajoute(id, [i]); return { o, deja }; }
+// (la trace reste, marquée X : une Corne donnée ne se rejoue pas)
+export function retireObjet(id, o) { const l = possedes(id).filter(t => t.objet === o.code).map(t => t.i), T = lis('tresors'); T[id] = (T[id] || []).filter(i => !l.includes(i)); ecris('tresors', T); note(id, trouves(id).map(x => l.includes(x.i) ? { ...x, r: 'X' } : x)); const p = lis('porte'); if (p[id]?.[o.type] === o.code) equipe(id, o.type, null); }
 // ce que le personnage porte, en codes collés : « FAEATB ». Renvoie vrai si cela change quelque chose.
 export function recoitPorte(id, w) { const l = (String(w).match(/../g) || []).map(objetDe).filter(o => o && aObjet(id, o.code)), p = Object.fromEntries(l.map(o => [o.type, o.code])), o = lis('porte'); if (JSON.stringify(Object.entries(o[id] || {}).sort()) === JSON.stringify(Object.entries(p).sort())) return false; o[id] = p; ecris('porte', o); habille(id); return true; }
 // sur le téléphone : les trésors trouvés par chaque personnage, avec leur secret et la réponse donnée

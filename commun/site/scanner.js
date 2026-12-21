@@ -2,7 +2,7 @@
 export const possible = () => !!navigator.mediaDevices?.getUserMedia;
 // un QR code du jeu donne { g } (récompense) ou { c } (une carte, « papier », ou une fiche) ; tout autre QR code donne null
 export function lien(texte) {
-  try { const u = new URL(texte), ici = new URL('./', location.href); if (u.origin !== ici.origin || u.pathname.replace(/index\.html$/, '') !== ici.pathname) return null; const q = k => u.searchParams.get(k); return q('g') ? { g: q('g') } : q('x') ? { x: q('x') } : q('c') ? { c: q('c'), t: q('t') || '', w: q('w') || '', e: q('e') || '', n: q('n') || '', papier: !u.searchParams.has('w') } : q('o') ? { o: q('o') } : null; } catch { return null; }
+  try { const u = new URL(texte), ici = new URL('./', location.href); if (u.origin !== ici.origin || u.pathname.replace(/index\.html$/, '') !== ici.pathname) return null; const q = k => u.searchParams.get(k); return q('d') ? { d: q('d') } : q('g') ? { g: q('g') } : q('x') ? { x: q('x') } : q('c') ? { c: q('c'), t: q('t') || '', w: q('w') || '', e: q('e') || '', n: q('n') || '', papier: !u.searchParams.has('w') } : q('o') ? { o: q('o') } : null; } catch { return null; }
 }
 // iOS peut poser ses boutons de lecture sur une vidéo : elle reste donc cachée sous « vue », un canvas où l'image est recopiée
 // o : { appareil } pour choisir la caméra, { face: 'user' } pour la caméra avant, { aPart: true } pour lire les QR codes dans un fil séparé (le jeu reste fluide à côté)
@@ -17,9 +17,9 @@ export function camera(video, vue, vu, o = {}) {
   const c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true });
   const stop = () => { fini = true; ouvrier?.terminate(); clearTimeout(minuteur); cancelAnimationFrame(trame); if (flux) range(flux, o.appareil || ''); flux = null; video.srcObject = null; };
   const pret = (async () => {
-    const jsQR = import('../lib/jsqr.mjs?v=258'); jsQR.catch(() => { }); flux = sort(o.appareil || '') || await navigator.mediaDevices.getUserMedia({ audio: false, video: { ...(o.appareil ? { deviceId: { exact: o.appareil } } : { facingMode: { ideal: o.face || 'environment' } }), width: { ideal: 1280 }, height: { ideal: 720 } } });
+    const jsQR = import('../lib/jsqr.mjs?v=259'); jsQR.catch(() => { }); flux = sort(o.appareil || '') || await navigator.mediaDevices.getUserMedia({ audio: false, video: { ...(o.appareil ? { deviceId: { exact: o.appareil } } : { facingMode: { ideal: o.face || 'environment' } }), width: { ideal: 1280 }, height: { ideal: 720 } } });
     if (fini) return stop(); video.srcObject = flux; await video.play().catch(() => { }); affiche(); let lis = (await jsQR).default, tour = 0;
-    if (o.aPart) try { const w = new Worker(new URL('./lecteur.js?v=258', import.meta.url), { type: 'module' }); let suite; suiteDe = f => { suite = f; }; w.onmessage = e => suite?.(e.data && { data: e.data }); w.onerror = () => { suite?.(null); ouvrier = null; }; ouvrier = w; } catch { }
+    if (o.aPart) try { const w = new Worker(new URL('./lecteur.js?v=259', import.meta.url), { type: 'module' }); let suite; suiteDe = f => { suite = f; }; w.onmessage = e => suite?.(e.data && { data: e.data }); w.onerror = () => { suite?.(null); ouvrier = null; }; ouvrier = w; } catch { }
     const pas = async () => {
       if (fini) return; const w = video.videoWidth, h = video.videoHeight;
       if (w && video.readyState > 1) { // le carré visible, puis une fois sur deux son centre agrandi, pour un code lointain
