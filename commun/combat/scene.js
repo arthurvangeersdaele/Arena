@@ -1,10 +1,10 @@
 // Scène plein écran de la fiche : le décor du personnage sur plusieurs plans, et le personnage qui y vit.
 // Plus un plan est proche, plus il glisse quand la caméra bouge : c'est ce décalage qui donne la profondeur.
-import { U } from './univers.js?v=212';
-import { parure, petiteFiole } from './parure.js?v=212';
-import { dessineFamilier } from './familiers.js?v=212';
-import { boucle } from './boucle.js?v=212';
-import { planche } from './sprites.js?v=212';
+import { U } from './univers.js?v=217';
+import { parure, petiteFiole } from './parure.js?v=217';
+import { dessineFamilier } from './familiers.js?v=217';
+import { boucle } from './boucle.js?v=217';
+import { planche } from './sprites.js?v=217';
 const toile = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }, borne = (v, a, b) => Math.max(a, Math.min(b, v)), hasard = (a, b) => a + Math.random() * (b - a);
 const HORIZON = 108, plan = y => y < 130 ? .3 : .3 + (y - 130) / 80; // vitesse de glissement d'une ligne du sol
 export function scene(zone, p) {
@@ -51,7 +51,7 @@ export function scene(zone, p) {
     for (let y = 130; y < Math.min(360, y0 + H / Z + 2); y += 2) g.drawImage(sol, x(plan(y)), y, larg, 2, 0, ey(y), W, 2 * Z + 1); // le sol, ligne par ligne
     const pose = o => g.drawImage(o.c, ex(o.x, plan(o.y)), ey(o.b), o.c.width * Z, o.c.height * Z), derriere = y0 + Y / Z;
     for (const o of objets) if (o.y <= derriere) pose(o);
-    g.drawImage(air, x(.7), Math.max(0, y0), larg, H / Z, 0, Math.max(0, -y0 * Z), W, H); if (nuit) { g.fillStyle = 'rgba(12,14,44,.42)'; g.fillRect(0, ey(HORIZON), W, H); }
+    g.drawImage(air, x(.7), Math.max(0, y0), larg, H / Z, 0, Math.max(0, -y0 * Z), W, H);
     // brume de distance : le fond s'éclaircit, le personnage ressort
     const b = g.createLinearGradient(0, ey(HORIZON - 60), 0, Y); b.addColorStop(0, 'rgba(255,255,255,0)'); b.addColorStop(.55, nuit ? 'rgba(120,140,220,.16)' : 'rgba(255,250,235,.26)'); b.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = b; g.fillRect(0, 0, W, Y);
     // personnage

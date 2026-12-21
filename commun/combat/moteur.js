@@ -1,15 +1,15 @@
 // Règles du combat. Ne touche jamais à la page : il reçoit des commandes et prévient par ev(type, données).
-import { dessineArtefact } from './artefacts.js?v=212';
-import { planche, prechauffe } from './sprites.js?v=212';
-import { creeFamilier, majFamilier, dessineFamilier } from './familiers.js?v=212';
-import { parure, majPotion } from './parure.js?v=212';
-import * as FX from './effets.js?v=212';
-import * as DV from './speciaux.js?v=212';
-import * as FT from './fatal.js?v=212';
-import * as LG from './dessins/legendes.js?v=212';
-import * as MS from './dessins/mises.js?v=212';
-import * as LB from './dessins/labyrinthe.js?v=212';
-import * as MT from './matiere.js?v=212';
+import { dessineArtefact } from './artefacts.js?v=217';
+import { planche, prechauffe } from './sprites.js?v=217';
+import { creeFamilier, majFamilier, dessineFamilier } from './familiers.js?v=217';
+import { parure, majPotion } from './parure.js?v=217';
+import * as FX from './effets.js?v=217';
+import * as DV from './speciaux.js?v=217';
+import * as FT from './fatal.js?v=217';
+import * as LG from './dessins/legendes.js?v=217';
+import * as MS from './dessins/mises.js?v=217';
+import * as LB from './dessins/labyrinthe.js?v=217';
+import * as MT from './matiere.js?v=217';
 // chaque jeu fournit son decor.js ; la page le transmet ici avant de créer un combat
 let D, CENTRE, RAYONS, COLONNES, ARBRES, fond, colonne, arbre, L, H;
 export const regleDecor = d => { D = d; ({ CENTRE, RAYONS, COLONNES, ARBRES, fond, colonne, arbre, L, H } = d); };
@@ -276,7 +276,7 @@ export class Combat {
     // 1. lointain, terrain, marques, ombres de nuages
     D.lointain(g, A * T, O, calme ? 0 : this.ciel, this.cam); g.drawImage(I.fond, 0, 0); g.drawImage(I.traces, 0, 0); D.anime?.(g, A * T, O);
     if (O > .02) { g.fillStyle = sombre ? `rgba(16,19,26,${.5 * O})` : `rgba(16,22,66,${.46 * O})`; g.fillRect(0, 88, L, H); if (this.ciel > .3 && !calme) { g.fillStyle = `rgba(150,190,255,${.16 * this.ciel})`; g.fillRect(0, 88, L, H); } }
-    if (D.nuit?.() && O < .5) { g.fillStyle = 'rgba(14,20,64,.36)'; g.fillRect(0, 88, L, H); }
+    
     if (this.divin) DV.fondDivin(g, this.divin, T);
     for (const e of this.ent) if (e.type === 'cible') { cible(g, e, T); if (e.danger || e.j?.spe.visuel === 'foudre') FX.arcs(g, e.x, e.y, e.r * .9, T, e.t / e.fin, 5); }
     for (const f of this.fant) { const p = planche(f.j.p), m = p[f.n || 'repos'].images[f.i]; if (!m) continue; g.save(); g.globalAlpha = .55 * f.t / f.fin; g.translate(Math.round(f.x), Math.round(f.y - f.z)); g.scale(f.dir, 1); g.drawImage(FX.teinte(m, f.c), -p.ox, -p.oy); g.restore(); }

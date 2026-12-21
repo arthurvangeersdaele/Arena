@@ -42,7 +42,7 @@ for h in [R / 'index.html', *[f for u in [*UNIVERS, R / 'modele'] for f in sorte
 # ---------- tout ce que le site peut demander ----------
 BINAIRE = {'.woff2', '.png'}; chemin = lambda f: f.relative_to(R).as_posix()
 def fiche(f): b = f.read_bytes(); return [hashlib.sha256(b if f.suffix in BINAIRE else re.sub(r'\?v=\d+', '', b.decode()).encode()).hexdigest()[:12], len(b)]
-tout = [f for f in sorted(COMMUN.rglob('*')) if f.suffix in {'.js', '.mjs', '.css', '.woff2'} and f.name != 'chargeur.js'] + [R / 'index.html'] + [f for u in UNIVERS for m in ('*.html', 'univers/**/*.js', 'apercu.png') for f in sorted(u.glob(m))]
+tout = [f for f in sorted(COMMUN.rglob('*')) if f.suffix in {'.js', '.mjs', '.css', '.woff2', '.png'} and f.name != 'chargeur.js'] + [R / 'index.html'] + [f for u in UNIVERS for m in ('*.html', 'univers/**/*.js', 'apercu.png') for f in sorted(u.glob(m))]
 donnees = ['jeux.json'] + [chemin(f) for u in UNIVERS for f in [*sorted(u.glob('data/*.json')), *[u / d for d in DONNEES + ['planning.txt'] if d.endswith('.txt') and (u / d).exists()]]]
 vivants = re.findall(r"'([\w.]+)'", re.search(r'VIVANTS = \[(.*?)\]', src)[0]) + ['planning.txt']
 (R / 'precache.json').write_text(json.dumps({'v': v, 'f': {chemin(f): fiche(f) for f in tout}, 'd': donnees, 'vivants': vivants, 'tel': {u: [chemin(f) for f in l] + [f'{u}/index.html', 'index.html', 'commun/css/style.css', *[chemin(f) for f in sorted((COMMUN / 'fonts').glob('*.woff2'))]] for u, l in TEL.items()}}, ensure_ascii=False, separators=(',', ':')) + '\n')
