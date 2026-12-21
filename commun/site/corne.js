@@ -1,13 +1,13 @@
 // La Corne d'abondance sur le téléphone : l'annonce des lots, un jeu de chance tiré au hasard parmi quatre, puis le résultat (gagné, perdu, ou un gage que la clé de l'arène valide).
 // Le résultat ne dépend pas du jeu ni du doigt : tirage() l'a fixé d'après le QR code et le personnage. Le jeu ne fait que le dévoiler.
-import { D, el } from './commun.js?v=241';
-import { objetDe, tirage, lotNumero, trouves, note, ajoute, equipe, CHANCE, aObjet } from './tresors.js?v=241';
-import { dessineObjet } from '../combat/parure.js?v=241';
-import { NIVEAUX } from '../combat/artefacts.js?v=241';
-import { dessineArtefact } from '../combat/artefacts.js?v=241';
-import { objet } from '../combat/dessins/objets.js?v=241';
-import { pal, css, corps, disqueP, P } from '../combat/matiere.js?v=241';
-import { boucle } from '../combat/boucle.js?v=241';
+import { D, el } from './commun.js?v=248';
+import { objetDe, tirage, lotNumero, trouves, note, ajoute, equipe, CHANCE, aObjet } from './tresors.js?v=248';
+import { dessineObjet } from '../combat/parure.js?v=248';
+import { NIVEAUX } from '../combat/artefacts.js?v=248';
+import { dessineArtefact } from '../combat/artefacts.js?v=248';
+import { objet } from '../combat/dessins/objets.js?v=248';
+import { pal, css, corps, disqueP, P } from '../combat/matiere.js?v=248';
+import { boucle } from '../combat/boucle.js?v=248';
 const TAU = 6.2832, un = n => Math.round(1 / n), toile = (w, h, c) => el('canvas', { width: w, height: h, class: c }), vignette = (o, p, n = 64) => { const c = toile(n, n, 'cr-objet'); let fin = false; const st = boucle(t => { if (!c.isConnected) { if (fin) st?.(); fin = true; } dessineObjet(c.getContext('2d'), o, p, n, t / 1000); }); return c; };
 const px = (g, x, y, w, h, k) => { g.fillStyle = k; g.fillRect(Math.round(x), Math.round(y), Math.ceil(w), Math.ceil(h)); };
 // la Corne d'abondance, dessinée comme les autres objets du jeu (matière, volume, contour d'encre) ; quelques éclats d'or scintillent autour ; t en secondes
@@ -67,30 +67,31 @@ const JEUX = {
   },
   coffre(zone, x, fini, son) { // le coffre d'Hermès flotte, trois grandes clés de métal : on touche celle qu'on choisit
     const C = toile(240, 170, 'cr-jeu cle-jeu'), g = C.getContext('2d'), M = [BRONZE, P.argent, P.or]; let cle = -1, t0 = 0, tour = false;
-    const dessine = t => { g.clearRect(0, 0, 240, 170); const u = t0 ? t - t0 : 0, ouvert = u > 1.25 && x.issue !== 'perdu', s = x.issue === 'perdu' && u > 1.05 && u < 1.6 ? Math.round(Math.sin(t * 50) * 1.5) : 0, cy = 62 + Math.round(Math.sin(t * 1.6) * 2), lx = 120 - 32 * .6, ly = cy + 20 * .6;
+    const dessine = t => { g.clearRect(0, 0, 240, 170); const u = t0 ? t - t0 : 0, ouvert = u > 1.25 && x.issue !== 'perdu', s = x.issue === 'perdu' && u > 1.05 && u < 1.6 ? Math.round(Math.sin(t * 50) * 1.5) : 0, cy = 62 + Math.round(Math.sin(t * 1.6) * 2), lx = 120, ly = cy + 1;
       objet(g, 'coffre', 120 + s, cy, .6, BOIS_C, P.or, 0, 0, 1, ouvert ? 1 : 0);
       if (ouvert) { if (x.issue === 'gagne') envol(g, x.objet, 120, cy - 14, u - 1.25, t); else { px(g, 108, cy - 20, 24, 14, K(BOIS, 6)); disqueP(g, 124, cy - 13, 4, K(OCRE, 3)); } }
-      for (let i = 0; i < 3; i++) { let X = 46 + i * 74, Y = 134, a = -.785, z = .4; if (i === cle) { const v = Math.min(1, u / .5), w = v * v * (3 - 2 * v); X += (lx + 14 - X) * w; Y += (ly + 10 - Y) * w; z = .4 - .18 * w; a = -.785 - w * 1.2 - (u > .55 ? Math.min(1, (u - .55) / .3) * 1.57 : 0); if (u > 1.25) continue; } objet(g, 'cle', X, Y, z, M[i], M[i], a, 0); } };
+      for (let i = 0; i < 3; i++) { let X = 46 + i * 74, Y = 134, a = -.785, z = .4; if (i === cle) { const v = Math.min(1, u / .5), w = v * v * (3 - 2 * v); X += (lx + 9 - X) * w; Y += (ly + 9 - Y) * w; z = .4 - .18 * w; a = -.785 - w * 1.2 - (u > .55 ? Math.min(1, (u - .55) / .3) * 1.57 : 0); if (u > 1.25) continue; } objet(g, 'cle', X, Y, z, M[i], M[i], a, 0); } };
     const st = boucle(t => { if (!C.isConnected) return st?.(); dessine(t / 1000); if (cle >= 0 && !t0) t0 = t / 1000; if (t0 && !tour && t / 1000 - t0 > .55) { tour = true; son.joue('cr_cle'); } if (t0 && t / 1000 - t0 > (x.issue === 'gagne' ? 3.1 : 1.9) && !C.dataset.fait) { C.dataset.fait = 1; fini(); } });
     C.onclick = e => { if (cle >= 0) return; const b = C.getBoundingClientRect(), X = (e.clientX - b.left) / b.width * 240, Y = (e.clientY - b.top) / b.height * 170; if (Y < 92) return; cle = Math.max(0, Math.min(2, Math.round((X - 46) / 74))); son.joue('choix'); navigator.vibrate?.(40); };
     zone.append(C, el('p', {}, 'Touche une clé : bronze, argent ou or.'));
   }
 };
 // chaque écran de la Corne s'affiche sur une tablette de pierre ouvragée
-const tab = (o, t, ...c) => { o.feuille(t, ...c); document.querySelectorAll('.feuille-t').forEach(n => n.classList.add('cr-tablette')); };
+const tab = (o, t, ...c) => { o.feuille(t, ...c); for (const n of document.querySelectorAll('.feuille-t')) { n.classList.add('cr-tablette'); const f = n.querySelector(':scope > .bouton:last-child'); if (!f || f.classList.contains('cr-ferme')) continue; f.textContent = ''; f.classList.add('cr-ferme'); f.setAttribute('aria-label', 'Fermer'); f.title = 'Fermer'; // la croix blanche sur rouge, à côté du bouton principal
+    const pr = n.querySelector(':scope > .bouton:not(.cr-ferme)'), r = el('div', { class: 'cr-actions' }); if (pr) { pr.before(r); r.append(pr, f); } else { n.append(r); r.append(f); } } };
 // o : { s: la session, t: la carte, secret, p: le personnage, feuille, son, demandeCle, signeGage, garderobe }
 export async function joueCorne(o) {
   const { s, t, secret, p, feuille, son } = o, x = await tirage(secret, s.id, t), lots = t.lots.map(objetDe), deja = trouves(s.id).find(a => a.s === secret);
   if (deja?.r === '?') return gage(o, x); // un gage en attente : on reprend là
-  const desc = el('p', { class: 'cr-desc', role: 'status' }, el('span', {}, 'Touche un objet pour le découvrir.'));
-  const C = toile(160, 120, 'cr-corne'); tab(o, "La Corne d'abondance", C, el('p', { class: 'cr-nom' }, t.corne), el('div', { class: 'cr-lots' }, lots.map(l => el('button', { type: 'button', class: `cr-lot n-${l.niveau}`, 'aria-label': l.nom, onclick(e) { for (const b of e.currentTarget.parentNode.children) b.classList.toggle('choisi', b === e.currentTarget); desc.replaceChildren(el('b', { class: `n-${l.niveau}` }, l.nom), el('small', { class: `n-${l.niveau}` }, `${NIVEAUX[l.niveau][0]} · 1 chance sur ${un(CHANCE[l.niveau])}`), el('span', {}, l.texte)); son.joue('tic'); } }, vignette(l, p, 96)))), desc, el('button', { class: 'bouton', onclick: () => { son.joue('cr_lance'); jeu(o, x); } }, 'Tenter ma chance'));
+  const desc = el('p', { class: 'cr-desc', role: 'status' }); // la description s'affiche à la place de la corne, sans allonger la page
+  const C = toile(160, 120, 'cr-corne'); tab(o, "La Corne d'abondance", el('div', { class: 'cr-scene', onclick: () => { desc.replaceChildren(); for (const b of document.querySelectorAll('.cr-lot.choisi')) b.classList.remove('choisi'); } }, C, desc), el('p', { class: 'cr-nom' }, t.corne), el('div', { class: 'cr-lots' }, lots.map(l => el('button', { type: 'button', class: `cr-lot n-${l.niveau}`, 'aria-label': l.nom, onclick(e) { const b0 = e.currentTarget, deja = b0.classList.contains('choisi'); for (const b of b0.parentNode.children) b.classList.toggle('choisi', !deja && b === b0); son.joue('tic'); if (deja) return desc.replaceChildren(); desc.replaceChildren(el('b', { class: `n-${l.niveau}` }, l.nom), el('small', { class: `n-${l.niveau}` }, `${NIVEAUX[l.niveau][0]} · 1 chance sur ${un(CHANCE[l.niveau])}`), el('span', {}, l.texte)); } }, vignette(l, p, 96)))), el('button', { class: 'bouton cr-tenter', onclick: () => { son.joue('cr_lance'); jeu(o, x); } }, 'Tenter ma chance'));
   const st = boucle(q => { if (!C.isConnected) return st?.(); corne(C.getContext('2d'), 160, 120, q / 1000); }); son.joueDes('cr_corne'); navigator.vibrate?.([40, 40, 120]);
 }
 function jeu(o, x) {
   const { s, t, secret, feuille, son } = o, l = Object.keys(JEUX), nom = l[Math.floor(Math.random() * l.length)], zone = el('div', { class: 'cr-zone' });
   // le tirage est noté avant que le jeu commence : fermer la page ne permet pas de recommencer
   note(s.id, [...trouves(s.id).filter(a => a.s !== secret), { s: secret, i: x.issue === 'perdu' ? t.i : lotNumero(t, x.lot), r: x.issue === 'gagne' ? 'W' : x.issue === 'gage' ? '?' : 'X' }]);
-  tab(o, { urnes: 'Les trois urnes', roue: 'La roue de la Fortune', grattage: 'La tablette', coffre: "Le coffre d'Hermès" }[nom], zone); zone.parentNode.querySelector(':scope > .bouton:last-child').classList.add('cache');
+  tab(o, { urnes: 'Les trois urnes', roue: 'La roue de la Fortune', grattage: 'La tablette', coffre: "Le coffre d'Hermès" }[nom], zone); zone.parentNode.querySelector('.cr-actions')?.classList.add('cache'); // pas de fermeture pendant le jeu
   x.objet = objetDe(t.lots[x.lot]);
   JEUX[nom](zone, x, () => setTimeout(() => x.issue === 'gagne' ? gagne(o, x) : x.issue === 'gage' ? gage(o, x) : perdu(o), 400), son);
 }

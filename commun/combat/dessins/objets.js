@@ -1,5 +1,5 @@
 // Objets signature des dieux, Titans, philosophes et créatures : un seul dessin, employé petit au niveau 1, moyen au niveau 2, géant au niveau 3 (voir CHARTE_ATTAQUES.md).
-import * as MT from '../matiere.js?v=241';
+import * as MT from '../matiere.js?v=248';
 const { P, corps, disqueP, css, pt, nappe, h1, br, film } = MT, plein = MT.FXplein, TAU = 6.2832;
 const op = p => p.map(c => [...c.slice(0, 3), 255]), VERT = MT.pal(['#16210f', '#26381a', '#3b5526', '#567536', '#78964c', '#a0b673', '#cbd8a4', '#f0f4da']), BOIS = MT.pal(['#1d120a', '#352112', '#53361e', '#75502e', '#976c42', '#b98f62', '#d9b78e', '#f3e0c4']), ROC = op(P.pierre), FEU = op(P.feu);
 const toile = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
@@ -114,28 +114,33 @@ export const OBJ = {
     citron(-10, 48, 12, -.15); grappe(mx + 22, my + 24, 4.6, RAISIN, [6, 6, 5, 4, 3, 2]); orange(mx + 4, my + 62, 13);
     poire(mx + 70, my + 40, 12); citron(mx + 50, my + 60, 11, .3); prune(mx + 30, my + 70, 8, -.4); grappe(mx + 76, my + 64, 3.8, RAISIN, [4, 3, 2]);
   },
-  coffre(q, M, O, i) { // un coffre au trésor : panneaux de bois brun, cadre d'or à chaque arête, serrure en façade, anneau sur le côté ; i = 1 : ouvert
-    const BRUN = MT.pal(['#1c0e06', '#34190a', '#542a12', '#74401e', '#8e562c', '#a86c3c', '#c48a58', '#e2b48a']);
-    const L = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], Q = (p, u, v) => L(L(p[0], p[1], u), L(p[3], p[2], u), v), zone = (p, u0, u1, v0, v1) => [Q(p, u0, v0), Q(p, u1, v0), Q(p, u1, v1), Q(p, u0, v1)];
-    const cadre = (p, bois, or, w = .09, wv = .14, lignes = []) => { F(q, p, css(BRUN, bois)); for (let k = 1; k < 4; k++) F(q, zone(p, 0, 1, k / 4 - .01, k / 4 + .01), css(BRUN, bois - 1)); for (const z of [zone(p, 0, w, 0, 1), zone(p, 1 - w, 1, 0, 1), zone(p, 0, 1, 0, wv), zone(p, 0, 1, 1 - wv, 1), ...lignes.map(v => zone(p, 0, 1, v - wv / 2, v + wv / 2))]) { F(q, z, css(O, or)); F(q, [z[0], z[1], L(z[1], z[2], .25), L(z[0], z[3], .25)], css(O, or + 2)); } };
-    const A = [-72, -24], T = [0, -58], E = [72, -24], B = [0, 10], Bb = [0, 70], Ab = [-72, 36], Eb = [72, 36];
+  coffre(q, M, O, i) { // le coffre au trésor classique, vu de face et un peu d'en haut : panneaux de bois, montants et ceintures d'or, couvercle bombé, moraillon en façade ; i = 1 : ouvert
+    const BRUN = MT.pal(['#1c0e06', '#34190a', '#542a12', '#74401e', '#8e562c', '#a86c3c', '#c48a58', '#e2b48a']), R = (x, y, w, h, c) => F(q, [[x, y], [x + w, y], [x + w, y + h], [x, y + h]], c);
+    const barre = (x, y, w, h, vert) => { R(x, y, w, h, css(O, 3)); if (vert) { R(x, y, 3, h, css(O, 6)); R(x + w - 2, y, 2, h, css(O, 1)); } else { R(x, y, w, 3, css(O, 6)); R(x, y + h - 2, w, 2, css(O, 1)); } };
+    const X0 = -66, X1 = 66, P = 14, Pz = -10, Y0 = 0, Y1 = 58; // façade, profondeur vue de biais (vers la droite et le haut)
+    const corps = () => {
+      F(q, [[X1, Y0], [X1 + P, Y0 + Pz], [X1 + P, Y1 + Pz], [X1, Y1]], css(BRUN, 2)); for (const y of [20, 40]) F(q, [[X1, Y0 + y], [X1 + P, Y0 + y + Pz], [X1 + P, Y0 + y + 1 + Pz], [X1, Y0 + y + 1]], css(BRUN, 1));
+      F(q, [[X1 + P - 4, Y0 + Pz], [X1 + P, Y0 + Pz], [X1 + P, Y1 + Pz], [X1 + P - 4, Y1 + Pz + 1]], css(O, 2));
+      R(X0, Y0, X1 - X0, Y1 - Y0, css(BRUN, 4)); for (const y of [19, 38]) { R(X0, Y0 + y, X1 - X0, 2, css(BRUN, 2)); R(X0, Y0 + y + 2, X1 - X0, 1, css(BRUN, 5)); } for (let k = 0; k < 9; k++) R(X0 + 10 + h1(k) * 100, Y0 + 5 + (k % 3) * 19 + h1(k + 1) * 8, 10 + h1(k + 2) * 12, 1, css(BRUN, 3));
+      barre(X0 - 3, Y0, 11, Y1 - Y0 + 2, true); barre(X1 - 8, Y0, 11, Y1 - Y0 + 2, true); barre(X0 - 3, Y1 - 6, X1 - X0 + 6, 8, false); barre(-26, Y0, 8, Y1 - Y0 - 4, true); barre(18, Y0, 8, Y1 - Y0 - 4, true);
+      for (const [x, y] of [[X0 + 2, Y0 + 4], [X1 - 3, Y0 + 4], [X0 + 2, Y1 - 10], [X1 - 3, Y1 - 10]]) { D(q, x, y, 2.2, css(O, 1)); D(q, x - .5, y - .5, 1.4, css(O, 7)); } };
     if (!i) {
-      cadre([A, T, E, B], 6, 4, .07, .07); cadre([A, B, Bb, Ab], 4, 3, .08, .07, [.36]); cadre([B, E, Eb, Bb], 3, 2, .08, .07, [.36]);
-      const s = zone([A, B, Bb, Ab], .4, .6, .26, .52); F(q, s, css(O, 5)); F(q, [s[0], s[1], L(s[1], s[2], .2), L(s[0], s[3], .2)], css(O, 7)); const c = Q([A, B, Bb, Ab], .5, .4); D(q, c[0], c[1], 3, css(BRUN, 0)); F(q, [[c[0] - 1.5, c[1]], [c[0] + 1.5, c[1] - 1], [c[0] + 2, c[1] + 7], [c[0] - 2, c[1] + 8]], css(BRUN, 0));
-      const r = Q([B, E, Eb, Bb], .55, .55); for (let k = 0; k < 20; k++) { const a = k / 20 * TAU; pt(q, css(O, a < 3 ? 6 : 3), r[0] + Math.cos(a) * 7, r[1] + Math.sin(a) * 9, 2.5, 2.5); } return;
+      corps();
+      const dome = (dx, dy, k) => Array.from({ length: 25 }, (_, n) => { const a = Math.PI + n / 24 * Math.PI; return [dx + Math.cos(a) * 69, dy + Math.sin(a) * 30 * k]; });
+      F(q, dome(P, Pz + 1, 1).concat([[X1 + P + 3, Pz + 1]]), css(BRUN, 2)); F(q, dome(0, 1, 1), css(BRUN, 4)); for (const k of [.7, .4]) F(q, dome(0, 1, k).map(([x, y]) => [x, y - 1]).concat([[69, 1]]), css(BRUN, k > .5 ? 5 : 6));
+      const arc = (rx, ry, dy) => Array.from({ length: 25 }, (_, n) => { const a = Math.PI + n / 24 * Math.PI; return [Math.cos(a) * rx, dy + Math.sin(a) * ry]; }); F(q, arc(70, 31, 1).concat(arc(64, 26, 1).reverse()), css(O, 3)); F(q, arc(70, 31, 1).concat(arc(68, 29, 1).reverse()), css(O, 6));
+      for (const xb of [-22, 22]) { const h = 30 * Math.sqrt(1 - (xb / 69) ** 2); barre(xb - 4, 1 - h, 8, h, true); }
+      barre(X0 - 3, -4, X1 - X0 + 6, 7, false);
+    } else {
+      F(q, [[X0 + 4, -64], [X1 - 4, -64], [X1 + 6, Y0 - 6], [X0 - 4, Y0 - 6]], css(BRUN, 3)); R(X0 + 6, -60, X1 - X0 - 12, 50, css(BRUN, 2)); for (const y of [-44, -28]) R(X0 + 8, y, X1 - X0 - 16, 2, css(BRUN, 1));
+      F(q, Array.from({ length: 21 }, (_, n) => { const a = Math.PI + n / 20 * Math.PI; return [Math.cos(a) * (X1 - 2), -64 + Math.sin(a) * 12]; }), css(BRUN, 3)); { const arc = (rx, ry) => Array.from({ length: 21 }, (_, n) => { const a = Math.PI + n / 20 * Math.PI; return [Math.cos(a) * rx, -64 + Math.sin(a) * ry]; }); F(q, arc(X1 - 1, 13).concat(arc(X1 - 7, 8).reverse()), css(O, 3)); F(q, arc(X1 - 1, 13).concat(arc(X1 - 3, 11).reverse()), css(O, 6)); }
+      barre(X0 + 2, -64, 8, 58, true); barre(X1 - 10, -64, 8, 58, true); barre(X0 + 2, -12, X1 - X0 - 4, 6, false);
+      F(q, [[X0, Y0], [X0 + 8, Y0 - 18], [X1 + P - 6, Y0 - 18], [X1 + P, Y0 + Pz], [X1, Y0]], css(BRUN, 0)); R(X0 + 10, Y0 - 16, X1 - X0 - 4, 9, css(BRUN, 2)); R(X0 + 10, Y0 - 8, X1 - X0 - 4, 1, css(BRUN, 1));
+      corps(); barre(X0 - 3, Y0 - 3, X1 - X0 + 6, 7, false);
     }
-    // ouvert : le corps du coffre (sous la ligne du couvercle), son intérieur vu d'en haut, et le couvercle basculé sur sa charnière arrière (arête T–E)
-    const dl = 22, d = 34, bas = p => [p[0], p[1] + dl], A1 = bas(A), T1 = bas(T), E1 = bas(E), B1 = bas(B), fond = p => [p[0], p[1] + d], hv = [10, -58];
-    const Tl = [T1[0] + hv[0], T1[1] + hv[1]], El = [E1[0] + hv[0], E1[1] + hv[1]];
-    F(q, [[T1[0] - 3, T1[1]], [Tl[0] - 5, Tl[1] + 2], Tl, T1], css(BRUN, 1)); // la tranche du couvercle
-    cadre([Tl, El, E1, T1], 5, 4, .08, .1); F(q, Array.from({ length: 13 }, (_, k) => { const p = L(Tl, El, k / 12); return [p[0], p[1] - Math.sin(k / 12 * Math.PI) * 6]; }).concat([El, Tl]), css(O, 4));
-    F(q, [A1, T1, fond(T1), fond(A1)], css(BRUN, 3)); F(q, [T1, E1, fond(E1), fond(T1)], css(BRUN, 2)); F(q, [fond(A1), fond(T1), fond(E1), fond(B1)], css(BRUN, 1));
-    for (let k = 1; k < 3; k++) { F(q, zone([A1, T1, fond(T1), fond(A1)], 0, 1, k / 3 - .02, k / 3 + .02), css(BRUN, 2)); F(q, zone([T1, E1, fond(E1), fond(T1)], 0, 1, k / 3 - .02, k / 3 + .02), css(BRUN, 1)); }
-    cadre([A1, B1, Bb, Ab], 4, 3, .08, .1, [.62]); cadre([B1, E1, Eb, Bb], 3, 2, .08, .1, [.62]);
-    for (const [a, b] of [[A1, T1], [T1, E1]]) F(q, [a, b, [b[0], b[1] + 3], [a[0], a[1] + 3]], css(O, 3));
-    const s2 = zone([A1, B1, Bb, Ab], .42, .58, .06, .3); F(q, s2, css(O, 5)); F(q, [s2[0], s2[1], L(s2[1], s2[2], .25), L(s2[0], s2[3], .25)], css(O, 7)); const c = Q([A1, B1, Bb, Ab], .5, .18); D(q, c[0], c[1], 2.6, css(BRUN, 0));
-    const r = Q([B1, E1, Eb, Bb], .55, .45); for (let k = 0; k < 20; k++) { const a = k / 20 * TAU; pt(q, css(O, a < 3 ? 6 : 3), r[0] + Math.cos(a) * 7, r[1] + Math.sin(a) * 9, 2.5, 2.5); }
+    R(-8, -7, 16, 20, css(O, 4)); R(-8, -7, 16, 3, css(O, 7)); R(-8, 10, 16, 3, css(O, 1)); D(q, 0, 1, 3, css(BRUN, 0)); F(q, [[-1.5, 2], [1.5, 2], [2.5, 9], [-2.5, 9]], css(BRUN, 0));
   },
+
 
   rame(q, M, O) { C(q, [[0, -84, 5, 0, 30, 5], [0, 34, 14, 0, 76, 12]], BOIS); }
 };
