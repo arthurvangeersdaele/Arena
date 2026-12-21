@@ -5,8 +5,8 @@
 // - Le contenu est chiffré (AES-256) avec la clé secrète du joueur, tirée de son code : un QR code ne s'ouvre que pour son personnage.
 // - Un vieux QR code ne fait jamais reculer une fiche : la plus grande expérience gagne.
 // Le téléphone garde le dernier sceau reçu et le rend tel quel avec « Mon QR code ».
-import { ajoute, numeros, pourArene } from './tresors.js?v=183';
-import { prenoms, D, racine, deHex, etat, fusionne, emballe, deballe } from './commun.js?v=183';
+import { ajoute, numeros, pourArene } from './tresors.js?v=193';
+import { prenoms, D, racine, deHex, etat, fusionne, emballe, deballe } from './commun.js?v=193';
 const oct = new TextEncoder(), EC = { name: 'ECDSA', namedCurve: 'P-256' }, SIG = { name: 'ECDSA', hash: 'SHA-256' };
 export const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, ''), deB64 = s => Uint8Array.from(atob(s.replaceAll('-', '+').replaceAll('_', '/')), c => c.charCodeAt(0));
 const propre = c => String(c).toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -22,11 +22,15 @@ export const prepare = () => pretP ||= (async () => {
 })();
 export const officielle = () => !!privee, centrale = () => !D.sceau?.publique || officielle(); // un univers sans clé n'a pas d'ordinateur central : tout y est ouvert
 // code : la clé de l'arène. Elle n'est gardée nulle part ; le navigateur garde une clé de signature qu'on ne peut pas relire.
+const signeuse = async code => { const C = D.sceau.coffre, k = await crypto.subtle.importKey('raw', oct.encode(propre(code)), 'PBKDF2', false, ['deriveKey']), aes = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: deB64(C.sel), iterations: C.tours }, k, { name: 'AES-GCM', length: 256 }, false, ['decrypt']); return crypto.subtle.importKey('pkcs8', await crypto.subtle.decrypt({ name: 'AES-GCM', iv: deB64(C.iv) }, aes, deB64(C.cle)), EC, false, ['sign']); };
+// un gage validé : la clé de l'arène, tapée ou montrée sur le téléphone, signe « ce personnage a fait le gage de cette carte ». N'importe quel appareil peut le vérifier, personne ne peut l'imiter.
+const motGage = (id, s) => oct.encode(`${D.config.jeu.id}|gage|${id}|${propre(s)}`);
+export async function signeGage(code, id, s) { try { return b64(await crypto.subtle.sign(SIG, await signeuse(code), motGage(id, s))); } catch { return null; } }
+export async function gageValide(id, s, sig) { try { await prepare(); return !!publique && await crypto.subtle.verify(SIG, publique, deB64(sig), motGage(id, s)); } catch { return false; } }
 export async function active(code) {
   await prepare(); const C = D.sceau?.coffre; if (!C || propre(code).length < 10) return false;
   try {
-    const k = await crypto.subtle.importKey('raw', oct.encode(propre(code)), 'PBKDF2', false, ['deriveKey']), aes = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: deB64(C.sel), iterations: C.tours }, k, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
-    const cle = await crypto.subtle.importKey('pkcs8', await crypto.subtle.decrypt({ name: 'AES-GCM', iv: deB64(C.iv) }, aes, deB64(C.cle)), EC, false, ['sign']);
+    const cle = await signeuse(code);
     privee = cle; await range('readwrite', s => s.put({ cle, publique: D.sceau.publique }, D.config.jeu.id)).catch(() => { }); navigator.storage?.persist?.().catch(() => { }); dispatchEvent(new Event('officielle')); return true;
   } catch { return false; }
 }

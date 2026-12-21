@@ -1,30 +1,463 @@
 {
   "_aide": "Tout ce qu'on peut gagner avec les trésors. code : deux caractères, jamais réutilisés (il voyage dans le QR code de la fiche). type : tenue, arme, effet, familier, potion ou dialogue. Une arme ne change que les coups simples. Une potion se boit toute seule, une fois par combat.",
   "objets": [
-    { "code": "FA", "type": "familier", "nom": "Lilou", "texte": "Cavalier king charles noir et feu. Elle aboie sur l'adversaire, qui en reste bête un instant.", "espece": "cavalier", "robe": { "dos": "#231f20", "feu": "#c76a2c", "sourcil": "#e58a3c" }, "aide": { "type": "aboie", "toutes_les": [8, 12], "duree": 0.4, "degats": 2 } },
-    { "code": "FB", "type": "familier", "nom": "Lola", "texte": "Cavalier king charles ruby. Un coup de langue, et tu reprends des forces.", "espece": "cavalier", "robe": { "dos": "#b9682c", "feu": "#cf8540", "oreille": "#a5561f", "bout": "#efd3a4", "sourcil": "#e0a260" }, "aide": { "type": "leche", "toutes_les": [9, 13], "soin": 4 } },
-    { "code": "AA", "type": "arme", "nom": "Labrys", "texte": "La double hache de Crète. Lente, mais elle envoie loin.", "arme": "labrys", "frappe": "taille", "coup": { "degats": 1.12, "portee": 41, "delai": 0.06, "recul": 1.35 } },
-    { "code": "AB", "type": "arme", "nom": "Glaive de braise", "texte": "Son troisième coup brûle un peu.", "arme": "braise", "frappe": "taille", "coup": { "degats": 0.95, "portee": 36, "effet": "brulure", "puissance": 5 } },
-    { "code": "AC", "type": "arme", "nom": "Sarisse", "texte": "Six mètres de lance, en théorie. Elle touche de loin.", "arme": "sarisse", "frappe": "estoc", "coup": { "degats": 0.8, "portee": 51, "delai": 0.07 } },
-    { "code": "AD", "type": "arme", "nom": "Baguette", "texte": "Bien cuite. Légère, rapide, et vexante.", "arme": "baguette", "frappe": "taille", "coup": { "degats": 0.95, "portee": 38, "delai": -0.1 } },
-    { "code": "AE", "type": "arme", "nom": "Amphore", "texte": "Son troisième coup sonne l'adversaire.", "arme": "amphore", "frappe": "taille", "coup": { "degats": 1.02, "portee": 38, "delai": 0.02, "effet": "etourdi", "duree": 0.5 } },
-    { "code": "EA", "type": "effet", "nom": "Braises", "texte": "Des flammes te suivent partout.", "effet": "braises" },
-    { "code": "EB", "type": "effet", "nom": "Constellation", "texte": "Huit étoiles tournent autour de toi.", "effet": "constellation" },
-    { "code": "EC", "type": "effet", "nom": "Pétales", "texte": "Il pleut des roses, mais juste sur toi.", "effet": "petales" },
-    { "code": "ED", "type": "effet", "nom": "Étincelles", "texte": "L'orage n'est jamais loin.", "effet": "eclairs" },
-    { "code": "EE", "type": "effet", "nom": "Papillons", "texte": "Ils t'ont choisi·e, on ne sait pas pourquoi.", "effet": "papillons" },
-    { "code": "EF", "type": "effet", "nom": "Écharpe d'Iris", "texte": "Un arc-en-ciel dans ton sillage.", "effet": "arcenciel" },
-    { "code": "TA", "type": "tenue", "nom": "Habit d'or", "texte": "Midas t'a serré la main.", "couleurs": { "tissu": "#e6ae36", "second": "#fff0b8", "metal": "#ffd65a", "cuir": "#9a6a1c", "crete": "#fff0b8", "cape": "#c98a1e" } },
-    { "code": "TB", "type": "tenue", "nom": "Habit de nuit", "texte": "Pour sortir sans se faire voir.", "couleurs": { "tissu": "#262c52", "second": "#5c6bb0", "metal": "#b9c4e6", "cuir": "#2a2438", "crete": "#8fa2ee", "cape": "#181c38" } },
-    { "code": "TC", "type": "tenue", "nom": "Marbre vivant", "texte": "Ne bouge plus : te voilà au musée.", "couleurs": { "peau": "#e9ecf1", "cheveux": "#d3d9e2", "tissu": "#f4f6f9", "second": "#c3cbd7", "metal": "#dfe4eb", "cuir": "#b3bcc9", "crete": "#d3d9e2", "cape": "#cdd4de" } },
-    { "code": "PA", "type": "potion", "nom": "Nectar", "texte": "Quand tout va mal, elle rend des points de vie.", "couleurs": ["#b5591a", "#f0a92e", "#ffe9a0"], "quand": "bas", "gorgee": { "soin": 15 } },
-    { "code": "PB", "type": "potion", "nom": "Courage liquide", "texte": "Tes coups font plus mal en début de combat.", "couleurs": ["#7a1524", "#d63a44", "#ffb3a8"], "quand": "debut", "gorgee": { "force": 1.16, "duree": 14 } },
-    { "code": "PC", "type": "potion", "nom": "Sueur d'Hermès", "texte": "Tu cours plus vite en début de combat. Le goût est discutable.", "couleurs": ["#1a5c74", "#3fb4cf", "#cff6ff"], "quand": "debut", "gorgee": { "vitesse": 1.25, "duree": 14 } },
-    { "code": "PD", "type": "potion", "nom": "Sang de pierre", "texte": "Quand tout va mal, ta peau se durcit.", "couleurs": ["#4a4a58", "#8f93a8", "#e2e6f2"], "quand": "bas", "gorgee": { "garde": 0.68, "duree": 10 } },
-    { "code": "PE", "type": "potion", "nom": "Eau de Delphes", "texte": "Ta jauge divine part avec de l'avance.", "couleurs": ["#4b2a86", "#9563e0", "#e4d0ff"], "quand": "debut", "gorgee": { "faveur": 45 } },
-    { "code": "DA", "type": "dialogue", "signe": ["############", "#bbbbbbbbbb#", "#b##bbbb##b#", "#bb#bbbb#bb#", "#bbbbbbbbbb#", "#bwb####bbb#", ".#wb#bb#bb#.", ".#bbbbbbbb#.", "..##bbbb##..", "....####...."], "nom": "Tragédie", "texte": "Tout est grave, tout le temps.", "voix": [["Les dieux pleurent déjà.", "Ô destin, encore toi."], ["J'ai gagné. Et pourtant, quel vide.", "La gloire a un goût de cendre."], ["Je meurs… Non, attendez. Si, je meurs.", "Dites à ma mère que j'étais en rythme."]] },
-    { "code": "DB", "type": "dialogue", "signe": ["..wwwwww....", ".wwwwwwww...", "#wwwwwwww#..", "#oowwoowo###", "#oooooooo#.#", "#owoowooo#.#", "#owoowooo#.#", "#owoowooo###", "#oooooooo#..", "##########.."], "nom": "Comptoir", "texte": "La sagesse de trois heures du matin.", "voix": [["Moi, je dis ça, je dis rien.", "Tu sais c'est quoi, ton problème ?"], ["Je l'avais dit. Personne n'écoute.", "La prochaine tournée est pour toi."], ["C'est le sol qui a bougé.", "J'avais pas mes lunettes."]] },
-    { "code": "DC", "type": "dialogue", "signe": ["r....r....r.", "#....#....#.", "##..###..##.", "#o#.#o#.#o#.", "#oo#ooo#oo#.", "#ooooooooo#.", "#orooboooro.", "###########."], "nom": "Grand seigneur", "texte": "Poli, mais insupportable.", "voix": [["Après vous, j'insiste.", "Faites vite, j'ai un banquet."], ["Vous fûtes charmant·e.", "Rangez-moi tout ça."], ["Je vous laisse celui-ci.", "Mon costume ! Barbare."]] },
-    { "code": "DD", "type": "dialogue", "signe": ["...##..##...", "..#oo##oo#..", "..#oo##oo#..", ".##oo##oo##.", "#oo##..##oo#", "#oo#.##.#oo#", ".##.#oo#.##.", "...#oooo#...", "..#oooooo#..", "..##o##o##..", "....#..#...."], "nom": "Parle aux chiens", "texte": "Tu t'adresses à l'adversaire comme à un chiot.", "voix": [["Qui c'est qui va perdre ?", "Assis. J'ai dit assis."], ["Pas bouger ! Voilà, c'est bien.", "Oh, il boude."], ["Vilain·e ! Très vilain·e !", "Lâche. Lâche ça."]] }
+    {
+      "code": "FA",
+      "type": "familier",
+      "nom": "Lilou",
+      "texte": "Cavalier king charles noir et feu. Elle aboie sur l'adversaire, qui en reste bête un instant.",
+      "espece": "cavalier",
+      "robe": {
+        "dos": "#231f20",
+        "feu": "#c76a2c",
+        "sourcil": "#e58a3c"
+      },
+      "aide": {
+        "type": "aboie",
+        "toutes_les": [
+          8,
+          12
+        ],
+        "duree": 0.4,
+        "degats": 2
+      }
+    },
+    {
+      "code": "FB",
+      "type": "familier",
+      "nom": "Lola",
+      "texte": "Cavalier king charles ruby. Un coup de langue, et tu reprends des forces.",
+      "espece": "cavalier",
+      "robe": {
+        "dos": "#b9682c",
+        "feu": "#cf8540",
+        "oreille": "#a5561f",
+        "bout": "#efd3a4",
+        "sourcil": "#e0a260"
+      },
+      "aide": {
+        "type": "leche",
+        "toutes_les": [
+          9,
+          13
+        ],
+        "soin": 4
+      }
+    },
+    {
+      "code": "AA",
+      "type": "arme",
+      "nom": "Labrys",
+      "texte": "La double hache de Crète. Lente, mais elle envoie loin.",
+      "arme": "labrys",
+      "frappe": "taille",
+      "coup": {
+        "degats": 1.12,
+        "portee": 41,
+        "delai": 0.06,
+        "recul": 1.35
+      }
+    },
+    {
+      "code": "AB",
+      "type": "arme",
+      "nom": "Glaive de braise",
+      "texte": "Son troisième coup brûle un peu.",
+      "arme": "braise",
+      "frappe": "taille",
+      "coup": {
+        "degats": 0.95,
+        "portee": 36,
+        "effet": "brulure",
+        "puissance": 5
+      }
+    },
+    {
+      "code": "AC",
+      "type": "arme",
+      "nom": "Sarisse",
+      "texte": "Six mètres de lance, en théorie. Elle touche de loin.",
+      "arme": "sarisse",
+      "frappe": "estoc",
+      "coup": {
+        "degats": 0.8,
+        "portee": 51,
+        "delai": 0.07
+      }
+    },
+    {
+      "code": "AD",
+      "type": "arme",
+      "nom": "Baguette",
+      "texte": "Bien cuite. Légère, rapide, et vexante.",
+      "arme": "baguette",
+      "frappe": "taille",
+      "coup": {
+        "degats": 0.95,
+        "portee": 38,
+        "delai": -0.1
+      }
+    },
+    {
+      "code": "AE",
+      "type": "arme",
+      "nom": "Amphore",
+      "texte": "Son troisième coup sonne l'adversaire.",
+      "arme": "amphore",
+      "frappe": "taille",
+      "coup": {
+        "degats": 1.02,
+        "portee": 38,
+        "delai": 0.02,
+        "effet": "etourdi",
+        "duree": 0.5
+      }
+    },
+    {
+      "code": "EA",
+      "type": "effet",
+      "nom": "Braises",
+      "texte": "Des flammes te suivent partout.",
+      "effet": "braises"
+    },
+    {
+      "code": "EB",
+      "type": "effet",
+      "nom": "Constellation",
+      "texte": "Huit étoiles tournent autour de toi.",
+      "effet": "constellation"
+    },
+    {
+      "code": "EC",
+      "type": "effet",
+      "nom": "Pétales",
+      "texte": "Il pleut des roses, mais juste sur toi.",
+      "effet": "petales"
+    },
+    {
+      "code": "ED",
+      "type": "effet",
+      "nom": "Étincelles",
+      "texte": "L'orage n'est jamais loin.",
+      "effet": "eclairs"
+    },
+    {
+      "code": "EE",
+      "type": "effet",
+      "nom": "Papillons",
+      "texte": "Ils t'ont choisi·e, on ne sait pas pourquoi.",
+      "effet": "papillons"
+    },
+    {
+      "code": "EF",
+      "type": "effet",
+      "nom": "Écharpe d'Iris",
+      "texte": "Un arc-en-ciel dans ton sillage.",
+      "effet": "arcenciel"
+    },
+    {
+      "code": "TA",
+      "type": "tenue",
+      "nom": "Habit d'or",
+      "texte": "Midas t'a serré la main.",
+      "couleurs": {
+        "tissu": "#e6ae36",
+        "second": "#fff0b8",
+        "metal": "#ffd65a",
+        "cuir": "#9a6a1c",
+        "crete": "#fff0b8",
+        "cape": "#c98a1e"
+      }
+    },
+    {
+      "code": "TB",
+      "type": "tenue",
+      "nom": "Habit de nuit",
+      "texte": "Pour sortir sans se faire voir.",
+      "couleurs": {
+        "tissu": "#262c52",
+        "second": "#5c6bb0",
+        "metal": "#b9c4e6",
+        "cuir": "#2a2438",
+        "crete": "#8fa2ee",
+        "cape": "#181c38"
+      }
+    },
+    {
+      "code": "TC",
+      "type": "tenue",
+      "nom": "Marbre vivant",
+      "texte": "Ne bouge plus : te voilà au musée.",
+      "couleurs": {
+        "peau": "#e9ecf1",
+        "cheveux": "#d3d9e2",
+        "tissu": "#f4f6f9",
+        "second": "#c3cbd7",
+        "metal": "#dfe4eb",
+        "cuir": "#b3bcc9",
+        "crete": "#d3d9e2",
+        "cape": "#cdd4de"
+      }
+    },
+    {
+      "code": "PA",
+      "type": "potion",
+      "nom": "Nectar",
+      "texte": "Quand tout va mal, elle rend des points de vie.",
+      "couleurs": [
+        "#b5591a",
+        "#f0a92e",
+        "#ffe9a0"
+      ],
+      "quand": "bas",
+      "gorgee": {
+        "soin": 15
+      }
+    },
+    {
+      "code": "PB",
+      "type": "potion",
+      "nom": "Courage liquide",
+      "texte": "Tes coups font plus mal en début de combat.",
+      "couleurs": [
+        "#7a1524",
+        "#d63a44",
+        "#ffb3a8"
+      ],
+      "quand": "debut",
+      "gorgee": {
+        "force": 1.16,
+        "duree": 14
+      }
+    },
+    {
+      "code": "PC",
+      "type": "potion",
+      "nom": "Sueur d'Hermès",
+      "texte": "Tu cours plus vite en début de combat. Le goût est discutable.",
+      "couleurs": [
+        "#1a5c74",
+        "#3fb4cf",
+        "#cff6ff"
+      ],
+      "quand": "debut",
+      "gorgee": {
+        "vitesse": 1.25,
+        "duree": 14
+      }
+    },
+    {
+      "code": "PD",
+      "type": "potion",
+      "nom": "Sang de pierre",
+      "texte": "Quand tout va mal, ta peau se durcit.",
+      "couleurs": [
+        "#4a4a58",
+        "#8f93a8",
+        "#e2e6f2"
+      ],
+      "quand": "bas",
+      "gorgee": {
+        "garde": 0.68,
+        "duree": 10
+      }
+    },
+    {
+      "code": "PE",
+      "type": "potion",
+      "nom": "Eau de Delphes",
+      "texte": "Ta jauge divine part avec de l'avance.",
+      "couleurs": [
+        "#4b2a86",
+        "#9563e0",
+        "#e4d0ff"
+      ],
+      "quand": "debut",
+      "gorgee": {
+        "faveur": 45
+      }
+    },
+    {
+      "code": "DA",
+      "type": "dialogue",
+      "signe": [
+        "############",
+        "#bbbbbbbbbb#",
+        "#b##bbbb##b#",
+        "#bb#bbbb#bb#",
+        "#bbbbbbbbbb#",
+        "#bwb####bbb#",
+        ".#wb#bb#bb#.",
+        ".#bbbbbbbb#.",
+        "..##bbbb##..",
+        "....####...."
+      ],
+      "nom": "Tragédie",
+      "texte": "Tout est grave, tout le temps.",
+      "voix": [
+        [
+          "Les dieux pleurent déjà.",
+          "Ô destin, encore toi."
+        ],
+        [
+          "J'ai gagné. Et pourtant, quel vide.",
+          "La gloire a un goût de cendre."
+        ],
+        [
+          "Je meurs… Non, attendez. Si, je meurs.",
+          "Dites à ma mère que j'étais en rythme."
+        ]
+      ]
+    },
+    {
+      "code": "DB",
+      "type": "dialogue",
+      "signe": [
+        "..wwwwww....",
+        ".wwwwwwww...",
+        "#wwwwwwww#..",
+        "#oowwoowo###",
+        "#oooooooo#.#",
+        "#owoowooo#.#",
+        "#owoowooo#.#",
+        "#owoowooo###",
+        "#oooooooo#..",
+        "##########.."
+      ],
+      "nom": "Comptoir",
+      "texte": "La sagesse de trois heures du matin.",
+      "voix": [
+        [
+          "Moi, je dis ça, je dis rien.",
+          "Tu sais c'est quoi, ton problème ?"
+        ],
+        [
+          "Je l'avais dit. Personne n'écoute.",
+          "La prochaine tournée est pour toi."
+        ],
+        [
+          "C'est le sol qui a bougé.",
+          "J'avais pas mes lunettes."
+        ]
+      ]
+    },
+    {
+      "code": "DC",
+      "type": "dialogue",
+      "signe": [
+        "r....r....r.",
+        "#....#....#.",
+        "##..###..##.",
+        "#o#.#o#.#o#.",
+        "#oo#ooo#oo#.",
+        "#ooooooooo#.",
+        "#orooboooro.",
+        "###########."
+      ],
+      "nom": "Grand seigneur",
+      "texte": "Poli, mais insupportable.",
+      "voix": [
+        [
+          "Après vous, j'insiste.",
+          "Faites vite, j'ai un banquet."
+        ],
+        [
+          "Vous fûtes charmant·e.",
+          "Rangez-moi tout ça."
+        ],
+        [
+          "Je vous laisse celui-ci.",
+          "Mon costume ! Barbare."
+        ]
+      ]
+    },
+    {
+      "code": "DD",
+      "type": "dialogue",
+      "signe": [
+        "...##..##...",
+        "..#oo##oo#..",
+        "..#oo##oo#..",
+        ".##oo##oo##.",
+        "#oo##..##oo#",
+        "#oo#.##.#oo#",
+        ".##.#oo#.##.",
+        "...#oooo#...",
+        "..#oooooo#..",
+        "..##o##o##..",
+        "....#..#...."
+      ],
+      "nom": "Parle aux chiens",
+      "texte": "Tu t'adresses à l'adversaire comme à un chiot.",
+      "voix": [
+        [
+          "Qui c'est qui va perdre ?",
+          "Assis. J'ai dit assis."
+        ],
+        [
+          "Pas bouger ! Voilà, c'est bien.",
+          "Oh, il boude."
+        ],
+        [
+          "Vilain·e ! Très vilain·e !",
+          "Lâche. Lâche ça."
+        ]
+      ]
+    },
+    {
+      "code": "XA",
+      "type": "artefact",
+      "niveau": "bronze",
+      "forme": "obole",
+      "nom": "Obole de Charon",
+      "texte": "La pièce du passeur des Enfers. +10 % de vie en combat.",
+      "bonus": {
+        "vie": 1.1
+      }
+    },
+    {
+      "code": "XB",
+      "type": "artefact",
+      "niveau": "argent",
+      "forme": "fiole",
+      "nom": "Fiole d'ambroisie",
+      "texte": "La boisson des dieux. +10 % de force à chaque coup.",
+      "bonus": {
+        "degats": 1.1
+      }
+    },
+    {
+      "code": "XC",
+      "type": "artefact",
+      "niveau": "or",
+      "forme": "ailes",
+      "nom": "Sandales d'Hermès",
+      "texte": "Elles esquivent pour toi : un coup sur sept passe à côté.",
+      "bonus": {
+        "esquive": 0.15
+      }
+    },
+    {
+      "code": "XD",
+      "type": "artefact",
+      "niveau": "platine",
+      "forme": "miroir",
+      "nom": "Miroir de Narcisse",
+      "texte": "Toutes les 14 secondes, ton reflet surgit et frappe ton adversaire.",
+      "bonus": {
+        "clone": 14
+      }
+    },
+    {
+      "code": "XE",
+      "type": "artefact",
+      "niveau": "legende",
+      "forme": "casque",
+      "nom": "Casque d'Hadès",
+      "texte": "Toutes les 16 secondes, tu disparais : invisible et intouchable un instant.",
+      "bonus": {
+        "invisible": 16
+      }
+    }
   ]
 }

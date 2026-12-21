@@ -1,11 +1,11 @@
 // Grand final du tournoi : le podium sort de terre, le champion tombe du ciel, la couronne descend, tout le monde fête.
-import { foudre } from '../combat/effets.js?v=183';
-import { mot, D, el, prenom } from './commun.js?v=183';
-import { U } from '../combat/univers.js?v=183';
-import { nuee, temple } from './ilots.js?v=183';
-import { lointains, terrasse, premierPlan, marche } from './mont.js?v=183';
-import { planche } from '../combat/sprites.js?v=183';
-import { joue, ambiance } from '../combat/son.js?v=183';
+import { foudre } from '../combat/effets.js?v=193';
+import { mot, D, el, prenom } from './commun.js?v=193';
+import { U } from '../combat/univers.js?v=193';
+import { nuee, temple } from './ilots.js?v=193';
+import { lointains, terrasse, premierPlan, marche } from './mont.js?v=193';
+import { planche } from '../combat/sprites.js?v=193';
+import { joue, ambiance } from '../combat/son.js?v=193';
 const doux = u => 1 - (1 - Math.max(0, Math.min(1, u))) ** 3, OR = ['#ffd24a', '#fff2b0', '#e0992a', '#9cc44a', '#ffffff'];
 const COURONNE = ['..g...............g..', '.gGg.............gGg.', 'gGg.g...........g.gGg', 'gg.gGg.........gGg.gg', '.gGgg.gg.....gg.ggGg.', '..ggGgGgg.o.ggGgGgg..', '....gggGggoggGggg....', '.......gg.o.gg.......'];
 // t : tournoi terminé. Renvoie une promesse tenue quand l'écran est fermé.
@@ -20,7 +20,7 @@ export async function finale(t, calme, bouton = 'Continuer') {
   let t0 = performance.now(), fini = false, av = t0, petard = 0; const faits = new Set(), une = (n, T, quand, f) => { if (T >= quand && !faits.has(n)) { faits.add(n); f(); } }, texte = (s, ...r) => { dit.replaceChildren(s, ...r.filter(Boolean)); dit.classList.remove('bat'); void dit.offsetWidth; dit.classList.add('bat'); };
   const fin = new Promise(ok => {
     const ferme = () => { if (fini) return; fini = true; removeEventListener('keydown', k, true); removeEventListener('pointermove', suit); O.remove(); ok(); }, avance = () => { const T = (performance.now() - t0) / 1000; if (T < 1) return; if (T < 12) { for (const n of ['a', 'b', 'c']) faits.add(n); t0 = performance.now() - 8200; } }; // premier appui : aller au sacre
-    const k = e => { if (!['Enter', 'Space', 'Escape'].includes(e.code)) return; e.preventDefault(); e.stopImmediatePropagation(); if (e.repeat) return; suite.hidden ? (performance.now() - t0 < 8200 && avance()) : ferme(); }; addEventListener('keydown', k, true); suite.onclick = ferme;
+    const k = e => { if (e.ctrlKey || e.metaKey) return; e.preventDefault(); e.stopImmediatePropagation(); if (!['Enter', 'Space', 'Escape'].includes(e.code)) return; if (e.repeat) return; suite.hidden ? (performance.now() - t0 < 8200 && avance()) : ferme(); }; addEventListener('keydown', k, true); suite.onclick = ferme;
   });
   const perso = (m, y, nom, T) => { const P = planche(m.p), a = P[nom] || P.repos, i = a.images[Math.floor(T * a.fps) % a.images.length]; g.drawImage(i, m.x - P.ox, y - P.oy); };
   // le podium : des blocs de marbre taillé qui sortent du sol, chacun avec son numéro dans une couronne de laurier

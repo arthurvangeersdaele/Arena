@@ -1,7 +1,7 @@
 // Chargement des données, thème, sauvegarde et petits outils communs à toutes les pages.
-import { TEXTES } from './textes.js?v=183';
-import qrcode from '../lib/qrcode.mjs?v=183';
-import * as G from './tresors.js?v=183';
+import { TEXTES } from './textes.js?v=193';
+import qrcode from '../lib/qrcode.mjs?v=193';
+import * as G from './tresors.js?v=193';
 export const racine = new URL('.', location.href); // dossier du jeu ouvert (Olympe/, ...)
 const brut = {}; // texte de chaque fichier de données, tel qu'il a été lu
 // au départ, les fichiers ont déjà été demandés par commun/chargeur.js (window.donnees) ; « frais » : relu sur le réseau
@@ -46,10 +46,10 @@ export const prenoms = {
   tous() { try { return JSON.parse(localStorage.getItem(CLE_P())) || aPart; } catch { return aPart; } }, de: id => prenoms.tous()[id] || '',
   pose(id, t) { const n = prenoms.propre(t), l = prenoms.tous(); if (!n || !D.parId[id] || l[id] === n) return false; aPart = { ...l, [id]: n }; try { localStorage.setItem(CLE_P(), JSON.stringify(aPart)); } catch { } nommeTous(); return true; }
 };
-// construit D à partir des textes lus. Appelé au départ, puis à chaque changement : les listes et les personnages gardent la même adresse en mémoire, une page ouverte voit donc tout de suite les nouveautés.
+// construit D à partir des textes lus (tresors.txt donne les gages, les trésors, et pour chaque Corne d'abondance un trésor par lot). Appelé au départ, puis à chaque changement : les listes et les personnages gardent la même adresse en mémoire, une page ouverte voit donc tout de suite les nouveautés.
 function monte() {
   const neuf = !D.parId; for (const n of OBLIGES) if (neuf || ['personnages', 'repliques', 'rivalites'].includes(n)) D[`_${n}`] = json(n);
-  if (neuf) for (const n of ['theme', 'config', 'succes', 'monstres']) D[n] = D[`_${n}`]; D.repliques = D._repliques; D.rivalites = D._rivalites; D.textes = json('textes', {}); D.garderobe = json('garderobe', {}).objets || []; D.tresors = (brut['tresors.txt'] || '').split(/\r?\n/).filter(l => l.trim() && !l.trim().startsWith('#')).map((l, i) => G.ligne(l) || console.warn(`tresors.txt, ligne ${i + 1} : illisible`)).filter(Boolean).filter((t, k, l) => !l.slice(k + 1).some(x => x.i === t.i)); D.partage = json('sauvegarde', { joueurs: {} }); D.sceau = json('sceau', null);
+  if (neuf) for (const n of ['theme', 'config', 'succes', 'monstres']) D[n] = D[`_${n}`]; D.repliques = D._repliques; D.rivalites = D._rivalites; D.textes = json('textes', {}); D.garderobe = json('garderobe', {}).objets || []; { const L = (brut['tresors.txt'] || '').split(/\r?\n/).filter(l => l.trim() && !l.trim().startsWith('#')); D.gages = L.map(G.gage).filter(Boolean); D.tresors = L.filter(l => !G.gage(l)).map((l, i) => G.ligne(l) || console.warn(`tresors.txt : une ligne est illisible (${l.slice(0, 40)}…)`)).filter(Boolean).filter((t, k, l) => !l.slice(k + 1).some(x => x.i === t.i)); D.tresors.push(...D.tresors.filter(t => t.corne).flatMap(G.lotsDe)); } D.partage = json('sauvegarde', { joueurs: {} }); D.sceau = json('sceau', null);
   const anciens = D.parId || {}, memeModeles = D.modeles || [], memeTous = D.personnages || []; D.modeles = [...D._personnages];
   (brut['nouveaux.txt'] || '').split(/\r?\n/).forEach((l, i) => { if (l.trim() && !l.trim().startsWith('#')) { const p = ajoute(l, i + 1); if (p) D.modeles.push(p); } });
   // un personnage peut avoir plusieurs codes : chacun ouvre un joueur à part entière, avec sa fiche, sa progression et une variante de couleurs
@@ -71,7 +71,7 @@ export function relis(tout = true) {
 export async function init({ leger } = {}) {
   try {
     await Promise.all([...OBLIGES.map(async n => brut[n] = await lire(n)), ...LIBRES.map(async n => brut[n] = await lire(n).catch(() => ''))]);
-    monte(); if (!leger) await import(new URL('univers/index.js?v=183', racine));
+    monte(); if (!leger) await import(new URL('univers/index.js?v=193', racine));
   } catch (e) {
     document.documentElement.classList.add('pret');
     document.body.prepend(el('p', { class: 'alerte' }, location.protocol === 'file:' ? "Le site doit être ouvert depuis GitHub Pages ou un petit serveur local : le navigateur refuse de lire les fichiers JSON en double-cliquant sur la page." : `Un fichier de données est introuvable ou mal écrit : ${e.message}`));
@@ -263,14 +263,14 @@ export const rivalite = (x, y) => { const a = base(x), b = base(y); return a ===
 // champ masqué : sur un écran partagé, personne ne doit lire le code du voisin. suite({p, cle}) ou suite(null)
 export function champCode(input, suite) {
   let n = 0;
-  input.addEventListener('input', async () => { input.value = nettoie(input.value); const moi = ++n; if (input.value.length < 6) return; const code = input.value; input.setAttribute('aria-busy', 'true'); const r = await identifie(code); if (moi === n) { input.removeAttribute('aria-busy'); suite(r && { ...r, code }); if (r) import('./identite.js?v=183').then(I => I.alertePapier('Code tapé')); } });
+  input.addEventListener('input', async () => { input.value = nettoie(input.value); const moi = ++n; if (input.value.length < 6) return; const code = input.value; input.setAttribute('aria-busy', 'true'); const r = await identifie(code); if (moi === n) { input.removeAttribute('aria-busy'); suite(r && { ...r, code }); if (r) import('./identite.js?v=193').then(I => I.alertePapier('Code tapé')); } });
 }
 // où se trouve chaque page : un seul chemin, du plus large au plus précis
 const CHEMIN = { jouer: ['Jouer', './#jouer'], arene: ['1v1', 'arene.html', 'jouer'], tournoi: ['Tournoi', 'tournoi.html', 'jouer'], ressources: ['Ressources', 'ressources.html'], scoreboard: ['Classement', 'scoreboard.html', 'ressources'], nouveau: ['Nouveau personnage', 'nouveau.html', 'ressources'], tresors: ['Trésors et sondage', 'tresors.html', 'ressources'] };
 export const fil = page => { const l = []; for (let k = page; CHEMIN[k]; k = CHEMIN[k][2]) l.unshift(CHEMIN[k]); return [['Arena', '../'], [D.config.jeu.nom, './'], ...l].map(([t, h], i, a) => i === a.length - 1 ? el('span', { 'aria-current': 'page' }, t) : el('a', { href: h }, t)); };
 export async function entete(page) {
-  const V = await import('./verrou.js?v=183'); V.installe(); // d'abord le verrou : une page réservée est verrouillée comme les autres
-  const O = await import('./officielle.js?v=183'); await (page === 'scoreboard' ? O.reserve() : O.prepare());
-  const { reglages } = await import('./reglages.js?v=183'), jeu = page === 'arene' || page === 'tournoi';
+  const V = await import('./verrou.js?v=193'); V.installe(); // d'abord le verrou : une page réservée est verrouillée comme les autres
+  const O = await import('./officielle.js?v=193'); await (page === 'scoreboard' ? O.reserve() : O.prepare());
+  const { reglages } = await import('./reglages.js?v=193'), jeu = page === 'arene' || page === 'tournoi';
   document.body.prepend(el('header', { class: 'entete' }, el('b', { class: 'marque' }, D.config.jeu.nom), el('nav', { class: 'fil', 'aria-label': 'Tu es ici' }, fil(page)), reglages(['son', 'musique', ...(jeu ? ['manette', 'effets', 'identite', 'portes'] : []), 'veille', 'cadenas'], page)));
 }

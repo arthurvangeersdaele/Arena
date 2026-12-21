@@ -1,16 +1,16 @@
 // Tout ce qui s'imprime, au même endroit : un aperçu par-dessus la page Ressources, avec la clé si elle est utile, le PDF et l'impression.
-import { D, el, typo, identifie } from './commun.js?v=183';
-import { serrure, codesPublies, aCoffre, lit } from './coffre.js?v=183';
-import { boutonPdf } from './pdf.js?v=183';
-import { objetDe } from './tresors.js?v=183';
-import { carteTresor } from './carte-tresor.js?v=183';
-import { planche9 } from './cartes-personnages.js?v=183';
-import * as F from './feuilles.js?v=183';
-import { suis, heure } from './planning.js?v=183';
+import { D, el, typo, identifie } from './commun.js?v=193';
+import { serrure, codesPublies, aCoffre, lit } from './coffre.js?v=193';
+import { boutonPdf } from './pdf.js?v=193';
+import { objetDe } from './tresors.js?v=193';
+import { carteTresor } from './carte-tresor.js?v=193';
+import { planche9 } from './cartes-personnages.js?v=193';
+import * as F from './feuilles.js?v=193';
+import { suis, heure } from './planning.js?v=193';
 const doc = (k, c) => { const n = el('section', { class: `doc doc-${k}` }); n.append(...c); return n; }, neuf = l => Array.from({ length: Math.ceil(l.length / 9) }, (_, i) => l.slice(i * 9, i * 9 + 9)), bt = (t, f, c = '') => el('button', { type: 'button', class: `bouton ${c}`, onclick: f }, t);
 let plan = [], codes = null, cle = null, clairs = {}, choisis = null, vue = null; suis({ maj(l) { plan = l; if (['programme', 'inscriptions'].includes(vue?.k)) vue.dessine(); }, change() { }, bientot() { } });
 const prepares = () => { try { return JSON.parse(localStorage.getItem(`${D.config.jeu.id}.atelier`)) || []; } catch { return []; } };
-const tresors = () => { const lot = prepares(); return [...lot, ...D.tresors.filter(t => !lot.some(x => x.empreinte === t.empreinte))].filter(t => objetDe(t.objet)).map(t => t.secret || !clairs[t.empreinte] ? t : { ...t, ...clairs[t.empreinte], lieu: t.lieu || clairs[t.empreinte].lieu }); };
+const tresors = () => { const lot = prepares(); return [...lot, ...D.tresors.filter(t => !lot.some(x => x.empreinte === t.empreinte))].filter(t => !t.de && (t.corne || objetDe(t.objet))).map(t => t.secret || !clairs[t.empreinte] ? t : { ...t, ...clairs[t.empreinte], lieu: t.lieu || clairs[t.empreinte].lieu }); };
 const persos = () => D.personnages.filter(p => !choisis || choisis.has(p.id)), pl = (n, t) => `${n} ${t}${n > 1 ? 's' : ''}`;
 // pages : une fonction par vue de l'aperçu, qui rend une feuille, ou le recto et le verso. ferme : il faut encore la clé.
 export const DOCS = {

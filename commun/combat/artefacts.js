@@ -1,0 +1,17 @@
+// Les artéfacts de la Corne d'abondance : cinq objets, du bronze à la légende. Chacun est dessiné ici, en pixels, et donne un bonus en combat (voir moteur.js).
+export const NIVEAUX = { bronze: ['Bronze', '#7a3e14', '#c9702c', '#f0a566'], argent: ['Argent', '#5d6b86', '#c4d0e2', '#ffffff'], or: ['Or', '#9a5f0c', '#f0b429', '#fff2b0'], platine: ['Platine', '#3f7f8a', '#9fe3e6', '#f2ffff'], legende: ['Légende', '#4a1f7a', '#b07cf0', '#ffe6ff'] };
+const D = { // dessins sur une grille de 16 : chaque lettre est une couleur de la palette ci-dessous
+  obole: ['.....aaaaaa.....', '...aabbbbbbaa...', '..abbccccccbba..', '.abccbbbbbbccba.', '.abcb.dddd.bcba.', 'abcb.d....d.bcba', 'abcb.d.dd.d.bcba', 'abcb.d.dd.d.bcba', 'abcb.d....d.bcba', 'abcb..dddd..bcba', '.abcb......bcba.', '.abccbbbbbbccba.', '..abbccccccbba..', '...aabbbbbbaa...', '.....aaaaaa.....', '................'],
+  fiole: ['......aaaa......', '......abba......', '......abba......', '.......aa.......', '......a..a......', '.....a.ee.a.....', '....a.e..e.a....', '...a..e..e..a...', '..a..........a..', '..affffffffffa..', '..afggggggggfa..', '..afgggggggfga..', '..affgggggfffa..', '...affffffffa...', '....aaaaaaaa....', '................'],
+  ailes: ['................', '.hh.............', 'hiih............', 'hiiih...........', '.hiiih..........', '..hiiihaaa......', '...hiiabbba.....', '....habcccba....', '.....abcccbaaa..', '.....abccccccba.', '......abccccccba', '.......aaaaaaaa.', '........d..d....', '................', '................', '................'],
+  miroir: ['.....aaaaaa.....', '...aabbbbbbaa...', '..abjjjjjjjjba..', '.abjjkkjjjjjjba.', '.abjkkjjjjjjjba.', '.abjkjjjjjjjjba.', '.abjjjjjjjjjjba.', '.abjjjjjjjjkjba.', '..abjjjjjjjjba..', '...aabbbbbbaa...', '.....aabbaa.....', '.......bb.......', '.......bb.......', '......abba......', '......abba......', '.......aa.......'],
+  casque: ['.......ll.......', '......lmml......', '.....lmnnml.....', '....aaaaaaaa....', '...abbbbbbbbba..', '..abbccccccbbba.', '..abcbbbbbbbcba.', '.abcb......bcba.', '.abcb.oooo.bcba.', '.abcba.oo.abcba.', '.abcba.oo.abcba.', '.abcba....abcba.', '..abba....abba..', '..aaa......aaa..', '................', '................']
+};
+const COUL = (n, f) => ({ a: '#10203c', b: n[1], c: n[2], d: n[1], e: '#ffffff', f: '#c4d0e2', g: '#f0b429', h: '#ffffff', i: '#dfe8f4', j: '#bfe6ff', k: '#ffffff', l: '#7a3ad8', m: '#b07cf0', n: '#ffe6ff', o: '#e2452f' })[f];
+// o : l'objet de la garde-robe ; x, y : centre ; z : taille d'un pixel ; t : secondes
+export function dessineArtefact(g, o, x, y, z, t = 0, halo = true) {
+  const n = NIVEAUX[o.niveau] || NIVEAUX.bronze, L = D[o.forme] || D.obole, b = Math.sin(t * 2.2) * z * .8;
+  if (halo) { const r = 11 * z, G = g.createRadialGradient(x, y + b, 1, x, y + b, r); G.addColorStop(0, n[3] + 'cc'); G.addColorStop(1, n[2] + '00'); g.fillStyle = G; g.fillRect(x - r, y - r + b, r * 2, r * 2); }
+  L.forEach((l, j) => [...l].forEach((c, i) => { if (c === '.') return; g.fillStyle = COUL(n, c); g.fillRect(Math.round(x + (i - 8) * z), Math.round(y + (j - 8) * z + b), Math.ceil(z), Math.ceil(z)); }));
+  if (halo) for (let k = 0; k < 4; k++) { const u = (t * .7 + k * .25) % 1, a = k * 1.7 + t, R = (9 + u * 5) * z; g.globalAlpha = Math.sin(u * 3.14); g.fillStyle = n[3]; g.fillRect(Math.round(x + Math.cos(a) * R), Math.round(y + Math.sin(a) * R * .8 + b), Math.ceil(z), Math.ceil(z)); } g.globalAlpha = 1;
+}
