@@ -521,3 +521,4 @@ button:has(>.jalon){background:none!important;border:0!important;box-shadow:none
 .cr-tablette .cr-jeu{max-width:min(100%,19rem)}
 .hud .etoiles{display:inline-flex;align-items:center;gap:.25em}.hud .cote:last-child .etoiles{flex-direction:row-reverse}.art-hud{width:1.35em;height:1.35em;image-rendering:pixelated;filter:drop-shadow(.06em .06em 0 var(--c-encre))}
 .cle-jeu{cursor:pointer}
+.ar-champ{display:grid;justify-items:center;gap:.2vh}.ar-champ>.prenom{font-size:min(1.7rem,3.6vh);line-height:1;color:#fff;text-shadow:2px 0 0 var(--c-encre),-2px 0 0 var(--c-encre),0 2px 0 var(--c-encre),0 -2px 0 var(--c-encre),2px 2px 0 var(--c-encre),-2px 2px 0 var(--c-encre),2px -2px 0 var(--c-encre),-2px -2px 0 var(--c-encre)}

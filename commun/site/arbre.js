@@ -1,9 +1,9 @@
 // L'arbre du tournoi : le mont Olympe. Chaque tour est une terrasse, on monte jusqu'à la finale et son podium, au sommet. Le décor est peint par mont.js, plan par plan ; les plans glissent avec la souris.
-import { D, el, estBot, prenom } from './commun.js?v=227';
-import { temple, nuee } from './ilots.js?v=227';
-import { lointains, terrasse, premierPlan, podium } from './mont.js?v=227';
-import { U } from '../combat/univers.js?v=227';
-import { detoure, anime } from '../combat/sprites.js?v=227';
+import { D, el, estBot, prenom } from './commun.js?v=229';
+import { temple, nuee } from './ilots.js?v=229';
+import { lointains, terrasse, premierPlan, podium } from './mont.js?v=229';
+import { U } from '../combat/univers.js?v=229';
+import { detoure, anime } from '../combat/sprites.js?v=229';
 const TITRES = ['Finale', 'Demies', 'Quarts', 'Huitièmes'];
 // une branche de laurier, courbée vers la droite ; l'autre est son reflet
 const branche = () => { const c = el('canvas', { width: 22, height: 40, class: 'ar-branche', 'aria-hidden': 'true' }), g = c.getContext('2d'), P = new Map(), pt = (x, y, k) => P.set(`${Math.round(x)},${Math.round(y)}`, k), tige = u => [17 - Math.sin(u * 2.75 + .25) * 10.5, 36 - u * 32];
@@ -37,7 +37,7 @@ export function arbre(t, o) {
     const rangs = [D.parId[der[0] === t.champion ? der[1] : der[0]], ch, ...tiers]; pod.P.forEach((b, k) => { const p = rangs[k]; let c; if (p === ch) { c = el('canvas', { 'aria-hidden': 'true' }); films.push(anime(c, ch, 'victoire')); c.style.marginBottom = 'calc(var(--zf) * -4px)'; } else { c = detoure(p); c.setAttribute('aria-hidden', 'true'); } const q = el('div', { class: `ar-heros${p === ch ? ' roi' : ''}`, style: `left:calc(var(--zf) * ${b.x}px);bottom:calc(var(--zf) * ${pod.H - pod.base + b.h}px)` }, c); c.style.height = `calc(var(--zf) * ${c.height}px)`; socle.append(q, el('span', { class: 'ar-nom', style: `left:calc(var(--zf) * ${b.x - b.l / 2 - 2}px);width:calc(var(--zf) * ${b.l + 4}px)` }, el('span', {}, p.nom))); });
     sommet.n = el('div', { class: 'ar-lieu ar-sacre' }, socle); lieux.push(sommet);
   } else { const L = carte(R - 1, 0); L.prepend(socle); sommet.n = L; }
-  const gloire = ch && el('section', { class: 'ar-gloire' }, couronne(el('h2', {}, ch.nom)), estBot(t, t.champion) ? '' : prenom(ch), el('p', {}, t.laurier === false ? estBot(t, t.champion) ? "Un bot gagne : aucune fiche n'a changé." : "Tournoi d'essai : les fiches n'ont pas changé." : 'Le laurier du tournoi est sur sa fiche.'), el('button', { type: 'button', class: 'bouton', onclick: o.revoir }, 'Revoir le grand final'));
+  const gloire = ch && el('section', { class: 'ar-gloire' }, el('div', { class: 'ar-champ' }, couronne(el('h2', {}, ch.nom)), estBot(t, t.champion) ? '' : prenom(ch)), el('p', {}, t.laurier === false ? estBot(t, t.champion) ? "Un bot gagne : aucune fiche n'a changé." : "Tournoi d'essai : les fiches n'ont pas changé." : 'Le laurier du tournoi est sur sa fiche.'), el('button', { type: 'button', class: 'bouton', onclick: o.revoir }, 'Revoir le grand final'));
   const fond1 = toileVide(), fond2 = toileVide(), nuages = plan(.2), brumes = plan(.5), ruine = temple(ciel), avant = toileVide(), sols = Array.from({ length: R }, () => toileVide()), titres = Array.from({ length: R }, (_, r) => r === R - 1 ? ch ? null : el('div', { class: 'ar-titre' }, couronne(el('h3', {}, 'Finale'))) : el('h3', { class: 'ar-titre' }, R - 1 - r === 1 ? 'Demi-finales' : TITRES[R - 1 - r]));
   const arriere = plan(.42, el('canvas', { class: 'ar-temple', width: ruine.width, height: ruine.height, 'aria-hidden': 'true' })), etages = sols.map((c, r) => plan(.5 + .55 * (1 - r / (R - 1)), c, titres[r], r === R - 1 ? sommet.n : t.tours[r].map((_, i) => carte(r, i)))); arriere.firstChild.getContext('2d').drawImage(ruine, 0, 0);
   const plans = [plan(.08, fond1), nuages, plan(.26, fond2), arriere, etages[R - 1], brumes, ...etages.slice(0, -1).reverse(), plan(1.5, avant)]; plans.at(-1).classList.add('devant');
