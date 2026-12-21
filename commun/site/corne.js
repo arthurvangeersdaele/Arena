@@ -1,19 +1,41 @@
 // La Corne d'abondance sur le téléphone : l'annonce des lots, un jeu de chance tiré au hasard parmi quatre, puis le résultat (gagné, perdu, ou un gage que la clé de l'arène valide).
 // Le résultat ne dépend pas du jeu ni du doigt : tirage() l'a fixé d'après le QR code et le personnage. Le jeu ne fait que le dévoiler.
-import { D, el } from './commun.js?v=193';
-import { objetDe, tirage, lotNumero, trouves, note, ajoute, equipe, CHANCE } from './tresors.js?v=193';
-import { dessineObjet } from '../combat/parure.js?v=193';
-import { NIVEAUX } from '../combat/artefacts.js?v=193';
-import { boucle } from '../combat/boucle.js?v=193';
+import { D, el } from './commun.js?v=200';
+import { objetDe, tirage, lotNumero, trouves, note, ajoute, equipe, CHANCE } from './tresors.js?v=200';
+import { dessineObjet } from '../combat/parure.js?v=200';
+import { NIVEAUX } from '../combat/artefacts.js?v=200';
+import { boucle } from '../combat/boucle.js?v=200';
 const TAU = 6.2832, un = n => Math.round(1 / n), toile = (w, h, c) => el('canvas', { width: w, height: h, class: c }), vignette = (o, p, n = 64) => { const c = toile(n, n, 'cr-objet'); let fin = false; const st = boucle(t => { if (!c.isConnected) { if (fin) st?.(); fin = true; } dessineObjet(c.getContext('2d'), o, p, n, t / 1000); }); return c; };
 const px = (g, x, y, w, h, k) => { g.fillStyle = k; g.fillRect(Math.round(x), Math.round(y), Math.ceil(w), Math.ceil(h)); };
-// la corne qui déverse : un cornet doré, des pièces et des fruits qui tombent ; t en secondes
+// la corne qui déverse : une corne dodue à rayures, un petit visage, et des boules de loterie, pièces et étoiles qui jaillissent ; t en secondes
+const CHIF = { 1: '010110010010111', 3: '111001011001111', 5: '111100111001111', 7: '111001010010010', 8: '111101111101111', 9: '111101111001111' };
+let fondCorne = null; const tampon = () => { const c = document.createElement('canvas'); c.width = 160; c.height = 120; return c; };
+const disque = (g, x, y, r, k) => { g.fillStyle = k; for (let j = -Math.ceil(r); j <= r; j++) { const w = Math.floor(Math.sqrt(Math.max(0, r * r - j * j)) + .3); if (w >= 0) g.fillRect(Math.round(x - w), Math.round(y + j), w * 2 + 1, 1); } };
+function dessineCorneFixe() {
+  const c = tampon(), g = c.getContext('2d'), P = a => { const b = 1 - a; return [b * b * 24 + 2 * a * b * 30 + a * a * 100, b * b * 22 + 2 * a * b * 96 + a * a * 58]; }, T = a => { const x = 2 * (1 - a) * 6 + 2 * a * 70, y = 2 * (1 - a) * 74 + 2 * a * -38, n = Math.hypot(x, y); return [x / n, y / n]; }, R = a => 2 + a ** 1.45 * 22, N = 420;
+  const tranche = (a, r, k) => { const [x, y] = P(a), [tx, ty] = T(a); g.fillStyle = k; for (let d = -r; d <= r; d += .5) g.fillRect(Math.round(x - ty * d), Math.round(y + tx * d), 1, 1); };
+  g.fillStyle = 'rgba(16,32,60,.16)'; for (let x = 40; x < 126; x++) { const w = 5 - Math.abs(x - 83) / 9; if (w > 0) g.fillRect(x, Math.round(106 - w / 2), 1, Math.round(w)); }
+  { const [x, y] = P(0); disque(g, x, y - 1, 3.6, '#5a2f08'); disque(g, x, y - 1, 2.2, '#fff0b0'); }
+  for (let i = 0; i <= N; i++) { const a = i / N; tranche(a, R(a) + 1.5, '#5a2f08'); tranche(Math.min(1, a + 1.5 / 110), R(a) + 1.5, '#5a2f08'); }
+  for (let i = 0; i <= N; i++) { const a = i / N, r = R(a), raye = Math.floor(a * 8) % 2, [x, y] = P(a), [tx, ty] = T(a);
+    for (let d = -r; d <= r; d += .5) { const u = d / r, k = u < -.55 ? (raye ? '#ffd3cb' : '#fff0b0') : u < .35 ? (raye ? '#ff9e98' : '#f8c443') : (raye ? '#e66a6e' : '#dc9420'); g.fillStyle = k; g.fillRect(Math.round(x - ty * d), Math.round(y + tx * d), 1, 1); } }
+  const [mx, my] = P(1), [tx, ty] = T(1), mr = R(1);
+  for (let y = -30; y <= 30; y++) for (let x = -30; x <= 30; x++) { const u = x * tx + y * ty, v = -x * ty + y * tx, e = (u / (mr * .42)) ** 2 + (v / mr) ** 2; if (e > 1.18) continue; g.fillStyle = e > .78 ? (e > 1 ? '#5a2f08' : '#ffe07a') : (v < -mr * .2 ? '#5a2208' : '#7a3210'); g.fillRect(Math.round(mx + x), Math.round(my + y), 1, 1); }
+  const [fx, fy] = P(.58), oe = (dx, dy) => { g.fillStyle = '#3b1d06'; g.fillRect(fx + dx, fy + dy, 3, 5); g.fillStyle = '#fff'; g.fillRect(fx + dx, fy + dy, 1, 2); };
+  oe(-7, -4); oe(4, -6); g.fillStyle = '#3b1d06'; g.fillRect(fx - 2, fy + 3, 1, 1); g.fillRect(fx - 1, fy + 4, 3, 1); g.fillRect(fx + 2, fy + 2, 1, 2); g.fillStyle = '#ff6f7d'; g.fillRect(fx - 11, fy + 2, 4, 2); g.fillRect(fx + 8, fy, 4, 2);
+  const [bx, by] = P(.27); for (const [x, y, w, h, k] of [[-7, -4, 6, 8, '#5a2f08'], [2, -4, 6, 8, '#5a2f08'], [-6, -3, 4, 6, '#d8431f'], [3, -3, 4, 6, '#d8431f'], [-2, -2, 5, 5, '#5a2f08'], [-1, -1, 3, 3, '#ff7a5c'], [-4, 3, 2, 6, '#d8431f'], [3, 3, 2, 6, '#d8431f']]) { g.fillStyle = k; g.fillRect(Math.round(bx + x - 2), Math.round(by + y - R(.27) - 2), w, h); }
+  const tas = [[112, 100, '#e2452f', 7], [126, 102, '#4f86d9', 3], [100, 104, '#6d9135', 9], [119, 107, '#f0b429', 0], [134, 106, '#f0b429', 0], [107, 109, '#f0b429', 0]]; for (const [x, y, k, n] of tas) boule(g, x, y, k, n);
+  return c;
+}
+function boule(g, x, y, k, n) { if (!n) { disque(g, x, y, 4, '#5a2f08'); disque(g, x, y, 3, '#f0b429'); g.fillStyle = '#fff2b0'; g.fillRect(Math.round(x - 1), Math.round(y - 2), 2, 1); g.fillStyle = '#b87810'; g.fillRect(Math.round(x), Math.round(y - 1), 1, 3); return; } disque(g, x, y, 6, '#2a1a10'); disque(g, x, y, 5, k); disque(g, x, y, 3.2, '#fff'); g.fillStyle = 'rgba(255,255,255,.7)'; g.fillRect(Math.round(x - 4), Math.round(y - 4), 2, 1); const m = CHIF[n]; if (m) { g.fillStyle = '#10203c'; for (let i = 0; i < 15; i++) if (m[i] === '1') g.fillRect(Math.round(x - 1 + i % 3), Math.round(y - 2 + Math.floor(i / 3)), 1, 1); } }
+const ETOILE = (g, x, y, k) => { g.fillStyle = k; g.fillRect(x, y - 2, 1, 5); g.fillRect(x - 2, y, 5, 1); g.fillRect(x, y, 1, 1); };
 export function corne(g, W, H, t) {
-  g.clearRect(0, 0, W, H); const z = W / 160, r = (x, y, w, h, k) => px(g, x * z, y * z, w * z, h * z, k);
-  for (let i = 0; i < 14; i++) { const u = (t * .55 + i * .071) % 1, x = 92 + i * 4.3 % 30 + u * 34 * Math.sin(i), y = 46 + u * u * 70; if (y > 112) continue; const k = ['#f0b429', '#ffe07a', '#e2452f', '#8a3fa0', '#6d9135'][i % 5]; r(x - 1, y - 1, 5, 5, '#5a2f08'); r(x, y, 3, 3, k); r(x, y, 1, 1, '#fff6cf'); }
-  for (let i = 0; i < 26; i++) { const a = i / 25, x = 24 + a * 70, y = 70 - Math.sin(a * 2.6) * 34 + a * 6, e = 5 + a * a * 15; r(x - 1, y - e - 1, 4, e * 2 + 2, '#5a2f08'); r(x, y - e, 2, e * 2, i % 4 === 0 ? '#c98714' : '#f0b429'); r(x, y - e, 2, 2, '#fff2b0'); r(x, y + e - 3, 2, 3, '#9a5f0c'); }
-  r(93, 48, 4, 52, '#5a2f08'); r(94, 49, 2, 50, '#9a5f0c');
-  for (let i = 0; i < 6; i++) { const a = t * 1.3 + i, x = 100 + Math.cos(a) * 30, y = 60 + Math.sin(a * 1.4) * 26, v = (Math.sin(t * 3 + i * 2) + 1) / 2; g.globalAlpha = v; r(x, y, 1, 5, '#fff8d8'); r(x - 2, y + 2, 5, 1, '#fff8d8'); } g.globalAlpha = 1;
+  fondCorne ||= dessineCorneFixe(); const b = (corne.b ||= tampon()), q = b.getContext('2d'); q.clearRect(0, 0, 160, 120);
+  const sauts = [[7, '#e2452f', 0], [3, '#4f86d9', .33], [0, '', .16], [9, '#8a3fa0', .66], [0, '', .5], [1, '#6d9135', .83]];
+  q.drawImage(fondCorne, 0, 0);
+  for (const [n, k, d] of sauts) { const u = (t * .42 + d) % 1; if (u > .97) continue; const x = 100 + u * (n ? 42 : 32) + (n % 3) * 4, y = 56 - Math.sin(u * Math.PI) * 30 + u * u * 40; boule(q, x, y, k, n); }
+  for (let i = 0; i < 7; i++) { const a = t * 1.1 + i * .9, v = (Math.sin(t * 3.2 + i * 2.1) + 1) / 2; if (v < .35) continue; q.globalAlpha = v; ETOILE(q, Math.round(70 + Math.cos(a) * 62), Math.round(52 + Math.sin(a * 1.3) * 40), i % 2 ? '#fff6c8' : '#ffd36b'); } q.globalAlpha = 1;
+  g.clearRect(0, 0, W, H); const lisse = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false; g.drawImage(b, 0, 0, W, H); g.imageSmoothingEnabled = lisse;
 }
 const SECTEURS = [['gagne', 'GAGNÉ', '#f0b429'], ['perdu', 'PERDU', '#4a5878'], ['gage', 'GAGE', '#d8431f'], ['perdu', 'PERDU', '#4a5878'], ['gagne', 'GAGNÉ', '#f0b429'], ['perdu', 'PERDU', '#4a5878'], ['gage', 'GAGE', '#d8431f'], ['perdu', 'PERDU', '#4a5878']];
 // les quatre jeux : chacun appelle fini() quand le résultat est dévoilé

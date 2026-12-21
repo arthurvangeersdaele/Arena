@@ -26,3 +26,17 @@
 {"objet":"DB","question":"Où te trouve-t-on toujours pendant une fête ?","reponses":["Au bar","Sur la piste","Dans la cuisine","Dehors, à refaire le monde"],"empreinte":"1b7aa2987ea096380842d1598db4a0a6","coffre":"BGOBADFFf40A6Zas7n-v7bQ3KBr7g0-wOxMsrwvkFbH9VacznDht1QVN7smX3R7G_9KwW8suh1UqthI0btBFVtdlzilKAdoqV9drKW8UMx6uThJlxSh0murw2BvkpttmgxBgdNyAi2UiJ403"}
 {"objet":"DC","question":"On sonne à la porte. Qui va ouvrir ?","reponses":["Moi, avec plaisir","Quelqu’un d’autre","Personne","J’envoie les chiens"],"empreinte":"bd18cc49cedbf3b061469a824a1ebdda","coffre":"BMEFOGRSTq6_LdHRiBuDKDCl_Qzw7UExqt45t8amlCmZShiUGTK2fDR5ruC4SBcjONDJb5vv5laDHuIOCGh-9ilOP_bFwGXWpbB6m1NFWvodpUn2rzNYixnfmBSLvhP-7uIeBPsuAMQj2Ntc"}
 {"objet":"DD","question":"Comment s’appelle le chien qui reconnaît Ulysse après vingt ans ?","reponses":["Argos","Rantanplan","Cerbère","Milou"],"bonnes":[0],"empreinte":"c6a21c4ef3b7f18cfebed169d72bdd1d","coffre":"BFTFtrFAQ61k2sAgl7Pdp509OGia5sxuhTINmcgXU4jSzIo7H_Ep6QTy2uUV4Vq1Eb3GYjJ_7yxrVpNWpuFWPbJL8WCuOoRwUiQ8pe0eTaKmS832-HpEqFcZWVZU-eL20OKxon8Vn0vGj4zO"}
+{"corne":"Corne d'Amalthée","lots":["XA","XB","XC","XD","XE"],"empreinte":"7fe9b642db0a6700e0275a5c61db1565","coffre":"BKRIH3Aw4CP1b7rQTIropz_sU-6p2u-L3TdpgDdAwCKFXnvAofuBXp5unakjHMp0g3Bhtp6Mca700P-fpL03SD40NmRLvz0ysMdJoinREv8LB7i2W8PIhB_l2JOiiX3rwO4bxU8Z4yJYBtxj"}
+{"corne":"Corne de Déméter","lots":["XA","XB","XC","XD","XE"],"empreinte":"aa0bdba83dc7bc3d9215082d728f627d","coffre":"BO35UKLK4oQXcWW_5ZNe1AksGCKst4RCWbwX8yEwv5LRMUfRED6CEuoN3L2h85OFbkcPyQ78WNOmyHs7AxvljQOnJGs6nktC113__13CT8LQiq1u-VFEPzk4K-FgauR7heur1i83pClRCQSm"}
+{"corne":"Corne de Plutus","lots":["XA","XB","XC","XD","XE"],"empreinte":"a2aea260d2fdec2fb34eba953655e492","coffre":"BP6zop9tceA1FMVI1ULwghAMT-_ei9dZC3b1yiVGny6PXc02I_S8ewifM7Al863ZX9XRGsq3iZRc9fbNa-oXQqoZhw9pVXxnXeiawdSACSIxNNwjQF2msYbUa6_u4s4V9PgvMcwTRkOwLT6L"}
+{"corne":"Corne de Tyché","lots":["XA","XB","XC","XD","XE"],"empreinte":"a120b46a158d861ce525b6e6476ef7f7","coffre":"BGxSlMR1ZHJRgos3g_w3RQCkg0EjlimQwuskmBdWqynlGMMngzO9TP_-IF6V9daoOIY3ykEO_sC4AGrEfW3bRr3qjaXmFWLrELptAPn2jQyKYZNZG4_UioCvl8HNOVOMij9frgxphReDwlB0"}
+{"corne":"Corne d'Hestia","lots":["XA","XB","XC","XD","XE"],"empreinte":"abd5b695d341342c4863af58e7bb157b","coffre":"BNYnAh70q_9o2_VNfPAXb8GwwspNzEWKWEwnaROabnA7-dmBb_zPCAAxXRf_n_kyK5zTWOQqkRODBg94DJAi5TnEmOtW2MMP-lZU_EimkPxN8clJ3P-HClqXPlEs5UDMJJMS5z6y3MDjDsLv"}
+{"corne":"Corne de Dionysos","lots":["XA","XB","XC","XD","XE"],"empreinte":"1d358c0dca950ff4e450a3dee2213cee","coffre":"BCDgYu7TnOd4-RXczXitZIDmpn1uaZgyWdL-ku2GF7FfxkGh5BxRpEF5G8miFF09jdb-Kz1O3n5BD2TiXQyNxeeMoeIutqSKdrci-8kTCE7u9Zlf_bwVpLgMoJ83_YukFfu9d5wxM3KS_Rhk"}
+{"gage":"Imite le cri de Cerbère, les trois têtes à la suite."}
+{"gage":"Prends la pose d'une statue grecque pendant dix secondes."}
+{"gage":"Danse comme Dionysos un soir de fête."}
+{"gage":"Déclame une prophétie de la Pythie à la personne la plus proche."}
+{"gage":"Fais une révérence à Zeus en l'appelant « Ô Maître de l'Olympe »."}
+{"gage":"Mime un héros qui affronte l'Hydre, sans un mot."}
+{"gage":"Fais trois tours sur toi-même comme Éole qui souffle."}
+{"gage":"Invente un compliment digne d'Aphrodite pour quelqu'un de la salle."}

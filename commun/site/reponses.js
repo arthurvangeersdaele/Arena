@@ -1,6 +1,6 @@
 // Les réponses du sondage, en barres. Deux endroits : la page Ressources de l'ordinateur central, et les portes, où tout se fait à la souris.
-import { D, el } from './commun.js?v=193';
-import { objetDe, reponses, juste } from './tresors.js?v=193';
+import { D, el } from './commun.js?v=200';
+import { objetDe, reponses, juste } from './tresors.js?v=200';
 const jour = () => { const d = new Date(); return [d.getFullYear() % 100, d.getMonth() + 1, d.getDate()].map(v => String(v).padStart(2, '0')).join(''); };
 // Un bouton qui marche aussi sans clic : la souris s'arrête dessus, il se remplit, il agit. Un clic donnerait le clavier à cette fenêtre, un survol non.
 export function survol(b, f, ms = 900) {
@@ -11,7 +11,7 @@ export function survol(b, f, ms = 900) {
 // secret : sans dire quelles réponses sont justes, parce que les invité·es regardent l'écran des portes
 export function reponsesEnBarres({ exporter, secret } = {}) {
   let page = 0; const cartes = el('div', { class: 'tr-cartes' }), compte = el('span', {}), tourne = k => () => { page += k; maj(); }, n = el('div', { class: 'tr-bilan' });
-  const bt = (t, nom, f) => { const b = el('button', { type: 'button', 'aria-label': nom }, t); if (secret) survol(b, f); else b.onclick = f; return b; }, fl = el('div', { class: 'feuillets' }, bt('◀', 'Page précédente', tourne(-1)), compte, bt('▶', 'Page suivante', tourne(1)));
+  const bt = (t, nom, f) => { const b = el('button', { type: 'button', 'aria-label': nom }, t); if (secret) survol(b, f); else b.onclick = f; return b; }, fl = el('div', { class: 'feuillets' }, bt(el('span', { class: 'jalon g' }), 'Page précédente', tourne(-1)), compte, bt(el('span', { class: 'jalon d' }), 'Page suivante', tourne(1)));
   const tri = () => { const R = reponses(); return D.tresors.map(t => ({ t, r: Object.values(R[t.i] || {}) })).sort((a, b) => b.r.length - a.r.length); }, combien = ({ t, r }) => t.reponses.map((_, i) => r.filter(x => x.includes(String(i))).length);
   const csv = () => el('a', { href: URL.createObjectURL(new Blob(['\ufeff' + ['Question;Objet;Réponse;Nombre', ...tri().flatMap(x => { const c = combien(x); return x.t.reponses.map((q, i) => [x.t.question, objetDe(x.t.objet).nom, q, c[i]].map(v => `"${String(v).replaceAll('"', '""')}"`).join(';')); })].join('\r\n')], { type: 'text/csv' })), download: `${jour()}_reponses_${D.config.jeu.id}.csv` }).click();
   const pied = el('div', { class: 'tr-pied' }, fl, el('span', {}, secret ? 'Les réponses arrivent quand les fiches se présentent aux portes.' : "Les réponses arrivent quand les fiches se présentent à l'arène. Elles sont dans la mémoire de cet ordinateur."), exporter ? el('button', { type: 'button', class: 'bouton discret', onclick: csv }, 'Exporter en tableau') : ''); n.append(cartes, pied);

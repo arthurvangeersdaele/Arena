@@ -1,12 +1,12 @@
-import { init, D, $, el, entete, teinte, tournoi, creeTournoi, estBot, botLibre, regleBots, remplace, enCourse, champCode, telephone, prenom, niveau, etat } from '../site/commun.js?v=193';
-import { arbre as dessineArbre, deuxFois } from '../site/arbre.js?v=193';
-import { ciel } from '../site/ciel.js?v=193';
-import { portrait } from '../combat/sprites.js?v=193';
-import { joue, joueDes, demarre } from '../combat/son.js?v=193';
-import { guichet, saisieCode } from '../site/identite.js?v=193';
-import { canal } from '../site/portes.js?v=193';
-import { surveille } from '../site/attente.js?v=193';
-import { finale } from '../site/finale.js?v=193';
+import { init, D, $, el, entete, teinte, tournoi, creeTournoi, estBot, botLibre, regleBots, remplace, enCourse, champCode, telephone, prenom, niveau, etat } from '../site/commun.js?v=200';
+import { arbre as dessineArbre, deuxFois } from '../site/arbre.js?v=200';
+import { ciel } from '../site/ciel.js?v=200';
+import { portrait } from '../combat/sprites.js?v=200';
+import { joue, joueDes, demarre, ambiance } from '../combat/son.js?v=200';
+import { guichet, saisieCode } from '../site/identite.js?v=200';
+import { canal } from '../site/portes.js?v=200';
+import { surveille } from '../site/attente.js?v=200';
+import { finale } from '../site/finale.js?v=200';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); } await entete('tournoi'); ciel();
 const R = $('#p'); R.classList.add('tournoi'); let taille = 4, fete = false, force = 'heros';
 const FORCES = { mortel: 'Bots faciles', heros: 'Bots moyens', dieu: 'Bots difficiles' };
@@ -40,8 +40,9 @@ function selection() {
 }
 const douce = () => matchMedia('(prefers-reduced-motion: reduce)').matches, va = (r, i, x = '') => { const h = `arene.html?tournoi=${r}-${i}${x}`; demarre(); joue('affiche'); window.pars ? window.pars(h) : location.assign(h); };
 let dessin = null;
+ambiance('douce'); // la musique douce du tournoi, pendant toute la soirée sur cette page
 function arbre(t, neuf) {
-  dessin?.stop(); vide(); quitte(); const fete1 = async t => { demarre(); fete = true; await finale(t, douce()).finally(() => fete = false); };
+  dessin?.stop(); vide(); quitte(); const fete1 = async t => { demarre(); fete = true; ambiance(null); await finale(t, douce()).finally(() => { fete = false; ambiance('douce'); }); };
   dessin = dessineArbre(t, { neuf, lance: va, pose: i => joue('affiche', i), revoir: () => fete1(t) });
   const l = t.tours.flat(), suivant = l.find(m => m[0] && m[1] && !m[2]), nom = id => D.parId[id].nom;
   R.append(el('section', { class: 'ar-cadre' }, dessin.n, el('div', { class: 'rangee ar-bas' }, el('p', {}, suivant ? ['À suivre : ', el('b', {}, `${nom(suivant[0])} contre ${nom(suivant[1])}`)] : ''), t.champion || !enCourse(t).length ? '' : el('button', { class: 'bouton discret', onclick: quiAbandonne }, "Quelqu'un abandonne"), l.some(m => m[0] && m[1] && !m[2] && estBot(t, m[0]) && estBot(t, m[1])) ? el('button', { class: 'bouton discret', title: 'Le hasard décide, sans jouer ces combats', async onclick() { demarre(); const n = regleBots(true); if (n.champion) await fete1(n); arbre(n); joueDes(n.champion ? 'champion' : 'tour'); } }, 'Régler les combats de bots') : '',

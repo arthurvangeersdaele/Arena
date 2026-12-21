@@ -1,13 +1,13 @@
 // Accueil sur ordinateur, en deux étapes : que veut-on afficher, puis comment veut-on jouer.
-import { mot, vitrine, D, $, el, entete, fil, deuxEcrans, surEcrans } from './commun.js?v=193';
-import { centrale } from './sceau.js?v=193';
-import { statut } from './officielle.js?v=193';
-import { surveille } from './attente.js?v=193';
-import { ciel } from './ciel.js?v=193';
-import { boucle } from '../combat/boucle.js?v=193';
-import { planche } from '../combat/sprites.js?v=193';
-import { ouvrePortes } from './portes.js?v=193';
-import { joue } from '../combat/son.js?v=193';
+import { mot, vitrine, D, $, el, entete, fil, deuxEcrans, surEcrans } from './commun.js?v=200';
+import { centrale } from './sceau.js?v=200';
+import { statut } from './officielle.js?v=200';
+import { surveille } from './attente.js?v=200';
+import { ciel } from './ciel.js?v=200';
+import { boucle } from '../combat/boucle.js?v=200';
+import { planche } from '../combat/sprites.js?v=200';
+import { ouvrePortes } from './portes.js?v=200';
+import { joue } from '../combat/son.js?v=200';
 export async function ouvre() {
   await entete('accueil'); ciel(); surveille(); document.body.classList.add('ordi'); const P = D.modeles, calme = matchMedia('(prefers-reduced-motion: reduce)').matches, C = D.theme.couleurs;
   const q = new URLSearchParams(location.search), venuDuQR = ['g', 'c', 'x'].some(k => q.has(k));
@@ -39,7 +39,7 @@ export async function ouvre() {
   addEventListener('hashchange', () => { affiche(); modes.querySelector('a')?.focus({ preventScroll: true }); }); surEcrans(majPortes); addEventListener('officielle', majPortes); affiche();
 
   const PAR = 16, nb = () => Math.ceil(P.length / PAR); let page = 0, chg = performance.now(); const vus = () => P.slice(page * PAR, (page + 1) * PAR), va = d => { page = (page + d + nb()) % nb(); chg = performance.now(); };
-  for (const [d, t, s] of [[-1, 'Personnages précédents', '◀'], [1, 'Personnages suivants', '▶']]) frise[d < 0 ? 'before' : 'after'](el('button', { type: 'button', class: 'tourne', 'aria-label': t, onclick: () => va(d) }, s));
+  for (const [d, t, s] of [[-1, 'Personnages précédents', el('span', { class: 'jalon g' })], [1, 'Personnages suivants', el('span', { class: 'jalon d' })]]) frise[d < 0 ? 'before' : 'after'](el('button', { type: 'button', class: 'tourne', 'aria-label': t, onclick: () => va(d) }, s));
   const g = frise.getContext('2d'), act = {}; frise.width = PAR * 42; frise.height = 84;
   const sous = e => vus()[Math.floor(e.offsetX / frise.clientWidth * PAR - (PAR - vus().length) / 2)];
   frise.onmousemove = e => { const p = sous(e); if (p) qui.textContent = `${p.nom}${p.nom_reel ? ` (${p.nom_reel})` : ''}, ${p.titre}`; }; frise.onclick = e => { const p = sous(e); if (p) { act[p.id] = performance.now(); joue('perso', p.son); qui.textContent = `${p.nom} : ${p.special.nom}`; } };

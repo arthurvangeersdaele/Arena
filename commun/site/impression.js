@@ -1,12 +1,12 @@
 // Tout ce qui s'imprime, au même endroit : un aperçu par-dessus la page Ressources, avec la clé si elle est utile, le PDF et l'impression.
-import { D, el, typo, identifie } from './commun.js?v=193';
-import { serrure, codesPublies, aCoffre, lit } from './coffre.js?v=193';
-import { boutonPdf } from './pdf.js?v=193';
-import { objetDe } from './tresors.js?v=193';
-import { carteTresor } from './carte-tresor.js?v=193';
-import { planche9 } from './cartes-personnages.js?v=193';
-import * as F from './feuilles.js?v=193';
-import { suis, heure } from './planning.js?v=193';
+import { D, el, typo, identifie } from './commun.js?v=200';
+import { serrure, codesPublies, aCoffre, lit } from './coffre.js?v=200';
+import { boutonPdf } from './pdf.js?v=200';
+import { objetDe } from './tresors.js?v=200';
+import { carteTresor } from './carte-tresor.js?v=200';
+import { planche9 } from './cartes-personnages.js?v=200';
+import * as F from './feuilles.js?v=200';
+import { suis, heure } from './planning.js?v=200';
 const doc = (k, c) => { const n = el('section', { class: `doc doc-${k}` }); n.append(...c); return n; }, neuf = l => Array.from({ length: Math.ceil(l.length / 9) }, (_, i) => l.slice(i * 9, i * 9 + 9)), bt = (t, f, c = '') => el('button', { type: 'button', class: `bouton ${c}`, onclick: f }, t);
 let plan = [], codes = null, cle = null, clairs = {}, choisis = null, vue = null; suis({ maj(l) { plan = l; if (['programme', 'inscriptions'].includes(vue?.k)) vue.dessine(); }, change() { }, bientot() { } });
 const prepares = () => { try { return JSON.parse(localStorage.getItem(`${D.config.jeu.id}.atelier`)) || []; } catch { return []; } };
@@ -39,7 +39,7 @@ export function ouvre(k, fini) {
   }, 'discret');
   const dessine = () => {
     const P = o.pages(), nb = Math.max(1, P.length), fermee = !!o.ferme?.(); page = Math.min(page, nb - 1); feuilles.replaceChildren(...(P[page]?.() || [])); note.textContent = typo(`${o.note()} ${o.recto ? "Recto verso, « retourner sur le bord long », à l'échelle 100 %." : "Recto seul, à l'échelle 100 %."}`); pdf.disabled = imp.disabled = !P.length || fermee; garde.classList.toggle('cache', !fermee || !P.length);
-    tourne.replaceChildren(...(nb > 1 ? [el('button', { type: 'button', 'aria-label': 'Feuille précédente', onclick() { page = (page + nb - 1) % nb; dessine(); } }, '◀'), el('span', {}, `Feuille ${page + 1} sur ${nb}`), el('button', { type: 'button', 'aria-label': 'Feuille suivante', onclick() { page = (page + 1) % nb; dessine(); } }, '▶')] : [])); taille();
+    tourne.replaceChildren(...(nb > 1 ? [el('button', { type: 'button', 'aria-label': 'Feuille précédente', onclick() { page = (page + nb - 1) % nb; dessine(); } }, el('span', { class: 'jalon g' })), el('span', {}, `Feuille ${page + 1} sur ${nb}`), el('button', { type: 'button', 'aria-label': 'Feuille suivante', onclick() { page = (page + 1) % nb; dessine(); } }, el('span', { class: 'jalon d' }))] : [])); taille();
   };
   const taille = () => { const n = feuilles.children.length || 1, w = 794 * n + 20 * (n - 1), z = Math.min(1, cadre.clientWidth / w, cadre.clientHeight / 1123); feuilles.style.cssText = `width:${w}px;transform:scale(${z});margin:${(cadre.clientHeight - 1119 * z) / 2}px 0 0 ${(cadre.clientWidth - w * z) / 2}px`; };
   const sort = () => { if (vue?.n !== n) return; vue = null; removeEventListener('resize', taille); removeEventListener('donnees', dessine); n.close(); n.remove(); codes = cle = choisis = null; clairs = {}; fini?.(); }; // rien de secret ne reste ouvert derrière soi
