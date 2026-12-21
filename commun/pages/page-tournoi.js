@@ -1,12 +1,12 @@
-import { init, D, $, el, entete, teinte, tournoi, creeTournoi, estBot, botLibre, regleBots, remplace, enCourse, champCode, telephone, prenom, niveau, etat } from '../site/commun.js?v=266';
-import { arbre as dessineArbre, deuxFois } from '../site/arbre.js?v=266';
-import { ciel } from '../site/ciel.js?v=266';
-import { portrait } from '../combat/sprites.js?v=266';
-import { joue, joueDes, demarre, ambiance } from '../combat/son.js?v=266';
-import { guichet, saisieCode } from '../site/identite.js?v=266';
-import { canal } from '../site/portes.js?v=266';
-import { surveille } from '../site/attente.js?v=266';
-import { finale } from '../site/finale.js?v=266';
+import { init, D, $, el, entete, teinte, tournoi, creeTournoi, estBot, botLibre, regleBots, remplace, enCourse, champCode, telephone, prenom, niveau, etat, croixFermer } from '../site/commun.js?v=270';
+import { arbre as dessineArbre, deuxFois } from '../site/arbre.js?v=270';
+import { ciel } from '../site/ciel.js?v=270';
+import { portrait } from '../combat/sprites.js?v=270';
+import { joue, joueDes, demarre, ambiance } from '../combat/son.js?v=270';
+import { guichet, saisieCode } from '../site/identite.js?v=270';
+import { canal } from '../site/portes.js?v=270';
+import { surveille } from '../site/attente.js?v=270';
+import { finale } from '../site/finale.js?v=270';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); } await entete('tournoi'); ciel();
 const R = $('#p'); R.classList.add('tournoi'); let taille = 4, fete = false, force = 'heros';
 const FORCES = { mortel: 'Bots faciles', heros: 'Bots moyens', dieu: 'Bots difficiles' };
@@ -50,7 +50,7 @@ function arbre(t, neuf) {
 }
 // quelqu'un ne vient pas, ou arrête : un bot de même niveau reprend son personnage, là où il en est
 function quiAbandonne() {
-  const ferme = () => { d.close(); d.remove(); }, l = enCourse(tournoi.lit()), d = el('dialog', { class: 'panneau to-fiche ar-abandon', oncancel: ferme }, el('h2', {}, 'Qui abandonne ?'), el('p', {}, 'Un bot de même niveau joue son personnage à sa place.'), el('div', { class: l.length > 4 ? 'serre' : '' }, l.map(id => { const p = D.parId[id], mot = el('span', {}, 'Abandonne'), b = el('button', { type: 'button' }, portrait(p), el('b', {}, p.nom), prenom(p), mot); let t; b.onclick = () => { if (b.classList.contains('arme')) { clearTimeout(t); ferme(); remplace(id); joue('retrait'); return arbre(tournoi.lit()); } for (const x of d.querySelectorAll('.arme')) { x.classList.remove('arme'); x.lastChild.textContent = 'Abandonne'; } b.classList.add('arme'); mot.textContent = 'Confirmer'; joue('tic'); }; return b; })), el('button', { class: 'bouton discret', onclick: ferme }, 'Fermer')); document.body.append(d); d.showModal();
+  const ferme = () => { d.close(); d.remove(); }, l = enCourse(tournoi.lit()), d = el('dialog', { class: 'panneau to-fiche ar-abandon', oncancel: ferme }, el('h2', {}, 'Qui abandonne ?'), el('p', {}, 'Un bot de même niveau joue son personnage à sa place.'), el('div', { class: l.length > 4 ? 'serre' : '' }, l.map(id => { const p = D.parId[id], mot = el('span', {}, 'Abandonne'), b = el('button', { type: 'button' }, portrait(p), el('b', {}, p.nom), prenom(p), mot); let t; b.onclick = () => { if (b.classList.contains('arme')) { clearTimeout(t); ferme(); remplace(id); joue('retrait'); return arbre(tournoi.lit()); } for (const x of d.querySelectorAll('.arme')) { x.classList.remove('arme'); x.lastChild.textContent = 'Abandonne'; } b.classList.add('arme'); mot.textContent = 'Confirmer'; joue('tic'); }; return b; })), croixFermer(ferme)); document.body.append(d); d.showModal();
 }
 surveille({ occupe: () => fete }); const t = tournoi.lit();
 if (t) { arbre(t); const r = new URLSearchParams(location.search).has('retour'); if (r) joueDes(t.champion ? 'champion' : 'tour'); } else selection();

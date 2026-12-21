@@ -1,11 +1,11 @@
 // Ce qui habille un personnage : effets autour de lui, potions, et le dessin de chaque objet de la garde-robe.
-import { dessineArtefact } from './artefacts.js?v=266';
-import { etincelle } from './effets.js?v=266';
-import { planche, imageArme } from './sprites.js?v=266';
-import { dessineFamilier } from './familiers.js?v=266';
-import { habit } from './habit.js?v=266';
-import { boucle } from './boucle.js?v=266';
-import * as MT from './matiere.js?v=266';
+import { dessineArtefact } from './artefacts.js?v=270';
+import { etincelle } from './effets.js?v=270';
+import { planche, imageArme } from './sprites.js?v=270';
+import { dessineFamilier } from './familiers.js?v=270';
+import { habit } from './habit.js?v=270';
+import { boucle } from './boucle.js?v=270';
+import * as MT from './matiere.js?v=270';
 const TAU = 6.283, h1 = n => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
 const croix = (r, x, y, c, b) => { r(x - b, y, b * 2 + 1, 1, c); r(x, y - b, 1, b * 2 + 1, c); };
 // (r, T, H, couche, va) : r(x, y, w, h, couleur) dessine par rapport aux pieds ; H hauteur du personnage ; couche 0 derrière lui, 1 devant ; va : il se déplace

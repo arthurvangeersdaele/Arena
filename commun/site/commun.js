@@ -1,7 +1,7 @@
 // Chargement des données, thème, sauvegarde et petits outils communs à toutes les pages.
-import { TEXTES } from './textes.js?v=266';
-import qrcode from '../lib/qrcode.mjs?v=266';
-import * as G from './tresors.js?v=266';
+import { TEXTES } from './textes.js?v=270';
+import qrcode from '../lib/qrcode.mjs?v=270';
+import * as G from './tresors.js?v=270';
 export const racine = new URL('.', location.href); // dossier du jeu ouvert (Olympe/, ...)
 const brut = {}; // texte de chaque fichier de données, tel qu'il a été lu
 // au départ, les fichiers ont déjà été demandés par commun/chargeur.js (window.donnees) ; « frais » : relu sur le réseau
@@ -71,7 +71,7 @@ export function relis(tout = true) {
 export async function init({ leger } = {}) {
   try {
     await Promise.all([...OBLIGES.map(async n => brut[n] = await lire(n)), ...LIBRES.map(async n => brut[n] = await lire(n).catch(() => ''))]);
-    monte(); if (!leger) await import(new URL('univers/index.js?v=266', racine));
+    monte(); if (!leger) await import(new URL('univers/index.js?v=270', racine));
   } catch (e) {
     document.documentElement.classList.add('pret');
     document.body.prepend(el('p', { class: 'alerte' }, location.protocol === 'file:' ? "Le site doit être ouvert depuis GitHub Pages ou un petit serveur local : le navigateur refuse de lire les fichiers JSON en double-cliquant sur la page." : `Un fichier de données est introuvable ou mal écrit : ${e.message}`));
@@ -263,14 +263,17 @@ export const rivalite = (x, y) => { const a = base(x), b = base(y); return a ===
 // champ masqué : sur un écran partagé, personne ne doit lire le code du voisin. suite({p, cle}) ou suite(null)
 export function champCode(input, suite) {
   let n = 0;
-  input.addEventListener('input', async () => { input.value = nettoie(input.value); const moi = ++n; if (input.value.length < 6) return; const code = input.value; input.setAttribute('aria-busy', 'true'); const r = await identifie(code); if (moi === n) { input.removeAttribute('aria-busy'); suite(r && { ...r, code }); if (r) import('./identite.js?v=266').then(I => I.alertePapier('Code tapé')); } });
+  input.addEventListener('input', async () => { input.value = nettoie(input.value); const moi = ++n; if (input.value.length < 6) return; const code = input.value; input.setAttribute('aria-busy', 'true'); const r = await identifie(code); if (moi === n) { input.removeAttribute('aria-busy'); suite(r && { ...r, code }); if (r) import('./identite.js?v=270').then(I => I.alertePapier('Code tapé')); } });
 }
 // où se trouve chaque page : un seul chemin, du plus large au plus précis
 const CHEMIN = { jouer: ['Jouer', './#jouer'], arene: ['1v1', 'arene.html', 'jouer'], tournoi: ['Tournoi', 'tournoi.html', 'jouer'], ressources: ['Ressources', 'ressources.html'], scoreboard: ['Classement', 'scoreboard.html', 'ressources'], nouveau: ['Nouveau personnage', 'nouveau.html', 'ressources'], tresors: ['Trésors et sondage', 'tresors.html', 'ressources'] };
 export const fil = page => { const l = []; for (let k = page; CHEMIN[k]; k = CHEMIN[k][2]) l.unshift(CHEMIN[k]); return [['Arena', '../'], [D.config.jeu.nom, './'], ...l].map(([t, h], i, a) => i === a.length - 1 ? el('span', { 'aria-current': 'page' }, t) : el('a', { href: h }, t)); };
 export async function entete(page) {
-  const V = await import('./verrou.js?v=266'); V.installe(); // d'abord le verrou : une page réservée est verrouillée comme les autres
-  const O = await import('./officielle.js?v=266'); await (page === 'scoreboard' ? O.reserve() : O.prepare());
-  const { reglages } = await import('./reglages.js?v=266'), jeu = page === 'arene' || page === 'tournoi';
+  const V = await import('./verrou.js?v=270'); V.installe(); // d'abord le verrou : une page réservée est verrouillée comme les autres
+  const O = await import('./officielle.js?v=270'); await (page === 'scoreboard' ? O.reserve() : O.prepare());
+  const { reglages } = await import('./reglages.js?v=270'), jeu = page === 'arene' || page === 'tournoi';
   document.body.prepend(el('header', { class: 'entete' }, el('b', { class: 'marque' }, D.config.jeu.nom), el('nav', { class: 'fil', 'aria-label': 'Tu es ici' }, fil(page)), reglages(['son', 'musique', ...(jeu ? ['manette', 'effets', 'identite', 'portes'] : []), 'veille', 'cadenas'], page)));
 }
+
+// le bouton de fermeture de tout le jeu : la croix blanche sur rouge
+export const croixFermer = f => { const b = el('button', { type: 'button', class: 'bouton cr-ferme', 'aria-label': 'Fermer', title: 'Fermer', onclick: f }), v = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); v.setAttribute('viewBox', '0 0 8 8'); v.setAttribute('shape-rendering', 'crispEdges'); v.setAttribute('aria-hidden', 'true'); v.innerHTML = `<path fill="#fff" d="${['.#....#.', '..#..#..', '...##...', '...##...', '..#..#..', '.#....#.'].flatMap((l, y) => [...l].map((c, x) => c === '#' ? `M${x} ${y + 1}h1v1h-1z` : '')).join('')}"/>`; b.append(v); return b; };
