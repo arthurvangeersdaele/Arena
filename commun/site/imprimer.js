@@ -1,12 +1,12 @@
 // Tout ce qui s'imprime, au même endroit : un aperçu par-dessus la page Ressources, avec la clé si elle est utile, le PDF et l'impression.
-import { D, el, typo, identifie } from './commun.js?v=254';
-import { serrure, codesPublies, aCoffre, lit } from './coffre.js?v=254';
-import { boutonPdf } from './pdf.js?v=254';
-import { objetDe } from './tresors.js?v=254';
-import { carteTresor } from './carte-tresor.js?v=254';
-import { planche9 } from './cartes-personnages.js?v=254';
-import * as F from './feuilles.js?v=254';
-import { suis, heure } from './planning.js?v=254';
+import { D, el, typo, identifie } from './commun.js?v=257';
+import { serrure, codesPublies, aCoffre, lit } from './coffre.js?v=257';
+import { boutonPdf } from './pdf.js?v=257';
+import { objetDe } from './tresors.js?v=257';
+import { carteTresor } from './carte-tresor.js?v=257';
+import { planche9 } from './cartes-personnages.js?v=257';
+import * as F from './feuilles.js?v=257';
+import { suis, heure } from './planning.js?v=257';
 const doc = (k, c) => { const n = el('section', { class: `doc doc-${k}` }); n.append(...c); return n; }, neuf = l => Array.from({ length: Math.ceil(l.length / 9) }, (_, i) => l.slice(i * 9, i * 9 + 9)), bt = (t, f, c = '') => el('button', { type: 'button', class: `bouton ${c}`, onclick: f }, t);
 let plan = [], codes = null, cle = null, clairs = {}, choisis = null, vue = null; suis({ maj(l) { plan = l; if (['programme', 'inscriptions'].includes(vue?.k)) vue.dessine(); }, change() { }, bientot() { } });
 const prepares = () => { try { return JSON.parse(localStorage.getItem(`${D.config.jeu.id}.atelier`)) || []; } catch { return []; } };
@@ -45,5 +45,5 @@ export function ouvre(k, fini) {
   const sort = () => { if (vue?.n !== n) return; vue = null; removeEventListener('resize', taille); removeEventListener('donnees', dessine); n.close(); n.remove(); codes = cle = choisis = null; clairs = {}; fini?.(); }; // rien de secret ne reste ouvert derrière soi
   if (o.ouvre) garde.append(aCoffre() ? serrure("Il faut la clé de l'arène pour faire apparaître les QR codes et imprimer.", async (...a) => { await o.ouvre(a[0]); dessine(); }, { titre: o.nom }) : k === 'personnages' ? el('label', { class: 'bouton' }, 'Choisir le fichier des codes', el('input', { type: 'file', accept: '.txt', class: 'hors', async onchange(e) { const l = {}; for (const c of new Set((await e.target.files[0].text()).match(/\b[A-Z0-9]{6}\b/g) || [])) { const r = await identifie(c); if (r) l[r.p.id] = c; } if (Object.keys(l).length) codes = l; dessine(); } })) : el('p', {}, "Cet univers n'a pas de clé."));
   const n = el('dialog', { class: 'imprime', 'aria-label': o.nom, oncancel(e) { e.preventDefault(); sort(); } }, el('section', { class: 'panneau im-panneau' }, el('h2', {}, o.nom), note, garde, o.options?.(() => { page = 0; dessine(); }) || '', el('div', { class: 'rangee' }, pdf, imp, bt('Fermer', sort, 'discret'))), el('div', { class: 'im-vue' }, cadre, tourne));
-  document.body.append(n); n.showModal(); vue = { k, n, sort, dessine }; dessine(); addEventListener('resize', taille); addEventListener('donnees', dessine);
+  document.body.append(n); const h = document.querySelector('.entete')?.getBoundingClientRect().bottom || 0; n.style.top = `${Math.max(0, h)}px`; n.style.height = `calc(100dvh - ${Math.max(0, h)}px)`; n.show(); const esc = e => { if (e.key === 'Escape' && vue?.n === n) { removeEventListener('keydown', esc); sort(); } }; addEventListener('keydown', esc); vue = { k, n, sort, dessine }; // le fil d'Ariane reste visible au-dessus, pour revenir en arrière dessine(); addEventListener('resize', taille); addEventListener('donnees', dessine);
 }

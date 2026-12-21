@@ -1,13 +1,13 @@
 // La Corne d'abondance sur le téléphone : l'annonce des lots, un jeu de chance tiré au hasard parmi quatre, puis le résultat (gagné, perdu, ou un gage que la clé de l'arène valide).
 // Le résultat ne dépend pas du jeu ni du doigt : tirage() l'a fixé d'après le QR code et le personnage. Le jeu ne fait que le dévoiler.
-import { D, el } from './commun.js?v=254';
-import { objetDe, tirage, lotNumero, trouves, note, ajoute, equipe, CHANCE, aObjet } from './tresors.js?v=254';
-import { dessineObjet } from '../combat/parure.js?v=254';
-import { NIVEAUX } from '../combat/artefacts.js?v=254';
-import { dessineArtefact } from '../combat/artefacts.js?v=254';
-import { objet } from '../combat/dessins/objets.js?v=254';
-import { pal, css, corps, disqueP, P } from '../combat/matiere.js?v=254';
-import { boucle } from '../combat/boucle.js?v=254';
+import { D, el } from './commun.js?v=257';
+import { objetDe, tirage, lotNumero, trouves, note, ajoute, equipe, CHANCE, aObjet } from './tresors.js?v=257';
+import { dessineObjet } from '../combat/parure.js?v=257';
+import { NIVEAUX } from '../combat/artefacts.js?v=257';
+import { dessineArtefact } from '../combat/artefacts.js?v=257';
+import { objet } from '../combat/dessins/objets.js?v=257';
+import { pal, css, corps, disqueP, P } from '../combat/matiere.js?v=257';
+import { boucle } from '../combat/boucle.js?v=257';
 const TAU = 6.2832, un = n => Math.round(1 / n), toile = (w, h, c) => el('canvas', { width: w, height: h, class: c }), vignette = (o, p, n = 64) => { const c = toile(n, n, 'cr-objet'); let fin = false; const st = boucle(t => { if (!c.isConnected) { if (fin) st?.(); fin = true; } dessineObjet(c.getContext('2d'), o, p, n, t / 1000); }); return c; };
 const px = (g, x, y, w, h, k) => { g.fillStyle = k; g.fillRect(Math.round(x), Math.round(y), Math.ceil(w), Math.ceil(h)); };
 // la Corne d'abondance, dessinée comme les autres objets du jeu (matière, volume, contour d'encre) ; quelques éclats d'or scintillent autour ; t en secondes
@@ -25,7 +25,7 @@ function encre(w, h, f) { const t = toile(w, h), q = t.getContext('2d'); f(q); c
 function bloc(q, x, y, w, h, P, veines) { px(q, x, y, w, h, K(P, 4)); px(q, x, y, w, 2, K(P, 6)); px(q, x, y, 2, h, K(P, 5)); px(q, x, y + h - 2, w, 2, K(P, 2)); px(q, x + w - 2, y, 2, h, K(P, 3)); for (let i = 0; i < w * h / 40; i++) px(q, x + 2 + (i * 37 % Math.max(1, w - 4)), y + 2 + (i * 53 % Math.max(1, h - 4)), veines ? 5 : 1, 1, K(P, i % 3 ? 3 : 5)); }
 function lierre(q, x, y, n, d = 1) { for (let i = 0; i < n; i++) { const X = x + Math.round(Math.sin(i * 1.3) * 3) * d, Y = y + i * 4; px(q, X, Y, 1, 4, K(LIERRE, 2)); const c = i % 2 ? -d : d; px(q, X + c * 2 - 1, Y + 1, 3, 3, K(LIERRE, 3 + i % 2)); px(q, X + c * 2, Y + 1, 1, 1, K(LIERRE, 5)); } }
 // l'objet gagné sort de sa cachette, s'élève, puis vole vers le joueur en grandissant ; u : secondes depuis l'ouverture
-const envol = (g, o, x, y, u, t) => { if (!o) return; const a = Math.min(1, u / .7), b = Math.max(0, Math.min(1, (u - .9) / .8)), e = b * b * (3 - 2 * b), z = 1.1 + a * 1.1 + e * 3.2, Y = y - a * 30 + e * 70; const R = 15 * z, G = g.createRadialGradient(x, Y, 1, x, Y, R); G.addColorStop(0, `rgba(255,236,160,${.75 * a * (1 - e * .5)})`); G.addColorStop(1, 'rgba(255,236,160,0)'); g.fillStyle = G; g.beginPath(); g.arc(x, Y, R, 0, TAU); g.fill(); dessineArtefact(g, o, x, Y, z, t, true); };
+const envol = (g, o, x, y, u, t) => { if (!o) return; const H = g.canvas.height, W = g.canvas.width, a = Math.min(1, u / .7), b = Math.max(0, Math.min(1, (u - .9) / .8)), e = b * b * (3 - 2 * b), zf = .62 * H / 16, z = 1.1 + a * 1.1 + e * Math.max(0, zf - 2.2), Y = (y - a * 26) * (1 - e) + H * .5 * e, X = x * (1 - e) + W * .5 * e; const R = 15 * z, G = g.createRadialGradient(X, Y, 1, X, Y, R); G.addColorStop(0, `rgba(255,236,160,${.75 * a})`); G.addColorStop(1, 'rgba(255,236,160,0)'); g.fillStyle = G; g.beginPath(); g.arc(X, Y, Math.min(R, H * .5), 0, TAU); g.fill(); dessineArtefact(g, o, X, Y, z, t, false); }; // grandit jusqu'à occuper le centre du jeu, sans jamais en sortir
 const piece = (q, x, y, r = 5) => { disqueP(q, x, y, r, K(ORM, 2), .62); disqueP(q, x, y - 1, r - 1, K(ORM, 5), .62); px(q, x - r + 2, y - 2, 2, 1, K(ORM, 7)); };
 // le coffre en vrais pixels, vu de face : planches de bois, coins d'acier, cerclages d'or, serrure dorée ; chaque pixel vaut E points à l'écran
 const COF = { k: ENCRE, w: '#5a3518', W: '#7a4a24', l: '#94603a', s: '#6f737b', S: '#a9adb4', T: '#d8dbe0', g: '#a8701a', G: '#dfa53a', Y: '#f6d580', d: '#2a1408', i: '#46230f', j: '#5a2f15' };
@@ -98,7 +98,9 @@ const JEUX = {
   }
 };
 // chaque écran de la Corne s'affiche sur une tablette de pierre ouvragée
-const tab = (o, t, ...c) => { o.feuille(t, ...c); for (const n of document.querySelectorAll('.feuille-t')) { n.classList.add('cr-tablette'); const f = n.querySelector(':scope > .bouton:last-child'); if (!f || f.classList.contains('cr-ferme')) continue; f.textContent = ''; f.classList.add('cr-ferme'); f.setAttribute('aria-label', 'Fermer'); f.title = 'Fermer'; // la croix blanche sur rouge, à côté du bouton principal
+// la croix de fermeture, la même que celle du menu de la fiche (8 × 8 pixels blancs)
+const croix = () => { const n = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); n.setAttribute('viewBox', '0 0 8 8'); n.setAttribute('shape-rendering', 'crispEdges'); n.setAttribute('aria-hidden', 'true'); n.innerHTML = `<path fill="#fff" d="${['........', '.#....#.', '..#..#..', '...##...', '...##...', '..#..#..', '.#....#.', '........'].flatMap((l, y) => [...l].map((c, x) => c === '#' ? `M${x} ${y}h1v1h-1z` : '')).join('')}"/>`; return n; };
+const tab = (o, t, ...c) => { o.feuille(t, ...c); for (const n of document.querySelectorAll('.feuille-t')) { n.classList.add('cr-tablette'); const f = n.querySelector(':scope > .bouton:last-child'); if (!f || f.classList.contains('cr-ferme')) continue; f.replaceChildren(croix()); f.classList.add('cr-ferme'); f.setAttribute('aria-label', 'Fermer'); f.title = 'Fermer'; // la croix blanche sur rouge, à côté du bouton principal
     const pr = n.querySelector(':scope > .bouton:not(.cr-ferme)'), r = el('div', { class: 'cr-actions' }); if (pr) { pr.before(r); r.append(pr, f); } else { n.append(r); r.append(f); } } };
 // o : { s: la session, t: la carte, secret, p: le personnage, feuille, son, demandeCle, signeGage, garderobe }
 export async function joueCorne(o) {

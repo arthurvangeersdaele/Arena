@@ -530,3 +530,12 @@ button:has(>.jalon){background:none!important;border:0!important;box-shadow:none
 .cr-scene .cr-desc:empty{display:none}
 .bouton.cr-ferme,button.bouton.cr-ferme{border:10px solid transparent!important;border-image:var(--pix-feu) 60 fill/10px/0 stretch!important;background:none!important;width:3.4em;min-width:3.4em!important}.cr-ferme::before{inset:14%}
 .bouton.cr-ferme,button.bouton.cr-ferme{height:3.4em;min-height:3.4em}
+.cr-ferme,button.bouton.cr-ferme{border:15px solid transparent!important;border-image:var(--pix-feu) 60 fill/15px/0 stretch!important;fill:#fff;display:grid;place-items:center}.cr-ferme::before{display:none!important}.cr-ferme svg{width:62%;height:auto}
+*:focus,*:focus-visible,*:focus-within{outline:none!important}input:focus,select:focus,textarea:focus,button:focus{box-shadow:none}
+.petit-temple{image-rendering:auto}
+.imprime{z-index:30}
+.retour-code{background:none;border:0;padding:.15em .35em;cursor:pointer;line-height:1;flex:none}
+.feuille-t.cr-tablette{max-height:calc(100dvh - 1rem);overflow:hidden;box-sizing:border-box}.cr-tablette>*{max-width:100%;min-width:0}
+.cr-tablette .cr-lots{overflow:hidden;gap:.15em}.cr-tablette .cr-lot{min-width:0;overflow:hidden}.cr-tablette .cr-lot .cr-objet{width:100%;height:auto;max-width:4.8em;aspect-ratio:1}
+.cr-tablette .cr-corne{width:min(64vw,15rem,34dvh);height:auto}.cr-tablette .t-rayons{width:min(56vw,28dvh,14em)}.cr-tablette .t-rayons .cr-objet{width:90%;height:auto}.cr-tablette .cr-jeu{width:100%;height:auto}
+.retour-code .jalon{font-size:1.35em}

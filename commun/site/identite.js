@@ -1,9 +1,9 @@
 // Reconnaître quelqu'un à la caméra de l'ordinateur : QR code de la carte, ou de la fiche sur téléphone.
 // La fiche transporte aussi la progression, sous sceau, et les trésors trouvés : ils entrent dans la mémoire de cet ordinateur à chaque présentation.
-import { prenoms, D, el, identifie, nettoie, relis } from './commun.js?v=254';
-import { recoitTresors, recoitPorte, aObjet } from './tresors.js?v=254';
-import { recoit, active } from './sceau.js?v=254';
-import * as X from './scanner.js?v=254';
+import { prenoms, D, el, identifie, nettoie, relis } from './commun.js?v=257';
+import { recoitTresors, recoitPorte, aObjet } from './tresors.js?v=257';
+import { recoit, active } from './sceau.js?v=257';
+import * as X from './scanner.js?v=257';
 const lis = k => { try { return localStorage.getItem(k); } catch { return null; } }, ecris = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { } dispatchEvent(new Event('identite')); };
 // la saisie du code au clavier est un secours, éteint par défaut
 export const saisieCode = () => lis(`${D.config.jeu.id}.saisie`) === '1', regleSaisie = v => ecris(`${D.config.jeu.id}.saisie`, v ? '1' : null);
@@ -35,7 +35,7 @@ export function guichet({ lu, tient, parti, secours, brut } = {}) { // brut(text
   const coupe = () => { cam?.stop(); cam = null; };
   // pas de caméra : on réessaie, ou on tape son code. Une fois le champ affiché, l'avis tient sur une ligne et lui laisse la place
   const bt = (t, f) => el('button', { type: 'button', class: 'bouton discret', onclick(e) { e.currentTarget.blur(); f(); } }, t); let panne = null;
-  const alerte = (titre, aide, reessaie) => { panne = () => { const tape = secours && saisieCode(); dit(el('b', {}, titre), tape ? null : el('span', {}, aide), reessaie ? bt('Réessayer', () => ouvre()) : null, secours && !tape ? bt('Taper le code', () => { regleSaisie(true); document.querySelector('input.code')?.focus(); }) : null); n.classList.toggle('tape', !!tape); }; panne(); };
+  const alerte = (titre, aide, reessaie) => { panne = () => { const tape = secours && saisieCode(); dit(tape ? el('button', { type: 'button', class: 'retour-code', 'aria-label': 'Ne plus taper le code', title: 'Ne plus taper le code', onclick(e) { e.currentTarget.blur(); regleSaisie(false); document.querySelector('input.code') && (document.querySelector('input.code').value = ''); panne(); } }, el('span', { class: 'jalon g' })) : null, el('b', {}, titre), tape ? null : el('span', {}, aide), reessaie ? bt('Réessayer', () => ouvre()) : null, secours && !tape ? bt('Taper le code', () => { regleSaisie(true); document.querySelector('input.code')?.focus(); }) : null); n.classList.toggle('tape', !!tape); }; panne(); };
   addEventListener('identite', () => panne?.());
   function ouvre(id = cameraChoisie()) {
     coupe(); panne = null; n.classList.remove('tape');
