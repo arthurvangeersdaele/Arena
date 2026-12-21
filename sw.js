@@ -5,13 +5,15 @@
 const NOM = 'arena-2', ATTEND = 5000, META = new URL('__version', registration.scope).href, BINAIRE = /\.(woff2|png)$/;
 addEventListener('install', () => skipWaiting()); addEventListener('activate', e => e.waitUntil(clients.claim()));
 const version = u => /^\d{1,6}$/.test(u.searchParams.get('v') || '') ? u.searchParams.get('v') : null, cle = h => { const u = new URL(h); u.hash = ''; if (!version(u)) u.search = ''; u.pathname = u.pathname.replace(/\/index\.html$/, '/'); return u.href; }; // ni code de joueur ni récompense dans la mémoire du navigateur
-const vieille = async r => new Response(await r.blob(), { status: 200, headers: { 'content-type': r.headers.get('content-type') || 'text/plain', 'x-hors-ligne': '1' } }), estPage = u => /\/$|\.html$/.test(u.pathname);
+// le type d'un fichier d'après son extension : un module servi en « text/plain » est refusé par Firefox
+const TYPES = { js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', html: 'text/html; charset=utf-8', json: 'application/json', txt: 'text/plain; charset=utf-8', woff2: 'font/woff2', png: 'image/png', svg: 'image/svg+xml' }, typeDe = (u, r) => TYPES[new URL(u).pathname.split('.').pop()] || r?.headers.get('content-type') || 'text/plain';
+const vieille = async (r, u = r.url, h = { 'x-hors-ligne': '1' }) => new Response(await r.blob(), { status: 200, headers: { 'content-type': typeDe(u || 'https://x/a', r), ...h } }), estPage = u => /\/$|\.html$/.test(u.pathname);
 addEventListener('fetch', e => {
   const u = new URL(e.request.url); if (e.request.method !== 'GET' || u.origin !== location.origin || /\/(precache\.json|sw\.js)$/.test(u.pathname)) return;
   e.respondWith((async () => {
     const C = await caches.open(NOM), k = cle(u.href), la = await C.match(k), code = version(u) && /\.(m?js|css)$/.test(u.pathname), frais = ['no-cache', 'no-store', 'reload'].includes(e.request.cache) && !code && !estPage(u) && !BINAIRE.test(u.pathname);
-    if (la && !frais) return la; if (!la) presse = Date.now(); const net = fetch(e.request).then(r => { if (r.ok && !estPage(u)) C.put(k, r.clone()).catch(() => { }); return r; }); if (!la) return net;
-    net.catch(() => { }); let m; try { const r = await Promise.race([net, new Promise((_, non) => m = setTimeout(non, ATTEND))]); if (r.status < 500) return r; } catch { } finally { clearTimeout(m); } return vieille(la);
+    if (la && !frais) return /\.m?js$/.test(u.pathname) && !/javascript/.test(la.headers.get('content-type') || '') ? vieille(la, u.href, {}) : la; if (!la) presse = Date.now(); const net = fetch(e.request).then(r => { if (r.ok && !estPage(u)) C.put(k, r.clone()).catch(() => { }); return r; }); if (!la) return net;
+    net.catch(() => { }); let m; try { const r = await Promise.race([net, new Promise((_, non) => m = setTimeout(non, ATTEND))]); if (r.status < 500) return r; } catch { } finally { clearTimeout(m); } return vieille(la, u.href);
   })());
 });
 addEventListener('message', e => { if (['tout', 'garde'].includes(e.data?.t)) e.waitUntil(tout(e.data)); });
@@ -28,7 +30,7 @@ async function precharge(univers, tel, bref) {
   const pose = new Map(), manque = [], change = (t, f) => t.replace(/\?v=\d+/g, `?v=${M.v}`);
   for (const f of L) { // déjà là, ou identique à une copie d'une autre version : il suffit de changer le numéro
     const k = adresse(f), bin = BINAIRE.test(f), page = f.endsWith('.html'), [h] = M.f[f]; if ((bin || page ? meta.f[f] === h && (bin || meta.v === M.v) : true) && await C.match(k)) continue; let r = null;
-    for (const x of la.get(k.split('?')[0]) || []) { const a = await caches.match(x); if (a && await empreinte(a.clone(), bin) === h) { r = bin ? a : new Response(change(await a.text()), { headers: { 'content-type': a.headers.get('content-type') || 'text/plain' } }); break; } }
+    for (const x of la.get(k.split('?')[0]) || []) { const a = await caches.match(x); if (a && await empreinte(a.clone(), bin) === h) { r = bin ? a : new Response(change(await a.text()), { headers: { 'content-type': typeDe(k, a) } }); break; } }
     if (!r) manque.push(f); else if (page) pose.set(k, r); else await C.put(k, r);
   }
   const total = manque.reduce((s, f) => s + M.f[f][1], 0); let fait = 0; if (total) dis({ fait, total });
