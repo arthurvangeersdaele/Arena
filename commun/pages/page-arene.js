@@ -1,20 +1,20 @@
 // Page arène : saisie des codes, claviers et manettes, déroulé du combat, résultats.
-import { mot, base, init, D, $, el, entete, champCode, etat, niveau, stats, STATS, rivalite, miroir, voix, finCombat, resultatMatch, tournoiCompte, estBot, aQuitte, remplace, tournoi, qr, teinte, telephone, nbSpeciaux, lieuDe, prenom } from '../site/commun.js?v=275';
-import { U } from '../combat/univers.js?v=275';
-import { ciel } from '../site/ciel.js?v=275';
-import { Combat, Ordi, regleDecor } from '../combat/moteur.js?v=275';
-import { anime } from '../combat/sprites.js?v=275';
-import * as son from '../combat/son.js?v=275';
-import { surveille, enVeille } from '../site/attente.js?v=275';
-import { reglages, commandes, effetsDoux } from '../site/reglages.js?v=275';
-import { icone } from '../site/icones.js?v=275';
-import { deuxFois } from '../site/arbre.js?v=275';
-import { bandeau } from '../site/ensuite.js?v=275';
-import { guichet, saisieCode } from '../site/identite.js?v=275';
-import { lienGain, officielle, prepare as prepareSceau } from '../site/sceau.js?v=275';
-import { guette, portesOuvertes } from '../site/portes.js?v=275';
-import { dessineArtefact } from '../combat/artefacts.js?v=275';
-import { finale } from '../site/finale.js?v=275';
+import { mot, base, init, D, $, el, entete, champCode, etat, niveau, stats, STATS, rivalite, miroir, voix, finCombat, resultatMatch, tournoiCompte, estBot, aQuitte, remplace, tournoi, qr, teinte, telephone, nbSpeciaux, lieuDe, prenom } from '../site/commun.js?v=276';
+import { U } from '../combat/univers.js?v=276';
+import { ciel } from '../site/ciel.js?v=276';
+import { Combat, Ordi, regleDecor } from '../combat/moteur.js?v=276';
+import { anime } from '../combat/sprites.js?v=276';
+import * as son from '../combat/son.js?v=276';
+import { surveille, enVeille } from '../site/attente.js?v=276';
+import { reglages, commandes, effetsDoux } from '../site/reglages.js?v=276';
+import { icone } from '../site/icones.js?v=276';
+import { deuxFois } from '../site/arbre.js?v=276';
+import { bandeau } from '../site/ensuite.js?v=276';
+import { guichet, saisieCode } from '../site/identite.js?v=276';
+import { lienGain, officielle, prepare as prepareSceau } from '../site/sceau.js?v=276';
+import { guette, portesOuvertes } from '../site/portes.js?v=276';
+import { dessineArtefact } from '../combat/artefacts.js?v=276';
+import { finale } from '../site/finale.js?v=276';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); }
 const { DECORS } = U; await prepareSceau();
 let lieu = 0, choisi = false; regleDecor(DECORS[0]);
@@ -51,7 +51,13 @@ const manettes = () => [...(navigator.getGamepads?.() || [])].filter(Boolean), s
 const CLE_PADS = 'arene.manettes', prefs = (() => { try { return JSON.parse(localStorage.getItem(CLE_PADS)) || [null, null]; } catch { return [null, null]; } })();
 const retiens = (i, p) => { prefs[i] = p ? { id: p.id, index: p.index } : null; if (p && prefs[1 - i]?.id === p.id && prefs[1 - i]?.index === p.index) prefs[1 - i] = null; try { localStorage.setItem(CLE_PADS, JSON.stringify(prefs)); } catch {} };
 const padDe = i => { const f = prefs[i]; if (!f) return null; const l = manettes(); return l.find(p => p.id === f.id && p.index === f.index) || l.find(p => p.id === f.id && !source.includes(`pad${p.index}`) && !(prefs[1 - i]?.id === p.id && prefs[1 - i]?.index === p.index)) || null; };
-const remetPads = () => [0, 1].forEach(i => { if (source[i].startsWith('ordi')) return; const p = padDe(i); if (p && source[i] !== `pad${p.index}`) { if (source[1 - i] === `pad${p.index}`) return; source[i] = `pad${p.index}`; if (prefs[i].index !== p.index) retiens(i, p); } });
+// une manette connue mais pas encore vue par cette page (le navigateur la cache jusqu'au premier bouton) reste choisie : « pad?<côté> »
+const attenduePad = i => source[i] === `pad?${i}`;
+const remetPads = () => {
+  [0, 1].forEach(i => { if (source[i].startsWith('ordi')) return; const p = padDe(i); if (p) { if (source[i] !== `pad${p.index}` && source[1 - i] !== `pad${p.index}`) { source[i] = `pad${p.index}`; if (prefs[i].index !== p.index) retiens(i, p); } } else if (prefs[i] && !source[i].startsWith('pad')) source[i] = `pad?${i}`; });
+  // toute manette branchée est prise d'office par un côté encore au clavier
+  for (const p of manettes()) { if (source.includes(`pad${p.index}`)) continue; const i = [0, 1].find(k => !source[k].startsWith('ordi') && !source[k].startsWith('pad')) ?? [0, 1].find(k => attenduePad(k) && !padDe(k)); if (i === undefined) break; source[i] = `pad${p.index}`; retiens(i, p); }
+};
 function commande(i, dt) {
   const s = source[i];
   if (s.startsWith('ordi')) return (ordi[i] ||= new Ordi(s.slice(5))).joue(C, C.j[i], dt);
@@ -71,7 +77,7 @@ const camp = [0, 1].map(i => {
   const adv = el('select', { class: 'adversaire', 'aria-label': `Adversaire de joueureuse ${2 - i}` }, ''), FAM = [...new Set(tousP.map(famille))], fam = el('select', { class: 'famille', 'aria-label': `Famille de l'adversaire de joueureuse ${2 - i}` }, FAM.map(t => el('option', {}, t))), remplit = p => { const t = famille(p); if (fam.value !== t || !adv.options.length) { fam.value = t; adv.replaceChildren(...tousP.filter(x => famille(x) === t).map(x => el('option', { value: x.id }, x.nom))); } adv.value = p.id; };
   fam.onchange = () => { fam.blur(); const p = tousP.find(x => famille(x) === fam.value && x.id !== C.j[1 - i]?.p.id); adv.replaceChildren(); remplit(p); place(i, p); }; remplit(D.monstres[0]);
   adv.onchange = () => { adv.blur(); if (adv.value === C.j[1 - i]?.p.id) { if (C.j[i]) adv.value = C.j[i].p.id; err.textContent = "Ce personnage est déjà dans l'arène."; return; } place(i, D.parId[adv.value]); };
-  champCode(inp, r => entre(i, r)); sel.onchange = () => { attends(); if (source[1 - i] === sel.value && !sel.value.startsWith('ordi')) { source[1 - i] = source[i]; } source[i] = sel.value; ordi[i] = null; sel.blur(); retiens(i, sel.value.startsWith('pad') ? manettes().find(p => `pad${p.index}` === sel.value) : null); if (source[1 - i].startsWith('pad')) retiens(1 - i, manettes().find(p => `pad${p.index}` === source[1 - i])); majSources(); if (source[i].startsWith('ordi')) { if (!C.j[i] || cles[i]) place(i, monstreLibre(i)); majSources(); } else if (C.j[i] && !cles[i]) vide(i); };
+  champCode(inp, r => entre(i, r)); sel.onchange = () => { attends(); if (source[1 - i] === sel.value && !sel.value.startsWith('ordi')) { source[1 - i] = source[i]; } source[i] = sel.value; ordi[i] = null; sel.blur(); if (!sel.value.startsWith('pad?')) retiens(i, sel.value.startsWith('pad') ? manettes().find(p => `pad${p.index}` === sel.value) : null); if (source[1 - i].startsWith('pad') && !attenduePad(1 - i)) retiens(1 - i, manettes().find(p => `pad${p.index}` === source[1 - i])); majSources(); if (source[i].startsWith('ordi')) { if (!C.j[i] || cles[i]) place(i, monstreLibre(i)); majSources(); } else if (C.j[i] && !cles[i]) vide(i); };
   return { inp, err, h, sel, aide, adv, remplit, ident, n: el('div', { class: `camp camp${i + 1}` }, h, el('div', { class: 'choix-perso' }, ident, el('div', { class: 'adversaires' }, fam, adv)), err, el('div', { class: 'commande' }, icone('manette'), sel), aide) };
 });
 const go = el('button', { class: 'bouton', type: 'button', disabled: '', onclick: () => combattre() }, 'Combattre'), info = el('p', { class: 'note' });
@@ -102,7 +108,7 @@ const fleche = (d, t) => { const b = el('button', { type: 'button', class: 'flec
 $('#scene').before(fleche(-1, 'Décor précédent')); $('#scene').after(fleche(1, 'Décor suivant')); $('#scene').append(el('div', { class: 'lieux' }, nomLieu)); nomLieu.textContent = DECORS[0].nom;
 function majSources() {
   remetPads();
-  const o = [['gauche', 'Clavier, touches de gauche'], ['droite', 'Clavier, touches de droite'], ...manettes().map(p => [`pad${p.index}`, `Manette ${p.index + 1}`]), ['ordi-mortel', 'Ordinateur, facile'], ['ordi-heros', 'Ordinateur, moyen'], ['ordi-dieu', 'Ordinateur, difficile']];
+  const o = [['gauche', 'Clavier, touches de gauche'], ['droite', 'Clavier, touches de droite'], ...manettes().map(p => [`pad${p.index}`, `Manette ${p.index + 1}`]), ...[0, 1].filter(attenduePad).map(i => [`pad?${i}`, 'Manette (appuie sur un bouton)']), ['ordi-mortel', 'Ordinateur, facile'], ['ordi-heros', 'Ordinateur, moyen'], ['ordi-dieu', 'Ordinateur, difficile']];
   camp.forEach((c, i) => {
     if (!o.some(x => x[0] === source[i])) source[i] = i ? 'droite' : 'gauche';
     const o2 = source[i].startsWith('ordi'); c.n.classList.toggle('machine', o2); c.sel.replaceChildren(...(match ? o.filter(x => x[0].startsWith('ordi') === source[i].startsWith('ordi')) : o).map(([v, t]) => el('option', { value: v }, t))); c.sel.value = source[i]; const t = T[source[i]]?.libelle;
@@ -256,6 +262,6 @@ if (!ecran) surveille({ occupe: () => enCombat || enFete, delai: () => $('#res')
 ciel(); majSources(); son.ambiance('calme');
 if (match) { document.body.classList.add('tournoi-match'); const t = tournoi.lit(), m = t?.tours[match[0]]?.[match[1]]; if (!m?.[0] || !m[1]) location.replace('tournoi.html'); else { [0, 1].forEach(i => { if (t.bots?.[m[i]]) source[i] = `ordi-${t.bots[m[i]]}`; else if (t.bots?.[m[1 - i]]) source[i] = 'gauche'; }); majSources(); [0, 1].forEach(i => { place(i, D.parId[m[i]]); cles[i] = !t.bots?.[m[i]] && t.cles[m[i]] || null; }); majSources(); compte(); } }
 requestAnimationFrame(tour);
-if (ecran) soiree = (await import('../site/ecran.js?v=275')).ouvre({ C, source, cles, ordi, place, vide, combattre, prepare, metPause, commande, T, majSources, enPause: () => pause, enCombat: () => enCombat, touche(code, b) { if (code === 'Escape') { if (b && enCombat) metPause(!pause); } else if (b) bas.add(code); else bas.delete(code); }, relache: () => document.hasFocus() || bas.clear() });
+if (ecran) soiree = (await import('../site/ecran.js?v=276')).ouvre({ C, source, cles, ordi, place, vide, combattre, prepare, metPause, commande, T, majSources, enPause: () => pause, enCombat: () => enCombat, touche(code, b) { if (code === 'Escape') { if (b && enCombat) metPause(!pause); } else if (b) bas.add(code); else bas.delete(code); }, relache: () => document.hasFocus() || bas.clear() });
 if (ecran) { let t; const montre = () => { document.body.classList.add('souris'); clearTimeout(t); t = setTimeout(() => document.body.classList.remove('souris'), 3000); }; for (const x of ['pointermove', 'pointerdown']) addEventListener(x, montre); } // la barre du haut ne se montre qu'avec la souris
 window.arena = { C, source, combattre, commande, lu: G?.vu }; // pratique pour régler le jeu depuis la console
