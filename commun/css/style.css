@@ -549,3 +549,14 @@ button:has(>.jalon){background:none!important;border:0!important;box-shadow:none
 
 :root:not(.tel) .rangee{align-items:stretch}:root:not(.tel) .cr-ferme{border-width:10px!important;border-image-width:10px!important;padding:0!important;width:3.2em!important;min-width:3.2em!important;height:3.2em!important;min-height:0!important;flex:none;aspect-ratio:auto!important}:root:not(.tel) .rangee>.cr-ferme{height:auto!important;min-height:3em!important}:root:not(.tel) .cr-ferme svg{width:1.6em!important;height:1.6em!important;display:block}
 .t-texte.t-alerte{color:var(--c-feu,#c0392b);font-weight:700}
+/* l'écran de la honte */
+.honte{position:fixed;inset:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;border:0;padding:4vh 4vw;background:#10203c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;color:#fff;text-align:center;overflow:hidden;z-index:99;animation:ho-entre .35s steps(4)}
+.honte h2{font-size:min(9rem,16vh);margin:0;color:var(--c-or,#f0b429);text-shadow:0 6px 0 #7a1d12,4px 0 0 #7a1d12,-4px 0 0 #7a1d12,0 -4px 0 #7a1d12;animation:ho-tampon .5s .2s steps(3) both;transform-origin:center}
+.honte>p{font-size:min(1.5rem,3.2vh);max-width:46rem;margin:0}
+.honte ul{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;justify-content:center;gap:2vh 3vw;max-height:60vh}
+.honte li{display:flex;flex-direction:column;align-items:center;gap:.2rem;font-size:min(1.2rem,2.6vh)}
+.honte li b{font-size:1.4em;color:#fff}.honte li span{color:#c4d0e2}.honte li small{color:#f0a566;font-weight:700}.honte li.donneur small{color:#ff8a70}
+.ho-perso{position:relative;height:min(24vh,13rem);aspect-ratio:84/92;animation:ho-tremble .18s calc(var(--k)*.07s) steps(2) infinite;filter:grayscale(.55) brightness(.9)}
+.ho-perso>canvas:first-child{width:100%;height:100%;image-rendering:pixelated}
+.ho-bonnet{position:absolute;left:50%;top:8%;width:52%;transform:translateX(-50%) rotate(-8deg);image-rendering:pixelated;animation:ho-pose .6s .5s steps(4) both}
+@keyframes ho-entre{from{opacity:0}}@keyframes ho-tampon{from{transform:scale(2.6) rotate(-8deg);opacity:0}to{transform:scale(1) rotate(-3deg)}}@keyframes ho-tremble{50%{transform:translateX(3px)}}@keyframes ho-pose{from{transform:translate(-50%,-160%) rotate(-30deg);opacity:0}}

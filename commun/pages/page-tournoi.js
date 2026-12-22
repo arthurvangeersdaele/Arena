@@ -1,12 +1,13 @@
-import { init, D, $, el, entete, teinte, tournoi, creeTournoi, estBot, botLibre, regleBots, remplace, enCourse, champCode, telephone, prenom, niveau, etat, croixFermer } from '../site/commun.js?v=276';
-import { arbre as dessineArbre, deuxFois } from '../site/arbre.js?v=276';
-import { ciel } from '../site/ciel.js?v=276';
-import { portrait } from '../combat/sprites.js?v=276';
-import { joue, joueDes, demarre, ambiance } from '../combat/son.js?v=276';
-import { guichet, saisieCode } from '../site/identite.js?v=276';
-import { canal } from '../site/portes.js?v=276';
-import { surveille } from '../site/attente.js?v=276';
-import { finale } from '../site/finale.js?v=276';
+import { init, D, $, el, entete, teinte, tournoi, creeTournoi, estBot, botLibre, regleBots, remplace, enCourse, champCode, telephone, prenom, niveau, etat, croixFermer } from '../site/commun.js?v=278';
+import { arbre as dessineArbre, deuxFois } from '../site/arbre.js?v=278';
+import { ciel } from '../site/ciel.js?v=278';
+import { ecouteHonte } from '../site/triche.js?v=278';
+import { portrait } from '../combat/sprites.js?v=278';
+import { joue, joueDes, demarre, ambiance } from '../combat/son.js?v=278';
+import { guichet, saisieCode } from '../site/identite.js?v=278';
+import { canal } from '../site/portes.js?v=278';
+import { surveille } from '../site/attente.js?v=278';
+import { finale } from '../site/finale.js?v=278';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); } await entete('tournoi'); ciel();
 const R = $('#p'); R.classList.add('tournoi'); let taille = 4, fete = false, force = 'heros';
 const FORCES = { mortel: 'Bots faciles', heros: 'Bots moyens', dieu: 'Bots difficiles' };
@@ -54,3 +55,5 @@ function quiAbandonne() {
 }
 surveille({ occupe: () => fete }); const t = tournoi.lit();
 if (t) { arbre(t); const r = new URLSearchParams(location.search).has('retour'); if (r) joueDes(t.champion ? 'champion' : 'tour'); } else selection();
+
+ecouteHonte();

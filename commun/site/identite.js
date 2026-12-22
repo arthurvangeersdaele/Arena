@@ -1,9 +1,9 @@
 // Reconnaître quelqu'un à la caméra de l'ordinateur : QR code de la carte, ou de la fiche sur téléphone.
 // La fiche transporte aussi la progression, sous sceau, et les trésors trouvés : ils entrent dans la mémoire de cet ordinateur à chaque présentation.
-import { prenoms, D, el, identifie, nettoie, relis } from './commun.js?v=276';
-import { recoitTresors, recoitPorte, aObjet } from './tresors.js?v=276';
-import { recoit, active } from './sceau.js?v=276';
-import * as X from './scanner.js?v=276';
+import { prenoms, D, el, identifie, nettoie, relis } from './commun.js?v=278';
+import { recoitTresors, recoitPorte, aObjet, condamne, sentence } from './tresors.js?v=278';
+import { recoit, active, officielle } from './sceau.js?v=278';
+import * as X from './scanner.js?v=278';
 const lis = k => { try { return localStorage.getItem(k); } catch { return null; } }, ecris = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { } dispatchEvent(new Event('identite')); };
 // la saisie du code au clavier est un secours, éteint par défaut
 export const saisieCode = () => lis(`${D.config.jeu.id}.saisie`) === '1', regleSaisie = v => ecris(`${D.config.jeu.id}.saisie`, v ? '1' : null);
@@ -15,7 +15,9 @@ let rappel = null;
 export function alertePapier(titre = 'Carte papier') { clearTimeout(rappel?.t); rappel?.n.remove(); const n = el('div', { class: 'alerte-papier', role: 'alert', popover: 'manual' }, el('b', {}, titre), el('span', {}, "Pour avoir accès à vos gains d'expérience et à vos trésors, scannez votre QR code numérique.")); document.body.append(n); n.showPopover?.(); rappel = { n, t: setTimeout(() => n.remove(), 9000) }; }
 
 const connus = new Map();
-export async function identite(texte) { // { p, cle, neuf: [objets], maj, change, faux } ou { erreur }, ou { arene } pour la clé de l'arène
+// sur l'ordinateur central, qui a triché avec un don le paie à chaque passage : l'objet repart, le bonnet d'âne reste
+export async function identite(texte) { const r = await identite0(texte); if (r?.p && officielle() && condamne(r.p.id)) { sentence(r.p.id); const x = condamne(r.p.id); r.neuf = (r.neuf || []).filter(o => !x.o.includes(o.code)); } return r; }
+async function identite0(texte) { // { p, cle, neuf: [objets], maj, change, faux } ou { erreur }, ou { arene } pour la clé de l'arène
   const l = X.lien(texte); if (!l) return { erreur: 'Ce QR code ne vient pas du jeu.' }; if (l.o) return { arene: await active(l.o) }; if (!l.c) return { erreur: 'Ce QR code se scanne avec ton téléphone.' };
   const c = nettoie(l.c), r = connus.get(c) || await identifie(c); if (!r) return { erreur: 'Cette carte ne correspond à aucun personnage.' }; connus.set(c, r); const nom = !!l.n && prenoms.pose(r.p.id, l.n);
   const e = l.e ? await recoit(r.p.id, r.cle, l.e) : ''; if (l.t && l.t.split('.').length) { let n = await recoitTresors(r.p.id, l.t); if (!n.length && l.w && !(l.w.match(/../g) || []).every(c => aObjet(r.p.id, c))) { await relis(); n = await recoitTresors(r.p.id, l.t); } /* trésor ajouté à l'instant sur GitHub */ const change = !!l.w && recoitPorte(r.p.id, l.w) || nom; return { ...r, neuf: n, maj: e === 'recu', change, faux: e === 'autre' }; }

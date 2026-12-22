@@ -458,6 +458,15 @@
       "bonus": {
         "invisible": 16
       }
+    },
+    {
+      "code": "XZ",
+      "type": "artefact",
+      "niveau": "honte",
+      "forme": "bonnet",
+      "nom": "Bonnet d'âne",
+      "texte": "Posé par l'arène sur qui a fait servir un même don deux fois. Il ne s'enlève pas : tout l'Olympe s'en souviendra.",
+      "bonus": {}
     }
   ]
 }
