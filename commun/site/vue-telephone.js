@@ -1,15 +1,15 @@
 // Téléphone : un portail, puis la fiche du joueur. Rien ne défile et rien ne mène ailleurs.
-import { relis, mot, qr, D, $, el, etat, niveau, cadre, stats, STATS, titre, aSucces, nbSpeciaux, prenom, prenoms, teinte, nettoie, identifie, emballe, session, surChangement } from './commun.js?v=272';
-import { TYPES, tresorDe, objetDe, possedes, porte, equipe, ajoute, juste, propre, trouves, note, donnable, pourDon, recoitDon, retireObjet, donAffiche, appliqueDons } from './tresors.js?v=272';
-import { montreObjet, dessineObjet, dessineComplet } from '../combat/parure.js?v=272';
-import { boucle } from '../combat/boucle.js?v=272';
-import { recoit, lienFiche, plusRecent } from './sceau.js?v=272';
-import { ciel } from './ciel.js?v=272';
-import { scene } from '../combat/scene.js?v=272';
-import { speciaux } from '../combat/speciaux.js?v=272';
-import * as son from '../combat/son.js?v=272';
-import * as X from './scanner.js?v=272';
-import * as P from './planning.js?v=272';
+import { relis, mot, qr, D, $, el, etat, niveau, cadre, stats, STATS, titre, aSucces, nbSpeciaux, prenom, prenoms, teinte, nettoie, identifie, emballe, session, surChangement } from './commun.js?v=275';
+import { TYPES, tresorDe, objetDe, possedes, porte, equipe, ajoute, juste, propre, trouves, note, donnable, pourDon, recoitDon, retireObjet, donAffiche, appliqueDons } from './tresors.js?v=275';
+import { montreObjet, dessineObjet, dessineComplet } from '../combat/parure.js?v=275';
+import { boucle } from '../combat/boucle.js?v=275';
+import { recoit, lienFiche, plusRecent } from './sceau.js?v=275';
+import { ciel } from './ciel.js?v=275';
+import { scene } from '../combat/scene.js?v=275';
+import { speciaux } from '../combat/speciaux.js?v=275';
+import * as son from '../combat/son.js?v=275';
+import * as X from './scanner.js?v=275';
+import * as P from './planning.js?v=275';
 const icone = s => { const n = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); n.setAttribute('viewBox', '0 0 8 8'); n.setAttribute('shape-rendering', 'crispEdges'); n.setAttribute('aria-hidden', 'true'); n.innerHTML = `<path d="${s.icone.flatMap((l, y) => [...l].map((c, x) => c === '#' ? `M${x} ${y}h1v1h-1z` : '')).join('')}"/>`; return n; };
 const CINTRE = ['...##...', '..#..#..', '.....#..', '...##...', '..####..', '.##..##.', '##....##', '########'], GENRES = { tenue: ['.##..##.', '########', '########', '#.####.#', '..####..', '..####..', '..####..', '..####..'], arme: ['......##', '.....###', '....###.', '#..###..', '##.##...', '.###....', '..##....', '.#.##...'], effet: ['...#....', '...#....', '.#####..', '...#..#.', '...#.###', '.#....#.', '###.....', '.#......'], familier: ['..#..#..', '..#..#..', '#......#', '#.####.#', '..####..', '.######.', '.######.', '..#..#..'], potion: ['..####..', '...##...', '...##...', '..#..#..', '.#....#.', '.######.', '.######.', '..####..'], dialogue: ['.######.', '########', '#.#.#.##', '########', '########', '.######.', '..##....', '..#.....'], artefact: ['...##...', '..####..', '.##..##.', '##.##.##', '##.##.##', '.##..##.', '..####..', '...##...'] }, INFO = ['...##...', '...##...', '........', '..###...', '...##...', '...##...', '..####..', '........'], CARTE = ['###..###', '#.#..#.#', '###..###', '........', '###..#.#', '#.#.#.#.', '###..#.#', '......##'], SCAN = ['###..###', '#......#', '#.####.#', '..#..#..', '..#..#..', '#.####.#', '#......#', '###..###'], LAURIER = ['.#....#.', '##....##', '.##..##.', '#.#..#.#', '##.##.##', '.##..##.', '..####..', '...##...'];
 // Plein écran au premier toucher : les navigateurs le refusent sans geste. Il revient après une absence, pas si on en est sorti exprès. Sur iPhone, Safari ne le permet pas : rien ne se passe.
@@ -23,7 +23,7 @@ export async function ouvre() {
   let cadeau = q.get('d'), gain = q.get('g'), don = q.get('x'), cam = null, montre = '', s = session.lit(), message = null, avant = null, heros, ecoute, trouve = null, corne = null, habits = false, enSuite = false, plan = { l: [], lu: 0, perdu: false, notes: [], nonLus: 0 }, page = null; if (gain || code || don || cadeau) history.replaceState(null, '', './'); // ni code ni récompense dans l'historique
   if (!s && !code) ciel(null);
   if (code) await carte(code);
-  appliqueDons(); setInterval(() => { if (appliqueDons()) habits = true; }, 5000); // les dons affichés partent au bout d'une minute, même après une fermeture
+  appliqueDons(); setInterval(() => { if (appliqueDons()) habits = true; }, 2000); // les dons affichés partent au bout d'une minute, même après une fermeture
   if (s) { if (gain) await applique(gain); if (don) await tresor(don); const k = await recoitCadeau(); fiche(); k?.(); } else portail(code ? 'Cette carte ne correspond à aucun personnage.' : '');
 
   // plusieurs onglets ouverts : chacun reprend la dernière version de la fiche quand on y revient
@@ -66,12 +66,12 @@ export async function ouvre() {
   // la fiche d'un objet de la garde-robe : l'équiper ou le retirer, ou le donner
   function ficheObjet(o, type) {
     const mis = porte(s.id).find(x => x.type === type)?.code === o.code, c = el('canvas', { class: 't-objet' });
-    feuille(o.nom, el('div', { class: 't-rayons' }, c), el('p', { class: 't-genre' }, TYPES[o.type][0]), el('p', { class: 't-texte' }, o.texte || ''), el('div', { class: 'cr-actions' }, el('button', { class: 'bouton', onclick() { equipe(s.id, type, mis ? null : o.code); habits = true; son.joue(mis ? 'retrait' : 'choix'); garderobe(type); } }, mis ? 'Retirer' : 'Équiper'), donnable(s.id, o) ? el('button', { class: 'bouton discret', onclick(e) { const b = e.currentTarget; if (!b.dataset.sur) { b.dataset.sur = 1; b.textContent = 'Vraiment donner ?'; b.classList.remove('discret'); son.joue('tic'); setTimeout(() => { if (b.isConnected) { delete b.dataset.sur; b.textContent = 'Donner'; b.classList.add('discret'); } }, 4000); return; } donne(o, type); } }, 'Donner') : ''));
+    feuille(o.nom, el('div', { class: 't-rayons' }, c), el('p', { class: 't-genre' }, TYPES[o.type][0]), el('p', { class: 't-texte' }, o.texte || ''), el('div', { class: 'cr-actions' }, el('button', { class: 'bouton', onclick() { equipe(s.id, type, mis ? null : o.code); habits = true; son.joue(mis ? 'retrait' : 'choix'); garderobe(type); } }, mis ? 'Retirer' : 'Équiper'), donnable(s.id, o) ? el('button', { class: 'bouton discret', onclick(e) { const b = e.currentTarget; const tx = b.closest('.feuille-t')?.querySelector('.t-texte'); if (!b.dataset.sur) { b.dataset.sur = 1; b.textContent = 'Vraiment donner ?'; b.classList.remove('discret'); son.joue('tic'); if (tx) { tx.textContent = "Le téléphone qui reçoit ouvre sa fiche et touche Scanner. Le QR ne reste que 10 s, puis l'objet part, scanné ou non."; tx.classList.add('t-alerte'); } setTimeout(() => { if (b.isConnected) { delete b.dataset.sur; b.textContent = 'Donner'; b.classList.add('discret'); if (tx) { tx.textContent = o.texte || ''; tx.classList.remove('t-alerte'); } } }, 9000); return; } donne(o, type); } }, 'Donner') : ''));
     $('.feuille-t > .bouton:last-child').onclick = () => garderobe(type); montreObjet(c, o, D.parId[s.id]);
   }
   // le don : comme « Mon QR code », l'objet sous le QR ; il quitte la garde-robe quand on confirme
   function donne(o, type) {
-    const u = new URL('./', location.href); u.searchParams.set('d', pourDon(s.id, o)); const fin = donAffiche(s.id, o), c = el('canvas', { class: 't-objet' }), reste = el('p', { class: 't-reste' }); // l'objet part une minute après, quoi qu'il arrive
+    const u = new URL('./', location.href); u.searchParams.set('d', pourDon(s.id, o)); const fin = donAffiche(s.id, o), c = el('canvas', { class: 't-objet' }), reste = el('p', { class: 't-reste' }); // l'objet part 10 s après, quoi qu'il arrive
     feuille('Donner', el('div', { class: 't-monqr' }, qr(u.href, `QR code pour donner ${o.nom}`, 'L')), el('div', { class: 't-don' }, c, el('b', {}, o.nom)), el('p', {}, "Fais scanner ce QR code par le téléphone de qui le reçoit."), reste);
     const fini = () => { appliqueDons(); habits = true; garderobe(type); }, b = $('.feuille-t > .bouton:last-child'); b.onclick = fini; montreObjet(c, o, D.parId[s.id]);
     const tic = () => { if (!reste.isConnected) return; const n = Math.ceil((fin - Date.now()) / 1000); if (n <= 0) { son.joue('retrait'); return fini(); } reste.textContent = `${o.nom} quitte ta garde-robe dans ${n} s.`; setTimeout(tic, 250); }; tic();
@@ -108,7 +108,7 @@ export async function ouvre() {
       el('section', { class: 't-lauriers', 'aria-label': 'Accomplissements' }, D.succes.map(u => { const o = aSucces(e, u.id); return el('button', { class: o ? 'oui' : 'non', 'aria-label': `${u.nom}, ${o ? 'obtenu' : 'à obtenir'}`, onclick: () => feuille(u.nom, el('div', { class: 'grosse ' + (o ? 'oui' : 'non') }, icone(u)), el('p', {}, u.texte), el('p', { class: 'note' }, o ? `Obtenu. Donne le titre « ${u.titre} ».` : 'Pas encore obtenu.')) }, icone(u)); })),
       el('div', { class: 't-actions' }, [['rond t-info', 'Informations', menu, INFO], ['rond t-carre', 'Scanner un QR code', scanne, SCAN], ['rond t-carre', 'Mon QR code', monCode, CARTE], ['rond t-carre', mot('garderobe'), () => garderobe(), CINTRE]].map(([c, t, f, i]) => el('button', { class: c, 'aria-label': t, title: t, onclick: f }, icone({ icone: i })))));
     heros = scene(cad, p); if (p.dits) setTimeout(() => cad.isConnected && parle(true), 700); majSuite(); if (!ecoute) { ecoute = true; P.suis({ maj(l, lu, perdu) { Object.assign(plan, { l, lu, perdu: !!perdu }); majSuite(); if (page !== null && $('.t-planning')) planning(page); }, change: c => annonce('Planning mis à jour', c.map(P.phrase)), bientot: e => annonce('Dans cinq minutes', [e.nom], true) }); surChangement(() => session.lit() ? (fiche()) : location.reload()); }
-    if (corne) { const c = corne; corne = null; import('./corne.js?v=272').then(async K => { const [{ demandeCle }, { signeGage }] = await Promise.all([import('./cle.js?v=272'), import('./sceau.js?v=272')]); K.joueCorne({ s, t: c.t, secret: c.secret, p, feuille, son, demandeCle, signeGage, habille: () => { habits = true; } }); }); }
+    if (corne) { const c = corne; corne = null; import('./corne.js?v=275').then(async K => { const [{ demandeCle }, { signeGage }] = await Promise.all([import('./cle.js?v=275'), import('./sceau.js?v=275')]); K.joueCorne({ s, t: c.t, secret: c.secret, p, feuille, son, demandeCle, signeGage, habille: () => { habits = true; } }); }); }
     else if (trouve) { const t = trouve; trouve = null; revele(t); } else if (avant) recompense(avant, e, p); else if (message) feuille(message[0], el('p', {}, message[1])); avant = message = null;
   }
   // bandeau « à suivre », toujours visible sur la fiche
@@ -161,7 +161,7 @@ export async function ouvre() {
   }
   async function monCode() { if (!prenoms.de(s.id)) return monPrenom(); // déconnexion cachée : garder le doigt sur le code deux secondes
     let m; const sortie = el('button', { class: 'bouton discret cache', onclick() { session.garde(s); session.ecrit(null); location.reload(); } }, 'Se déconnecter'), remet = el('button', { class: 'bouton discret cache', async onclick() { // tout effacer de cette fiche sur ce téléphone, avec la clé de l'arène pour qu'on ne rejoue pas la Corne à volonté
-      const [{ demandeCle }, T] = await Promise.all([import('./cle.js?v=272'), import('./tresors.js?v=272')]); const k = await demandeCle({ titre: 'Réinitialiser la fiche', texte: "Trésors, artéfacts, Cornes tentées, réponses et progression de cette fiche seront effacés. La clé de l'arène confirme.", action: 'Tout effacer', danger: true, toujours: true }); if (!k) return;
+      const [{ demandeCle }, T] = await Promise.all([import('./cle.js?v=275'), import('./tresors.js?v=275')]); const k = await demandeCle({ titre: 'Réinitialiser la fiche', texte: "Trésors, artéfacts, Cornes tentées, réponses et progression de cette fiche seront effacés. La clé de l'arène confirme.", action: 'Tout effacer', danger: true, toujours: true }); if (!k) return;
       T.efface(s.id); try { localStorage.removeItem(`${D.config.jeu.id}.sceau.${s.id}`); } catch { } session.ecrit(null); location.reload(); } }, 'Réinitialiser la fiche'), c = el('button', { class: 't-code', 'aria-label': `Ton code : ${s.code.split('').join(' ')}`, onpointerdown() { m = setTimeout(() => { sortie.classList.remove('cache'); remet.classList.remove('cache'); }, 2000); }, oncontextmenu: e => e.preventDefault() }, s.code); for (const n of ['pointerup', 'pointerleave', 'pointercancel']) c.addEventListener(n, () => clearTimeout(m));
     feuille('Mon QR code', el('div', { class: 't-monqr' }, qr(await lienFiche(s), 'Ton QR code', 'L')), el('button', { type: 'button', class: 't-moi', 'aria-label': `${prenoms.de(s.id)}, changer de prénom`, onclick: monPrenom }, prenoms.de(s.id), icone({ icone: ['.....##.', '....####', '...###.#', '..###.#.', '.###.#..', '##.##...', '#..#....', '###.....'] })), c, el('p', {}, "Montre ce QR code aux portes ou à la caméra de l'arène. Il contient toute ta progression et ta garde-robe. Garde-le pour toi."), el('div', { class: 'cr-actions' }, sortie, remet));
   }

@@ -548,3 +548,4 @@ button:has(>.jalon){background:none!important;border:0!important;box-shadow:none
 .tel .cle .rangee{align-items:stretch;flex-wrap:nowrap!important;gap:.5rem;margin:0}.tel .cle .rangee .bouton{flex:1 1 0;min-width:0;padding-left:.4rem!important;padding-right:.4rem!important;text-align:center}.tel .cle .cle-dit{min-height:1.1em;margin:0}.tel .cle-cote,.tel .cle-cote>*{width:100%}
 
 :root:not(.tel) .rangee{align-items:stretch}:root:not(.tel) .cr-ferme{border-width:10px!important;border-image-width:10px!important;padding:0!important;width:3.2em!important;min-width:3.2em!important;height:3.2em!important;min-height:0!important;flex:none;aspect-ratio:auto!important}:root:not(.tel) .rangee>.cr-ferme{height:auto!important;min-height:3em!important}:root:not(.tel) .cr-ferme svg{width:1.6em!important;height:1.6em!important;display:block}
+.t-texte.t-alerte{color:var(--c-feu,#c0392b);font-weight:700}
