@@ -1,15 +1,15 @@
 // Règles du combat. Ne touche jamais à la page : il reçoit des commandes et prévient par ev(type, données).
-import { dessineArtefact } from './artefacts.js?v=283';
-import { planche, prechauffe } from './sprites.js?v=283';
-import { creeFamilier, majFamilier, dessineFamilier } from './familiers.js?v=283';
-import { parure, majPotion } from './parure.js?v=283';
-import * as FX from './effets.js?v=283';
-import * as DV from './speciaux.js?v=283';
-import * as FT from './fatal.js?v=283';
-import * as LG from './dessins/legendes.js?v=283';
-import * as MS from './dessins/mises.js?v=283';
-import * as LB from './dessins/labyrinthe.js?v=283';
-import * as MT from './matiere.js?v=283';
+import { dessineArtefact } from './artefacts.js?v=285';
+import { planche, prechauffe } from './sprites.js?v=285';
+import { creeFamilier, majFamilier, dessineFamilier } from './familiers.js?v=285';
+import { parure, majPotion } from './parure.js?v=285';
+import * as FX from './effets.js?v=285';
+import * as DV from './speciaux.js?v=285';
+import * as FT from './fatal.js?v=285';
+import * as LG from './dessins/legendes.js?v=285';
+import * as MS from './dessins/mises.js?v=285';
+import * as LB from './dessins/labyrinthe.js?v=285';
+import * as MT from './matiere.js?v=285';
 // chaque jeu fournit son decor.js ; la page le transmet ici avant de créer un combat
 let D, CENTRE, RAYONS, COLONNES, ARBRES, fond, colonne, arbre, L, H;
 export const regleDecor = d => { D = d; ({ CENTRE, RAYONS, COLONNES, ARBRES, fond, colonne, arbre, L, H } = d); };
@@ -36,6 +36,7 @@ export class Combat {
   }
   retire(i) { this.j[i] = null; }
   nouvelleManche() {
+    this.tm = 0; // secondes de combat de la manche : passé 25 s, les coups pèsent de plus en plus (×2 à 65 s), pour finir au K.O. plutôt qu'au compteur
     for (const j of this.j) Object.assign(j, { x: j.i ? 420 : 220, y: CENTRE[1], z: 0, dir: j.i ? -1 : 1, pv: j.pvMax, etat: 'libre', anim: 'repos', ta: 0, kx: 0, ky: 0, invul: 0, bouclier: 0, renfort: 0, brule: 0, charme: 0, entrave: null, immunise: 0, reload: 0, reEsq: 0, touche: 0, flash: 0, souffle: 100, combo: 0, tCombo: 0, suite: 0, tSuite: 0, elan: null });
     for (const j of this.j) { j.tampon = 0; if (j.fam) j.fam = creeFamilier(j.p.familier, j); } this.fatal = null; this.murs = null; this.duel = this.divin = null; this.specFin = 0;
     this.ent = []; this.fant = []; this.mots = []; this.bande = null; this.ambro = null; this.orageCible = 0; this.mode = 'attente'; this.prochF = hasard(...this.cfg.arene.foudre.toutes_les); this.prochA = hasard(...this.cfg.arene.ambroisie.toutes_les);
@@ -60,7 +61,7 @@ export class Combat {
     }
     let d = deg * (1 - c.st.defense * .032) / (c.B.defense || 1);
     if (src) d *= (.72 + src.st.force * .05) * (src.B.degats || 1) * (src.renfort > 0 ? src.p.special.multiplicateur : 1) * (src.elan?.force || 1); if (c.elan?.garde) d *= c.elan.garde;
-    if (['petrifie', 'dore'].includes(c.entrave?.nom)) d *= .8;
+    if (['petrifie', 'dore'].includes(c.entrave?.nom)) d *= .8; d *= (this.cfg.degats ?? 1) * (1 + Math.max(0, (this.tm || 0) - 25) / 40);
     if (src && src.souffle < 25 && !o.special) d *= .85;
     c.touche++; c.flash = .12; const fort = o.lourd || o.special || d > 15; c.souffle = Math.max(0, c.souffle - d * .7); if (this.mode === 'combat') c.pv -= d;
     this.gagne(c, d * .85); if (src && !o.special) this.gagne(src, d * 1.35);
@@ -145,6 +146,7 @@ export class Combat {
 
   // ---------- avance d'un pas ----------
   maj(dt, cmd = []) {
+    if (this.mode === 'combat' && !this.bande && !this.duel) this.tm = (this.tm || 0) + dt;
     if (this.duel) { this.majDuel(dt, cmd); return; }
     if (this.bande) { // gros plan : le temps s'arrête, mais l'adversaire peut répondre avec son propre mouvement
       const b = this.bande, a = this.autre(b.j), k = a && cmd[a.i]; if (a) { const S = k?.special && !a.avant.special; a.avant = { ...a.avant, special: k?.special }; if (S && b.t < .7 && a.faveur >= 100 && !a.entrave && ['libre', 'attaque', 'touche', 'esquive'].includes(a.etat)) { this.invoque(a); return; } }
