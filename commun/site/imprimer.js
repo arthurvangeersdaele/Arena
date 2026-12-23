@@ -1,12 +1,12 @@
 // Tout ce qui s'imprime, au même endroit : un aperçu par-dessus la page Ressources, avec la clé si elle est utile, le PDF et l'impression.
-import { D, el, typo, identifie, croixFermer } from './commun.js?v=278';
-import { serrure, codesPublies, aCoffre, lit } from './coffre.js?v=278';
-import { boutonPdf } from './pdf.js?v=278';
-import { objetDe } from './tresors.js?v=278';
-import { carteTresor } from './carte-tresor.js?v=278';
-import { planche9 } from './cartes-personnages.js?v=278';
-import * as F from './feuilles.js?v=278';
-import { suis, heure } from './planning.js?v=278';
+import { D, el, typo, identifie, croixFermer } from './commun.js?v=279';
+import { serrure, codesPublies, aCoffre, lit } from './coffre.js?v=279';
+import { boutonPdf } from './pdf.js?v=279';
+import { objetDe } from './tresors.js?v=279';
+import { carteTresor, dosTresor } from './carte-tresor.js?v=279';
+import { planche9 } from './cartes-personnages.js?v=279';
+import * as F from './feuilles.js?v=279';
+import { suis, heure } from './planning.js?v=279';
 const doc = (k, c) => { const n = el('section', { class: `doc doc-${k}` }); n.append(...c); return n; }, neuf = l => Array.from({ length: Math.ceil(l.length / 9) }, (_, i) => l.slice(i * 9, i * 9 + 9)), bt = (t, f, c = '') => el('button', { type: 'button', class: `bouton ${c}`, onclick: f }, t);
 let plan = [], codes = null, cle = null, clairs = {}, choisis = null, vue = null; suis({ maj(l) { plan = l; if (['programme', 'inscriptions'].includes(vue?.k)) vue.dessine(); }, change() { }, bientot() { } });
 const prepares = () => { try { return JSON.parse(localStorage.getItem(`${D.config.jeu.id}.atelier`)) || []; } catch { return []; } };
@@ -15,7 +15,7 @@ const persos = () => D.personnages.filter(p => !choisis || choisis.has(p.id)), p
 // pages : une fonction par vue de l'aperçu, qui rend une feuille, ou le recto et le verso. ferme : il faut encore la clé.
 export const DOCS = {
   personnages: { nom: 'Cartes des personnages', fichier: 'cartes_personnages', recto: true, pages: () => neuf(persos()).map(l => () => planche9(l, codes || {})), ferme: () => !codes, note: () => `${pl(persos().length, 'carte')}, neuf par feuille.`, ouvre: async () => { const o = await codesPublies(); codes = Object.fromEntries(D.personnages.filter(p => o[p.empreinte]).map(p => [p.id, o[p.empreinte]])); }, options: choix },
-  tresors: { nom: 'Cartes des trésors', fichier: 'cartes_tresors', pages: () => neuf(tresors()).map(l => () => [el('section', { class: 'tr-feuille' }, l.map(carteTresor))]), ferme: () => tresors().some(t => !t.secret), note: () => tresors().length ? `${pl(tresors().length, 'carte')}, à cacher ou à donner.` : 'Aucun trésor pour le moment. Ils se créent dans « Trésors et sondage ».', ouvre: () => Promise.all(tresors().filter(t => t.coffre && !t.secret).map(async t => { try { const [secret, lieu] = JSON.parse(await lit(t.coffre)); clairs[t.empreinte] = { secret, lieu }; } catch { } })) },
+  tresors: { nom: 'Cartes des trésors', fichier: 'cartes_tresors', recto: true, pages: () => neuf(tresors()).map(l => () => [el('section', { class: 'tr-feuille' }, l.map(carteTresor)), el('section', { class: 'tr-feuille verso' }, l.map(dosTresor))]), ferme: () => tresors().some(t => !t.secret), note: () => tresors().length ? `${pl(tresors().length, 'carte')}, à cacher ou à donner.` : 'Aucun trésor pour le moment. Ils se créent dans « Trésors et sondage ».', ouvre: () => Promise.all(tresors().filter(t => t.coffre && !t.secret).map(async t => { try { const [secret, lieu] = JSON.parse(await lit(t.coffre)); clairs[t.empreinte] = { secret, lieu }; } catch { } })) },
   commandes: { nom: 'Affiche des commandes', fichier: 'affiche_des_commandes', pages: () => [() => [doc('commandes', F.commandes())]], note: () => "À poser près de l'arène." },
   emploi: { nom: "Affiche du mode d'emploi", fichier: 'affiche_du_mode_d_emploi', pages: () => [() => [doc('emploi', F.emploi())]], note: () => "À l'entrée, ou à côté des cartes." },
   file: { nom: "Affiche de la file d'attente", fichier: 'affiche_de_la_file_d_attente', pages: () => [() => [doc('affiche', F.file())]], note: () => "À côté de l'écran des portes. La file n'existe qu'avec un deuxième écran." },

@@ -1,12 +1,12 @@
-// Carte d'un trésor, recto seul : la récompense est posée sur le cadre du QR code.
-import { corne } from './corne.js?v=278';
-import { D, el, qr, racine } from './commun.js?v=278';
-import { icone } from './icones.js?v=278';
-import { encadre } from './tableau.js?v=278';
-import { TYPES, objetDe, avec } from './tresors.js?v=278';
-import { planche, imageArme } from '../combat/sprites.js?v=278';
-import { dessineFamilier } from '../combat/familiers.js?v=278';
-import { parure, fiole, bulle } from '../combat/parure.js?v=278';
+// Carte d'un trésor, recto verso : au recto la récompense posée sur le cadre du QR code ; au verso, sans rien dévoiler, le coffre (ou la corne) de l'Olympe.
+import { corne, coffreDe } from './corne.js?v=279';
+import { D, el, qr, racine } from './commun.js?v=279';
+import { icone } from './icones.js?v=279';
+import { encadre } from './tableau.js?v=279';
+import { TYPES, objetDe, avec } from './tresors.js?v=279';
+import { planche, imageArme } from '../combat/sprites.js?v=279';
+import { dessineFamilier } from '../combat/familiers.js?v=279';
+import { parure, fiole, bulle } from '../combat/parure.js?v=279';
 const L = 108, H = 158, S = 8, SOL = 57, OR = ['#4a2c06', '#8a5a14', '#c98f26', '#f0bf45', '#fdeeb4'], BLEU = ['#1b4a94', '#2460b4', '#2f78cf', '#4d97e2', '#7fbcf2', '#b4dcfb']; // un pixel du dessin = un demi-millimètre
 const T4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 let fond; const decor = () => { if (fond) return fond; fond = el('canvas', { width: L, height: H }); const g = fond.getContext('2d'), px = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
@@ -41,3 +41,19 @@ const cornes = {}; function dessinCorne(t) { const k = t.lots.join(), c = el('ca
 export function carteTresor(t) { if (t.corne) { const u = new URL('./', racine); u.searchParams.set('x', t.secret || ''); const a = el('article', { class: 'tr-carte', 'aria-label': `Corne d'abondance, ${t.corne}` }, ecrit(dessinCorne(t), { nom: t.corne, type: 'corne' }), t.secret ? qr(u.href, `QR code de ${t.corne}`) : el('span', { class: 'qr tr-clos' }, icone('cadenas'))); encadre(a, 'or'); return el('div', { class: 'tr-place' }, a, el('small', {}, t.lieu || ' ')); }
   const o = objetDe(t.objet), u = new URL('./', racine); u.searchParams.set('x', t.secret || '');
   const a = el('article', { class: 'tr-carte', 'aria-label': `${o.nom}, ${TYPES[o.type][0].toLowerCase()}` }, ecrit(dessin(o), o), t.secret ? qr(u.href, `QR code de ${o.nom}`) : el('span', { class: 'qr tr-clos' }, icone('cadenas'))); encadre(a, 'or'); return el('div', { class: 'tr-place' }, a, el('small', {}, t.lieu || ' ')); }
+
+// ---------- le verso : le ciel de la carte, un grand coffre fermé (ou la corne), et ce que c'est ----------
+let ciel; const fondDos = () => { if (ciel) return ciel; ciel = el('canvas', { width: L, height: H }); const g = ciel.getContext('2d'), px = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+  for (let y = 0; y < H; y++) for (let x = 0; x < L; x++) { const X = x - L / 2 + .5, Y = y - 70, r = Math.floor(Math.atan2(Y, X) / Math.PI * 12 + 24) % 2, v = (r ? 2.1 : 1.1) + Math.max(0, 1 - Math.hypot(X, Y) / 52) * 3.1 - Math.max(0, Math.abs(y - 70) - 50) * .02 + T4[(x & 3) + (y & 3) * 4] / 16 - .5; px(x, y, 1, 1, BLEU[Math.max(0, Math.min(5, Math.round(v)))]); }
+  for (let i = 1; i < 31; i++) { const x = i * 47 % L, y = (i * 53 % 150) + 4; if (Math.hypot(x - L / 2, y - 70) < 40) continue; px(x, y, 1, 1, '#ffffff'); if (i % 4 === 0) { px(x - 1, y, 3, 1, '#ffffff'); px(x, y - 1, 1, 3, '#ffffff'); } }
+  // une frise d'or en haut et en bas, comme les tablettes des cornes
+  for (const y0 of [16, 124]) { px(6, y0, 96, 2, OR[0]); px(6, y0 + 2, 96, 1, OR[3]); for (let x = 8; x < 100; x += 6) { px(x, y0 + 3, 4, 1, OR[2]); px(x + 3, y0 + 4, 1, 2, OR[2]); px(x, y0 + 5, 4, 1, OR[2]); } px(6, y0 + 7, 96, 1, OR[3]); px(6, y0 + 8, 96, 2, OR[0]); }
+  return ciel; };
+const dos = {}; function dessinDos(corneOui) { const k = corneOui ? 'c' : 't'; if (dos[k]) return dos[k]; const c = el('canvas', { width: L * S, height: H * S }), g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(fondDos(), 0, 0, L * S, H * S);
+  if (corneOui) { const v = el('canvas', { width: 160, height: 120 }); corne(v.getContext('2d'), 160, 120, 1.3); g.drawImage(v, 4 * S, 30 * S, 100 * S, 75 * S); }
+  else { const b = coffreDe(false), z = Math.floor(76 * S / b.width); g.fillStyle = 'rgba(16,32,60,.35)'; g.fillRect(L * S / 2 - b.width * z * .42, 103 * S, b.width * z * .84, 3 * S); g.drawImage(b, Math.round(L * S / 2 - b.width * z / 2), Math.round(104 * S - b.height * z), b.width * z, b.height * z); }
+  const P = D.theme.polices, police = q => `"${P[q].nom}", ${P[q].repli}`, mil = L * S / 2, ligne = (t, y, n, f, coul) => { g.font = `${n}px ${f}`; const w = g.measureText(t).width, max = (L - 10) * S; if (w > max) g.font = `${Math.floor(n * max / w)}px ${f}`; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = n * .22; g.strokeStyle = '#10203c'; g.strokeText(t, mil, y * S); g.fillStyle = coul; g.fillText(t, mil, y * S); };
+  const texte = police(Object.keys(P).find(q => q !== 'titre') || 'titre');
+  ligne(D.config.jeu.nom || 'Olympe', 12.5, 10 * S, police('titre'), '#ffd65a'); ligne(corneOui ? "Corne d'abondance" : 'Trésor caché', 145, 11 * S, police('titre'), '#ffd65a'); ligne(corneOui ? 'Tente ta chance : scanne le recto avec ta fiche' : 'Retourne-moi et scanne le recto avec ta fiche', 153, 5 * S, texte, '#ffffff');
+  return dos[k] = c; }
+export function dosTresor(t) { const c = dessinDos(!!t.corne), k = el('canvas', { width: c.width, height: c.height }); k.getContext('2d').drawImage(c, 0, 0); const a = el('article', { class: 'tr-carte tr-dos', 'aria-label': t.corne ? "Dos d'une Corne d'abondance" : "Dos d'une carte trésor" }, k); encadre(a, 'or'); return el('div', { class: 'tr-place' }, a, el('small', {}, ' ')); }
