@@ -1,7 +1,7 @@
 // L'écran musical : les trois décors peints (ciel, nuages, montagnes, temple, liquide qui reflète), le parvis de pierre, le DJ, le 2027 d'or et les shaders.
 // Le décor fixe se peint une fois, pixel par pixel ; à chaque image ne bougent que le liquide, les reflets, les personnages, les lumières et le 2027.
-import { D } from './commun.js?v=331';
-import { planche } from '../combat/sprites.js?v=331';
+import { D } from './commun.js?v=333';
+import { planche } from '../combat/sprites.js?v=333';
 export const LARGEUR = 640, HAUTEUR = 360;
 const W = 640, H = 360, WL = 262; // WL : la ligne d'eau, au pied du temple
 const hash = (x, y, s) => { let h = (x * 374761393 + y * 668265263 + s * 982451653) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
@@ -179,29 +179,31 @@ function lumieres(g, k, u, S) {
 // ---------- les shaders réactifs, en option, posés sur le décor ----------
 // u : { t temps, b basses, m médiums, a aigus, k frappe du temps (0..1), n/m2 : les deux modes de la note dominante (cymatique) }
 const VS = 'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0,1);}';
-const ENTETE = `precision highp float;varying vec2 v;uniform sampler2D T;uniform float t,b,m,a,k,n1,n2;uniform vec2 R;
+const ENTETE = `precision highp float;varying vec2 v;uniform sampler2D T;uniform float t,b,m,a,k,n1,n2,f,hu,hc,te,sd;uniform vec2 R;
+vec3 arc(float x){return .5+.5*cos(6.28*(x+vec3(0.,.33,.67)));}
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 vec2 h2(vec2 p){return fract(sin(vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3))))*43758.5453);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
 vec3 tx(vec2 q){return texture2D(T,clamp(q,0.,1.)).rgb;}
 vec2 px(vec2 q){return (floor(q*R)+.5)/R;}`;
 const FS = {
-  // A : éclats de prisme — le décor se fend en cellules de verre qui glissent et diffractent sur la frappe
-  prisme: ENTETE + `void main(){vec2 q=px(v),g=q*vec2(R.x/R.y,1.)*5.;vec2 i=floor(g),f=fract(g);float d1=9.,d2=9.;vec2 c=vec2(0);
-for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 o=vec2(x,y),r=o+h2(i+o)*(.5+.5*sin(t*.6+6.28*h2(i+o)))-f;float d=dot(r,r);if(d<d1){d2=d1;d1=d;c=i+o;}else if(d<d2)d2=d;}
-vec2 dir=normalize(h2(c)-.5),dep=dir*(.004+.03*k*h(c))*(.4+b);float s=.004+.012*a;
+  // A : éclats de prisme — le décor se fend en cellules de verre qui glissent et diffractent ; elles prennent la couleur de l'accord (cercle des quintes)
+  // et se redistribuent à chaque changement d'accord, avec un éclat ; f est la force choisie au clavier (faible, moyen, fort)
+  prisme: ENTETE + `void main(){vec2 q=px(v),g=q*vec2(R.x/R.y,1.)*(4.+2.*f);vec2 i=floor(g),fr=fract(g);float d1=9.,d2=9.;vec2 c=vec2(0);vec2 gr=vec2(sd*1.7,sd*3.1);
+for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 o=vec2(x,y),r=o+h2(i+o+gr)*(.5+.5*sin(t*.6+6.28*h2(i+o+gr)))-fr;float d=dot(r,r);if(d<d1){d2=d1;d1=d;c=i+o;}else if(d<d2)d2=d;}
+vec2 dir=normalize(h2(c+gr)-.5),dep=dir*(.004+.03*k*h(c)+.025*hc)*(.4+b)*(.4+.6*f);float s=(.004+.012*a+.018*hc+.01*te)*(.5+.5*f);
 vec3 col=vec3(tx(q+dep+dir*s).r,tx(q+dep).g,tx(q+dep-dir*s).b);float e=sqrt(d2)-sqrt(d1);
-vec3 arc=.5+.5*cos(6.28*(h(c)+vec3(0.,.33,.67))+t);col+=arc*smoothstep(.06,0.,e)*(.25+.6*k);col=mix(col,col*(1.+.25*arc),.35*m);gl_FragColor=vec4(col,1);}`,
+vec3 ac=arc(hu+.12*h(c+gr)+.05*sin(t*.5));col+=ac*smoothstep(.06,0.,e)*(.2+.5*k+.9*hc)*(.5+.5*f);col=mix(col,col*(1.+.35*ac),(.25*m+.3*hc)*f);gl_FragColor=vec4(mix(tx(q),col,min(1.,f*1.6)),1);}`,
   // B : fonte acide — le décor coule par colonnes sur les basses, la lumière vire au vert acide et au magenta
   acide: ENTETE + `void main(){vec2 q=px(v);float x=floor(q.x*R.x/3.)/(R.x/3.);float g=vn(vec2(x*18.,t*.7))*vn(vec2(x*5.,t*.3+3.));
-float coule=pow(g,2.5)*(.05+.4*b)*pow(1.-q.y,.7);vec2 s=q+vec2(sin(q.y*40.+t*3.)*.002*m,coule);vec3 c=tx(s);
+float coule=pow(g,2.5)*(.05+.4*b)*(.4+.6*f)*pow(1.-q.y,.7);vec2 s=q+vec2(sin(q.y*40.+t*3.)*.002*m,coule);vec3 c=tx(s);
 float l=dot(c,vec3(.3,.59,.11));vec3 ac=mix(vec3(.05,0.,.12),vec3(.75,1.,.1),smoothstep(.2,.9,l));ac=mix(ac,vec3(1.,.1,.7),smoothstep(.55,.95,fract(l*3.+t*.4))*(.3+.7*a));
-c=mix(c,ac,.25+.3*k);c+=vec3(.9,.3,.05)*coule*2.;gl_FragColor=vec4(c,1);}`,
+c=mix(c,ac,(.25+.3*k)*(.5+.5*f));c+=vec3(.9,.3,.05)*coule*2.;gl_FragColor=vec4(mix(tx(q),c,min(1.,f*1.6)),1);}`,
   // C : cymatique — les figures de Chladni de la note dominante se dessinent en lignes d'or, l'eau vibre en anneaux
   cymatique: ENTETE + `void main(){vec2 q=px(v),c=(q-vec2(.5,.38))*vec2(R.x/R.y,1.);float r=length(c);
-vec2 rip=c/max(r,.001)*sin(r*90.-t*8.)*.003*(b+k);vec3 col=tx(q+rip*step(.27,1.-q.y)*0.+rip);
-vec2 z=c*3.1415*1.6;float ch=cos(n1*z.x)*cos(n2*z.y)-cos(n2*z.x)*cos(n1*z.y);float ligne=smoothstep(.12+.1*m,0.,abs(ch))*smoothstep(.95,.2,r);
-col=mix(col,col*.72,.25*m);col+=vec3(1.,.82,.36)*ligne*(.35+.65*k);gl_FragColor=vec4(col,1);}`,
+vec2 rip=c/max(r,.001)*sin(r*90.-t*8.)*.003*(b+k+hc)*(.4+.6*f);vec3 col=tx(q+rip*step(.27,1.-q.y)*0.+rip);
+vec2 z=c*3.1415*1.6;float ch=cos(n1*z.x)*cos(n2*z.y)-cos(n2*z.x)*cos(n1*z.y);float ligne=smoothstep(.1+.08*m+.14*te,0.,abs(ch))*smoothstep(.95,.2,r);vec3 lc=mix(vec3(1.,.82,.36),arc(hu),.45);
+col=mix(col,col*.72,(.25*m+.15*hc)*f);col+=lc*ligne*(.3+.5*k+1.1*hc)*(.4+.6*f);gl_FragColor=vec4(mix(tx(q),col,min(1.,f*1.6)),1);}`,
 };
 export function shader() {
   const c = document.createElement('canvas'); c.width = W; c.height = H; const gl = c.getContext('webgl', { premultipliedAlpha: false }); if (!gl) return null; const P = {};
@@ -211,10 +213,12 @@ export function shader() {
   const prog = nom => { if (P[nom]) return P[nom]; const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS[nom])); gl.linkProgram(pr); return P[nom] = pr; };
   return { c, passe(src, nom, u) { const pr = prog(nom); gl.useProgram(pr); const lp = gl.getAttribLocation(pr, 'p'); gl.bindBuffer(gl.ARRAY_BUFFER, bf); gl.enableVertexAttribArray(lp); gl.vertexAttribPointer(lp, 2, gl.FLOAT, false, 0, 0);
     gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, src);
-    const U = { t: 0, b: 0, m: 0, a: 0, k: 0, n1: 3, n2: 5, ...u }; for (const k of ['t', 'b', 'm', 'a', 'k', 'n1', 'n2']) gl.uniform1f(gl.getUniformLocation(pr, k), U[k]); gl.uniform2f(gl.getUniformLocation(pr, 'R'), W, H);
+    const U = { t: 0, b: 0, m: 0, a: 0, k: 0, n1: 3, n2: 5, f: 1, hu: 0, hc: 0, te: 0, sd: 0, ...u }; for (const k of ['t', 'b', 'm', 'a', 'k', 'n1', 'n2', 'f', 'hu', 'hc', 'te', 'sd']) gl.uniform1f(gl.getUniformLocation(pr, k), U[k]); gl.uniform2f(gl.getUniformLocation(pr, 'R'), W, H);
     gl.viewport(0, 0, W, H); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); return c; } };
 }
 
+// les effets, indépendants des ambiances : chacun sa touche, trois forces
+export const EFFETS = [{ nom: 'prisme', titre: 'Éclats de prisme', touche: 7 }, { nom: 'acide', titre: 'Fonte acide', touche: 8 }, { nom: 'cymatique', titre: 'Cymatique', touche: 9 }];
 // ---------- l'ambiance prête à jouer ----------
 export const AMBIANCES = { fete: { genre: 'pop', nom: 'Pop', titre: 'Panthéon en fête', effet: 'prisme', effetNom: 'Éclats de prisme' }, enfers: { genre: 'tech', nom: 'Techno, drum and bass', titre: 'Les Enfers', effet: 'acide', effetNom: 'Fonte acide' }, nuit: { genre: 'hiphop', nom: 'Rap, hip-hop, pop française', titre: 'Nuit étoilée', effet: 'cymatique', effetNom: 'Cymatique' } };
 // chaque chiffre de 2027, peint une fois en or biseauté, pour l'animer ensuite tout seul

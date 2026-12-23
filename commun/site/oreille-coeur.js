@@ -26,7 +26,7 @@ export function coeur(sr, fftSize = 2048) { let P = regl('pop');
   // la note de chaque case du spectre (150 Hz à 4 kHz), pour le chroma : l'harmonie, octaves confondues
   const PC = new Int8Array(N).fill(-1); for (let i = bin(150); i <= bin(4000); i++) PC[i] = ((Math.round(69 + 12 * Math.log2(i * hz / 440)) % 12) + 12) % 12;
   const chF = new Float64Array(12), tv = new Float64Array(12), chL = new Float64Array(12), barC = new Float64Array(12), barT = new Float64Array(12), accent = [0, 0, 0, 0];
-  let sourceNom = null, bascule = -99, barE = 0, barR = 0, barZ = 0, barN = 0, bars = [], fbMax = 0, origine = 0, refZ = 0, valence = 0, arousal = .4, centM = null, centV = .05, source = '?', prochainH = 0, prochainS = 30;
+  const chS = new Float64Array(12), chM = new Float64Array(12); let accords = 0, dernierAccord = -9, teinte = 0, tension = 0, accordNeuf = false, sourceNom = null, bascule = -99, barE = 0, barR = 0, barZ = 0, barN = 0, bars = [], fbMax = 0, origine = 0, refZ = 0, valence = 0, arousal = .4, centM = null, centV = .05, source = '?', prochainH = 0, prochainS = 30;
   // la fin d'une mesure : on la résume (harmonie, timbre, énergie) et on décide de la section en la comparant à tout ce que le morceau a déjà joué
   function finMesure(chauffe) { if (barN < 8) { barN = 0; barC.fill(0); barT.fill(0); barE = barR = barZ = 0; return; }
     let mt = 0; for (let q = 0; q < 12; q++) mt += barT[q] / barN / 12;
@@ -86,7 +86,7 @@ export function coeur(sr, fftSize = 2048) { let P = regl('pop');
       let temps0 = false; if (phase >= 1) { phase -= 1; if (battement) { temps++; temps0 = true; dernier = t; } }
       frappe = Math.max(attaque && battement ? 1 : 0, temps0 ? .9 : 0, frappe * Math.pow(.02, dt));
       // la note dominante, tenue un instant avant de changer de figure
-      let pk = -1, pv = -1e9; for (let i = bin(80); i <= bin(1000); i++) if (db[i] > pv) { pv = db[i]; pk = i; } if (pk > 0 && pv > -70) { const a = db[pk - 1], b = db[pk + 1], d = .5 * (a - b) / (a - 2 * pv + b || 1), fr = (pk + d) * hz, c = ((Math.round(69 + 12 * Math.log2(fr / 440)) % 12) + 12) % 12; if (c !== note) { note = c; noteDepuis = t; } else if (t - noteDepuis > .4) { n1 = 2 + (c % 5); n2 = n1 + 1 + (c % 3) * 2; } }
+      let pk = -1, pv = -1e9; for (let i = bin(80); i <= bin(1000); i++) if (db[i] > pv) { pv = db[i]; pk = i; } if (pk > 0 && pv > -70) { const a = db[pk - 1], b = db[pk + 1], d = .5 * (a - b) / (a - 2 * pv + b || 1), fr = (pk + d) * hz, c = ((Math.round(69 + 12 * Math.log2(fr / 440)) % 12) + 12) % 12; if (c !== note) { note = c; noteDepuis = t; } }
       // sections : trois mesures comparées à leur propre histoire récente (score z) — énergie, part d'aigus, densité des attaques — et le timbre, pour sentir quand la musique change net
       const E = Math.log10(brut.b + brut.m + brut.a + 1e-9), Hr = Math.log10((brut.a + 1e-9) / (brut.b + brut.m + 1e-9)); if (attaque) attaques.push(t); while (attaques.length && attaques[0] < t - 4) attaques.shift(); const Dn = attaques.length / 4;
       hautE = Math.max(E, hautE - dt * .02); // le niveau habituel de la salle, qui oublie lentement
@@ -106,7 +106,11 @@ export function coeur(sr, fftSize = 2048) { let P = regl('pop');
       montee += ((!refrain && pente > .6 && zE > -.3 ? 1 : 0) - montee) * Math.min(1, dt / (refrain ? .5 : 1.2)); if (!refrain) avantMontee = Math.max(montee, avantMontee * Math.pow(.5, dt / 4));
       if (refrain && zE < -1) { refrain = false; bascule = bars.length; } // une chute nette d'énergie (un break) coupe tout de suite, sans attendre la fin de la mesure
       // ce que la mesure en cours a joué : harmonie, timbre, énergie
-      { let sc = 0; chF.fill(0); for (let i = bin(150); i <= bin(4000); i++) { const v = lin(db[i]); chF[PC[i]] += v; sc += v; } sc = sc || 1; for (let q = 0; q < 12; q++) { chF[q] /= sc; barC[q] += chF[q]; barT[q] += tv[q]; chL[q] += (chF[q] - chL[q]) * Math.min(1, dt / 20); } barE += court; barR += E; barZ += score; barN++; }
+      { let sc = 0; chF.fill(0); for (let i = bin(150); i <= bin(4000); i++) { const v = lin(db[i]); chF[PC[i]] += v; sc += v; } sc = sc || 1; for (let q = 0; q < 12; q++) { chF[q] /= sc; barC[q] += chF[q]; barT[q] += tv[q]; chL[q] += (chF[q] - chL[q]) * Math.min(1, dt / 20); chS[q] += (chF[q] - chS[q]) * Math.min(1, dt / .25); chM[q] += (chF[q] - chM[q]) * Math.min(1, dt / 2); } barE += court; barR += E; barZ += score; barN++; }
+      // l'harmonie : l'accord des derniers instants (un quart de seconde) comparé à celui des deux dernières secondes ; quand ils divergent, l'accord vient de changer
+      accordNeuf = false; if (!silence) { let ms = 0, mm = 0; for (let q = 0; q < 12; q++) { ms += chS[q] / 12; mm += chM[q] / 12; } let n = 0, ds = 0, dm = 0, p1 = 0, p2 = 1; for (let q = 0; q < 12; q++) { const x = chS[q] - ms, y = chM[q] - mm; n += x * y; ds += x * x; dm += y * y; if (chS[q] > chS[p1]) { p2 = p1; p1 = q; } else if (q !== p1 && chS[q] > chS[p2]) p2 = q; }
+        const ecart = 1 - n / Math.sqrt(ds * dm + 1e-12), tri = Array.from(chS).sort((x, y) => y - x); tension += ((1 - (tri[0] + tri[1] + tri[2]) / (tri.reduce((x, y) => x + y, 0) || 1)) - tension) * Math.min(1, dt / .5); // la tension : l'énergie répartie sur beaucoup de notes, plutôt que sur un accord clair
+        if (ecart > .3 && t - dernierAccord > .35) { dernierAccord = t; accords++; accordNeuf = true; teinte = ((p1 * 7) % 12) / 12; n1 = 2 + (p1 % 5); n2 = n1 + 1 + (((p2 - p1 + 12) % 12) % 4); } } // la couleur suit le cercle des quintes : deux accords voisins ont des teintes voisines
       // le premier temps de la mesure : celui où la grosse caisse frappe le plus fort, en moyenne sur les mesures passées
       if (temps0) { const k = temps % 4; accent[k] = accent[k] * .9 + fbMax; fbMax = 0; let dk = 0; for (let q = 1; q < 4; q++) if (accent[q] > accent[dk]) dk = q; if (k === dk) finMesure(chauffe); }
       // l'humeur, lissée sur une vingtaine de secondes : l'intensité (attaques, tempo, niveau) et la couleur (majeur ou mineur, brillance)
@@ -120,6 +124,6 @@ export function coeur(sr, fftSize = 2048) { let P = regl('pop');
       if (t > prochainS && Q.basses.length > 600) { prochainS = t + 5; const bm = Q.basses.reduce((x, y) => x + y, 0) / Q.basses.length; if (!sourceNom) source = bm < -19 ? 'micro' : bm > -13 ? 'ligne' : source === '?' ? (bm < -16 ? 'micro' : 'ligne') : source; bassesOk = bm >= -16; } // le nom du branchement fait foi ; sinon, la façon dont les basses arrivent
       // plus de beat : le refrain retombe, la scène se calme
       if (sansPouls > .5) { refrain = false; montee = 0; drop = false; depuis = 0; }
-      return { silence, section: { refrain, montee, drop, changement }, b: lisse.b, m: lisse.m, a: lisse.a, k: frappe, phase: battement ? phase : .99, temps, nouveau: temps0, n1, n2, vivant: battement, mesure: bars.length, humeur: { valence, arousal }, source }; }
+      return { silence, section: { refrain, montee, drop, changement }, b: lisse.b, m: lisse.m, a: lisse.a, k: frappe, phase: battement ? phase : .99, temps, nouveau: temps0, n1, n2, vivant: battement, mesure: bars.length, humeur: { valence, arousal }, harmonie: { teinte, tension, accords, nouveau: accordNeuf }, source }; }
   };
 }

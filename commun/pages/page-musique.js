@@ -1,19 +1,22 @@
 // L'écran musical : un décor de l'Olympe qui danse sur ce que le micro entend. D'abord l'aperçu et les réglages, puis le spectacle en plein écran.
-import { init, D, $, el, entete, telephone, prenoms } from '../site/commun.js?v=331';
-import { ciel } from '../site/ciel.js?v=331';
-import { guichet } from '../site/identite.js?v=331';
-import { prepare, image, frappe, shader, AMBIANCES, LARGEUR, HAUTEUR } from '../site/musique-decor.js?v=331';
-import { ecoute, micros } from '../site/oreille.js?v=331';
+import { init, D, $, el, entete, telephone, prenoms } from '../site/commun.js?v=333';
+import { ciel } from '../site/ciel.js?v=333';
+import { guichet } from '../site/identite.js?v=333';
+import { prepare, image, frappe, shader, AMBIANCES, EFFETS, LARGEUR, HAUTEUR } from '../site/musique-decor.js?v=333';
+import { ecoute, micros } from '../site/oreille.js?v=333';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); } await entete('musique'); ciel();
 const R = $('#p'), bt = (t, f, c = '') => el('button', { type: 'button', class: `bouton ${c}`, onclick(e) { this.blur(); f(e); } }, t);
 const vue = el('canvas', { width: LARGEUR, height: HAUTEUR, class: 'mu-image' }), GL = (() => { try { return shader(); } catch { return null; } })(); if (GL) GL.c.className = 'mu-image cache';
 const peint = el('p', { class: 'mu-peint cache' }, 'Le décor se peint…'), ecran = el('div', { class: 'mu-ecran' }, vue, GL?.c || '', peint);
 const etat = el('p', { class: 'mu-etat', role: 'status' }, 'Son coupé : choisis le micro, ou l’entrée ligne branchée sur la table de mixage.'), qualite = el('p', { class: 'mu-qualite' }), niveaux = el('div', { class: 'mu-niveaux', 'aria-hidden': 'true' }, ...['b', 'm', 'a'].map(k => el('i', { class: `n-${k}` })));
-let k = 'fete', S = null, effet = false, oreille = null, dj = null, duo = [], compteDuo = 0, enScene = false;
+let k = 'fete', S = null, oreille = null, dj = null, duo = [], compteDuo = 0, enScene = false;
 const tous = () => D.modeles.filter(p => !p.legende), auHasard = () => { const l = tous(), a = l[Math.random() * l.length | 0]; let b; do b = l[Math.random() * l.length | 0]; while (b === a && l.length > 1); return [a, b]; }; duo = auHasard();
 // ---------- réglages ----------
 const choix = Object.entries(AMBIANCES).map(([c, a]) => el('button', { type: 'button', class: 'mu-choix', 'aria-pressed': String(c === k), onclick() { this.blur(); change(c); } }, el('b', {}, a.titre), el('small', {}, a.nom)));
-const nomEffet = el('span', {}), btEffet = el('button', { type: 'button', role: 'switch', class: 'mu-switch', onclick() { this.blur(); bascule(); } }, nomEffet, el('i', { 'aria-hidden': 'true' })), bascule = () => { effet = !effet; majEffet(); }, majEffet = () => { nomEffet.textContent = AMBIANCES[k].effetNom; btEffet.setAttribute('aria-checked', String(effet)); vue.classList.toggle('cache', effet && !!GL); GL?.c.classList.toggle('cache', !effet); }; if (!GL) btEffet.disabled = true;
+// les effets : 7, 8 et 9 (ou un clic sur leur bouton) montent d'une force à chaque appui — faible, moyen, fort, puis éteint ; 0 les éteint tous. Ils apparaissent et disparaissent en fondu.
+const FORCES = [0, .4, .7, 1], MOTS = ['éteint', 'faible', 'moyen', 'fort'], FX = EFFETS.map(e => ({ ...e, n: 0, f: 0 })), monte = x => { x.n = (x.n + 1) % 4; majEffets(); }, eteins = () => { FX.forEach(x => { x.n = 0; }); majEffets(); };
+const btsEffet = FX.map(x => el('button', { type: 'button', class: 'mu-effet', disabled: !GL, onclick() { this.blur(); monte(x); } }, el('kbd', {}, String(x.touche)), el('span', {}, x.titre), el('i', { 'aria-hidden': 'true' })));
+const majEffets = () => FX.forEach((x, i) => { const b = btsEffet[i]; b.dataset.force = x.n; b.title = `${x.titre} : ${MOTS[x.n]} (touche ${x.touche})`; b.setAttribute('aria-label', b.title); b.querySelector('i').textContent = '●'.repeat(x.n) + '○'.repeat(3 - x.n); });
 let attendDj = false, noir = 0, noirVoulu = false, etaitSilence = false, show = true, force = null, cible = false, X = { refrain: 0, montee: 0, drop: 0, flash: 0, dropNeuf: false }, dernierDrop = -9;
 const etatShow = el('small', { class: 'mu-etat' }), btShow = el('button', { type: 'button', role: 'switch', class: 'mu-switch', onclick() { this.blur(); basculeShow(); } }, el('span', {}, 'Refrains et drops'), el('i', { 'aria-hidden': 'true' })), basculeShow = () => { show = !show; btShow.setAttribute('aria-checked', String(show)); }; btShow.setAttribute('aria-checked', 'true');
 const liste = el('select', { 'aria-label': 'Micro', class: 'cache', async onchange() { liste.blur(); await branche(liste.value); } }), btMicro = bt('Écouter', () => branche());
@@ -23,7 +26,7 @@ const G = guichet({ lu(r) { if (r?.p) { dj = r.p; majDj(); } } });
 const lance = bt('Lancer le spectacle', () => scene(true), 'mu-lance');
 R.append(el('h1', {}, 'Écran musical'), el('div', { class: 'mu-grille' },
   el('section', { class: 'panneau mu-reglages' },
-    el('h2', {}, 'Ambiance'), el('div', { class: 'mu-choix-l' }, ...choix), el('div', { class: 'mu-switchs' }, btEffet, btShow),
+    el('h2', {}, 'Ambiance'), el('div', { class: 'mu-choix-l' }, ...choix), el('div', { class: 'mu-effets' }, ...btsEffet), el('div', { class: 'mu-switchs' }, btShow),
     el('h2', {}, 'Son'), el('div', { class: 'mu-micro' }, btMicro, liste, niveaux), etat, qualite,
     el('h2', {}, 'DJ'), el('div', { class: 'mu-cam' }, G.n, el('div', {}, el('p', {}, 'Montre ton QR code à la caméra pour passer aux platines.'), nomDj, libere))),
   ecran));
@@ -31,11 +34,12 @@ ecran.append(lance);
 G.allume();
 // ---------- spectacle ----------
 const PRETS = {}, pret = c => PRETS[c] ||= new Promise(r => setTimeout(r, 30)).then(() => prepare(c)); let fondu = null;
-async function change(c, doux) { if (c === k && S) return; k = c; choix.forEach((b, i) => b.setAttribute('aria-pressed', String(Object.keys(AMBIANCES)[i] === c))); majEffet(); const deja = !!S; if (!PRETS[c]) peint.classList.toggle('cache', deja && doux);
+async function change(c, doux) { if (c === k && S) return; k = c; choix.forEach((b, i) => b.setAttribute('aria-pressed', String(Object.keys(AMBIANCES)[i] === c))); const deja = !!S; if (!PRETS[c]) peint.classList.toggle('cache', deja && doux);
   const n = await pret(c); peint.classList.add('cache'); if (k !== c) return; if (deja && doux) fondu = { S: n, a: 0 }; else { S = n; fondu = null; } }
-// au clavier, pendant le spectacle comme dans l'aperçu : 1, 2, 3 passent en fondu à une autre ambiance, 0 coupe ou rallume l'effet
-addEventListener('keydown', e => { const n = { Digit1: 0, Numpad1: 0, Digit2: 1, Numpad2: 1, Digit3: 2, Numpad3: 2 }[e.code]; if (n !== undefined) { e.preventDefault(); change(Object.keys(AMBIANCES)[n], true); } else if (e.code === 'Digit0' || e.code === 'Numpad0') { e.preventDefault(); if (GL) bascule(); }
-  else if (e.code === 'Digit9' || e.code === 'Numpad9') { e.preventDefault(); basculeShow(); }
+// au clavier, pendant le spectacle comme dans l'aperçu : 1, 2, 3 passent en fondu à une autre ambiance ; 7, 8, 9 montent la force d'un effet, 0 les éteint ; 4 coupe ou rallume les refrains et drops automatiques
+addEventListener('keydown', e => { const n = { Digit1: 0, Numpad1: 0, Digit2: 1, Numpad2: 1, Digit3: 2, Numpad3: 2 }[e.code]; if (n !== undefined) { e.preventDefault(); change(Object.keys(AMBIANCES)[n], true); } else if (e.code === 'Digit0' || e.code === 'Numpad0') { e.preventDefault(); eteins(); }
+  else if (/^(Digit|Numpad)[789]$/.test(e.code)) { e.preventDefault(); if (GL) monte(FX[+e.code.slice(-1) - 7]); }
+  else if (e.code === 'Digit4' || e.code === 'Numpad4') { e.preventDefault(); basculeShow(); }
   else if (e.code === 'KeyR') { e.preventDefault(); force = force === null ? !(X.refrain > .5) : null; } // R : forcer le refrain (ou le couper) ; R encore : retour à l'automatique
   else if (e.code === 'Space') { e.preventDefault(); noirVoulu = !noirVoulu; attendDj = false; } // espace : fondu au noir, seul reste le 2027 ; encore : retour
   else if (e.code === 'KeyD') { e.preventDefault(); lanceDrop(); } });
@@ -66,6 +70,9 @@ function boucle(m) { const dt = Math.min(.1, (m - av) / 1000); av = m; t += dt; 
   noir += ((noirVoulu ? 1 : 0) - noir) * Math.min(1, dt / .9); if (Math.abs(noir - (noirVoulu ? 1 : 0)) < .002) noir = noirVoulu ? 1 : 0;
   image(S, g, { ...u, t, dt, sec: X, noir }, { duo, dj }); X.dropNeuf = false;
   if (fondu) { fondu.a = Math.min(1, fondu.a + dt / 1.6); const c2 = fondu.c ||= Object.assign(document.createElement('canvas'), { width: LARGEUR, height: HAUTEUR }); image(fondu.S, c2.getContext('2d'), { ...u, t, dt: 0, sec: X, noir }, { duo, dj }); g.globalAlpha = fondu.a * fondu.a * (3 - 2 * fondu.a); g.drawImage(c2, 0, 0); g.globalAlpha = 1; if (fondu.a >= 1) { S = fondu.S; fondu = null; } }
-  const avecEffet = effet && GL && noir < .99; vue.classList.toggle('cache', !!avecEffet); GL?.c.classList.toggle('cache', !avecEffet);
-  if (avecEffet) { const q = 1 - noir; GL.passe(vue, AMBIANCES[k].effet, { ...u, b: u.b * q, m: u.m * q, a: u.a * q, k: u.k * q, t }); } }
-majEffet(); k = null; await change('fete'); requestAnimationFrame(boucle); for (const c of Object.keys(AMBIANCES)) await pret(c); // les deux autres se peignent d'avance, pour des fondus sans attente
+  // l'harmonie pour les effets : la teinte glisse vers celle du nouvel accord, un éclat à chaque changement
+  const H = boucle.h ||= { hu: 0, hc: 0, sd: 0 }, ha = u.harmonie; if (ha?.nouveau) { H.hc = 1; H.sd++; } H.hc *= Math.pow(.08, dt); if (ha) { let d = ha.teinte - H.hu; d -= Math.round(d); H.hu = (H.hu + d * Math.min(1, dt / .6) + 1) % 1; }
+  // les effets montent et descendent en fondu vers leur force ; chacun repasse sur l'image laissée par le précédent
+  for (const x of FX) x.f += (FORCES[x.n] - x.f) * Math.min(1, dt / .8);
+  if (GL && noir < .99) { const q = 1 - noir; for (const x of FX) if (x.f > .01) g.drawImage(GL.passe(vue, x.nom, { ...u, b: u.b * q, m: u.m * q, a: u.a * q, k: u.k * q, t, f: x.f * q, hu: H.hu, hc: H.hc * q, te: ha?.tension || 0, sd: H.sd }), 0, 0); } }
+majEffets(); k = null; await change('fete'); requestAnimationFrame(boucle); for (const c of Object.keys(AMBIANCES)) await pret(c); // les deux autres se peignent d'avance, pour des fondus sans attente
