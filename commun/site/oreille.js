@@ -17,7 +17,7 @@ export async function ecoute(id) { let P = REGLAGES.pop;
   const ctx = new (window.AudioContext || window.webkitAudioContext)(), src = ctx.createMediaStreamSource(flux), an = ctx.createAnalyser(); an.fftSize = 2048; an.smoothingTimeConstant = 0; src.connect(an);
   const N = an.frequencyBinCount, hz = ctx.sampleRate / an.fftSize, db = new Float32Array(N), avant = new Float32Array(N), bin = f => Math.min(N - 1, Math.round(f / hz));
   const B = { b: [bin(30), bin(150)], m: [bin(150), bin(2000)], a: [bin(2000), bin(10000)] }, haut = { b: 1e-6, m: 1e-6, a: 1e-6 }, lisse = { b: 0, m: 0, a: 0 };
-  const fl = [], hist = []; let pic = 0, stPret = false, novM = null, novT = 0, attaques = [], tc = [], tl = [], st = {}, changement = false, dernierChangement = -9, debut = 0, hautE = -99, calmeDepuis = 0, silence = false, court = null, long = null, histE = [], refrain = false, depuis = 0, montee = 0, drop = false, avantMontee = 0, periode = .5, phase = 0, temps = 0, frappe = 0, dernier = 0, derniereAttaque = -9, t = 0, prochain = 1, n1 = 3, n2 = 5, note = -1, noteDepuis = 0;
+  const fl = [], hist = []; let pic = 0, stPret = false, novM = null, novT = 0, attaques = [], tc = [], tl = [], st = {}, changement = false, dernierChangement = -9, debut = 0, hautE = -99, calmeDepuis = 0, silence = false, court = null, long = null, histE = [], refrain = false, coups = [], refCoup = 0, sansPouls = 0, battement = false, depuis = 0, montee = 0, drop = false, avantMontee = 0, periode = .5, phase = 0, temps = 0, frappe = 0, dernier = 0, derniereAttaque = -9, t = 0, prochain = 1, n1 = 3, n2 = 5, note = -1, noteDepuis = 0;
   const onde = new Float32Array(an.fftSize), Q = { rms: [], calme: [], sature: 0, vus: 0, basses: [] }; let bassesOk = true; const lin = d => Math.pow(10, d / 20), TB = Array.from({ length: 13 }, (_, q) => Math.max(1, bin(40 * Math.pow(250, q / 12))));
   function tempo() { // force des attaques (racine du flux, moins sa moyenne locale), rééchantillonnée à 100 Hz sur 6 s ; autocorrélation renforcée par les multiples du temps
     const pas = .01, n = 600, x = new Float32Array(n), t0 = t - n * pas; let j = 0;
@@ -48,10 +48,14 @@ export async function ecoute(id) { let P = REGLAGES.pop;
       // flux spectral, les basses comptent double : c'est là que bat la grosse caisse (sauf si le micro les capte mal : elle se lit alors dans les médiums)
       let f = 0; for (let i = bin(30); i <= bin(8000); i++) { const d = (db[i] - avant[i]) / 20; if (d > 0 && db[i] > -90) f += i < B.b[1] ? (bassesOk ? 2 : 1) * d : d; } avant.set(db); fl.push(f); if (fl.length > 60) fl.shift(); hist.push([t, f]); while (hist.length && hist[0][0] < t - 6.5) hist.shift();
       const moy = fl.reduce((a, b) => a + b, 0) / fl.length, sd = Math.sqrt(fl.reduce((a, b) => a + (b - moy) ** 2, 0) / fl.length), attaque = f > moy + 1.5 * sd && f > 2 && t - derniereAttaque > .18 && lisse.b + lisse.m > .15;
+      if (attaque && f > 1.15 * moy) { coups.push([t, f]); while (coups[0][0] < t - 90) coups.shift(); if (coups.length > 4) { const h = coups.map(c => c[1]).sort((a, b) => a - b); refCoup = h[Math.floor(h.length * .8)]; } }
       if (attaque) { derniereAttaque = t; if (phase > .8) phase += (1 - phase) * .5; else if (phase < .2) phase *= .5; }
       if (t > prochain) { prochain = t + 1; if (hist.length > 100) tempo(); }
-      const vivant = t - derniereAttaque < 3; phase += dt / periode; let temps0 = false; if (phase >= 1) { phase -= 1; if (vivant) { temps++; temps0 = true; dernier = t; } }
-      frappe = Math.max(attaque ? 1 : 0, temps0 ? .9 : 0, frappe * Math.pow(.02, dt));
+      const vivant = t - derniereAttaque < 3; phase += dt / periode;
+      // le beat : des coups presque aussi forts que la grosse caisse entendue ces 90 dernières secondes ; trois en 3 s le lancent, aucun en 2 s l'arrête (une voix, une nappe ou un bruit n'en donnent pas)
+      { let n3 = 0, n2 = 0; for (const [tc0, fc] of coups) if (fc > .3 * refCoup) { if (tc0 > t - 3) n3++; if (tc0 > t - 2) n2++; } battement = !silence && n2 >= 1 && (battement || n3 >= 3); } sansPouls = battement ? 0 : sansPouls + dt;
+      let temps0 = false; if (phase >= 1) { phase -= 1; if (battement) { temps++; temps0 = true; dernier = t; } }
+      frappe = Math.max(attaque && battement ? 1 : 0, temps0 ? .9 : 0, frappe * Math.pow(.02, dt));
       // la note dominante, tenue un instant avant de changer de figure
       let pk = -1, pv = -1e9; for (let i = bin(80); i <= bin(1000); i++) if (db[i] > pv) { pv = db[i]; pk = i; } if (pk > 0 && pv > -70) { const a = db[pk - 1], b = db[pk + 1], d = .5 * (a - b) / (a - 2 * pv + b || 1), fr = (pk + d) * hz, c = ((Math.round(69 + 12 * Math.log2(fr / 440)) % 12) + 12) % 12; if (c !== note) { note = c; noteDepuis = t; } else if (t - noteDepuis > .4) { n1 = 2 + (c % 5); n2 = n1 + 1 + (c % 3) * 2; } }
       // sections : trois mesures comparées à leur propre histoire récente (score z) — énergie, part d'aigus, densité des attaques — et le timbre, pour sentir quand la musique change net
@@ -70,8 +74,10 @@ export async function ecoute(id) { let P = REGLAGES.pop;
       const tau = chauffe ? 3 : P.taus, z = (k2, v) => { const o = st[k2] ||= { m: v, v: .01 }; o.der = v; o.m += (v - o.m) * Math.min(1, dt / tau); o.v += ((v - o.m) ** 2 - o.v) * Math.min(1, dt / tau); return (v - o.m) / Math.sqrt(o.v + 1e-4); };
       court = court == null ? E : court + (E - court) * Math.min(1, dt / P.tcourt); const zE = z('E', court), zH = z('H', Hr), zD = z('D', Dn), score = zE + P.wH * zH + P.wD * zD;
       histE.push([t, zE]); while (histE.length && histE[0][0] < t - 4) histE.shift(); const pente = zE - histE[0][1]; drop = false;
-      if (!refrain) { if (score > P.seuil && !chauffe) { if (!depuis) depuis = t; if (t - depuis > P.tenue) { refrain = true; pic = zE; depuis = 0; drop = avantMontee > .4 || pente > 1.4; } } else depuis = 0; montee += ((pente > .6 && zE > -.3 ? 1 : 0) - montee) * Math.min(1, dt / 1.2); avantMontee = Math.max(montee, avantMontee * Math.pow(.5, dt / 4)); }
+      if (!refrain) { if (score > P.seuil && !chauffe && battement) { if (!depuis) depuis = t; if (t - depuis > P.tenue) { refrain = true; pic = zE; depuis = 0; drop = avantMontee > .4 || pente > 1.4; } } else depuis = 0; montee += ((pente > .6 && zE > -.3 ? 1 : 0) - montee) * Math.min(1, dt / 1.2); avantMontee = Math.max(montee, avantMontee * Math.pow(.5, dt / 4)); }
       else { pic = Math.max(pic, zE); montee += (0 - montee) * Math.min(1, dt / .5); if (zE < -1 || score < P.bas || zE < pic - P.chute) { if (!depuis) depuis = t; if (zE < -1 || t - depuis > 2.5) { refrain = false; depuis = 0; } } else depuis = 0; } // une chute nette d'énergie coupe tout de suite
-      return { silence, section: { refrain, montee, drop, changement }, b: lisse.b, m: lisse.m, a: lisse.a, k: frappe, phase: vivant ? phase : .99, temps, nouveau: temps0, n1, n2, vivant }; }
+      // plus de beat : le refrain retombe, la scène se calme
+      if (sansPouls > .5) { refrain = false; montee = 0; drop = false; depuis = 0; }
+      return { silence, section: { refrain, montee, drop, changement }, b: lisse.b, m: lisse.m, a: lisse.a, k: frappe, phase: battement ? phase : .99, temps, nouveau: temps0, n1, n2, vivant: battement }; }
   };
 }
