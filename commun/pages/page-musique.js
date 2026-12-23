@@ -1,9 +1,9 @@
 // L'écran musical : un décor de l'Olympe qui danse sur ce que le micro entend. D'abord l'aperçu et les réglages, puis le spectacle en plein écran.
-import { init, D, $, el, entete, telephone, prenoms } from '../site/commun.js?v=333';
-import { ciel } from '../site/ciel.js?v=333';
-import { guichet } from '../site/identite.js?v=333';
-import { prepare, image, frappe, shader, AMBIANCES, EFFETS, LARGEUR, HAUTEUR } from '../site/musique-decor.js?v=333';
-import { ecoute, micros } from '../site/oreille.js?v=333';
+import { init, D, $, el, entete, telephone, prenoms } from '../site/commun.js?v=334';
+import { ciel } from '../site/ciel.js?v=334';
+import { guichet } from '../site/identite.js?v=334';
+import { prepare, image, frappe, shader, AMBIANCES, EFFETS, LARGEUR, HAUTEUR } from '../site/musique-decor.js?v=334';
+import { ecoute, micros } from '../site/oreille.js?v=334';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); } await entete('musique'); ciel();
 const R = $('#p'), bt = (t, f, c = '') => el('button', { type: 'button', class: `bouton ${c}`, onclick(e) { this.blur(); f(e); } }, t);
 const vue = el('canvas', { width: LARGEUR, height: HAUTEUR, class: 'mu-image' }), GL = (() => { try { return shader(); } catch { return null; } })(); if (GL) GL.c.className = 'mu-image cache';
@@ -13,10 +13,10 @@ let k = 'fete', S = null, oreille = null, dj = null, duo = [], compteDuo = 0, en
 const tous = () => D.modeles.filter(p => !p.legende), auHasard = () => { const l = tous(), a = l[Math.random() * l.length | 0]; let b; do b = l[Math.random() * l.length | 0]; while (b === a && l.length > 1); return [a, b]; }; duo = auHasard();
 // ---------- réglages ----------
 const choix = Object.entries(AMBIANCES).map(([c, a]) => el('button', { type: 'button', class: 'mu-choix', 'aria-pressed': String(c === k), onclick() { this.blur(); change(c); } }, el('b', {}, a.titre), el('small', {}, a.nom)));
-// les effets : 7, 8 et 9 (ou un clic sur leur bouton) montent d'une force à chaque appui — faible, moyen, fort, puis éteint ; 0 les éteint tous. Ils apparaissent et disparaissent en fondu.
+// les effets : 5, 6, 7, 8 et 9 (ou un clic sur leur bouton) montent d'une force à chaque appui — faible, moyen, fort, puis éteint ; 0 les éteint tous. Ils apparaissent et disparaissent en fondu.
 const FORCES = [0, .4, .7, 1], MOTS = ['éteint', 'faible', 'moyen', 'fort'], FX = EFFETS.map(e => ({ ...e, n: 0, f: 0 })), monte = x => { x.n = (x.n + 1) % 4; majEffets(); }, eteins = () => { FX.forEach(x => { x.n = 0; }); majEffets(); };
-const btsEffet = FX.map(x => el('button', { type: 'button', class: 'mu-effet', disabled: !GL, onclick() { this.blur(); monte(x); } }, el('kbd', {}, String(x.touche)), el('span', {}, x.titre), el('i', { 'aria-hidden': 'true' })));
-const majEffets = () => FX.forEach((x, i) => { const b = btsEffet[i]; b.dataset.force = x.n; b.title = `${x.titre} : ${MOTS[x.n]} (touche ${x.touche})`; b.setAttribute('aria-label', b.title); b.querySelector('i').textContent = '●'.repeat(x.n) + '○'.repeat(3 - x.n); });
+const PAR_TOUCHE = [...FX].sort((a, b) => a.touche - b.touche), btsEffet = PAR_TOUCHE.map(x => el('button', { type: 'button', class: 'mu-effet', disabled: !GL && !x.plan, onclick() { this.blur(); monte(x); } }, el('kbd', {}, String(x.touche)), el('span', {}, x.titre), el('i', { 'aria-hidden': 'true' })));
+const majEffets = () => PAR_TOUCHE.forEach((x, i) => { const b = btsEffet[i]; b.dataset.force = x.n; b.title = `${x.long} : ${MOTS[x.n]} (touche ${x.touche})`; b.setAttribute('aria-label', b.title); b.querySelector('i').textContent = '●'.repeat(x.n) + '○'.repeat(3 - x.n); });
 let attendDj = false, noir = 0, noirVoulu = false, etaitSilence = false, show = true, force = null, cible = false, X = { refrain: 0, montee: 0, drop: 0, flash: 0, dropNeuf: false }, dernierDrop = -9;
 const etatShow = el('small', { class: 'mu-etat' }), btShow = el('button', { type: 'button', role: 'switch', class: 'mu-switch', onclick() { this.blur(); basculeShow(); } }, el('span', {}, 'Refrains et drops'), el('i', { 'aria-hidden': 'true' })), basculeShow = () => { show = !show; btShow.setAttribute('aria-checked', String(show)); }; btShow.setAttribute('aria-checked', 'true');
 const liste = el('select', { 'aria-label': 'Micro', class: 'cache', async onchange() { liste.blur(); await branche(liste.value); } }), btMicro = bt('Écouter', () => branche());
@@ -36,22 +36,29 @@ G.allume();
 const PRETS = {}, pret = c => PRETS[c] ||= new Promise(r => setTimeout(r, 30)).then(() => prepare(c)); let fondu = null;
 async function change(c, doux) { if (c === k && S) return; k = c; choix.forEach((b, i) => b.setAttribute('aria-pressed', String(Object.keys(AMBIANCES)[i] === c))); const deja = !!S; if (!PRETS[c]) peint.classList.toggle('cache', deja && doux);
   const n = await pret(c); peint.classList.add('cache'); if (k !== c) return; if (deja && doux) fondu = { S: n, a: 0 }; else { S = n; fondu = null; } }
-// au clavier, pendant le spectacle comme dans l'aperçu : 1, 2, 3 passent en fondu à une autre ambiance ; 7, 8, 9 montent la force d'un effet, 0 les éteint ; 4 coupe ou rallume les refrains et drops automatiques
+// au clavier, pendant le spectacle comme dans l'aperçu : 1, 2, 3 passent en fondu à une autre ambiance ; 5 à 9 montent la force d'un effet, 0 les éteint ; 4 coupe ou rallume les refrains et drops automatiques
 addEventListener('keydown', e => { const n = { Digit1: 0, Numpad1: 0, Digit2: 1, Numpad2: 1, Digit3: 2, Numpad3: 2 }[e.code]; if (n !== undefined) { e.preventDefault(); change(Object.keys(AMBIANCES)[n], true); } else if (e.code === 'Digit0' || e.code === 'Numpad0') { e.preventDefault(); eteins(); }
-  else if (/^(Digit|Numpad)[789]$/.test(e.code)) { e.preventDefault(); if (GL) monte(FX[+e.code.slice(-1) - 7]); }
+  else if (/^(Digit|Numpad)[5-9]$/.test(e.code)) { e.preventDefault(); const x = FX.find(y => y.touche === +e.code.slice(-1)); if (GL || x.plan) monte(x); }
   else if (e.code === 'Digit4' || e.code === 'Numpad4') { e.preventDefault(); basculeShow(); }
   else if (e.code === 'KeyR') { e.preventDefault(); force = force === null ? !(X.refrain > .5) : null; } // R : forcer le refrain (ou le couper) ; R encore : retour à l'automatique
   else if (e.code === 'Space') { e.preventDefault(); noirVoulu = !noirVoulu; attendDj = false; } // espace : fondu au noir, seul reste le 2027 ; encore : retour
   else if (e.code === 'KeyD') { e.preventDefault(); lanceDrop(); } });
 // un petit contrôleur MIDI branché en USB (pads ou clavier) : ses notes successives font R, D, espace, 1, 2, 3, comme le clavier
 let midiPret = false; const midi = () => { if (midiPret || !navigator.requestMIDIAccess) return; midiPret = true; navigator.requestMIDIAccess().then(m => { const lu = e => { const [st, n, v] = e.data; if ((st & 0xf0) === 0x90 && v > 0) dispatchEvent(new KeyboardEvent('keydown', { code: ['KeyR', 'KeyD', 'Space', 'Digit1', 'Digit2', 'Digit3'][n % 6] })); }, relie = () => m.inputs.forEach(i => { i.onmidimessage = lu; }); relie(); m.onstatechange = relie; }).catch(() => { }); };
-const lanceDrop = () => { if (t - dernierDrop < 4) return; dernierDrop = t; X.drop = 1; X.flash = 1; X.dropNeuf = true; };
+const Z = { lx: .5, la: 9, ls: 0, quand: -9, veut: false };
+const lanceDrop = () => { if (t - dernierDrop < 4) return; dernierDrop = t; Z.veut = true; X.drop = 1; X.flash = 1; X.dropNeuf = true; };
 function scene(oui) { if (oui && !enScene) { attendDj = true; noirVoulu = true; noir = 1; midi(); } enScene = oui; // le spectacle s'ouvre sur le 2027 dans le noir : le DJ lance avec espace
   document.body.classList.toggle('mu-scene', oui); if (oui) document.documentElement.requestFullscreen?.().catch(() => { }); else if (document.fullscreenElement) document.exitFullscreen?.().catch(() => { }); }
 addEventListener('keydown', e => { if (e.code === 'Escape' && enScene) scene(false); });
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && enScene) scene(false); });
 ecran.addEventListener('dblclick', () => scene(!enScene));
 const g = vue.getContext('2d'); let av = performance.now(), t = 0, calme = { b: 0, m: 0, a: 0, k: 0, phase: .99, temps: 0, n1: 3, n2: 5 };
+// la rémanence : tout ce qui bouge laisse une traînée lumineuse qui s'efface lentement, en s'éloignant un peu du centre
+const T = Object.assign(document.createElement('canvas'), { width: LARGEUR, height: HAUTEUR }), tg = T.getContext('2d');
+function traine(f) { if (traine.vide !== false) { tg.clearRect(0, 0, LARGEUR, HAUTEUR); traine.vide = false; } tg.imageSmoothingEnabled = false;
+  const z = .006 * (.5 + f); tg.drawImage(T, -LARGEUR * z / 2, -HAUTEUR * z / 2, LARGEUR * (1 + z), HAUTEUR * (1 + z)); tg.fillStyle = `rgba(0,0,0,${(1 - (.8 + .14 * f)).toFixed(3)})`; tg.fillRect(0, 0, LARGEUR, HAUTEUR);
+  tg.globalCompositeOperation = 'lighten'; tg.drawImage(vue, 0, 0); tg.globalCompositeOperation = 'source-over';
+  g.save(); g.globalAlpha = Math.min(1, f * 1.3); g.globalCompositeOperation = 'lighten'; g.drawImage(T, 0, 0); g.restore(); }
 function boucle(m) { const dt = Math.min(.1, (m - av) / 1000); av = m; t += dt; requestAnimationFrame(boucle); if (!S) return;
   oreille?.regle(AMBIANCES[k]?.genre);
   const u = oreille ? oreille.maj(dt) : (calme.phase = .99, calme); if (u.nouveau) { if (u.temps % 4 === 0) frappe(S); if (++compteDuo >= 32) { compteDuo = 0; duo = auHasard(); } }
@@ -74,5 +81,7 @@ function boucle(m) { const dt = Math.min(.1, (m - av) / 1000); av = m; t += dt; 
   const H = boucle.h ||= { hu: 0, hc: 0, sd: 0 }, ha = u.harmonie; if (ha?.nouveau) { H.hc = 1; H.sd++; } H.hc *= Math.pow(.08, dt); if (ha) { let d = ha.teinte - H.hu; d -= Math.round(d); H.hu = (H.hu + d * Math.min(1, dt / .6) + 1) % 1; }
   // les effets montent et descendent en fondu vers leur force ; chacun repasse sur l'image laissée par le précédent
   for (const x of FX) x.f += (FORCES[x.n] - x.f) * Math.min(1, dt / .8);
-  if (GL && noir < .99) { const q = 1 - noir; for (const x of FX) if (x.f > .01) g.drawImage(GL.passe(vue, x.nom, { ...u, b: u.b * q, m: u.m * q, a: u.a * q, k: u.k * q, t, f: x.f * q, hu: H.hu, hc: H.hc * q, te: ha?.tension || 0, sd: H.sd }), 0, 0); } }
+  // les éclairs : toujours sur un drop ; sinon, sur le contretemps (là où frappe la caisse claire), d'autant plus souvent que l'effet est fort et que le refrain est là ; jamais plus de deux par seconde
+  { const z = FX[0]; Z.la += dt / .35; if (z.n && t - Z.quand > .5 && (Z.veut || (u.nouveau && u.temps % 2 === 1 && Math.random() < [0, .15, .35, .7][z.n] * (cible ? 1.5 : 1)))) { Z.quand = t; Z.la = 0; Z.ls = Math.random() * 100; Z.lx = .12 + Math.random() * .76; } Z.veut = false; }
+  if (noir < .99) { const q = 1 - noir; for (const x of FX) if (x.f > .01) { if (x.plan) traine(x.f * q); else if (GL) g.drawImage(GL.passe(vue, x.nom, { ...u, b: u.b * q, m: u.m * q, a: u.a * q, k: u.k * q, t, f: x.f * q, hu: H.hu, hc: H.hc * q, te: ha?.tension || 0, sd: H.sd, lx: Z.lx, la: Z.la, ls: Z.ls }), 0, 0); } else if (x.plan) traine.vide = true; } }
 majEffets(); k = null; await change('fete'); requestAnimationFrame(boucle); for (const c of Object.keys(AMBIANCES)) await pret(c); // les deux autres se peignent d'avance, pour des fondus sans attente

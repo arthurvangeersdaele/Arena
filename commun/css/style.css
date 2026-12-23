@@ -603,7 +603,7 @@ button:has(>.jalon){background:none!important;border:0!important;box-shadow:none
 .mu-reglages>.mu-cam~*{flex:none}
 .mu-scene .mu-cam{flex:none}.mu-scene .mu-cam .t-viseur{height:6.5rem!important;width:6.5rem!important}
 .mu-qualite{margin:0;font-size:.82rem;font-weight:700;color:#10203c}.mu-qualite:empty{display:none}.mu-qualite[data-verdict=faible]{color:#b8321f}.mu-qualite[data-verdict=correct]{color:#8a5a10}.mu-qualite[data-verdict=bon]{color:#2f6e3a}
-.mu-effets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem;margin:.4rem 0 .2rem}
+.mu-effets{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.4rem;margin:.4rem 0 .2rem}
 .mu-effet{display:grid;grid-template-columns:auto 1fr;grid-template-areas:'k i' 's s';align-items:center;gap:.1rem .4rem;min-width:0;padding:.3rem .3rem .25rem;border:3px solid var(--c-encre,#10203c);background:#f4f6fa;color:#10203c;font:inherit;font-size:.85em;font-weight:700;line-height:1.15;cursor:pointer;text-align:center}
 .mu-effet kbd{grid-area:k;font:inherit;font-size:.8em;padding:0 .35em;background:#10203c;color:#fff}
 .mu-effet span{grid-area:s;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
