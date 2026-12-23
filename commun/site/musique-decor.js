@@ -1,7 +1,7 @@
 // L'écran musical : les trois décors peints (ciel, nuages, montagnes, temple, liquide qui reflète), le parvis de pierre, le DJ, le 2027 d'or et les shaders.
 // Le décor fixe se peint une fois, pixel par pixel ; à chaque image ne bougent que le liquide, les reflets, les personnages, les lumières et le 2027.
-import { D } from './commun.js?v=328';
-import { planche } from '../combat/sprites.js?v=328';
+import { D } from './commun.js?v=329';
+import { planche } from '../combat/sprites.js?v=329';
 export const LARGEUR = 640, HAUTEUR = 360;
 const W = 640, H = 360, WL = 262; // WL : la ligne d'eau, au pied du temple
 const hash = (x, y, s) => { let h = (x * 374761393 + y * 668265263 + s * 982451653) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
@@ -234,7 +234,7 @@ const ACTIONS = ['attaque', 'esquive'];
 // une image : u = { t, dt, b, m, a, k (frappe), phase (dans le temps), temps (compteur de temps), n1, n2 } ; sc = { duo: [p, p], dj: p | null }
 export function image(S, gFin, u, sc) { const M = S.M, X = u.sec || SEC0, buf = S.buf ||= Object.assign(document.createElement('canvas'), { width: W, height: H }), g = buf.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(S.fond, 0, 0, W, HAUTEUR);
   if (sc.dj) dj(g, M, sc.dj, u, S); lumieres(g, S.k, u, S); ciel(S, g, u, X);
-  if (X.refrain > .05) { const q = g.createRadialGradient(320, 112, 10, 320, 112, 130); q.addColorStop(0, `rgba(255,220,120,${.45 * X.refrain * (.6 + .4 * u.k)})`); q.addColorStop(1, 'rgba(255,200,80,0)'); g.globalCompositeOperation = 'screen'; g.fillStyle = q; g.fillRect(180, 20, 280, 190); g.globalCompositeOperation = 'source-over'; }
+  if (X.refrain > .05) { const q = g.createRadialGradient(320, 112, 10, 320, 112, 130); q.addColorStop(0, `rgba(255,220,120,${.45 * X.refrain * (.6 + .4 * u.k)})`); q.addColorStop(1, 'rgba(255,200,80,0)'); g.globalCompositeOperation = 'screen'; g.fillStyle = q; g.fillRect(320 - 130, 112 - 130, 260, 260); g.globalCompositeOperation = 'source-over'; }
   // 2027 : le premier 2 saute sur les basses, le 0 s'écrase sur la frappe, le second 2 penche avec les médiums, le 7 grandit avec les aigus
   // le fondu au noir (u.noir) calme tout doucement : les chiffres et la caméra perdent leur mouvement à mesure que le noir monte
   const t = u.t || 0, v = 1 - (u.noir || 0), A = [{ dy: v * (-8 * u.b + Math.sin(t * 1.3) * 1.5) }, { sx: 1 + v * .14 * u.k, sy: 1 - v * .12 * u.k, dy: v * (3 * u.k + Math.sin(t * 1.1 + 1) * 1.5) }, { rot: v * .1 * Math.sin(u.phase * Math.PI * 2) * (.3 + u.m), dy: v * Math.sin(t * 1.5 + 2) * 1.5 }, { sx: 1 + v * .14 * u.a, sy: 1 + v * .14 * u.a, dy: v * (-4 * u.a + Math.sin(t * .9 + 3) * 1.5) }];
