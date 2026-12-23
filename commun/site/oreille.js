@@ -61,7 +61,8 @@ export async function ecoute(id) { let P = REGLAGES.pop;
       if (silence) { Q.calme.push(Q.rms[Q.rms.length - 1]); if (Q.calme.length > 600) Q.calme.shift(); }
       // le timbre en 12 bandes : sa moyenne des 1,5 dernières secondes contre celle des 8 précédentes ; un écart net, c'est un changement de musique
       for (let q = 0; q < 12; q++) { let s = 0; for (let i = TB[q]; i < TB[q + 1]; i++) s += lin(db[i]); const v = Math.log10(s / (TB[q + 1] - TB[q]) + 1e-9); tc[q] = tc[q] == null ? v : tc[q] + (v - tc[q]) * Math.min(1, dt / 1.5); tl[q] = tl[q] == null ? v : tl[q] + (v - tl[q]) * Math.min(1, dt / 8); }
-      let mc = 0, ml = 0; for (let q = 0; q < 12; q++) { mc += tc[q] / 12; ml += tl[q] / 12; } let nov = 0; for (let q = 0; q < 12; q++) nov += Math.abs((tc[q] - mc) - (tl[q] - ml)); nov /= 12; // la forme du spectre seulement : un refrain plus fort n'est pas un changement de musique changement = false; novM = novM == null ? nov : novM + (nov - novM) * Math.min(1, dt / 20);
+      let mc = 0, ml = 0; for (let q = 0; q < 12; q++) { mc += tc[q] / 12; ml += tl[q] / 12; } let nov = 0; for (let q = 0; q < 12; q++) nov += Math.abs((tc[q] - mc) - (tl[q] - ml)); nov /= 12; // la forme du spectre seulement : un refrain plus fort n'est pas un changement de musique
+      changement = false; novM = novM == null ? nov : novM + (nov - novM) * Math.min(1, dt / 20);
       novT = nov > P.novThr && nov > P.novRat * novM ? novT + dt : 0; // un vrai changement : trois fois l'écart habituel du morceau, tenu 0,6 s
       if (novT > P.novHold && t - dernierChangement > 8 && t > 10) { changement = true; dernierChangement = t; debut = t; refrain = false; depuis = 0; montee = 0; avantMontee = 0; prochain = t + .5; }
       // les statistiques glissantes : vite au début d'un morceau (10 s), puis sur une minute et demie
