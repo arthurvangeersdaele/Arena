@@ -1,9 +1,9 @@
 // Les cartes des personnages, recto verso, 63 × 88 mm : leur dessin, et les planches de neuf.
-import { mot, D, el, etat, niveau, cadre, teinte, qr, lienCode, prenom } from './commun.js?v=308';
-import { encadre } from './tableau.js?v=308';
-import { icone } from './icones.js?v=308';
-import { U } from '../combat/univers.js?v=308';
-import { planche } from '../combat/sprites.js?v=308';
+import { mot, D, el, etat, niveau, cadre, teinte, qr, lienCode, prenom } from './commun.js?v=316';
+import { encadre } from './tableau.js?v=316';
+import { icone } from './icones.js?v=316';
+import { U } from '../combat/univers.js?v=316';
+import { planche } from '../combat/sprites.js?v=316';
 const { DECORS } = U;
 // le personnage en grand devant son décor
 // carte légendaire : rayons d'or, couronne de laurier et poussière d'or derrière le personnage

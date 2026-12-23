@@ -3,16 +3,17 @@
 // puis autocorrélation de cette enveloppe sur 6 s pour le tempo (60 à 180 BPM, avec une préférence douce autour de 120), et une horloge de temps recalée sur les attaques.
 // Énergie par bande (basses, médiums, aigus) normalisée par son propre maximum glissant : la salle peut être forte ou douce, le spectacle garde son amplitude.
 // La note dominante (pic entre 80 et 1000 Hz) choisit la figure de Chladni de la cymatique.
-// Les sections : l'énergie des 6 dernières secondes comparée à celle de la dernière minute. Nettement au-dessus et tenue, c'est un refrain ;
+// Les sections : énergie, part d'aigus et densité des attaques, chacune rapportée à sa propre histoire récente. Nettement au-dessus et tenu, c'est un refrain ;
 // une énergie qui grimpe sans être encore au refrain, c'est une montée ; un refrain qui arrive juste après une montée (ou d'un coup), c'est un drop.
+// Un timbre qui change net (moyenne des 1,5 dernières secondes loin de celle des 8 précédentes) : la musique a changé, tout se remet à zéro.
 export async function micros() { try { return (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput'); } catch { return []; } }
 export async function ecoute(id) {
   const flux = await navigator.mediaDevices.getUserMedia({ audio: { deviceId: id ? { exact: id } : undefined, echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
   const ctx = new (window.AudioContext || window.webkitAudioContext)(), src = ctx.createMediaStreamSource(flux), an = ctx.createAnalyser(); an.fftSize = 2048; an.smoothingTimeConstant = 0; src.connect(an);
   const N = an.frequencyBinCount, hz = ctx.sampleRate / an.fftSize, db = new Float32Array(N), avant = new Float32Array(N), bin = f => Math.min(N - 1, Math.round(f / hz));
   const B = { b: [bin(30), bin(150)], m: [bin(150), bin(2000)], a: [bin(2000), bin(10000)] }, haut = { b: 1e-6, m: 1e-6, a: 1e-6 }, lisse = { b: 0, m: 0, a: 0 };
-  const fl = [], hist = []; let debut = 0, hautE = -99, calmeDepuis = 0, silence = false, court = null, long = null, histE = [], refrain = false, depuis = 0, montee = 0, drop = false, avantMontee = 0, periode = .5, phase = 0, temps = 0, frappe = 0, dernier = 0, derniereAttaque = -9, t = 0, prochain = 1, n1 = 3, n2 = 5, note = -1, noteDepuis = 0;
-  const lin = d => Math.pow(10, d / 20);
+  const fl = [], hist = []; let pic = 0, stPret = false, novM = null, novT = 0, attaques = [], tc = [], tl = [], st = {}, changement = false, dernierChangement = -9, debut = 0, hautE = -99, calmeDepuis = 0, silence = false, court = null, long = null, histE = [], refrain = false, depuis = 0, montee = 0, drop = false, avantMontee = 0, periode = .5, phase = 0, temps = 0, frappe = 0, dernier = 0, derniereAttaque = -9, t = 0, prochain = 1, n1 = 3, n2 = 5, note = -1, noteDepuis = 0;
+  const lin = d => Math.pow(10, d / 20), TB = Array.from({ length: 13 }, (_, q) => Math.max(1, bin(40 * Math.pow(250, q / 12))));
   function tempo() { // force des attaques (racine du flux, moins sa moyenne locale), rééchantillonnée à 100 Hz sur 6 s ; autocorrélation renforcée par les multiples du temps
     const pas = .01, n = 600, x = new Float32Array(n), t0 = t - n * pas; let j = 0;
     for (let i = 0; i < n; i++) { const ti = t0 + i * pas; while (j < hist.length - 2 && hist[j + 1][0] <= ti) j++; const A = hist[j], B = hist[j + 1]; x[i] = !A ? 0 : !B || B[0] === A[0] ? Math.sqrt(A[1]) : Math.sqrt(A[1]) + (Math.sqrt(B[1]) - Math.sqrt(A[1])) * Math.max(0, Math.min(1, (ti - A[0]) / (B[0] - A[0]))); }
@@ -34,13 +35,22 @@ export async function ecoute(id) {
       frappe = Math.max(attaque ? 1 : 0, temps0 ? .9 : 0, frappe * Math.pow(.02, dt));
       // la note dominante, tenue un instant avant de changer de figure
       let pk = -1, pv = -1e9; for (let i = bin(80); i <= bin(1000); i++) if (db[i] > pv) { pv = db[i]; pk = i; } if (pk > 0 && pv > -70) { const a = db[pk - 1], b = db[pk + 1], d = .5 * (a - b) / (a - 2 * pv + b || 1), fr = (pk + d) * hz, c = ((Math.round(69 + 12 * Math.log2(fr / 440)) % 12) + 12) % 12; if (c !== note) { note = c; noteDepuis = t; } else if (t - noteDepuis > .4) { n1 = 2 + (c % 5); n2 = n1 + 1 + (c % 3) * 2; } }
-      // sections
-      const E = Math.log10(brut.b + brut.m + brut.a + 1e-9); court = court == null ? E : court + (E - court) * Math.min(1, dt / 6); const chauffe = t - debut < 25, tauL = chauffe ? 5 : E > long ? 30 : 90; long = long == null ? E : long + (E - long) * Math.min(1, dt / tauL); // un nouveau morceau : 25 s pour apprendre son niveau, sans refrain
+      // sections : trois mesures comparées à leur propre histoire récente (score z) — énergie, part d'aigus, densité des attaques — et le timbre, pour sentir quand la musique change net
+      const E = Math.log10(brut.b + brut.m + brut.a + 1e-9), Hr = Math.log10((brut.a + 1e-9) / (brut.b + brut.m + 1e-9)); if (attaque) attaques.push(t); while (attaques.length && attaques[0] < t - 4) attaques.shift(); const Dn = attaques.length / 4;
       hautE = Math.max(E, hautE - dt * .02); // le niveau habituel de la salle, qui oublie lentement
       if (E < hautE - 1.2) { if (!calmeDepuis) calmeDepuis = t; if (t - calmeDepuis > 2.5) silence = true; } else { calmeDepuis = 0; if (E > hautE - .9) { if (silence) { debut = t; refrain = false; depuis = 0; } silence = false; } } // le silence : 24 dB sous ce niveau pendant 2,5 s
-      histE.push([t, court]); while (histE.length && histE[0][0] < t - 4) histE.shift(); const pente = court - histE[0][1], ecart = court - long; drop = false;
-      if (!refrain) { if (ecart > .09 && !chauffe) { if (!depuis) depuis = t; if (t - depuis > 3) { refrain = true; depuis = 0; drop = avantMontee > .5 || pente > .1; } } else depuis = 0; montee += ((pente > .045 && ecart > -.02 ? 1 : 0) - montee) * Math.min(1, dt / 1.5); avantMontee = Math.max(montee, avantMontee * Math.pow(.5, dt / 4)); }
-      else { montee += (0 - montee) * Math.min(1, dt / .5); if (ecart < .02) { if (!depuis) depuis = t; if (t - depuis > 3) { refrain = false; depuis = 0; } } else depuis = 0; }
-      return { silence, section: { refrain, montee, drop }, b: lisse.b, m: lisse.m, a: lisse.a, k: frappe, phase: vivant ? phase : .99, temps, nouveau: temps0, n1, n2, vivant }; }
+      // le timbre en 12 bandes : sa moyenne des 1,5 dernières secondes contre celle des 8 précédentes ; un écart net, c'est un changement de musique
+      for (let q = 0; q < 12; q++) { let s = 0; for (let i = TB[q]; i < TB[q + 1]; i++) s += lin(db[i]); const v = Math.log10(s / (TB[q + 1] - TB[q]) + 1e-9); tc[q] = tc[q] == null ? v : tc[q] + (v - tc[q]) * Math.min(1, dt / 1.5); tl[q] = tl[q] == null ? v : tl[q] + (v - tl[q]) * Math.min(1, dt / 8); }
+      let mc = 0, ml = 0; for (let q = 0; q < 12; q++) { mc += tc[q] / 12; ml += tl[q] / 12; } let nov = 0; for (let q = 0; q < 12; q++) nov += Math.abs((tc[q] - mc) - (tl[q] - ml)); nov /= 12; // la forme du spectre seulement : un refrain plus fort n'est pas un changement de musique changement = false; novM = novM == null ? nov : novM + (nov - novM) * Math.min(1, dt / 20);
+      novT = nov > .35 && nov > 3 * novM ? novT + dt : 0; // un vrai changement : trois fois l'écart habituel du morceau, tenu 0,6 s
+      if (novT > .6 && t - dernierChangement > 8 && t > 10) { changement = true; dernierChangement = t; debut = t; refrain = false; depuis = 0; montee = 0; avantMontee = 0; prochain = t + .5; }
+      // les statistiques glissantes : vite au début d'un morceau (10 s), puis sur une minute et demie
+      const chauffe = t - debut < 10; if (chauffe) stPret = false; else if (!stPret) { stPret = true; for (const k2 in st) { st[k2].v = Math.min(st[k2].v, .04); st[k2].m = st[k2].der ?? st[k2].m; } } // fin de la mise en route : on garde la moyenne, on oublie l'écart gonflé par le démarrage
+      const tau = chauffe ? 3 : 45, z = (k2, v) => { const o = st[k2] ||= { m: v, v: .01 }; o.der = v; o.m += (v - o.m) * Math.min(1, dt / tau); o.v += ((v - o.m) ** 2 - o.v) * Math.min(1, dt / tau); return (v - o.m) / Math.sqrt(o.v + 1e-4); };
+      court = court == null ? E : court + (E - court) * Math.min(1, dt / 1.2); const zE = z('E', court), zH = z('H', Hr), zD = z('D', Dn), score = zE + .4 * zH + .4 * zD;
+      histE.push([t, zE]); while (histE.length && histE[0][0] < t - 4) histE.shift(); const pente = zE - histE[0][1]; drop = false;
+      if (!refrain) { if (score > .8 && !chauffe) { if (!depuis) depuis = t; if (t - depuis > 1.5) { refrain = true; pic = zE; depuis = 0; drop = avantMontee > .4 || pente > 1.4; } } else depuis = 0; montee += ((pente > .6 && zE > -.3 ? 1 : 0) - montee) * Math.min(1, dt / 1.2); avantMontee = Math.max(montee, avantMontee * Math.pow(.5, dt / 4)); }
+      else { pic = Math.max(pic, zE); montee += (0 - montee) * Math.min(1, dt / .5); if (zE < -1 || score < .3 || zE < pic - 1.3) { if (!depuis) depuis = t; if (zE < -1 || t - depuis > 2.5) { refrain = false; depuis = 0; } } else depuis = 0; } // une chute nette d'énergie coupe tout de suite
+      return { silence, section: { refrain, montee, drop, changement }, b: lisse.b, m: lisse.m, a: lisse.a, k: frappe, phase: vivant ? phase : .99, temps, nouveau: temps0, n1, n2, vivant }; }
   };
 }
