@@ -602,3 +602,4 @@ button:has(>.jalon){background:none!important;border:0!important;box-shadow:none
 .mu-cam .gu-avis .bouton{font-size:1em!important;padding:.1rem .35rem!important;min-height:0;white-space:nowrap}
 .mu-reglages>.mu-cam~*{flex:none}
 .mu-scene .mu-cam{flex:none}.mu-scene .mu-cam .t-viseur{height:6.5rem!important;width:6.5rem!important}
+.mu-qualite{margin:0;font-size:.82rem;font-weight:700;color:#10203c}.mu-qualite:empty{display:none}.mu-qualite[data-verdict=faible]{color:#b8321f}.mu-qualite[data-verdict=correct]{color:#8a5a10}.mu-qualite[data-verdict=bon]{color:#2f6e3a}

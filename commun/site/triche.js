@@ -1,10 +1,10 @@
 // L'écran de la honte : quand l'arène centrale découvre qu'un même don a servi à deux fiches, elle montre à tous qui a triché.
 // Les joueureuses n'en sont pas prévenu·es sur leur téléphone : la sentence tombe ici, sur le grand écran.
-import { D, el, prenoms } from './commun.js?v=316';
-import { condamnes } from './tresors.js?v=316';
-import { portrait } from '../combat/sprites.js?v=316';
-import { dessineArtefact } from '../combat/artefacts.js?v=316';
-import * as son from '../combat/son.js?v=316';
+import { D, el, prenoms } from './commun.js?v=318';
+import { condamnes } from './tresors.js?v=318';
+import { portrait } from '../combat/sprites.js?v=318';
+import { dessineArtefact } from '../combat/artefacts.js?v=318';
+import * as son from '../combat/son.js?v=318';
 
 let ouvert = null;
 function montre() {
