@@ -1,7 +1,7 @@
 // L'écran musical : les trois décors peints (ciel, nuages, montagnes, temple, liquide qui reflète), le parvis de pierre, le DJ, le 2027 d'or et les shaders.
 // Le décor fixe se peint une fois, pixel par pixel ; à chaque image ne bougent que le liquide, les reflets, les personnages, les lumières et le 2027.
-import { D } from './commun.js?v=303';
-import { planche } from '../combat/sprites.js?v=303';
+import { D } from './commun.js?v=304';
+import { planche } from '../combat/sprites.js?v=304';
 export const LARGEUR = 640, HAUTEUR = 360;
 const W = 640, H = 360, WL = 262; // WL : la ligne d'eau, au pied du temple
 const hash = (x, y, s) => { let h = (x * 374761393 + y * 668265263 + s * 982451653) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
@@ -271,3 +271,6 @@ function devant(S, g, u, X) { const R = X.refrain;
 function dessineParts(S, g, u, ciel) { const dt = Math.min(.05, u.dt || .016) * 60; for (const p of S.parts || []) { if (!!p.ciel !== !!ciel) continue; p.vx *= .985; p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vie -= .016 * dt * (p.filante ? 1.4 : 1); if (p.vie <= 0) continue; g.globalAlpha = Math.min(1, p.vie * 1.5); g.fillStyle = p.c; if (p.filante) { g.fillRect(Math.round(p.x), Math.round(p.y), 3, 1); g.globalAlpha *= .5; g.fillRect(Math.round(p.x + 3), Math.round(p.y - 1), 14, 1); } else g.fillRect(Math.round(p.x), Math.round(p.y), p.t, p.t); } g.globalAlpha = 1; if (S.parts) S.parts = S.parts.filter(p => p.vie > 0); }
 // au temps fort, les confettis du Panthéon
 export function frappe(S) { if (S.k !== 'fete') return; const C = ['#ffd65a', '#ffffff', '#f0bf45', '#e2452f', '#4d97e2']; for (let i = 0; i < 24; i++) S.confettis.push({ x: Math.random() * W, y: -10 - Math.random() * 60, v: 1 + Math.random() * 1.5, s: Math.random() * 6, c: C[i % 5], vie: 1 }); }
+
+// le 2027 seul, au repos, pour le fondu au noir
+export function anneeSeule(S, g, a) { if (a <= 0) return; g.save(); g.globalAlpha = a; S.ch.forEach((c, i) => g.drawImage(c, Math.round(320 + (i - 1.5) * 52 * .74 - 30), 112 - 36)); g.restore(); }

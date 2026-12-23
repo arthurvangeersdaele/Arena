@@ -11,7 +11,7 @@ export async function ecoute(id) {
   const ctx = new (window.AudioContext || window.webkitAudioContext)(), src = ctx.createMediaStreamSource(flux), an = ctx.createAnalyser(); an.fftSize = 2048; an.smoothingTimeConstant = 0; src.connect(an);
   const N = an.frequencyBinCount, hz = ctx.sampleRate / an.fftSize, db = new Float32Array(N), avant = new Float32Array(N), bin = f => Math.min(N - 1, Math.round(f / hz));
   const B = { b: [bin(30), bin(150)], m: [bin(150), bin(2000)], a: [bin(2000), bin(10000)] }, haut = { b: 1e-6, m: 1e-6, a: 1e-6 }, lisse = { b: 0, m: 0, a: 0 };
-  const fl = [], hist = []; let court = null, long = null, histE = [], refrain = false, depuis = 0, montee = 0, drop = false, avantMontee = 0, periode = .5, phase = 0, temps = 0, frappe = 0, dernier = 0, derniereAttaque = -9, t = 0, prochain = 1, n1 = 3, n2 = 5, note = -1, noteDepuis = 0;
+  const fl = [], hist = []; let hautE = -99, calmeDepuis = 0, silence = false, court = null, long = null, histE = [], refrain = false, depuis = 0, montee = 0, drop = false, avantMontee = 0, periode = .5, phase = 0, temps = 0, frappe = 0, dernier = 0, derniereAttaque = -9, t = 0, prochain = 1, n1 = 3, n2 = 5, note = -1, noteDepuis = 0;
   const lin = d => Math.pow(10, d / 20);
   function tempo() { // force des attaques (racine du flux, moins sa moyenne locale), rééchantillonnée à 100 Hz sur 6 s ; autocorrélation renforcée par les multiples du temps
     const pas = .01, n = 600, x = new Float32Array(n), t0 = t - n * pas; let j = 0;
@@ -36,9 +36,11 @@ export async function ecoute(id) {
       let pk = -1, pv = -1e9; for (let i = bin(80); i <= bin(1000); i++) if (db[i] > pv) { pv = db[i]; pk = i; } if (pk > 0 && pv > -70) { const a = db[pk - 1], b = db[pk + 1], d = .5 * (a - b) / (a - 2 * pv + b || 1), fr = (pk + d) * hz, c = ((Math.round(69 + 12 * Math.log2(fr / 440)) % 12) + 12) % 12; if (c !== note) { note = c; noteDepuis = t; } else if (t - noteDepuis > .4) { n1 = 2 + (c % 5); n2 = n1 + 1 + (c % 3) * 2; } }
       // sections
       const E = Math.log10(brut.b + brut.m + brut.a + 1e-9); court = court == null ? E : court + (E - court) * Math.min(1, dt / 6); long = long == null ? E : long + (E - long) * Math.min(1, dt / 60);
+      hautE = Math.max(E, hautE - dt * .02); // le niveau habituel de la salle, qui oublie lentement
+      if (E < hautE - 1.2) { if (!calmeDepuis) calmeDepuis = t; if (t - calmeDepuis > 2.5) silence = true; } else { calmeDepuis = 0; if (E > hautE - .9) silence = false; } // le silence : 24 dB sous ce niveau pendant 2,5 s
       histE.push([t, court]); while (histE.length && histE[0][0] < t - 4) histE.shift(); const pente = court - histE[0][1], ecart = court - long; drop = false;
       if (!refrain) { if (ecart > .07 && t > 12) { if (!depuis) depuis = t; if (t - depuis > 2) { refrain = true; depuis = 0; drop = avantMontee > .5 || pente > .1; } } else depuis = 0; montee += ((pente > .045 && ecart > -.02 ? 1 : 0) - montee) * Math.min(1, dt / 1.5); avantMontee = Math.max(montee, avantMontee * Math.pow(.5, dt / 4)); }
       else { montee += (0 - montee) * Math.min(1, dt / .5); if (ecart < .02) { if (!depuis) depuis = t; if (t - depuis > 3) { refrain = false; depuis = 0; } } else depuis = 0; }
-      return { section: { refrain, montee, drop }, b: lisse.b, m: lisse.m, a: lisse.a, k: frappe, phase: vivant ? phase : .99, temps, nouveau: temps0, n1, n2, vivant }; }
+      return { silence, section: { refrain, montee, drop }, b: lisse.b, m: lisse.m, a: lisse.a, k: frappe, phase: vivant ? phase : .99, temps, nouveau: temps0, n1, n2, vivant }; }
   };
 }
