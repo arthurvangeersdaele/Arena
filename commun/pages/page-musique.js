@@ -1,9 +1,9 @@
 // L'écran musical : un décor de l'Olympe qui danse sur ce que le micro entend. D'abord l'aperçu et les réglages, puis le spectacle en plein écran.
-import { init, D, $, el, entete, telephone, prenoms } from '../site/commun.js?v=307';
-import { ciel } from '../site/ciel.js?v=307';
-import { guichet } from '../site/identite.js?v=307';
-import { prepare, image, frappe, shader, anneeSeule, AMBIANCES, LARGEUR, HAUTEUR } from '../site/musique-decor.js?v=307';
-import { ecoute, micros } from '../site/oreille.js?v=307';
+import { init, D, $, el, entete, telephone, prenoms } from '../site/commun.js?v=308';
+import { ciel } from '../site/ciel.js?v=308';
+import { guichet } from '../site/identite.js?v=308';
+import { prepare, image, frappe, shader, anneeSeule, AMBIANCES, LARGEUR, HAUTEUR } from '../site/musique-decor.js?v=308';
+import { ecoute, micros } from '../site/oreille.js?v=308';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); } await entete('musique'); ciel();
 const R = $('#p'), bt = (t, f, c = '') => el('button', { type: 'button', class: `bouton ${c}`, onclick(e) { this.blur(); f(e); } }, t);
 const vue = el('canvas', { width: LARGEUR, height: HAUTEUR, class: 'mu-image' }), GL = (() => { try { return shader(); } catch { return null; } })(); if (GL) GL.c.className = 'mu-image cache';
@@ -51,7 +51,8 @@ function boucle(m) { const dt = Math.min(.1, (m - av) / 1000); av = m; t += dt; 
   if (oreille) { niveaux.children[0].style.setProperty('--n', u.b); niveaux.children[1].style.setProperty('--n', u.m); niveaux.children[2].style.setProperty('--n', u.a); if (u.vivant) etat.textContent = `Le micro écoute : ${oreille.bpm} BPM. ${etatShow.textContent}`; }
   // sections : la cible change sur un début de mesure, la lumière suit en douceur ; un seul éclair de drop toutes les 4 s au plus
   const sec = u.section || {}, auto = !!sec.refrain; if (force === null && (u.nouveau ? u.temps % 4 === 0 : !u.vivant)) cible = auto; if (force !== null) cible = force; if (sec.drop && show) lanceDrop();
-  const vis = force !== null ? force : show ? cible : false; // R et D marchent toujours, même sans la détection automatique X.refrain += ((vis ? 1 : 0) - X.refrain) * Math.min(1, dt / (vis ? .5 : 2)); X.montee += ((show ? sec.montee || 0 : 0) - X.montee) * Math.min(1, dt / .8); X.drop *= Math.pow(.05, dt); X.flash *= Math.pow(.02, dt);
+  // R et D marchent toujours, même sans la détection automatique
+  const vis = force !== null ? force : show ? cible : false; X.refrain += ((vis ? 1 : 0) - X.refrain) * Math.min(1, dt / (vis ? .5 : 2)); X.montee += ((show ? sec.montee || 0 : 0) - X.montee) * Math.min(1, dt / .8); X.drop *= Math.pow(.05, dt); X.flash *= Math.pow(.02, dt);
   etatShow.textContent = show ? `Refrain ${force === null ? (cible ? 'détecté' : 'automatique') : force ? 'forcé (R)' : 'coupé (R)'}.` : '';
   // le silence (refrains et drops activés) fait le même fondu au noir, et la musique qui revient le défait
   const sil = !!(oreille && show && u.silence); if (sil !== etaitSilence) { etaitSilence = sil; if (!attendDj) noirVoulu = sil; }
