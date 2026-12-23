@@ -1,9 +1,9 @@
 // L'écran musical : un décor de l'Olympe qui danse sur ce que le micro entend. D'abord l'aperçu et les réglages, puis le spectacle en plein écran.
-import { init, D, $, el, entete, telephone, prenoms } from '../site/commun.js?v=293';
-import { ciel } from '../site/ciel.js?v=293';
-import { guichet } from '../site/identite.js?v=293';
-import { prepare, image, frappe, shader, AMBIANCES, LARGEUR, HAUTEUR } from '../site/musique-decor.js?v=293';
-import { ecoute, micros } from '../site/oreille.js?v=293';
+import { init, D, $, el, entete, telephone, prenoms } from '../site/commun.js?v=299';
+import { ciel } from '../site/ciel.js?v=299';
+import { guichet } from '../site/identite.js?v=299';
+import { prepare, image, frappe, shader, AMBIANCES, LARGEUR, HAUTEUR } from '../site/musique-decor.js?v=299';
+import { ecoute, micros } from '../site/oreille.js?v=299';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); } await entete('musique'); ciel();
 const R = $('#p'), bt = (t, f, c = '') => el('button', { type: 'button', class: `bouton ${c}`, onclick(e) { this.blur(); f(e); } }, t);
 const vue = el('canvas', { width: LARGEUR, height: HAUTEUR, class: 'mu-image' }), GL = (() => { try { return shader(); } catch { return null; } })(); if (GL) GL.c.className = 'mu-image cache';
@@ -13,7 +13,7 @@ let k = 'fete', S = null, effet = false, oreille = null, dj = null, duo = [], co
 const tous = () => D.modeles.filter(p => !p.legende), auHasard = () => { const l = tous(), a = l[Math.random() * l.length | 0]; let b; do b = l[Math.random() * l.length | 0]; while (b === a && l.length > 1); return [a, b]; }; duo = auHasard();
 // ---------- réglages ----------
 const choix = Object.entries(AMBIANCES).map(([c, a]) => el('button', { type: 'button', class: 'mu-choix', 'aria-pressed': String(c === k), onclick() { this.blur(); change(c); } }, el('b', {}, a.titre), el('small', {}, a.nom)));
-const btEffet = bt('', () => { effet = !effet; majEffet(); }), majEffet = () => { btEffet.textContent = `${AMBIANCES[k].effetNom} : ${effet ? 'activé' : 'coupé'}`; btEffet.setAttribute('aria-pressed', String(effet)); vue.classList.toggle('cache', effet && !!GL); GL?.c.classList.toggle('cache', !effet); }; if (!GL) btEffet.disabled = true;
+const nomEffet = el('span', {}), btEffet = el('button', { type: 'button', role: 'switch', class: 'mu-switch', onclick() { this.blur(); bascule(); } }, nomEffet, el('i', { 'aria-hidden': 'true' })), bascule = () => { effet = !effet; majEffet(); }, majEffet = () => { nomEffet.textContent = AMBIANCES[k].effetNom; btEffet.setAttribute('aria-checked', String(effet)); vue.classList.toggle('cache', effet && !!GL); GL?.c.classList.toggle('cache', !effet); }; if (!GL) btEffet.disabled = true;
 const liste = el('select', { 'aria-label': 'Micro', class: 'cache', async onchange() { liste.blur(); await branche(liste.value); } }), btMicro = bt('Écouter le micro', () => branche());
 async function branche(id) { try { oreille?.stop(); oreille = await ecoute(id); etat.textContent = 'Le micro écoute.'; btMicro.classList.add('cache'); const l = await micros(); liste.replaceChildren(...l.map((d, i) => el('option', { value: d.deviceId }, d.label || `Micro ${i + 1}`))); if (id) liste.value = id; liste.classList.toggle('cache', l.length < 2); } catch { etat.textContent = "Le micro est refusé ou absent. Autorise-le dans le navigateur, puis réessaie."; } }
 const nomDj = el('p', { class: 'mu-dj' }, 'Platines libres.'), libere = bt('Libérer les platines', () => { dj = null; majDj(); }, 'discret cache'), majDj = () => { nomDj.textContent = dj ? `Aux platines : ${prenoms.de(dj.id) || dj.nom}` : 'Platines libres.'; libere.classList.toggle('cache', !dj); };
@@ -28,7 +28,11 @@ R.append(el('h1', {}, 'Écran musical'), el('div', { class: 'mu-grille' },
 ecran.append(lance);
 G.allume();
 // ---------- spectacle ----------
-async function change(c) { k = c; choix.forEach((b, i) => b.setAttribute('aria-pressed', String(Object.keys(AMBIANCES)[i] === c))); majEffet(); peint.classList.remove('cache'); await new Promise(r => setTimeout(r, 30)); S = await prepare(c); peint.classList.add('cache'); }
+const PRETS = {}, pret = c => PRETS[c] ||= new Promise(r => setTimeout(r, 30)).then(() => prepare(c)); let fondu = null;
+async function change(c, doux) { if (c === k && S) return; k = c; choix.forEach((b, i) => b.setAttribute('aria-pressed', String(Object.keys(AMBIANCES)[i] === c))); majEffet(); const deja = !!S; if (!PRETS[c]) peint.classList.toggle('cache', deja && doux);
+  const n = await pret(c); peint.classList.add('cache'); if (k !== c) return; if (deja && doux) fondu = { S: n, a: 0 }; else { S = n; fondu = null; } }
+// au clavier, pendant le spectacle comme dans l'aperçu : 1, 2, 3 passent en fondu à une autre ambiance, 0 coupe ou rallume l'effet
+addEventListener('keydown', e => { const n = { Digit1: 0, Numpad1: 0, Digit2: 1, Numpad2: 1, Digit3: 2, Numpad3: 2 }[e.code]; if (n !== undefined) { e.preventDefault(); change(Object.keys(AMBIANCES)[n], true); } else if (e.code === 'Digit0' || e.code === 'Numpad0') { e.preventDefault(); if (GL) bascule(); } });
 function scene(oui) { enScene = oui; document.body.classList.toggle('mu-scene', oui); if (oui) document.documentElement.requestFullscreen?.().catch(() => { }); else if (document.fullscreenElement) document.exitFullscreen?.().catch(() => { }); }
 addEventListener('keydown', e => { if (e.code === 'Escape' && enScene) scene(false); });
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && enScene) scene(false); });
@@ -37,5 +41,7 @@ const g = vue.getContext('2d'); let av = performance.now(), t = 0, calme = { b: 
 function boucle(m) { const dt = Math.min(.1, (m - av) / 1000); av = m; t += dt; requestAnimationFrame(boucle); if (!S) return;
   const u = oreille ? oreille.maj(dt) : (calme.phase = .99, calme); if (u.nouveau) { if (u.temps % 4 === 0) frappe(S); if (++compteDuo >= 32) { compteDuo = 0; duo = auHasard(); } }
   if (oreille) { niveaux.children[0].style.setProperty('--n', u.b); niveaux.children[1].style.setProperty('--n', u.m); niveaux.children[2].style.setProperty('--n', u.a); if (u.vivant) etat.textContent = `Le micro écoute : ${oreille.bpm} BPM.`; }
-  image(S, g, { ...u, t, dt }, { duo, dj }); if (effet && GL) GL.passe(vue, AMBIANCES[k].effet, { ...u, t }); }
-majEffet(); await change(k); requestAnimationFrame(boucle);
+  image(S, g, { ...u, t, dt }, { duo, dj });
+  if (fondu) { fondu.a = Math.min(1, fondu.a + dt / 1.6); const c2 = fondu.c ||= Object.assign(document.createElement('canvas'), { width: LARGEUR, height: HAUTEUR }); image(fondu.S, c2.getContext('2d'), { ...u, t, dt: 0 }, { duo, dj }); g.globalAlpha = fondu.a * fondu.a * (3 - 2 * fondu.a); g.drawImage(c2, 0, 0); g.globalAlpha = 1; if (fondu.a >= 1) { S = fondu.S; fondu = null; } }
+  if (effet && GL) GL.passe(vue, AMBIANCES[k].effet, { ...u, t }); }
+majEffet(); k = null; await change('fete'); requestAnimationFrame(boucle); for (const c of Object.keys(AMBIANCES)) await pret(c); // les deux autres se peignent d'avance, pour des fondus sans attente

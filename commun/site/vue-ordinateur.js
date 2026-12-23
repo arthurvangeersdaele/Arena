@@ -1,13 +1,13 @@
 // Accueil sur ordinateur, en deux étapes : que veut-on afficher, puis comment veut-on jouer.
-import { mot, vitrine, D, $, el, entete, fil, deuxEcrans, surEcrans } from './commun.js?v=293';
-import { centrale } from './sceau.js?v=293';
-import { statut } from './officielle.js?v=293';
-import { surveille } from './attente.js?v=293';
-import { ciel } from './ciel.js?v=293';
-import { boucle } from '../combat/boucle.js?v=293';
-import { planche } from '../combat/sprites.js?v=293';
-import { ouvrePortes } from './portes.js?v=293';
-import { joue, joueDes } from '../combat/son.js?v=293';
+import { mot, vitrine, D, $, el, entete, fil, deuxEcrans, surEcrans } from './commun.js?v=299';
+import { centrale } from './sceau.js?v=299';
+import { statut } from './officielle.js?v=299';
+import { surveille } from './attente.js?v=299';
+import { ciel } from './ciel.js?v=299';
+import { boucle } from '../combat/boucle.js?v=299';
+import { planche } from '../combat/sprites.js?v=299';
+import { ouvrePortes } from './portes.js?v=299';
+import { joue, joueDes } from '../combat/son.js?v=299';
 export async function ouvre() {
   await entete('accueil'); ciel(); surveille(); document.body.classList.add('ordi'); const P = D.modeles, calme = matchMedia('(prefers-reduced-motion: reduce)').matches, C = D.theme.couleurs;
   const q = new URLSearchParams(location.search), venuDuQR = ['g', 'c', 'x'].some(k => q.has(k));
@@ -16,7 +16,7 @@ export async function ouvre() {
   const DESSINS = {
     jouer(g, t) { const [a, b] = vitrine('jouer', 2); pose(g, a, 48, 98, t); pose(g, b, 112, 98, t, -1); },
     planning(g, t) { bloc(g, 60, 16, 88, 72, C.marbre); trait(g, 60, 16, 88, C.or, 12); for (let i = 0; i < 4; i++) { const ici = (calme ? 1 : (t / 2 | 0) % 4) === i; if (ici) trait(g, 64, 33 + i * 13, 80, '#ffe08a', 11); trait(g, 68, 37 + i * 13, 13); trait(g, 87, 37 + i * 13, [48, 36, 52, 30][i], ici ? C.encre : '#8796b0'); } pose(g, vitrine('planning', 1)[0], 34, 98, t); },
-    musique(g, t) { const b = calme ? 0 : Math.max(0, Math.sin(t * 6)); bloc(g, 70, 62, 84, 26, C.marbre); trait(g, 70, 62, 84, '#ffffff', 3); for (const x of [88, 136]) { g.fillStyle = C.encre; g.beginPath(); g.ellipse(x, 60, 15, 5, 0, 0, 7); g.fill(); g.fillStyle = '#a8701a'; g.beginPath(); g.ellipse(x, 59, 13, 4, 0, 0, 7); g.fill(); g.fillStyle = '#f0bf45'; g.fillRect(x - 4, 58, 7, 2); } for (let i = 0; i < 3; i++) { const y = 26 - i * 7 - b * 4; trait(g, 104 + i * 12, y, 3, C.or, 12); trait(g, 104 + i * 12, y, 8, C.or, 3); } pose(g, vitrine('musique', 1)[0], 38, 98, t); },
+    musique() { }, // l'image vient du décor lui-même, sous l'éclat de prisme (fond CSS)
     ressources(g, t) { for (const [x, y, c, a] of [[92, 30, '#d4567c', -.16], [108, 25, '#3f7f6d', 0], [124, 30, '#c98a1e', .16]]) { g.save(); g.translate(x, y + 60); g.rotate(a); bloc(g, -19, -56, 38, 54, C.marbre); trait(g, -16, -53, 32, c, 34); trait(g, -11, -14, 22); trait(g, -7, -8, 14, '#8796b0'); g.restore(); } pose(g, vitrine('ressources', 1)[0], 38, 98, t); },
     arene(g, t) { const [a, b] = vitrine('arene', 2); pose(g, a, 48, 98, t); pose(g, b, 112, 98, t, -1); },
     tournoi(g, t) { const l = (x, y, w, h) => { g.fillStyle = '#fff3c9'; g.fillRect(x, y, w, h); }; l(24, 22, 3, 12); l(61, 22, 3, 12); l(24, 22, 40, 3); l(98, 22, 3, 12); l(135, 22, 3, 12); l(98, 22, 40, 3); l(43, 10, 3, 12); l(117, 10, 3, 12); l(43, 10, 77, 3); vitrine('tournoi', 4).forEach((p, i) => pose(g, p, 25 + i * 37, 98, t, i < 2 ? 1 : -1)); }
