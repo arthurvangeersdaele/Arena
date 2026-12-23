@@ -1,10 +1,10 @@
 // Les quatre dessins du mode d'emploi à afficher : sa carte, un trésor, se présenter, gagner. 124 × 100 pixels, agrandis sans flou.
-import { D, el, vitrine } from './commun.js?v=279';
-import { U } from '../combat/univers.js?v=279';
-import { planche } from '../combat/sprites.js?v=279';
-import { FACADE } from './facade.js?v=279';
-import { lointains, terrasse, podium } from './mont.js?v=279';
-import { dessin } from './carte-tresor.js?v=279';
+import { D, el, vitrine } from './commun.js?v=282';
+import { U } from '../combat/univers.js?v=282';
+import { planche } from '../combat/sprites.js?v=282';
+import { FACADE } from './facade.js?v=282';
+import { lointains, terrasse, podium } from './mont.js?v=282';
+import { dessin } from './carte-tresor.js?v=282';
 const E = '#10203c', W = 248, H = 200;
 const art = (f, W = 248, H = 200, k = 'em-art') => { const c = el('canvas', { width: W, height: H, class: k }), g = c.getContext('2d'); g.imageSmoothingEnabled = false; f(g, (x, y, w, h, k) => { g.fillStyle = k; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }); return c; };
 // un QR code pour le décor, sans rien dedans : trois repères et des carrés
@@ -41,3 +41,28 @@ export const artTournoi = () => art((g, r) => { // la montée vers le podium
   g.drawImage(terrasse({ W: L0, H: 262, b: 22, l: L0, y: x => 240 - ((x - 182) / 182) ** 2 * 5, arenes: [{ x: 84, y: 240, a: 74, b: 17 }, { x: 280, y: 240, a: 74, b: 17 }], plantes: [['colonne', 12, 226, 62], ['colonne', 352, 226, 62], ['colonne', 170, 226, 24], ['buisson', 192, 228, 9], ['fleurs', 182, 252, 8], ['fleurs', 30, 256, 6], ['fleurs', 330, 256, 6]], s: 12 }).c, 0, 0);
   pose(3, 52, 240, 1); pose(7, 116, 240, -1); pose(5, 248, 240, 1); pose(9, 312, 240, -1); cadre(r); r(0, 259, L0, 3, E);
 }, L0, 262, 'af-art');
+// le soin du matériel : la manette et le clavier posés sur un autel de marbre, sur un coussin, gardés par deux héros
+export const artSoin = () => art((g, r) => {
+  ciel(r, 150); g.drawImage(lointains(L0, 214, 100, 3, false), 0, 0); g.drawImage(lointains(L0, 214, 126, 8, true), 0, 0);
+  const pl = []; for (let i = 0; i < 14; i++) pl.push(['fleurs', i * 53 % L0, 192 + i * 7 % 16, 5]); pl.push(['cypres', 22, 176, 58], ['olivier', 340, 178, 48], ['cypres', 44, 182, 40]);
+  g.drawImage(terrasse({ W: L0, H: 214, b: 40, l: L0, y: () => 170, arenes: [], plantes: pl, s: 4 }).c, 0, 0);
+  g.fillStyle = '#ffe7a6'; g.globalAlpha = .5; for (let k = 0; k < 9; k++) { const a = -Math.PI + (k + .5) * Math.PI / 9; g.beginPath(); g.moveTo(182, 98); g.lineTo(182 + Math.cos(a) * 260, 98 + Math.sin(a) * 260); g.lineTo(182 + Math.cos(a + .16) * 260, 98 + Math.sin(a + .16) * 260); g.fill(); } g.globalAlpha = 1;
+  // l'autel : marbre, frise, socle
+  const M = ['#7d8798', '#b9c0cc', '#e3e7ee', '#ffffff']; r(108, 186, 148, 8, E); r(110, 187, 144, 6, M[1]); r(110, 187, 144, 2, M[2]);
+  r(118, 120, 128, 68, E); r(120, 122, 124, 64, M[2]); r(120, 122, 4, 64, M[3]); r(236, 122, 8, 64, M[1]); for (let x = 128; x < 236; x += 18) { r(x, 130, 3, 50, M[1]); r(x + 3, 130, 1, 50, M[3]); }
+  r(112, 112, 140, 10, E); r(114, 113, 136, 8, M[2]); r(114, 113, 136, 2, M[3]); r(114, 119, 136, 2, M[1]); for (let x = 118; x < 248; x += 8) { r(x, 116, 5, 1, '#c98f26'); r(x + 4, 117, 1, 2, '#c98f26'); }
+  // le coussin pourpre à glands d'or
+  r(126, 100, 112, 13, E); r(128, 101, 108, 11, '#8a2a3c'); r(128, 101, 108, 3, '#b8455a'); r(128, 110, 108, 2, '#621a2a'); for (const x of [124, 236]) { r(x, 104, 4, 8, E); r(x + 1, 105, 2, 9, '#f0bf45'); }
+  // la manette, posée à plat
+  const mx = 140, my = 82; r(mx + 4, my, 38, 3, E); r(mx, my + 3, 46, 14, E); r(mx - 2, my + 8, 12, 14, E); r(mx + 36, my + 8, 12, 14, E);
+  r(mx + 5, my + 1, 36, 2, '#e6e9f0'); r(mx + 1, my + 4, 44, 12, '#e6e9f0'); r(mx - 1, my + 9, 10, 12, '#e6e9f0'); r(mx + 37, my + 9, 10, 12, '#e6e9f0'); r(mx + 14, my + 3, 18, 9, '#2a3550'); r(mx + 16, my + 5, 14, 5, '#3c4b6e');
+  r(mx + 4, my + 7, 2, 6, '#2a3550'); r(mx + 2, my + 9, 6, 2, '#2a3550'); for (const [a, b, c] of [[38, 6, '#3aa86a'], [41, 9, '#d8431f'], [35, 9, '#4a8be0'], [38, 12, '#c070d0']]) r(mx + a, my + b, 3, 3, c);
+  r(mx + 13, my + 14, 6, 5, E); r(mx + 14, my + 15, 4, 3, '#56607a'); r(mx + 27, my + 14, 6, 5, E); r(mx + 28, my + 15, 4, 3, '#56607a'); r(mx + 8, my + 18, 30, 1, '#aeb4c2');
+  // le clavier, à côté
+  const kx = 196, ky = 90; r(kx, ky, 40, 12, E); r(kx + 1, ky + 1, 38, 10, '#3a4258'); for (let j = 0; j < 3; j++) for (let i = 0; i < 9; i++) r(kx + 2 + i * 4, ky + 2 + j * 3, 3, 2, j === 2 && i > 2 && i < 7 ? '#3a4258' : '#d9dde6'); r(kx + 13, ky + 8, 15, 2, '#d9dde6');
+  // deux héros veillent dessus
+  const l = gens(); [[72, 196, 1, 2], [292, 196, -1, 7]].forEach(([x, y, s, i]) => { g.fillStyle = 'rgba(40,24,30,.3)'; g.fillRect(x - 15, y - 2, 30, 4); perso(g, l[i % l.length], x, y, 1, 'repos', s, i); });
+  // petits éclats dorés : c'est précieux
+  for (const [x, y] of [[132, 74], [232, 80], [186, 66], [252, 94]]) { r(x, y - 3, 1, 7, '#fff3b0'); r(x - 3, y, 7, 1, '#fff3b0'); r(x, y, 1, 1, '#ffffff'); }
+  cadre(r); r(0, 211, L0, 3, E);
+}, L0, 214, 'af-art');
