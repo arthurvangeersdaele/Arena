@@ -592,3 +592,5 @@ button:has(>.jalon){background:none!important;border:0!important;box-shadow:none
 /* Ressources : tout se resserre avec la hauteur de l'écran, rien ne déborde des panneaux */
 .page.ressources{font-size:clamp(11px,1.85vh,16px)}.page.ressources .panneau{padding-top:.8em;padding-bottom:.8em}.page.ressources .re-groupe h2{margin-bottom:.3em}.page.ressources .res{padding-top:.25em;padding-bottom:.25em}
 .mu-scene .mu-ecran{position:fixed;inset:0;z-index:4;width:100vw;height:100dvh}
+.mu-switchs{display:grid;grid-template-columns:1fr 1fr;gap:.2rem 1rem}.mu-switchs .mu-switch{font-size:.86em;line-height:1.1}.mu-switchs .mu-switch i{width:2.6rem;height:1.3rem}.mu-switchs .mu-switch i::after{width:.95rem;height:.95rem;top:.175rem;left:.175rem}.mu-switchs .mu-switch[aria-checked=true] i::after{left:1.475rem}
+.mu-reglages .mu-choix small{font-size:.8em}.mu-choix-l{gap:.3rem!important}

@@ -1,7 +1,7 @@
 // L'écran musical : les trois décors peints (ciel, nuages, montagnes, temple, liquide qui reflète), le parvis de pierre, le DJ, le 2027 d'or et les shaders.
 // Le décor fixe se peint une fois, pixel par pixel ; à chaque image ne bougent que le liquide, les reflets, les personnages, les lumières et le 2027.
-import { D } from './commun.js?v=299';
-import { planche } from '../combat/sprites.js?v=299';
+import { D } from './commun.js?v=302';
+import { planche } from '../combat/sprites.js?v=302';
 export const LARGEUR = 640, HAUTEUR = 360;
 const W = 640, H = 360, WL = 262; // WL : la ligne d'eau, au pied du temple
 const hash = (x, y, s) => { let h = (x * 374761393 + y * 668265263 + s * 982451653) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
@@ -216,8 +216,9 @@ export async function prepare(k) { await document.fonts.load(`52px "${D.theme.po
   S.sinx = Float32Array.from({ length: W }, (_, x) => Math.sin(x * .03) * 2); return S; }
 const ACTIONS = ['attaque', 'esquive'];
 // une image : u = { t, dt, b, m, a, k (frappe), phase (dans le temps), temps (compteur de temps), n1, n2 } ; sc = { duo: [p, p], dj: p | null }
-export function image(S, g, u, sc) { const M = S.M; g.imageSmoothingEnabled = false; g.drawImage(S.fond, 0, 0, W, HAUTEUR);
-  lumieres(g, S.k, u, S); if (sc.dj) dj(g, M, sc.dj, u);
+export function image(S, gFin, u, sc) { const M = S.M, X = u.sec || SEC0, buf = S.buf ||= Object.assign(document.createElement('canvas'), { width: W, height: H }), g = buf.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(S.fond, 0, 0, W, HAUTEUR);
+  lumieres(g, S.k, u, S); ciel(S, g, u, X); if (sc.dj) dj(g, M, sc.dj, u);
+  if (X.refrain > .05) { const q = g.createRadialGradient(320, 112, 10, 320, 112, 130); q.addColorStop(0, `rgba(255,220,120,${.45 * X.refrain * (.6 + .4 * u.k)})`); q.addColorStop(1, 'rgba(255,200,80,0)'); g.globalCompositeOperation = 'screen'; g.fillStyle = q; g.fillRect(180, 20, 280, 190); g.globalCompositeOperation = 'source-over'; }
   // 2027 : le premier 2 saute sur les basses, le 0 s'écrase sur la frappe, le second 2 penche avec les médiums, le 7 grandit avec les aigus
   const t = u.t || 0, A = [{ dy: -8 * u.b + Math.sin(t * 1.3) * 1.5 }, { sx: 1 + .14 * u.k, sy: 1 - .12 * u.k, dy: 3 * u.k + Math.sin(t * 1.1 + 1) * 1.5 }, { rot: .1 * Math.sin(u.phase * Math.PI * 2) * (.3 + u.m), dy: Math.sin(t * 1.5 + 2) * 1.5 }, { sx: 1 + .14 * u.a, sy: 1 + .14 * u.a, dy: -4 * u.a + Math.sin(t * .9 + 3) * 1.5 }];
   S.ch.forEach((c, i) => { const d = A[i]; g.save(); g.translate(320 + (i - 1.5) * 52 * .74, 112 + (d.dy || 0)); g.rotate(d.rot || 0); g.scale(d.sx || 1, d.sy || 1); g.drawImage(c, -30, -36); g.restore(); });
@@ -231,11 +232,42 @@ export function image(S, g, u, sc) { const M = S.M; g.imageSmoothingEnabled = fa
   // le parvis, les combattants qui frappent et esquivent en rythme, leur ombre et leur reflet
   const q = S.tmp ||= Object.assign(document.createElement('canvas'), { width: W, height: H }), h = q.getContext('2d'); h.imageSmoothingEnabled = false; h.clearRect(0, 0, W, H); h.drawImage(S.sol, 0, 0);
   h.fillStyle = 'rgba(8,10,24,.38)'; for (const x of [262, 380]) { h.beginPath(); h.ellipse(x - M.L[0] * 10, 302, 24, 5, 0, 0, 7); h.fill(); }
-  const tour = (u.temps || 0) % 2, vif = u.phase < .45, filtre = { enfers: FB, nuit: FN }[S.k];
-  sc.duo.forEach((p, i) => { if (!p) return; const qui = i === tour, nom = vif ? ACTIONS[qui ? 0 : 1] : 'repos', P = planche(p), a = P[nom] || P.repos, f = vif ? Math.min(a.images.length - 1, Math.floor(u.phase / .45 * a.images.length)) : Math.floor(t * (a.fps || 6)) % a.images.length, pas = vif && qui ? Math.round(6 * Math.sin(u.phase / .45 * Math.PI)) : 0;
+  const tour = (u.temps || 0) % 2, vif = u.phase < .45, lourd = X.refrain > .5, filtre = { enfers: FB, nuit: FN }[S.k];
+  sc.duo.forEach((p, i) => { if (!p) return; const qui = i === tour, nom = vif ? (qui ? (lourd && (u.temps || 0) % 4 === 0 ? 'lourd' : 'attaque') : 'esquive') : 'repos', P = planche(p), a = P[nom] || P.repos, f = vif ? Math.min(a.images.length - 1, Math.floor(u.phase / .45 * a.images.length)) : Math.floor(t * (a.fps || 6)) % a.images.length, pas = vif && qui ? Math.round(6 * Math.sin(u.phase / .45 * Math.PI)) : 0;
     perso(h, p, (i ? 380 : 262) + (i ? -pas : pas), i ? 302 : 300, 1.35, nom, i ? -1 : 1, f, filtre); });
   const bas = 300 + 28 + 16; for (let y = bas; y < H; y++) { const d = y - bas, o = Math.sin(y * .6 + ph) * (1 + d / 12) * amp; g.globalAlpha = M.lave ? .18 : .42 * (1 - d / 80); g.drawImage(q, 0, bas - d * 1.6 - 1, W, 1, o, y, W, 1); } g.globalAlpha = 1;
   g.drawImage(q, 0, 0);
+  devant(S, g, u, X);
+  // la caméra : dérive lente entre les plans, petit coup de zoom sur la grosse caisse au refrain, secousse au drop ; la montée resserre et refroidit l'image
+  const z = 1.03 + .012 * Math.sin(t * .23) + X.montee * .05 + X.refrain * .02 * u.k + X.drop * .04, sx = (Math.random() - .5) * 10 * X.drop, sy = (Math.random() - .5) * 8 * X.drop, dx = Math.sin(t * .17) * 8 * (1 - X.refrain * .5);
+  gFin.save(); gFin.imageSmoothingEnabled = false; gFin.fillStyle = '#000'; gFin.fillRect(0, 0, W, H); gFin.translate(W / 2 + dx + sx, H / 2 + sy); gFin.scale(z, z); gFin.drawImage(buf, -W / 2, -H / 2); gFin.restore();
+  if (X.montee > .02) { gFin.fillStyle = `rgba(16,24,60,${.28 * X.montee})`; gFin.fillRect(0, 0, W, H); }
+  if (X.flash > .01) { gFin.fillStyle = `rgba(255,248,225,${.65 * X.flash})`; gFin.fillRect(0, 0, W, H); }
 }
+const SEC0 = { refrain: 0, montee: 0, drop: 0, flash: 0 };
+// ---------- le spectacle des refrains, un par ambiance ----------
+// particules partagées : feux d'artifice, gerbes de lave, poussière d'or, éclats du drop
+const part = (S, o) => { (S.parts ||= []).push({ vie: 1, g: 0, t: 2, ...o }); if (S.parts.length > 900) S.parts.splice(0, S.parts.length - 900); };
+function ciel(S, g, u, X) { const t = u.t || 0, R = X.refrain, col = { fete: [255, 226, 150], enfers: [255, 120, 40], nuit: [170, 200, 255] }[S.k];
+  // l'aurore de la nuit, les faisceaux qui jaillissent du temple, le chenillard des colonnes
+  if (S.k === 'nuit' && R > .02) { g.globalCompositeOperation = 'screen'; for (let x = 0; x < W; x += 2) { const y0 = 40 + Math.sin(x * .012 + t * .4) * 18 + Math.sin(x * .031 - t * .7) * 8, h = 50 + 25 * Math.sin(x * .02 + t); const q = g.createLinearGradient(0, y0, 0, y0 + h); q.addColorStop(0, 'rgba(120,80,220,0)'); q.addColorStop(.5, `rgba(80,230,170,${.55 * R * (.6 + .4 * u.m)})`); q.addColorStop(1, 'rgba(60,120,255,0)'); g.fillStyle = q; g.fillRect(x, y0, 2, h); } g.globalCompositeOperation = 'source-over'; }
+  if (R > .05) { g.save(); g.globalCompositeOperation = 'screen'; for (let i = 0; i < 6; i++) { const a = -Math.PI / 2 + Math.sin(t * .8 + i * 1.3) * 1.1, l = 460, w = .045 + .03 * u.k; g.fillStyle = `rgba(${col},${.3 * R * (.55 + .45 * u.k)})`; g.beginPath(); g.moveTo(320, 60); g.lineTo(320 + Math.cos(a - w) * l, 60 + Math.sin(a - w) * l); g.lineTo(320 + Math.cos(a + w) * l, 60 + Math.sin(a + w) * l); g.fill(); g.fillStyle = `rgba(255,255,255,${.18 * R * u.k})`; g.beginPath(); g.moveTo(320, 60); g.lineTo(320 + Math.cos(a - w / 4) * l, 60 + Math.sin(a - w / 4) * l); g.lineTo(320 + Math.cos(a + w / 4) * l, 60 + Math.sin(a + w / 4) * l); g.fill(); } g.restore();
+    const ci = ((u.temps || 0) % 6 + 6) % 6, xs = [-138, -83, -28, 28, 83, 138], ph = 1 - Math.min(1, (u.phase || 0) * 1.6); g.save(); g.globalCompositeOperation = 'screen'; for (let i = 0; i < 6; i++) { const a = (i === ci ? .85 * ph + .12 : .08) * R; g.fillStyle = `rgba(${col},${a})`; g.fillRect(320 + xs[i] - 13, 128, 26, 116); } g.restore(); }
+  // les événements du ciel, sur les temps du refrain
+  if (u.nouveau && R > .4) { if (S.k === 'fete') { const x = 80 + Math.random() * 480, y = 30 + Math.random() * 90, c = ['#ffd65a', '#ff6a8a', '#7fd4ff', '#ffffff', '#a8ff6a'][Math.random() * 5 | 0]; for (let i = 0; i < 80; i++) { const a = i / 80 * 6.283, v = 1.6 + Math.random() * 1.4; part(S, { x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: .025, c: i % 4 ? c : '#ffffff', t: i % 3 ? 2 : 3, ciel: 1, vie: 1.4 }); } }
+    if (S.k === 'nuit' && Math.random() < .6) { const x = 100 + Math.random() * 500, y = 10 + Math.random() * 60; part(S, { x, y, vx: -5 - Math.random() * 3, vy: 2 + Math.random(), c: '#ffffff', t: 2, filante: 1, ciel: 1, vie: .9 }); }
+    if (S.k === 'enfers' && (u.temps || 0) % 4 === 0) S.eclair = { x: 60 + Math.random() * 520, vie: 1, graine: Math.random() * 1e4 }; }
+  if (S.eclair) { const e = S.eclair; e.vie -= (u.dt || .016) * 5; if (e.vie <= 0) S.eclair = null; else { g.strokeStyle = `rgba(230,210,255,${e.vie})`; g.lineWidth = 2; g.beginPath(); let x = e.x, y = 0; g.moveTo(x, y); for (let k = 0; k < 9; k++) { x += (hash(k, e.graine | 0, 3) - .5) * 30; y += 14; g.lineTo(Math.round(x), y); } g.stroke(); g.fillStyle = `rgba(200,160,255,${.12 * e.vie})`; g.fillRect(0, 0, W, 160); } }
+  dessineParts(S, g, u, 1);
+}
+function devant(S, g, u, X) { const R = X.refrain;
+  // gerbes de lave aux Enfers, poussière d'or qui monte pendant la montée, éclats du drop
+  if (S.k === 'enfers' && R > .3 && u.nouveau) for (const x of [70 + Math.random() * 120, 450 + Math.random() * 120]) for (let i = 0; i < 26; i++) part(S, { x, y: 300 + Math.random() * 20, vx: (Math.random() - .5) * 1.2, vy: -3 - Math.random() * 3 * (.5 + u.b), g: .09, c: ['#fff0a0', '#ffb23a', '#f0651a'][i % 3], t: 3, vie: 1.4 });
+  if (X.montee > .1 && Math.random() < X.montee * .8) part(S, { x: Math.random() * W, y: 360, vx: 0, vy: -.6 - Math.random() * 1.2 * X.montee, c: S.k === 'enfers' ? '#ffb23a' : S.k === 'nuit' ? '#cfe0ff' : '#ffe9a0', t: 2, vie: 2.5 });
+  if (X.dropNeuf) { for (let i = 0; i < 160; i++) { const a = Math.random() * 6.283, v = 2 + Math.random() * 5; part(S, { x: 320, y: 300, vx: Math.cos(a) * v * 1.6, vy: Math.sin(a) * v * .6 - 1.5, g: .06, c: ['#ffffff', '#ffd65a', '#f0bf45'][i % 3], t: 2 + (i % 3 === 0), vie: 1.3 }); } S.onde = 0; }
+  if (S.onde !== undefined && S.onde !== null) { S.onde += (u.dt || .016) * 1.2; const r = S.onde; if (r > 1) S.onde = null; else { g.strokeStyle = `rgba(255,255,255,${.7 * (1 - r)})`; g.lineWidth = 3; g.beginPath(); g.ellipse(320, 330, 40 + r * 420, 8 + r * 70, 0, 0, 7); g.stroke(); } }
+  dessineParts(S, g, u, 0);
+}
+function dessineParts(S, g, u, ciel) { const dt = Math.min(.05, u.dt || .016) * 60; for (const p of S.parts || []) { if (!!p.ciel !== !!ciel) continue; p.vx *= .985; p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vie -= .016 * dt * (p.filante ? 1.4 : 1); if (p.vie <= 0) continue; g.globalAlpha = Math.min(1, p.vie * 1.5); g.fillStyle = p.c; if (p.filante) { g.fillRect(Math.round(p.x), Math.round(p.y), 3, 1); g.globalAlpha *= .5; g.fillRect(Math.round(p.x + 3), Math.round(p.y - 1), 14, 1); } else g.fillRect(Math.round(p.x), Math.round(p.y), p.t, p.t); } g.globalAlpha = 1; if (S.parts) S.parts = S.parts.filter(p => p.vie > 0); }
 // au temps fort, les confettis du Panthéon
 export function frappe(S) { if (S.k !== 'fete') return; const C = ['#ffd65a', '#ffffff', '#f0bf45', '#e2452f', '#4d97e2']; for (let i = 0; i < 24; i++) S.confettis.push({ x: Math.random() * W, y: -10 - Math.random() * 60, v: 1 + Math.random() * 1.5, s: Math.random() * 6, c: C[i % 5], vie: 1 }); }
