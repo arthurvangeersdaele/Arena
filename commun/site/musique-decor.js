@@ -1,7 +1,7 @@
 // L'écran musical : les trois décors peints (ciel, nuages, montagnes, temple, liquide qui reflète), le parvis de pierre, le DJ, le 2027 d'or et les shaders.
 // Le décor fixe se peint une fois, pixel par pixel ; à chaque image ne bougent que le liquide, les reflets, les personnages, les lumières et le 2027.
-import { D } from './commun.js?v=318';
-import { planche } from '../combat/sprites.js?v=318';
+import { D } from './commun.js?v=319';
+import { planche } from '../combat/sprites.js?v=319';
 export const LARGEUR = 640, HAUTEUR = 360;
 const W = 640, H = 360, WL = 262; // WL : la ligne d'eau, au pied du temple
 const hash = (x, y, s) => { let h = (x * 374761393 + y * 668265263 + s * 982451653) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
@@ -220,8 +220,9 @@ export function image(S, gFin, u, sc) { const M = S.M, X = u.sec || SEC0, buf = 
   lumieres(g, S.k, u, S); ciel(S, g, u, X); if (sc.dj) dj(g, M, sc.dj, u);
   if (X.refrain > .05) { const q = g.createRadialGradient(320, 112, 10, 320, 112, 130); q.addColorStop(0, `rgba(255,220,120,${.45 * X.refrain * (.6 + .4 * u.k)})`); q.addColorStop(1, 'rgba(255,200,80,0)'); g.globalCompositeOperation = 'screen'; g.fillStyle = q; g.fillRect(180, 20, 280, 190); g.globalCompositeOperation = 'source-over'; }
   // 2027 : le premier 2 saute sur les basses, le 0 s'écrase sur la frappe, le second 2 penche avec les médiums, le 7 grandit avec les aigus
-  const t = u.t || 0, A = [{ dy: -8 * u.b + Math.sin(t * 1.3) * 1.5 }, { sx: 1 + .14 * u.k, sy: 1 - .12 * u.k, dy: 3 * u.k + Math.sin(t * 1.1 + 1) * 1.5 }, { rot: .1 * Math.sin(u.phase * Math.PI * 2) * (.3 + u.m), dy: Math.sin(t * 1.5 + 2) * 1.5 }, { sx: 1 + .14 * u.a, sy: 1 + .14 * u.a, dy: -4 * u.a + Math.sin(t * .9 + 3) * 1.5 }];
-  S.ch.forEach((c, i) => { const d = A[i]; g.save(); g.translate(320 + (i - 1.5) * 52 * .74, 112 + (d.dy || 0)); g.rotate(d.rot || 0); g.scale(d.sx || 1, d.sy || 1); g.drawImage(c, -30, -36); g.restore(); });
+  // le fondu au noir (u.noir) calme tout doucement : les chiffres et la caméra perdent leur mouvement à mesure que le noir monte
+  const t = u.t || 0, v = 1 - (u.noir || 0), A = [{ dy: v * (-8 * u.b + Math.sin(t * 1.3) * 1.5) }, { sx: 1 + v * .14 * u.k, sy: 1 - v * .12 * u.k, dy: v * (3 * u.k + Math.sin(t * 1.1 + 1) * 1.5) }, { rot: v * .1 * Math.sin(u.phase * Math.PI * 2) * (.3 + u.m), dy: v * Math.sin(t * 1.5 + 2) * 1.5 }, { sx: 1 + v * .14 * u.a, sy: 1 + v * .14 * u.a, dy: v * (-4 * u.a + Math.sin(t * .9 + 3) * 1.5) }];
+  const annee = h => S.ch.forEach((c, i) => { const d = A[i]; h.save(); h.translate(320 + (i - 1.5) * 52 * .74, 112 + (d.dy || 0)); h.rotate(d.rot || 0); h.scale(d.sx || 1, d.sy || 1); h.drawImage(c, -30, -36); h.restore(); }); annee(g);
   // le liquide reflète tout ce qui est au-dessus, et ondule plus fort sur les basses
   const src = g.getImageData(0, 159, W, WL - 159).data, out = g.createImageData(W, H - WL), O = out.data, ph = (M.phase || 0) + t * 1.6, amp = 1 + 2.5 * u.b, lav = !!M.lave, eau = M.eau || [0, 0, 0], dl = Math.floor(t * 6) % 128;
   for (let y = WL; y < H; y++) { const dy = y - WL, kk = dy / (H - WL), sy = cl(WL - 1 - Math.round(dy * 1.05), 159, WL - 1) - 159; for (let x = 0; x < W; x++) { const o = Math.round(Math.sin(y * .55 + ph + S.sinx[x]) * (1 + kk * 4) * amp), sx = cl(x + o, 0, W - 1), j = (sy * W + sx) * 4, q = (dy * W + x) * 4; let r = src[j], v = src[j + 1], b = src[j + 2];
@@ -239,10 +240,12 @@ export function image(S, gFin, u, sc) { const M = S.M, X = u.sec || SEC0, buf = 
   g.drawImage(q, 0, 0);
   devant(S, g, u, X);
   // la caméra : dérive lente entre les plans, petit coup de zoom sur la grosse caisse au refrain, secousse au drop ; la montée resserre et refroidit l'image
-  const z = 1.03 + .012 * Math.sin(t * .23) + X.montee * .05 + X.refrain * .02 * u.k + X.drop * .04, sx = (Math.random() - .5) * 10 * X.drop, sy = (Math.random() - .5) * 8 * X.drop, dx = Math.sin(t * .17) * 8 * (1 - X.refrain * .5);
+  const z = 1.03 + v * (.012 * Math.sin(t * .23) + X.montee * .05 + X.refrain * .02 * u.k + X.drop * .04), sx = v * (Math.random() - .5) * 10 * X.drop, sy = v * (Math.random() - .5) * 8 * X.drop, dx = v * Math.sin(t * .17) * 8 * (1 - X.refrain * .5);
   gFin.save(); gFin.imageSmoothingEnabled = false; gFin.fillStyle = '#000'; gFin.fillRect(0, 0, W, H); gFin.translate(W / 2 + dx + sx, H / 2 + sy); gFin.scale(z, z); gFin.drawImage(buf, -W / 2, -H / 2); gFin.restore();
   if (X.montee > .02) { gFin.fillStyle = `rgba(16,24,60,${.28 * X.montee})`; gFin.fillRect(0, 0, W, H); }
   if (X.flash > .01) { gFin.fillStyle = `rgba(255,248,225,${.65 * X.flash})`; gFin.fillRect(0, 0, W, H); }
+  // le noir monte sur tout, sauf le 2027 : le même, à la même place, avec la même caméra
+  if (u.noir > 0) { gFin.fillStyle = `rgba(0,0,0,${u.noir})`; gFin.fillRect(0, 0, W, H); gFin.save(); gFin.imageSmoothingEnabled = false; gFin.translate(W / 2 + dx + sx, H / 2 + sy); gFin.scale(z, z); gFin.translate(-W / 2, -H / 2); annee(gFin); gFin.restore(); }
 }
 const SEC0 = { refrain: 0, montee: 0, drop: 0, flash: 0 };
 // ---------- le spectacle des refrains, un par ambiance ----------
@@ -271,6 +274,3 @@ function devant(S, g, u, X) { const R = X.refrain;
 function dessineParts(S, g, u, ciel) { const dt = Math.min(.05, u.dt || .016) * 60; for (const p of S.parts || []) { if (!!p.ciel !== !!ciel) continue; p.vx *= .985; p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vie -= .016 * dt * (p.filante ? 1.4 : 1); if (p.vie <= 0) continue; g.globalAlpha = Math.min(1, p.vie * 1.5); g.fillStyle = p.c; if (p.filante) { g.fillRect(Math.round(p.x), Math.round(p.y), 3, 1); g.globalAlpha *= .5; g.fillRect(Math.round(p.x + 3), Math.round(p.y - 1), 14, 1); } else g.fillRect(Math.round(p.x), Math.round(p.y), p.t, p.t); } g.globalAlpha = 1; if (S.parts) S.parts = S.parts.filter(p => p.vie > 0); }
 // au temps fort, les confettis du Panthéon
 export function frappe(S) { if (S.k !== 'fete') return; const C = ['#ffd65a', '#ffffff', '#f0bf45', '#e2452f', '#4d97e2']; for (let i = 0; i < 24; i++) S.confettis.push({ x: Math.random() * W, y: -10 - Math.random() * 60, v: 1 + Math.random() * 1.5, s: Math.random() * 6, c: C[i % 5], vie: 1 }); }
-
-// le 2027 seul, au repos, pour le fondu au noir
-export function anneeSeule(S, g, a) { if (a <= 0) return; g.save(); g.globalAlpha = a; S.ch.forEach((c, i) => g.drawImage(c, Math.round(320 + (i - 1.5) * 52 * .74 - 30), 112 - 36)); g.restore(); }

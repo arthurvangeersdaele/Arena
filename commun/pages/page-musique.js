@@ -1,9 +1,9 @@
 // L'écran musical : un décor de l'Olympe qui danse sur ce que le micro entend. D'abord l'aperçu et les réglages, puis le spectacle en plein écran.
-import { init, D, $, el, entete, telephone, prenoms } from '../site/commun.js?v=318';
-import { ciel } from '../site/ciel.js?v=318';
-import { guichet } from '../site/identite.js?v=318';
-import { prepare, image, frappe, shader, anneeSeule, AMBIANCES, LARGEUR, HAUTEUR } from '../site/musique-decor.js?v=318';
-import { ecoute, micros } from '../site/oreille.js?v=318';
+import { init, D, $, el, entete, telephone, prenoms } from '../site/commun.js?v=319';
+import { ciel } from '../site/ciel.js?v=319';
+import { guichet } from '../site/identite.js?v=319';
+import { prepare, image, frappe, shader, AMBIANCES, LARGEUR, HAUTEUR } from '../site/musique-decor.js?v=319';
+import { ecoute, micros } from '../site/oreille.js?v=319';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); } await entete('musique'); ciel();
 const R = $('#p'), bt = (t, f, c = '') => el('button', { type: 'button', class: `bouton ${c}`, onclick(e) { this.blur(); f(e); } }, t);
 const vue = el('canvas', { width: LARGEUR, height: HAUTEUR, class: 'mu-image' }), GL = (() => { try { return shader(); } catch { return null; } })(); if (GL) GL.c.className = 'mu-image cache';
@@ -58,9 +58,8 @@ function boucle(m) { const dt = Math.min(.1, (m - av) / 1000); av = m; t += dt; 
   // le silence (refrains et drops activés) fait le même fondu au noir, et la musique qui revient le défait
   const sil = !!(oreille && show && u.silence); if (sil !== etaitSilence) { etaitSilence = sil; if (!attendDj) noirVoulu = sil; }
   noir += ((noirVoulu ? 1 : 0) - noir) * Math.min(1, dt / .9); if (Math.abs(noir - (noirVoulu ? 1 : 0)) < .002) noir = noirVoulu ? 1 : 0;
-  image(S, g, { ...u, t, dt, sec: X }, { duo, dj }); X.dropNeuf = false;
-  if (fondu) { fondu.a = Math.min(1, fondu.a + dt / 1.6); const c2 = fondu.c ||= Object.assign(document.createElement('canvas'), { width: LARGEUR, height: HAUTEUR }); image(fondu.S, c2.getContext('2d'), { ...u, t, dt: 0, sec: X }, { duo, dj }); g.globalAlpha = fondu.a * fondu.a * (3 - 2 * fondu.a); g.drawImage(c2, 0, 0); g.globalAlpha = 1; if (fondu.a >= 1) { S = fondu.S; fondu = null; } }
-  if (noir > 0) { g.fillStyle = `rgba(0,0,0,${noir})`; g.fillRect(0, 0, LARGEUR, HAUTEUR); anneeSeule(S, g, noir); }
+  image(S, g, { ...u, t, dt, sec: X, noir }, { duo, dj }); X.dropNeuf = false;
+  if (fondu) { fondu.a = Math.min(1, fondu.a + dt / 1.6); const c2 = fondu.c ||= Object.assign(document.createElement('canvas'), { width: LARGEUR, height: HAUTEUR }); image(fondu.S, c2.getContext('2d'), { ...u, t, dt: 0, sec: X, noir }, { duo, dj }); g.globalAlpha = fondu.a * fondu.a * (3 - 2 * fondu.a); g.drawImage(c2, 0, 0); g.globalAlpha = 1; if (fondu.a >= 1) { S = fondu.S; fondu = null; } }
   const avecEffet = effet && GL && noir < .99; vue.classList.toggle('cache', !!avecEffet); GL?.c.classList.toggle('cache', !avecEffet);
   if (avecEffet) { const q = 1 - noir; GL.passe(vue, AMBIANCES[k].effet, { ...u, b: u.b * q, m: u.m * q, a: u.a * q, k: u.k * q, t }); } }
 majEffet(); k = null; await change('fete'); requestAnimationFrame(boucle); for (const c of Object.keys(AMBIANCES)) await pret(c); // les deux autres se peignent d'avance, pour des fondus sans attente

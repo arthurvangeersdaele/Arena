@@ -1,9 +1,9 @@
 // Le programme de la soirée, seul, en plein écran : pour les ordinateurs qui ne servent pas à l'arène.
-import { init, D, $, el, telephone } from '../site/commun.js?v=318';
-import { demande, installe, verrouille } from '../site/verrou.js?v=318';
-import { icone } from '../site/icones.js?v=318';
-import { ciel } from '../site/ciel.js?v=318';
-import { suis, etatPlanning, dans, heure, maintenant, phrase } from '../site/planning.js?v=318';
+import { init, D, $, el, telephone } from '../site/commun.js?v=319';
+import { demande, installe, verrouille } from '../site/verrou.js?v=319';
+import { icone } from '../site/icones.js?v=319';
+import { ciel } from '../site/ciel.js?v=319';
+import { suis, etatPlanning, dans, heure, maintenant, phrase } from '../site/planning.js?v=319';
 await init({ leger: true }); if (telephone) { location.replace('./'); await new Promise(() => { }); } ciel(); document.body.classList.add('plein');
 const R = $('#p'), h = el('time', {}), grand = el('section', { class: 'panneau pg-grand' }), liste = el('ol', { class: 'pg-liste' }), avis = el('div', { class: 'pg-avis cache', role: 'status' }), pied = el('p', { class: 'pg-pied' });
 R.append(el('header', {}, el('h1', {}, 'Au programme'), h), grand, el('section', { class: 'panneau pg-tout' }, liste), pied, avis);

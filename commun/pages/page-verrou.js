@@ -1,6 +1,6 @@
 // Le cadre du mode verrouillé : il garde le plein écran pendant que les pages changent à l'intérieur.
-import { init } from '../site/commun.js?v=318';
-import * as V from '../site/verrou.js?v=318';
+import { init } from '../site/commun.js?v=319';
+import * as V from '../site/verrou.js?v=319';
 await init({ leger: true });
 const p = new URLSearchParams(location.search).get('p') || '', page = /^([a-z]+\.html)?(\?[\w=&%.-]*)?$/.test(p) && !p.startsWith('verrou') ? p.startsWith('?') ? `./${p}` : p || './' : './', F = document.querySelector('#cadre'); F.src = page;
 const va = () => { let u = page; try { u = F.contentWindow.location.href; } catch { } location.replace(u.startsWith('about') ? page : u); }, regard = () => { F.inert = !!document.querySelector('.vr-boite,.vr-voile,dialog.cle'); if (!F.inert) { F.focus(); F.contentWindow?.focus(); } };
