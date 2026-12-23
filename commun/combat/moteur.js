@@ -1,15 +1,15 @@
 // Règles du combat. Ne touche jamais à la page : il reçoit des commandes et prévient par ev(type, données).
-import { dessineArtefact } from './artefacts.js?v=329';
-import { planche, prechauffe } from './sprites.js?v=329';
-import { creeFamilier, majFamilier, dessineFamilier } from './familiers.js?v=329';
-import { parure, majPotion } from './parure.js?v=329';
-import * as FX from './effets.js?v=329';
-import * as DV from './speciaux.js?v=329';
-import * as FT from './fatal.js?v=329';
-import * as LG from './dessins/legendes.js?v=329';
-import * as MS from './dessins/mises.js?v=329';
-import * as LB from './dessins/labyrinthe.js?v=329';
-import * as MT from './matiere.js?v=329';
+import { dessineArtefact } from './artefacts.js?v=331';
+import { planche, prechauffe } from './sprites.js?v=331';
+import { creeFamilier, majFamilier, dessineFamilier } from './familiers.js?v=331';
+import { parure, majPotion } from './parure.js?v=331';
+import * as FX from './effets.js?v=331';
+import * as DV from './speciaux.js?v=331';
+import * as FT from './fatal.js?v=331';
+import * as LG from './dessins/legendes.js?v=331';
+import * as MS from './dessins/mises.js?v=331';
+import * as LB from './dessins/labyrinthe.js?v=331';
+import * as MT from './matiere.js?v=331';
 // chaque jeu fournit son decor.js ; la page le transmet ici avant de créer un combat
 let D, CENTRE, RAYONS, COLONNES, ARBRES, fond, colonne, arbre, L, H;
 export const regleDecor = d => { D = d; ({ CENTRE, RAYONS, COLONNES, ARBRES, fond, colonne, arbre, L, H } = d); };

@@ -1,5 +1,5 @@
 // Matières des attaques : eau, feu, lave, lumière, vent, pierre, âmes… calculées pixel par pixel, puis tramées comme du pixel art.
-import { quand } from './univers.js?v=329';
+import { quand } from './univers.js?v=331';
 const hx = r => '#' + r.match(/\d+/g).map(v => (+v).toString(16).padStart(2, '0')).join('');
 const APLAT = .55, TAU = 6.283, N = 128;
 export const h1 = n => { const v = Math.sin(n * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); };
