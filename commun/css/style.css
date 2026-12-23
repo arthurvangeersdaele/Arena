@@ -594,3 +594,11 @@ button:has(>.jalon){background:none!important;border:0!important;box-shadow:none
 .mu-scene .mu-ecran{position:fixed;inset:0;z-index:4;width:100vw;height:100dvh}
 .mu-switchs{display:grid;grid-template-columns:1fr 1fr;gap:.2rem 1rem}.mu-switchs .mu-switch{font-size:.86em;line-height:1.1}.mu-switchs .mu-switch i{width:2.6rem;height:1.3rem}.mu-switchs .mu-switch i::after{width:.95rem;height:.95rem;top:.175rem;left:.175rem}.mu-switchs .mu-switch[aria-checked=true] i::after{left:1.475rem}
 .mu-reglages .mu-choix small{font-size:.8em}.mu-choix-l{gap:.3rem!important}
+/* la caméra du DJ prend toute la place libre du panneau, et ses messages tiennent dedans */
+.mu-cam{flex:1 1 0;min-height:5.2rem;display:grid!important;grid-template-columns:auto minmax(8rem,1fr)!important;align-items:stretch!important}
+.mu-cam .t-viseur{width:auto!important;height:100%!important;max-height:15rem;max-width:min(15rem,52vw);aspect-ratio:1;align-self:start}
+.mu-cam>div{align-self:center}
+.mu-cam .gu-avis{font-size:clamp(.5rem,.9vh,.7rem)!important;padding:.25rem!important;gap:.15rem;overflow:hidden;word-break:normal;hyphens:auto}.mu-cam .gu-avis b{font-size:1.1em}
+.mu-cam .gu-avis .bouton{font-size:1em!important;padding:.1rem .35rem!important;min-height:0;white-space:nowrap}
+.mu-reglages>.mu-cam~*{flex:none}
+.mu-scene .mu-cam{flex:none}.mu-scene .mu-cam .t-viseur{height:6.5rem!important;width:6.5rem!important}
