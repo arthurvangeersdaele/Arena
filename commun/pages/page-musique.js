@@ -1,9 +1,9 @@
 // L'écran musical : un décor de l'Olympe qui danse sur ce que le micro entend. D'abord l'aperçu et les réglages, puis le spectacle en plein écran.
-import { init, D, $, el, entete, telephone, prenoms } from '../site/commun.js?v=319';
-import { ciel } from '../site/ciel.js?v=319';
-import { guichet } from '../site/identite.js?v=319';
-import { prepare, image, frappe, shader, AMBIANCES, LARGEUR, HAUTEUR } from '../site/musique-decor.js?v=319';
-import { ecoute, micros } from '../site/oreille.js?v=319';
+import { init, D, $, el, entete, telephone, prenoms } from '../site/commun.js?v=321';
+import { ciel } from '../site/ciel.js?v=321';
+import { guichet } from '../site/identite.js?v=321';
+import { prepare, image, frappe, shader, AMBIANCES, LARGEUR, HAUTEUR } from '../site/musique-decor.js?v=321';
+import { ecoute, micros } from '../site/oreille.js?v=321';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); } await entete('musique'); ciel();
 const R = $('#p'), bt = (t, f, c = '') => el('button', { type: 'button', class: `bouton ${c}`, onclick(e) { this.blur(); f(e); } }, t);
 const vue = el('canvas', { width: LARGEUR, height: HAUTEUR, class: 'mu-image' }), GL = (() => { try { return shader(); } catch { return null; } })(); if (GL) GL.c.className = 'mu-image cache';
@@ -47,6 +47,7 @@ document.addEventListener('fullscreenchange', () => { if (!document.fullscreenEl
 ecran.addEventListener('dblclick', () => scene(!enScene));
 const g = vue.getContext('2d'); let av = performance.now(), t = 0, calme = { b: 0, m: 0, a: 0, k: 0, phase: .99, temps: 0, n1: 3, n2: 5 };
 function boucle(m) { const dt = Math.min(.1, (m - av) / 1000); av = m; t += dt; requestAnimationFrame(boucle); if (!S) return;
+  oreille?.regle(AMBIANCES[k]?.genre);
   const u = oreille ? oreille.maj(dt) : (calme.phase = .99, calme); if (u.nouveau) { if (u.temps % 4 === 0) frappe(S); if (++compteDuo >= 32) { compteDuo = 0; duo = auHasard(); } }
   if (oreille && (u.temps % 4 === 0 || !qualite.textContent) && (boucle.q = (boucle.q || 0) + dt) > 1) { boucle.q = 0; const q = oreille.qualite(); qualite.textContent = q.texte; qualite.dataset.verdict = q.verdict; qualite.title = q.mesures ? `Niveau ${q.mesures.niveau} dB, bruit de fond ${q.mesures.fond ?? '?'} dB, dynamique ${q.mesures.dynamique} dB, saturation ${q.mesures.saturation} %, basses ${q.mesures.basses} dB, ${q.mesures.taux} Hz` : ''; }
   if (oreille) { niveaux.children[0].style.setProperty('--n', u.b); niveaux.children[1].style.setProperty('--n', u.m); niveaux.children[2].style.setProperty('--n', u.a); if (u.vivant) etat.textContent = `Le micro écoute : ${oreille.bpm} BPM. ${etatShow.textContent}`; }

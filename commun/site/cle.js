@@ -1,14 +1,14 @@
 // Le seul portail de la clé de l'arène, partout le même : on la montre à la caméra s'il y en a une, ou on la tape.
 // demandeCle() rend la clé, vérifiée, ou null si la personne renonce. Une clé donnée sert dix minutes dans cet onglet ; « toujours » la redemande quand même.
-import { D, el } from './commun.js?v=319';
-import * as E from '../lib/enveloppe.js?v=319';
-import { icone } from './icones.js?v=319';
+import { D, el } from './commun.js?v=321';
+import * as E from '../lib/enveloppe.js?v=321';
+import { icone } from './icones.js?v=321';
 const DIX = 600000, ou = () => `${D.config.jeu.id}.cle`; export const aCle = () => !!D.sceau?.coffre;
 export const recente = () => { try { const o = JSON.parse(sessionStorage.getItem(ou())); return o && Date.now() - o.t < DIX ? o.k : null; } catch { return null; } }, oublie = () => { try { sessionStorage.removeItem(ou()); } catch { } }; const retient = k => { try { sessionStorage.setItem(ou(), JSON.stringify({ k, t: Date.now() })); } catch { } };
 const bonne = async k => !!await E.cle(D.sceau?.coffre, k), presente = async () => (await navigator.mediaDevices?.enumerateDevices?.().catch(() => []) || []).some(d => d.kind === 'videoinput'); // avant la permission, les caméras sont comptées mais sans nom
 export async function demandeCle({ titre = "Clé de l'arène", texte = '', action = 'Valider', danger = false, toujours = false } = {}) {
   const r = !toujours && recente(); if (r) return r;
-  const [{ guichet }, { lien }, cam] = await Promise.all([import('./identite.js?v=319'), import('./scanner.js?v=319'), presente()]);
+  const [{ guichet }, { lien }, cam] = await Promise.all([import('./identite.js?v=321'), import('./scanner.js?v=321'), presente()]);
   return new Promise(fin => {
     let fini = false, occupe = false; const dit = el('p', { class: 'cle-dit', role: 'status' }), inp = el('input', { type: 'password', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', 'aria-label': "Clé de l'arène", placeholder: 'XXXX-XXXX-XXXX-XXXX' }), go = el('button', { class: `bouton${danger ? ' danger' : ''}` }, action);
     const sort = v => { if (fini) return; fini = true; g?.eteint(); d.close(); d.remove(); fin(v); };

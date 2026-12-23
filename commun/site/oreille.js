@@ -7,7 +7,12 @@
 // une énergie qui grimpe sans être encore au refrain, c'est une montée ; un refrain qui arrive juste après une montée (ou d'un coup), c'est un drop.
 // Un timbre qui change net (moyenne des 1,5 dernières secondes loin de celle des 8 précédentes) : la musique a changé, tout se remet à zéro.
 export async function micros() { try { return (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput'); } catch { return []; } }
-export async function ecoute(id) {
+// Réglages de la détection, appris sur 18 morceaux (pop, électro, rap et chanson) : un jeu par genre, donc par ambiance
+export const REGLAGES = {
+  pop: { seuil: .5, tenue: .75, bas: 0, chute: 1.4, tcourt: 3.5, taus: 90, wH: .3, wD: .6, novThr: .6, novRat: 3, novHold: 1.2, chDur: 10, vInit: .08 },
+  tech: { seuil: .4, tenue: 3, bas: -.2, chute: 2.5, tcourt: 3.5, taus: 90, wH: .3, wD: .6, novThr: .6, novRat: 3, novHold: .6, chDur: 10, vInit: .04 },
+  hiphop: { seuil: .4, tenue: 2, bas: .2, chute: 2.5, tcourt: 2, taus: 90, wH: .6, wD: 0, novThr: .45, novRat: 3, novHold: 1.2, chDur: 6, vInit: .02 } };
+export async function ecoute(id) { let P = REGLAGES.pop;
   const flux = await navigator.mediaDevices.getUserMedia({ audio: { deviceId: id ? { exact: id } : undefined, echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
   const ctx = new (window.AudioContext || window.webkitAudioContext)(), src = ctx.createMediaStreamSource(flux), an = ctx.createAnalyser(); an.fftSize = 2048; an.smoothingTimeConstant = 0; src.connect(an);
   const N = an.frequencyBinCount, hz = ctx.sampleRate / an.fftSize, db = new Float32Array(N), avant = new Float32Array(N), bin = f => Math.min(N - 1, Math.round(f / hz));
@@ -23,6 +28,7 @@ export async function ecoute(id) {
     if (mieux > 0) periode += (best - periode) * .5; }
   return {
     stop() { flux.getTracks().forEach(k => k.stop()); ctx.close(); },
+    regle(nom) { P = REGLAGES[nom] || REGLAGES.pop; },
     get bpm() { return Math.round(60 / periode); },
     // la qualité du micro, mesurée sur ce qu'il entend : réglages du navigateur, niveau, saturation, bruit de fond, dynamique, et s'il capte les basses
     qualite() { const r = flux.getAudioTracks()[0]?.getSettings?.() || {}, n = Q.rms.length; if (n < 180) return { verdict: 'mesure', texte: 'Analyse du micro en cours…' };
@@ -56,15 +62,15 @@ export async function ecoute(id) {
       // le timbre en 12 bandes : sa moyenne des 1,5 dernières secondes contre celle des 8 précédentes ; un écart net, c'est un changement de musique
       for (let q = 0; q < 12; q++) { let s = 0; for (let i = TB[q]; i < TB[q + 1]; i++) s += lin(db[i]); const v = Math.log10(s / (TB[q + 1] - TB[q]) + 1e-9); tc[q] = tc[q] == null ? v : tc[q] + (v - tc[q]) * Math.min(1, dt / 1.5); tl[q] = tl[q] == null ? v : tl[q] + (v - tl[q]) * Math.min(1, dt / 8); }
       let mc = 0, ml = 0; for (let q = 0; q < 12; q++) { mc += tc[q] / 12; ml += tl[q] / 12; } let nov = 0; for (let q = 0; q < 12; q++) nov += Math.abs((tc[q] - mc) - (tl[q] - ml)); nov /= 12; // la forme du spectre seulement : un refrain plus fort n'est pas un changement de musique changement = false; novM = novM == null ? nov : novM + (nov - novM) * Math.min(1, dt / 20);
-      novT = nov > .35 && nov > 3 * novM ? novT + dt : 0; // un vrai changement : trois fois l'écart habituel du morceau, tenu 0,6 s
-      if (novT > .6 && t - dernierChangement > 8 && t > 10) { changement = true; dernierChangement = t; debut = t; refrain = false; depuis = 0; montee = 0; avantMontee = 0; prochain = t + .5; }
+      novT = nov > P.novThr && nov > P.novRat * novM ? novT + dt : 0; // un vrai changement : trois fois l'écart habituel du morceau, tenu 0,6 s
+      if (novT > P.novHold && t - dernierChangement > 8 && t > 10) { changement = true; dernierChangement = t; debut = t; refrain = false; depuis = 0; montee = 0; avantMontee = 0; prochain = t + .5; }
       // les statistiques glissantes : vite au début d'un morceau (10 s), puis sur une minute et demie
-      const chauffe = t - debut < 10; if (chauffe) stPret = false; else if (!stPret) { stPret = true; for (const k2 in st) { st[k2].v = Math.min(st[k2].v, .04); st[k2].m = st[k2].der ?? st[k2].m; } } // fin de la mise en route : on garde la moyenne, on oublie l'écart gonflé par le démarrage
-      const tau = chauffe ? 3 : 45, z = (k2, v) => { const o = st[k2] ||= { m: v, v: .01 }; o.der = v; o.m += (v - o.m) * Math.min(1, dt / tau); o.v += ((v - o.m) ** 2 - o.v) * Math.min(1, dt / tau); return (v - o.m) / Math.sqrt(o.v + 1e-4); };
-      court = court == null ? E : court + (E - court) * Math.min(1, dt / 1.2); const zE = z('E', court), zH = z('H', Hr), zD = z('D', Dn), score = zE + .4 * zH + .4 * zD;
+      const chauffe = t - debut < P.chDur; if (chauffe) stPret = false; else if (!stPret) { stPret = true; for (const k2 in st) { st[k2].v = Math.min(st[k2].v, P.vInit); st[k2].m = st[k2].der ?? st[k2].m; } } // fin de la mise en route : on garde la moyenne, on oublie l'écart gonflé par le démarrage
+      const tau = chauffe ? 3 : P.taus, z = (k2, v) => { const o = st[k2] ||= { m: v, v: .01 }; o.der = v; o.m += (v - o.m) * Math.min(1, dt / tau); o.v += ((v - o.m) ** 2 - o.v) * Math.min(1, dt / tau); return (v - o.m) / Math.sqrt(o.v + 1e-4); };
+      court = court == null ? E : court + (E - court) * Math.min(1, dt / P.tcourt); const zE = z('E', court), zH = z('H', Hr), zD = z('D', Dn), score = zE + P.wH * zH + P.wD * zD;
       histE.push([t, zE]); while (histE.length && histE[0][0] < t - 4) histE.shift(); const pente = zE - histE[0][1]; drop = false;
-      if (!refrain) { if (score > .8 && !chauffe) { if (!depuis) depuis = t; if (t - depuis > 1.5) { refrain = true; pic = zE; depuis = 0; drop = avantMontee > .4 || pente > 1.4; } } else depuis = 0; montee += ((pente > .6 && zE > -.3 ? 1 : 0) - montee) * Math.min(1, dt / 1.2); avantMontee = Math.max(montee, avantMontee * Math.pow(.5, dt / 4)); }
-      else { pic = Math.max(pic, zE); montee += (0 - montee) * Math.min(1, dt / .5); if (zE < -1 || score < .3 || zE < pic - 1.3) { if (!depuis) depuis = t; if (zE < -1 || t - depuis > 2.5) { refrain = false; depuis = 0; } } else depuis = 0; } // une chute nette d'énergie coupe tout de suite
+      if (!refrain) { if (score > P.seuil && !chauffe) { if (!depuis) depuis = t; if (t - depuis > P.tenue) { refrain = true; pic = zE; depuis = 0; drop = avantMontee > .4 || pente > 1.4; } } else depuis = 0; montee += ((pente > .6 && zE > -.3 ? 1 : 0) - montee) * Math.min(1, dt / 1.2); avantMontee = Math.max(montee, avantMontee * Math.pow(.5, dt / 4)); }
+      else { pic = Math.max(pic, zE); montee += (0 - montee) * Math.min(1, dt / .5); if (zE < -1 || score < P.bas || zE < pic - P.chute) { if (!depuis) depuis = t; if (zE < -1 || t - depuis > 2.5) { refrain = false; depuis = 0; } } else depuis = 0; } // une chute nette d'énergie coupe tout de suite
       return { silence, section: { refrain, montee, drop, changement }, b: lisse.b, m: lisse.m, a: lisse.a, k: frappe, phase: vivant ? phase : .99, temps, nouveau: temps0, n1, n2, vivant }; }
   };
 }
