@@ -644,8 +644,9 @@ button,select,input,textarea{font-family:inherit}
 /* tournoi : le compteur de places sur la même ligne que les boutons */
 .rangee>p{align-self:center;margin-top:0;margin-bottom:0}
 /* garde-robe du téléphone : des onglets d'au moins 44 × 44 px ; sous 340 px de large, une seule rangée reste possible en gardant 44 px de haut (environ 37 px de large) : deux rangées pousseraient la croix hors de l'écran */
-.t-onglets button{min-height:44px;min-width:44px}
+.t-onglets button{min-height:44px;min-width:0}.voile>.feuille-t{min-width:0}
 @media (max-width:340px){.t-onglets button{min-width:0}.t-onglets{gap:2px}}@media (max-height:700px){.t-miroir{height:min(20dvh,10em)}}
 /* trésors : 8 px entre une case et son libellé, partout */
 .tr-lots label,.tr-reps label,label:has(>input[type=checkbox]){gap:var(--esp-2)!important}
 html:not(.clavier) :focus-visible{outline:none!important;box-shadow:none!important}html:not(.clavier) .choix input:focus-visible+span{outline:none}html:not(.clavier) .ico:focus-visible::after{visibility:hidden}
+.t-casier{display:flex;flex-direction:column;align-items:center;justify-content:flex-end}.t-casier canvas{flex:1 1 0;height:0;min-height:0;width:100%;object-fit:contain}.t-casier span{flex:none}

@@ -1,6 +1,6 @@
 // Les réponses du sondage, en barres. Deux endroits : la page Ressources de l'ordinateur central, et les portes, où tout se fait à la souris.
-import { D, el } from './commun.js?v=363';
-import { objetDe, reponses, juste } from './tresors.js?v=363';
+import { D, el } from './commun.js?v=364';
+import { objetDe, reponses, juste } from './tresors.js?v=364';
 const jour = () => { const d = new Date(); return [d.getFullYear() % 100, d.getMonth() + 1, d.getDate()].map(v => String(v).padStart(2, '0')).join(''); };
 // Un bouton qui marche aussi sans clic : la souris s'arrête dessus, il se remplit, il agit. Un clic donnerait le clavier à cette fenêtre, un survol non.
 export function survol(b, f, ms = 900) {
