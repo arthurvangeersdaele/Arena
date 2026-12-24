@@ -651,3 +651,5 @@ button,select,input,textarea{font-family:inherit}
 html:not(.clavier) :focus-visible{outline:none!important;box-shadow:none!important}html:not(.clavier) .choix input:focus-visible+span{outline:none}html:not(.clavier) .ico:focus-visible::after{visibility:hidden}
 .t-casier{display:flex;flex-direction:column;align-items:center;justify-content:flex-end}.t-casier canvas{flex:1 1 0;height:0;min-height:0;width:100%;object-fit:contain}.t-casier span{flex:none}
 .mu-effet{grid-template-columns:auto minmax(0,1fr)}.mu-effet i{display:flex;gap:.15em;min-width:0;overflow:hidden;letter-spacing:0}.mu-effet i b{flex:none;width:.6em;height:.6em;box-sizing:border-box;border:2px solid #c98f26;background:transparent}.mu-effet i b.on{background:#c98f26}
+.mu-cam:not(.mu-scene .mu-cam){grid-template-rows:minmax(0,1fr);overflow:hidden}.mu-cam.pris>div>p:first-child{display:none}.mu-cam.pris .mu-dj{margin-bottom:.2rem}
+.mu-cam>div .bouton{font-size:.85em!important;padding:.1rem .5rem .15rem!important;min-height:0}.mu-cam.pris>div{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:.2rem;min-height:0}.mu-cam.pris .mu-dj{margin:0}
