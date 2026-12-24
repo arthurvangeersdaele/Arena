@@ -1,6 +1,6 @@
 // Le clavier du DJ : la disposition de ce clavier-ci (lue par le navigateur quand il le permet), avec les touches des platines en couleur.
-import { el, croixFermer } from './commun.js?v=367';
-import { EFFETS, AMBIANCES } from './musique-decor.js?v=367';
+import { el, croixFermer } from './commun.js?v=368';
+import { EFFETS, AMBIANCES } from './musique-decor.js?v=368';
 
 // codes physiques des touches, rangée par rangée ; le nombre après « : » est la largeur de la touche
 const RANGEES = [
@@ -34,11 +34,13 @@ async function disposition() {
   return { lu: false, de: c => AZERTY[c] ?? (/^Key/.test(c) ? c.slice(3).toLowerCase() : /^Digit/.test(c) ? c.slice(5) : '') };
 }
 
-// la face d'une touche : le chiffre en haut si la touche en porte deux (AZERTY), le caractère principal en bas
+// la face d'une touche
 function face(c, L) {
   if (c in NOMS) return [el('b', {}, NOMS[c])];
   const v = L.de(c) || '', chiffre = /^Digit(\d)$/.exec(c)?.[1];
-  if (chiffre && v !== chiffre) return [el('small', {}, chiffre), el('b', {}, v.toUpperCase())];
+  // première rangée : seulement les chiffres, plus lisibles que & é " ' (
+  if (chiffre) return [el('b', {}, chiffre)];
+  if (['Backquote', 'Minus', 'Equal'].includes(c)) return [];
   return [el('b', {}, v.toUpperCase())];
 }
 
