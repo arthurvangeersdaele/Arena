@@ -1,9 +1,9 @@
-// L'écran musical : un décor de l'Olympe qui danse sur ce que le micro entend. D'abord l'aperçu et les réglages, puis le spectacle en plein écran.
-import { init, D, $, el, entete, telephone, prenoms } from '../site/commun.js?v=351';
-import { ciel } from '../site/ciel.js?v=351';
-import { guichet } from '../site/identite.js?v=351';
-import { prepare, image, frappe, shader, AMBIANCES, EFFETS, LARGEUR, HAUTEUR } from '../site/musique-decor.js?v=351';
-import { ecoute, micros } from '../site/oreille.js?v=351';
+// Les platines : un décor de l'Olympe qui danse sur ce que le micro entend. D'abord l'aperçu et les réglages, puis le spectacle en plein écran.
+import { init, D, $, el, entete, telephone, prenoms } from '../site/commun.js?v=362';
+import { ciel } from '../site/ciel.js?v=362';
+import { guichet } from '../site/identite.js?v=362';
+import { prepare, image, frappe, shader, AMBIANCES, EFFETS, LARGEUR, HAUTEUR } from '../site/musique-decor.js?v=362';
+import { ecoute, micros } from '../site/oreille.js?v=362';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); } await entete('musique'); ciel();
 const R = $('#p'), bt = (t, f, c = '') => el('button', { type: 'button', class: `bouton ${c}`, onclick(e) { this.blur(); f(e); } }, t);
 const vue = el('canvas', { width: LARGEUR, height: HAUTEUR, class: 'mu-image' }), GL = (() => { try { return shader(); } catch { return null; } })(); if (GL) GL.c.className = 'mu-image cache';
@@ -26,7 +26,7 @@ async function branche(id) { try { oreille?.stop(); oreille = await ecoute(id); 
 const nomDj = el('p', { class: 'mu-dj' }, 'Platines libres.'), libere = bt('Libérer les platines', () => { dj = null; majDj(); }, 'discret cache'), majDj = () => { nomDj.textContent = dj ? `Aux platines : ${prenoms.de(dj.id) || dj.nom}` : 'Platines libres.'; libere.classList.toggle('cache', !dj); };
 const G = guichet({ lu(r) { if (r?.p) { dj = r.p; majDj(); } } });
 const lance = bt('Lancer le spectacle', () => scene(true), 'mu-lance');
-R.append(el('h1', {}, 'Écran musical'), el('div', { class: 'mu-grille' },
+R.append(el('h1', {}, 'Platines'), el('div', { class: 'mu-grille' },
   el('section', { class: 'panneau mu-reglages' },
     el('h2', {}, 'Ambiance'), el('div', { class: 'mu-choix-l' }, ...choix), el('div', { class: 'mu-effets' }, ...btsEffet), el('div', { class: 'mu-switchs' }, btShow),
     el('h2', {}, 'Son'), el('div', { class: 'mu-micro' }, btMicro, liste, niveaux), etat, qualite,

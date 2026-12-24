@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>Écran musical, Olympe</title>
+<title>Platines, Olympe</title>
 <meta name="description" content="Un décor de l'Olympe qui danse sur la musique du micro.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'><path fill='%2310203c' d='M0 0h8v8H0z'/><path fill='%23f0b429' d='M4 1h2v1H5v1h2v1H6v1H5v1H4v1H3V5h1V4H2V3h1V2h1z'/></svg>">
 <!--chargeur--><script>
 (() => {
-  const L = {"css":"../commun/css/style.css?v=351","m":["../commun/pages/page-musique.js?v=351","../commun/site/commun.js?v=351","../commun/site/ciel.js?v=351","../commun/site/identite.js?v=351","../commun/site/musique-decor.js?v=351","../commun/site/oreille.js?v=351","../commun/site/textes.js?v=351","../commun/lib/qrcode.mjs?v=351","../commun/site/tresors.js?v=351","../commun/site/verrou.js?v=351","../commun/site/officielle.js?v=351","../commun/site/reglages.js?v=351","univers/index.js?v=351","../commun/site/sceau.js?v=351","../commun/site/scanner.js?v=351","../commun/combat/sprites.js?v=351","../commun/site/oreille-coeur.js?v=351","../commun/combat/habit.js?v=351","../commun/site/icones.js?v=351","../commun/site/cle.js?v=351","../commun/combat/son.js?v=351","../commun/site/portes.js?v=351","../commun/combat/univers.js?v=351","univers/teintes.js?v=351","univers/monstres.js?v=351","univers/panoplie.js?v=351","univers/armes.js?v=351","univers/decors.js?v=351","univers/facade.js?v=351","../commun/combat/boucle.js?v=351","../commun/lib/enveloppe.js?v=351","../commun/combat/decor.js?v=351"],"p":["../commun/fonts/caesar-dressing-latin-400-normal.woff2","../commun/fonts/jersey-20-latin-400-normal.woff2"],"d":["theme","config","personnages","succes","rivalites","monstres","repliques","textes","garderobe","sauvegarde","sceau","nouveaux.txt","tresors.txt"]}, R = document.documentElement, q = new URLSearchParams(location.search).get('appareil'), tel = q ? q === 'telephone' : /Mobi|iPhone|iPod|Android.+Mobile/i.test(navigator.userAgent), sw = navigator.serviceWorker?.controller, mode = sw ? 'default' : 'no-cache';
+  const L = {"css":"../commun/css/style.css?v=362","m":["../commun/pages/page-musique.js?v=362","../commun/site/commun.js?v=362","../commun/site/ciel.js?v=362","../commun/site/identite.js?v=362","../commun/site/musique-decor.js?v=362","../commun/site/oreille.js?v=362","../commun/site/textes.js?v=362","../commun/lib/qrcode.mjs?v=362","../commun/site/tresors.js?v=362","../commun/site/verrou.js?v=362","../commun/site/officielle.js?v=362","../commun/site/reglages.js?v=362","univers/index.js?v=362","../commun/site/sceau.js?v=362","../commun/site/scanner.js?v=362","../commun/combat/sprites.js?v=362","../commun/site/oreille-coeur.js?v=362","../commun/combat/habit.js?v=362","../commun/site/icones.js?v=362","../commun/site/cle.js?v=362","../commun/combat/son.js?v=362","../commun/site/portes.js?v=362","../commun/combat/univers.js?v=362","univers/teintes.js?v=362","univers/monstres.js?v=362","univers/panoplie.js?v=362","univers/armes.js?v=362","univers/decors.js?v=362","univers/facade.js?v=362","../commun/combat/boucle.js?v=362","../commun/lib/enveloppe.js?v=362","../commun/combat/decor.js?v=362"],"p":["../commun/fonts/caesar-dressing-latin-400-normal.woff2","../commun/fonts/jersey-20-latin-400-normal.woff2"],"d":["theme","config","personnages","succes","rivalites","monstres","repliques","textes","garderobe","sauvegarde","sceau","nouveaux.txt","tresors.txt"]}, R = document.documentElement, q = new URLSearchParams(location.search).get('appareil'), tel = q ? q === 'telephone' : /Mobi|iPhone|iPod|Android.+Mobile/i.test(navigator.userAgent), sw = navigator.serviceWorker?.controller, mode = sw ? 'default' : 'no-cache';
   const lien = (rel, href, o) => document.head.append(Object.assign(document.createElement('link'), { rel, href }, o)), abs = u => new URL(u, location.href).href, vus = new Set(), A = [...L.m, ...(tel ? L.tel : L.pc) || []], D = window.donnees = {};
   let lettres = false; try { const u = L.p.find(x => /caesar/i.test(x)) || L.p[0], ff = new FontFace('Constellation', `url(${u})`); ff.load().then(() => { document.fonts.add(ff); lettres = true; }, () => { }); } catch { }
   const css = window.styleCharge = new Promise(ok => lien('stylesheet', L.css, { onload: ok, onerror: ok })); for (const u of A) lien('modulepreload', u); for (const u of L.p) lien('preload', u, { as: 'font', crossOrigin: '' });
@@ -91,10 +91,10 @@
     if (p === null) { if (n) { d(1); off = setTimeout(() => { n.remove(); n = null; }, 1500); } return; } if (!n) { n = document.createElement('canvas'); n.width = n.height = 40; n.setAttribute('role', 'img'); n.setAttribute('aria-label', 'Les autres pages se préparent'); n.className = 'petit-temple'; document.body.append(n); const m = n, tourne = () => { if (!m.isConnected) return; d(); requestAnimationFrame(tourne); }; requestAnimationFrame(tourne); } d(p);
   } };
 })();
-</script><noscript><link rel="stylesheet" href="../commun/css/style.css?v=351"></noscript><!--/chargeur-->
+</script><noscript><link rel="stylesheet" href="../commun/css/style.css?v=362"></noscript><!--/chargeur-->
 </head>
 <body>
 <main class="page musique" id="p"></main>
-<script type="module" src="../commun/pages/page-musique.js?v=351"></script>
+<script type="module" src="../commun/pages/page-musique.js?v=362"></script>
 </body>
 </html>

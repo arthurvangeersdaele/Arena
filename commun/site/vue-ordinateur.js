@@ -1,13 +1,13 @@
 // Accueil sur ordinateur, en deux étapes : que veut-on afficher, puis comment veut-on jouer.
-import { mot, vitrine, D, $, el, entete, fil, deuxEcrans, surEcrans } from './commun.js?v=351';
-import { centrale } from './sceau.js?v=351';
-import { statut } from './officielle.js?v=351';
-import { surveille } from './attente.js?v=351';
-import { ciel } from './ciel.js?v=351';
-import { boucle } from '../combat/boucle.js?v=351';
-import { planche } from '../combat/sprites.js?v=351';
-import { ouvrePortes } from './portes.js?v=351';
-import { joue, joueDes } from '../combat/son.js?v=351';
+import { mot, vitrine, D, $, el, entete, fil, deuxEcrans, surEcrans } from './commun.js?v=362';
+import { centrale } from './sceau.js?v=362';
+import { statut } from './officielle.js?v=362';
+import { surveille } from './attente.js?v=362';
+import { ciel } from './ciel.js?v=362';
+import { boucle } from '../combat/boucle.js?v=362';
+import { planche } from '../combat/sprites.js?v=362';
+import { ouvrePortes } from './portes.js?v=362';
+import { joue, joueDes } from '../combat/son.js?v=362';
 export async function ouvre() {
   await entete('accueil'); ciel(); surveille(); document.body.classList.add('ordi'); const P = D.modeles, calme = matchMedia('(prefers-reduced-motion: reduce)').matches, C = D.theme.couleurs;
   const q = new URLSearchParams(location.search), venuDuQR = ['g', 'c', 'x'].some(k => q.has(k));
@@ -22,7 +22,7 @@ export async function ouvre() {
     tournoi(g, t) { const l = (x, y, w, h) => { g.fillStyle = '#fff3c9'; g.fillRect(x, y, w, h); }; l(24, 22, 3, 12); l(61, 22, 3, 12); l(24, 22, 40, 3); l(98, 22, 3, 12); l(135, 22, 3, 12); l(98, 22, 40, 3); l(43, 10, 3, 12); l(117, 10, 3, 12); l(43, 10, 77, 3); vitrine('tournoi', 4).forEach((p, i) => pose(g, p, 25 + i * 37, 98, t, i < 2 ? 1 : -1)); }
   };
   const ETAPES = {
-    '': { titre: D.config.jeu.nom, choix: [['jouer', '#jouer', 'Jouer', "Ouvrir l'arène sur cet écran."], ['planning', 'planning.html', 'Planning', 'Afficher le programme de la soirée en grand.'], ['ressources', 'ressources.html', 'Ressources', 'Cartes à imprimer, listes, classement, sauvegarde.'], ['musique', 'musique.html', 'Écran musical', 'Le temple danse sur la musique du micro.']] },
+    '': { titre: D.config.jeu.nom, choix: [['jouer', '#jouer', 'Jouer', "Ouvrir l'arène sur cet écran."], ['planning', 'planning.html', 'Planning', 'Afficher le programme de la soirée en grand.'], ['ressources', 'ressources.html', 'Ressources', 'Cartes à imprimer, listes, classement, sauvegarde.'], ['musique', 'musique.html', 'Platines', 'Le temple danse sur la musique des platines.']] },
     jouer: { titre: 'Jouer', choix: [['arene', 'arene.html', '1v1', 'Ouvert à tout le monde. On se présente, on se bat, on laisse la place.'], ['tournoi', 'tournoi.html', 'Tournoi', 'À quatre, huit ou seize, pour une seule couronne.']] }
   };
   const H = $('#app'), h1 = el('h1', {}), modes = el('nav', { class: 'modes', 'aria-label': 'Choix' }), portes = el('div', { class: 'ac-portes' }), place = statut(), frise = el('canvas', { 'aria-label': 'Tous les personnages réunis' }), qui = el('p', {}, "Clique sur un personnage pour l'entendre."); let cvs = {}, etape, avecPortes = true;
