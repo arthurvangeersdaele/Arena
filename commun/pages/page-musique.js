@@ -1,9 +1,9 @@
 // L'écran musical : un décor de l'Olympe qui danse sur ce que le micro entend. D'abord l'aperçu et les réglages, puis le spectacle en plein écran.
-import { init, D, $, el, entete, telephone, prenoms } from '../site/commun.js?v=336';
-import { ciel } from '../site/ciel.js?v=336';
-import { guichet } from '../site/identite.js?v=336';
-import { prepare, image, frappe, shader, AMBIANCES, EFFETS, LARGEUR, HAUTEUR } from '../site/musique-decor.js?v=336';
-import { ecoute, micros } from '../site/oreille.js?v=336';
+import { init, D, $, el, entete, telephone, prenoms } from '../site/commun.js?v=337';
+import { ciel } from '../site/ciel.js?v=337';
+import { guichet } from '../site/identite.js?v=337';
+import { prepare, image, frappe, shader, AMBIANCES, EFFETS, LARGEUR, HAUTEUR } from '../site/musique-decor.js?v=337';
+import { ecoute, micros } from '../site/oreille.js?v=337';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); } await entete('musique'); ciel();
 const R = $('#p'), bt = (t, f, c = '') => el('button', { type: 'button', class: `bouton ${c}`, onclick(e) { this.blur(); f(e); } }, t);
 const vue = el('canvas', { width: LARGEUR, height: HAUTEUR, class: 'mu-image' }), GL = (() => { try { return shader(); } catch { return null; } })(); if (GL) GL.c.className = 'mu-image cache';
@@ -20,7 +20,7 @@ const FORCES = [0, .4, .7, 1], MOTS = ['éteint', 'faible', 'moyen', 'fort'], FX
 const PAR_TOUCHE = [...FX].sort((a, b) => a.touche - b.touche), btsEffet = PAR_TOUCHE.map(x => el('button', { type: 'button', class: 'mu-effet', disabled: !GL && !x.plan, onpointerdown(e) { e.preventDefault(); presse(x, 'b' + x.touche); }, onpointerup() { this.blur(); lache('b' + x.touche); }, onpointerleave() { lache('b' + x.touche); }, onpointercancel() { lache('b' + x.touche); }, onclick(e) { this.blur(); if (e.detail === 0) monte(x); } }, el('kbd', {}, String(x.touche)), el('span', {}, x.titre), el('i', { 'aria-hidden': 'true' })));
 const majEffets = () => PAR_TOUCHE.forEach((x, i) => { const b = btsEffet[i]; b.dataset.force = x.n; b.title = `${x.long} : ${MOTS[x.n]} (touche ${x.touche})`; b.setAttribute('aria-label', b.title); b.querySelector('i').textContent = '●'.repeat(x.n) + '○'.repeat(3 - x.n); });
 let attendDj = false, noir = 0, noirVoulu = false, etaitSilence = false, show = true, force = null, cible = false, X = { refrain: 0, montee: 0, drop: 0, flash: 0, dropNeuf: false }, dernierDrop = -9;
-const etatShow = el('small', { class: 'mu-etat' }), btShow = el('button', { type: 'button', role: 'switch', class: 'mu-switch', onclick() { this.blur(); basculeShow(); } }, el('span', {}, 'Refrains et drops'), el('i', { 'aria-hidden': 'true' })), basculeShow = () => { show = !show; btShow.setAttribute('aria-checked', String(show)); }; btShow.setAttribute('aria-checked', 'true');
+const etatShow = el('small', { class: 'mu-etat' }), btShow = el('button', { type: 'button', role: 'switch', class: 'mu-switch', onclick() { this.blur(); basculeShow(); } }, el('span', {}, 'Refrains et drops'), el('i', { 'aria-hidden': 'true' })), basculeShow = () => regleShow(!show), regleShow = v => { show = v; btShow.setAttribute('aria-checked', String(show)); }; btShow.setAttribute('aria-checked', 'true');
 const liste = el('select', { 'aria-label': 'Micro', class: 'cache', async onchange() { liste.blur(); await branche(liste.value); } }), btMicro = bt('Écouter', () => branche());
 async function branche(id) { try { oreille?.stop(); oreille = await ecoute(id); etat.textContent = 'Le son arrive.'; btMicro.classList.add('cache'); const l = await micros(); liste.replaceChildren(...l.map((d, i) => el('option', { value: d.deviceId }, d.label || `Micro ${i + 1}`))); if (id) liste.value = id; liste.classList.toggle('cache', l.length < 2); } catch { etat.textContent = "Le micro est refusé ou absent. Autorise-le dans le navigateur, puis réessaie."; } }
 const nomDj = el('p', { class: 'mu-dj' }, 'Platines libres.'), libere = bt('Libérer les platines', () => { dj = null; majDj(); }, 'discret cache'), majDj = () => { nomDj.textContent = dj ? `Aux platines : ${prenoms.de(dj.id) || dj.nom}` : 'Platines libres.'; libere.classList.toggle('cache', !dj); };
@@ -41,7 +41,7 @@ async function change(c, doux) { if (c === k && S) return; k = c; choix.forEach(
 // au clavier, pendant le spectacle comme dans l'aperçu : 1, 2, 3 passent en fondu à une autre ambiance ; 5 à 9 montent la force d'un effet, 0 les éteint ; 4 coupe ou rallume les refrains et drops automatiques
 addEventListener('keydown', e => { const n = { Digit1: 0, Numpad1: 0, Digit2: 1, Numpad2: 1, Digit3: 2, Numpad3: 2 }[e.code]; if (n !== undefined) { e.preventDefault(); change(Object.keys(AMBIANCES)[n], true); } else if (e.code === 'Digit0' || e.code === 'Numpad0') { e.preventDefault(); eteins(); }
   else if (/^(Digit|Numpad)[5-9]$/.test(e.code)) { e.preventDefault(); if (e.repeat) return; const x = FX.find(y => y.touche === +e.code.slice(-1)); if (GL || x.plan) presse(x, e.code); }
-  else if (e.code === 'Digit4' || e.code === 'Numpad4') { e.preventDefault(); basculeShow(); }
+  else if (e.code === 'Digit4' || e.code === 'Numpad4') { e.preventDefault(); if (e.repeat) return; basculeShow(); clearTimeout(appuis[e.code]); appuis[e.code] = setTimeout(() => regleShow(false), 550); } // un appui long sur 4 coupe les refrains et drops automatiques, quel que soit leur état
   else if (e.code === 'KeyR') { e.preventDefault(); force = force === null ? !(X.refrain > .5) : null; } // R : forcer le refrain (ou le couper) ; R encore : retour à l'automatique
   else if (e.code === 'Space') { e.preventDefault(); noirVoulu = !noirVoulu; attendDj = false; } // espace : fondu au noir, seul reste le 2027 ; encore : retour
   else if (e.code === 'KeyD') { e.preventDefault(); lanceDrop(); } });
