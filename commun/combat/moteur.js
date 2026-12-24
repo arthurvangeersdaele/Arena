@@ -1,15 +1,15 @@
 // Règles du combat. Ne touche jamais à la page : il reçoit des commandes et prévient par ev(type, données).
-import { dessineArtefact } from './artefacts.js?v=374';
-import { planche, prechauffe } from './sprites.js?v=374';
-import { creeFamilier, majFamilier, dessineFamilier } from './familiers.js?v=374';
-import { parure, majPotion } from './parure.js?v=374';
-import * as FX from './effets.js?v=374';
-import * as DV from './speciaux.js?v=374';
-import * as FT from './fatal.js?v=374';
-import * as LG from './dessins/legendes.js?v=374';
-import * as MS from './dessins/mises.js?v=374';
-import * as LB from './dessins/labyrinthe.js?v=374';
-import * as MT from './matiere.js?v=374';
+import { dessineArtefact } from './artefacts.js?v=375';
+import { planche, prechauffe } from './sprites.js?v=375';
+import { creeFamilier, majFamilier, dessineFamilier } from './familiers.js?v=375';
+import { parure, majPotion } from './parure.js?v=375';
+import * as FX from './effets.js?v=375';
+import * as DV from './speciaux.js?v=375';
+import * as FT from './fatal.js?v=375';
+import * as LG from './dessins/legendes.js?v=375';
+import * as MS from './dessins/mises.js?v=375';
+import * as LB from './dessins/labyrinthe.js?v=375';
+import * as MT from './matiere.js?v=375';
 // chaque jeu fournit son decor.js ; la page le transmet ici avant de créer un combat
 let D, CENTRE, RAYONS, COLONNES, ARBRES, fond, colonne, arbre, L, H;
 export const regleDecor = d => { D = d; ({ CENTRE, RAYONS, COLONNES, ARBRES, fond, colonne, arbre, L, H } = d); };
@@ -400,7 +400,7 @@ export class Ordi {
     if (peril && Math.random() < N.esq) { const tir = peril.type === 'tir'; k.x = tir ? 0 : Math.sign(j.x - peril.x || 1); k.y = tir ? (j.y > CENTRE[1] ? -1 : 1) : Math.sign(j.y - peril.y); k.esquive = tir || peril.fin - peril.t < .4; return k; }
     if (Math.random() < N.erreur) { k.x = Math.sign(dx) * (Math.random() < .5 ? 1 : 0); k.y = hasard(-1, 1); return k; }
     this.vise ||= 1 + Math.random() * j.nSpe | 0; const nv = Math.min(j.nSpe, j.faveur / 100 | 0), s = j.sp[Math.max(0, nv - 1)];
-    if (nv >= this.vise || (nv && j.pv < j.pvMax * .3)) { const p = { pluie: 320, tourbillon: 200, onde: 150, assaut: 260, voltige: 260, invocation: 300, cataclysme: 999, labyrinthe: 999, grenades: 230, mines: 999, atomique: 999, faille: 250, zone: s.cible === 'soi' ? s.rayon * .8 : 999, projectile: 190, rayon: s.portee * .8, ruee: 120, bouclier: 60, renfort: 120, teleport: 260, saut: 260 }[s.type]; if (d < p && !a.invul) { k.special = true; this.vise = 0; return k; } }
+    if (nv >= this.vise || (nv && j.pv < j.pvMax * .3)) { const p = { pluie: 320, tourbillon: 200, onde: 150, assaut: 260, voltige: 260, invocation: 300, cataclysme: 999, labyrinthe: 999, grenades: 230, mines: 999, atomique: 999, faille: 250, zone: s.cible === 'soi' ? s.rayon * .8 : 999, projectile: 190, rayon: s.portee * .8, ruee: 120, bouclier: 60, renfort: 120, teleport: 260, saut: 260, toucher: 110, dorure: s.rayon * .85 }[s.type]; if (d < p && !a.invul) { k.special = true; this.vise = 0; return k; } }
     if (c.ambro && j.pv < j.pvMax * .7 && dist(j, c.ambro) < 170) { k.x = Math.sign(c.ambro.x - j.x); k.y = borne((c.ambro.y - j.y) / 10, -1, 1); return k; }
     if (c.murs && c.murs.j !== j && LB.separe(c.murs, j, a)) { const v = LB.chemin(c.murs, j, a); if (v) { const n = Math.hypot(v.x, v.y) || 1; k.x = v.x / n; k.y = v.y / n; this.t = Math.min(this.t, .1); return k; } }
     if (a.renfort > 0 || a.bouclier > 0) { k.x = -Math.sign(dx); k.y = this.cote; return k; }
