@@ -1,7 +1,7 @@
 // Les platines : les trois décors peints (ciel, nuages, montagnes, temple, liquide qui reflète), le parvis de pierre, le DJ, le 2027 d'or et les shaders.
 // Le décor fixe se peint une fois, pixel par pixel ; à chaque image ne bougent que le liquide, les reflets, les personnages, les lumières et le 2027.
-import { D } from './commun.js?v=369';
-import { planche } from '../combat/sprites.js?v=369';
+import { D } from './commun.js?v=370';
+import { planche } from '../combat/sprites.js?v=370';
 export const LARGEUR = 640, HAUTEUR = 360;
 const W = 640, H = 360, WL = 262; // WL : la ligne d'eau, au pied du temple
 const hash = (x, y, s) => { let h = (x * 374761393 + y * 668265263 + s * 982451653) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
@@ -248,8 +248,10 @@ export async function prepare(k) { await document.fonts.load(`52px "${D.theme.po
 const ACTIONS = ['attaque', 'esquive'];
 // une image : u = { t, dt, b, m, a, k (frappe), phase (dans le temps), temps (compteur de temps), n1, n2 } ; sc = { duo: [p, p], dj: p | null }
 export function image(S, gFin, u, sc) { const M = S.M, X = u.sec || SEC0, buf = S.buf ||= Object.assign(document.createElement('canvas'), { width: W, height: H }), g = buf.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(S.fond, 0, 0, W, HAUTEUR);
-  if (sc.dj) dj(g, M, sc.dj, u, S); lumieres(g, S.k, u, S); ciel(S, g, u, X);
+  // les lumières du temple (chenillard des colonnes, faisceaux, aurore, halo du refrain) passent derrière le DJ et son autel
+  lumieres(g, S.k, u, S); ciel(S, g, u, X);
   if (X.refrain > .05) { const q = g.createRadialGradient(320, 112, 10, 320, 112, 130); q.addColorStop(0, `rgba(255,220,120,${.45 * X.refrain * (.6 + .4 * u.k)})`); q.addColorStop(1, 'rgba(255,200,80,0)'); g.globalCompositeOperation = 'screen'; g.fillStyle = q; g.fillRect(320 - 130, 112 - 130, 260, 260); g.globalCompositeOperation = 'source-over'; }
+  if (sc.dj) dj(g, M, sc.dj, u, S);
   // l'humeur de la musique teinte le décor, très doucement : chaud et doré quand elle est joyeuse, bleu froid quand elle est sombre ; une musique calme baisse un peu la lumière
   { const hu = u.humeur; if (hu) { const vv = hu.valence * (1 - (u.noir || 0)); if (Math.abs(vv) > .05) { g.globalCompositeOperation = 'soft-light'; g.fillStyle = vv > 0 ? `rgba(255,190,90,${(.22 * vv).toFixed(3)})` : `rgba(60,90,210,${(-.3 * vv).toFixed(3)})`; g.fillRect(0, 0, W, H); }
     if (hu.arousal < .35) { g.globalCompositeOperation = 'source-over'; g.fillStyle = `rgba(0,0,10,${((.35 - hu.arousal) * .45).toFixed(3)})`; g.fillRect(0, 0, W, H); } g.globalCompositeOperation = 'source-over'; } }
