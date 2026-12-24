@@ -1,9 +1,9 @@
 // L'écran musical : un décor de l'Olympe qui danse sur ce que le micro entend. D'abord l'aperçu et les réglages, puis le spectacle en plein écran.
-import { init, D, $, el, entete, telephone, prenoms } from '../site/commun.js?v=334';
-import { ciel } from '../site/ciel.js?v=334';
-import { guichet } from '../site/identite.js?v=334';
-import { prepare, image, frappe, shader, AMBIANCES, EFFETS, LARGEUR, HAUTEUR } from '../site/musique-decor.js?v=334';
-import { ecoute, micros } from '../site/oreille.js?v=334';
+import { init, D, $, el, entete, telephone, prenoms } from '../site/commun.js?v=335';
+import { ciel } from '../site/ciel.js?v=335';
+import { guichet } from '../site/identite.js?v=335';
+import { prepare, image, frappe, shader, AMBIANCES, EFFETS, LARGEUR, HAUTEUR } from '../site/musique-decor.js?v=335';
+import { ecoute, micros } from '../site/oreille.js?v=335';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); } await entete('musique'); ciel();
 const R = $('#p'), bt = (t, f, c = '') => el('button', { type: 'button', class: `bouton ${c}`, onclick(e) { this.blur(); f(e); } }, t);
 const vue = el('canvas', { width: LARGEUR, height: HAUTEUR, class: 'mu-image' }), GL = (() => { try { return shader(); } catch { return null; } })(); if (GL) GL.c.className = 'mu-image cache';
@@ -13,9 +13,11 @@ let k = 'fete', S = null, oreille = null, dj = null, duo = [], compteDuo = 0, en
 const tous = () => D.modeles.filter(p => !p.legende), auHasard = () => { const l = tous(), a = l[Math.random() * l.length | 0]; let b; do b = l[Math.random() * l.length | 0]; while (b === a && l.length > 1); return [a, b]; }; duo = auHasard();
 // ---------- réglages ----------
 const choix = Object.entries(AMBIANCES).map(([c, a]) => el('button', { type: 'button', class: 'mu-choix', 'aria-pressed': String(c === k), onclick() { this.blur(); change(c); } }, el('b', {}, a.titre), el('small', {}, a.nom)));
-// les effets : 5, 6, 7, 8 et 9 (ou un clic sur leur bouton) montent d'une force à chaque appui — faible, moyen, fort, puis éteint ; 0 les éteint tous. Ils apparaissent et disparaissent en fondu.
-const FORCES = [0, .4, .7, 1], MOTS = ['éteint', 'faible', 'moyen', 'fort'], FX = EFFETS.map(e => ({ ...e, n: 0, f: 0 })), monte = x => { x.n = (x.n + 1) % 4; majEffets(); }, eteins = () => { FX.forEach(x => { x.n = 0; }); majEffets(); };
-const PAR_TOUCHE = [...FX].sort((a, b) => a.touche - b.touche), btsEffet = PAR_TOUCHE.map(x => el('button', { type: 'button', class: 'mu-effet', disabled: !GL && !x.plan, onclick() { this.blur(); monte(x); } }, el('kbd', {}, String(x.touche)), el('span', {}, x.titre), el('i', { 'aria-hidden': 'true' })));
+// les effets : 5, 6, 7, 8 et 9 (ou un clic sur leur bouton) montent d'une force à chaque appui — faible, moyen, fort, puis éteint ; un appui long éteint l'effet ; 0 les éteint tous. Ils apparaissent et disparaissent en fondu.
+const FORCES = [0, .4, .7, 1], MOTS = ['éteint', 'faible', 'moyen', 'fort'], FX = EFFETS.map(e => ({ ...e, n: 0, f: 0 })), monte = x => { x.n = (x.n + 1) % 4; majEffets(); }, eteint = x => { x.n = 0; majEffets(); }, appuis = {},
+  // un appui long (plus d'une demi-seconde) éteint l'effet, quelle que soit sa force
+  presse = (x, cle) => { monte(x); clearTimeout(appuis[cle]); appuis[cle] = setTimeout(() => eteint(x), 550); }, lache = cle => { clearTimeout(appuis[cle]); delete appuis[cle]; }, eteins = () => { FX.forEach(x => { x.n = 0; }); majEffets(); };
+const PAR_TOUCHE = [...FX].sort((a, b) => a.touche - b.touche), btsEffet = PAR_TOUCHE.map(x => el('button', { type: 'button', class: 'mu-effet', disabled: !GL && !x.plan, onpointerdown(e) { e.preventDefault(); presse(x, 'b' + x.touche); }, onpointerup() { this.blur(); lache('b' + x.touche); }, onpointerleave() { lache('b' + x.touche); }, onpointercancel() { lache('b' + x.touche); }, onclick(e) { this.blur(); if (e.detail === 0) monte(x); } }, el('kbd', {}, String(x.touche)), el('span', {}, x.titre), el('i', { 'aria-hidden': 'true' })));
 const majEffets = () => PAR_TOUCHE.forEach((x, i) => { const b = btsEffet[i]; b.dataset.force = x.n; b.title = `${x.long} : ${MOTS[x.n]} (touche ${x.touche})`; b.setAttribute('aria-label', b.title); b.querySelector('i').textContent = '●'.repeat(x.n) + '○'.repeat(3 - x.n); });
 let attendDj = false, noir = 0, noirVoulu = false, etaitSilence = false, show = true, force = null, cible = false, X = { refrain: 0, montee: 0, drop: 0, flash: 0, dropNeuf: false }, dernierDrop = -9;
 const etatShow = el('small', { class: 'mu-etat' }), btShow = el('button', { type: 'button', role: 'switch', class: 'mu-switch', onclick() { this.blur(); basculeShow(); } }, el('span', {}, 'Refrains et drops'), el('i', { 'aria-hidden': 'true' })), basculeShow = () => { show = !show; btShow.setAttribute('aria-checked', String(show)); }; btShow.setAttribute('aria-checked', 'true');
@@ -38,7 +40,7 @@ async function change(c, doux) { if (c === k && S) return; k = c; choix.forEach(
   const n = await pret(c); peint.classList.add('cache'); if (k !== c) return; if (deja && doux) fondu = { S: n, a: 0 }; else { S = n; fondu = null; } }
 // au clavier, pendant le spectacle comme dans l'aperçu : 1, 2, 3 passent en fondu à une autre ambiance ; 5 à 9 montent la force d'un effet, 0 les éteint ; 4 coupe ou rallume les refrains et drops automatiques
 addEventListener('keydown', e => { const n = { Digit1: 0, Numpad1: 0, Digit2: 1, Numpad2: 1, Digit3: 2, Numpad3: 2 }[e.code]; if (n !== undefined) { e.preventDefault(); change(Object.keys(AMBIANCES)[n], true); } else if (e.code === 'Digit0' || e.code === 'Numpad0') { e.preventDefault(); eteins(); }
-  else if (/^(Digit|Numpad)[5-9]$/.test(e.code)) { e.preventDefault(); const x = FX.find(y => y.touche === +e.code.slice(-1)); if (GL || x.plan) monte(x); }
+  else if (/^(Digit|Numpad)[5-9]$/.test(e.code)) { e.preventDefault(); if (e.repeat) return; const x = FX.find(y => y.touche === +e.code.slice(-1)); if (GL || x.plan) presse(x, e.code); }
   else if (e.code === 'Digit4' || e.code === 'Numpad4') { e.preventDefault(); basculeShow(); }
   else if (e.code === 'KeyR') { e.preventDefault(); force = force === null ? !(X.refrain > .5) : null; } // R : forcer le refrain (ou le couper) ; R encore : retour à l'automatique
   else if (e.code === 'Space') { e.preventDefault(); noirVoulu = !noirVoulu; attendDj = false; } // espace : fondu au noir, seul reste le 2027 ; encore : retour
@@ -50,6 +52,7 @@ const lanceDrop = () => { if (t - dernierDrop < 4) return; dernierDrop = t; Z.ve
 function scene(oui) { if (oui && !enScene) { attendDj = true; noirVoulu = true; noir = 1; midi(); } enScene = oui; // le spectacle s'ouvre sur le 2027 dans le noir : le DJ lance avec espace
   document.body.classList.toggle('mu-scene', oui); if (oui) document.documentElement.requestFullscreen?.().catch(() => { }); else if (document.fullscreenElement) document.exitFullscreen?.().catch(() => { }); }
 addEventListener('keydown', e => { if (e.code === 'Escape' && enScene) scene(false); });
+addEventListener('keyup', e => lache(e.code));
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && enScene) scene(false); });
 ecran.addEventListener('dblclick', () => scene(!enScene));
 const g = vue.getContext('2d'); let av = performance.now(), t = 0, calme = { b: 0, m: 0, a: 0, k: 0, phase: .99, temps: 0, n1: 3, n2: 5 };
