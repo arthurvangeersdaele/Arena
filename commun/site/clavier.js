@@ -1,6 +1,6 @@
 // Le clavier du DJ : la disposition de ce clavier-ci (lue par le navigateur quand il le permet), avec les touches des platines en couleur.
-import { el, croixFermer } from './commun.js?v=368';
-import { EFFETS, AMBIANCES } from './musique-decor.js?v=368';
+import { el, croixFermer } from './commun.js?v=369';
+import { EFFETS, AMBIANCES } from './musique-decor.js?v=369';
 
 // codes physiques des touches, rangée par rangée ; le nombre après « : » est la largeur de la touche
 const RANGEES = [
@@ -44,8 +44,9 @@ function face(c, L) {
   return [el('b', {}, v.toUpperCase())];
 }
 
-export async function ouvreClavier() {
-  const L = await disposition();
+const L = await disposition();
+// le clavier et sa légende, pour la fenêtre comme pour la feuille à imprimer
+export function dessin() {
   const cle = c => { const r = ROLES[c]; return el('span', { class: `kb-t${r ? ' kb-' + r[0] : ''}`, title: r ? `${r[1]} : ${r[2]}` : '' }, ...face(c, L)); };
   const clavier = el('div', { class: 'kb-clavier', role: 'img', 'aria-label': 'Clavier, touches des platines en couleur' }, ...RANGEES.map((r, i) => el('div', { class: 'kb-rangee' }, ...r.map(([c, l]) => { const t = cle(c); t.style.flexGrow = l; return t; }), i ? '' : el('span', { class: 'kb-vide', style: 'flex-grow:14' }))));
   const puce = c => el('span', { class: `kb-t kb-${ROLES[c][0]}` }, ...face(c, L));
@@ -55,10 +56,15 @@ export async function ouvreClavier() {
     bloc('Ambiances', 'Passe en fondu à l’ambiance.', ...['Digit1', 'Digit2', 'Digit3'].map(c => ligne(c))),
     bloc('Effets visuels', 'Appui : un cran de plus (faible, moyen, fort, puis éteint). Appui long : éteint.', ...[5, 6, 7, 8, 9].map(n => ligne(`Digit${n}`, effet(n).titre)), ligne('Digit0', 'Tout éteindre')),
     bloc('Spectacle', '', ligne('Digit4', 'Refrains et drops auto : appui pour basculer, appui long pour couper'), ligne('KeyR', 'Forcer ou couper le refrain ; encore : automatique'), ligne('KeyD', 'Lancer un drop'), ligne('Space', 'Fondu au noir, le 2027 seul ; le spectacle s’ouvre ainsi'), ligne('Escape', 'Quitter le spectacle (double-clic sur l’aperçu pour l’ouvrir)')));
+  return [clavier, legende];
+}
+export const dispositionLue = L.lu;
+
+export function ouvreClavier(imprime) {
   const ferme = () => { d.close(); d.remove(); };
   const d = el('dialog', { class: 'panneau kb', oncancel: e => { e.preventDefault(); ferme(); } },
     el('h2', {}, 'Touches des platines'),
     el('p', { class: 'kb-note' }, L.lu ? 'Disposition lue sur le clavier de cet ordinateur.' : 'Ce navigateur ne dit pas la disposition du clavier : elle est montrée en AZERTY. Les touches restent au même endroit sur tout clavier.', ' Le pavé numérique marche aussi pour les chiffres.'),
-    clavier, legende, croixFermer(ferme));
+    ...dessin(), el('div', { class: 'rangee' }, imprime ? el('button', { type: 'button', class: 'bouton', onclick: () => { ferme(); imprime('platines'); } }, 'Imprimer ou télécharger') : '', croixFermer(ferme)));
   document.body.append(d); d.showModal(); d.querySelector('.cr-ferme').focus();
 }
