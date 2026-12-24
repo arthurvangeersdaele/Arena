@@ -648,3 +648,4 @@ button,select,input,textarea{font-family:inherit}
 @media (max-width:340px){.t-onglets button{min-width:0}.t-onglets{gap:2px}}@media (max-height:700px){.t-miroir{height:min(20dvh,10em)}}
 /* trésors : 8 px entre une case et son libellé, partout */
 .tr-lots label,.tr-reps label,label:has(>input[type=checkbox]){gap:var(--esp-2)!important}
+html:not(.clavier) :focus-visible{outline:none!important;box-shadow:none!important}html:not(.clavier) .choix input:focus-visible+span{outline:none}html:not(.clavier) .ico:focus-visible::after{visibility:hidden}

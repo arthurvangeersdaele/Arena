@@ -1,9 +1,9 @@
 // L'univers Olympe, branché sur le moteur commun. Voir commun/combat/univers.js pour la liste de ce qu'on peut fournir.
-import { branche } from '../../commun/combat/univers.js?v=362';
-import { PJ } from './teintes.js?v=362';
-import { TETES, CORPS } from './monstres.js?v=362';
-import { ARMES, COIFFES } from './panoplie.js?v=362';
-import { ARMES_TRESORS } from './armes.js?v=362';
-import { DECORS, feux, toujoursJour } from './decors.js?v=362';
-import { facade } from './facade.js?v=362';
+import { branche } from '../../commun/combat/univers.js?v=363';
+import { PJ } from './teintes.js?v=363';
+import { TETES, CORPS } from './monstres.js?v=363';
+import { ARMES, COIFFES } from './panoplie.js?v=363';
+import { ARMES_TRESORS } from './armes.js?v=363';
+import { DECORS, feux, toujoursJour } from './decors.js?v=363';
+import { facade } from './facade.js?v=363';
 branche({ PJ, TETES, CORPS, ARMES: { ...ARMES, ...ARMES_TRESORS }, COIFFES, DECORS, feux, toujoursJour, facade });

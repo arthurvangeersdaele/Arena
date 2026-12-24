@@ -1,12 +1,12 @@
 // Trésors et sondage : associer un objet de la garde-robe à une question, puis lire les réponses.
 // Les secrets restent dans la mémoire de cet ordinateur et dans le fichier qu'on enregistre. GitHub ne reçoit que des empreintes.
-import { init, D, $, el, entete, empreinte, telephone } from '../site/commun.js?v=362';
-import { TYPES, objetDe, numero, propre } from '../site/tresors.js?v=362';
-import { montreObjet } from '../combat/parure.js?v=362';
-import { reponsesEnBarres } from '../site/reponses.js?v=362';
-import { enferme } from '../site/coffre.js?v=362';
-import { prepare, centrale } from '../site/sceau.js?v=362';
-import { ciel } from '../site/ciel.js?v=362';
+import { init, D, $, el, entete, empreinte, telephone } from '../site/commun.js?v=363';
+import { TYPES, objetDe, numero, propre } from '../site/tresors.js?v=363';
+import { montreObjet } from '../combat/parure.js?v=363';
+import { reponsesEnBarres } from '../site/reponses.js?v=363';
+import { enferme } from '../site/coffre.js?v=363';
+import { prepare, centrale } from '../site/sceau.js?v=363';
+import { ciel } from '../site/ciel.js?v=363';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); } await entete('tresors'); ciel();
 const CLE = `${D.config.jeu.id}.atelier`, lit = () => { try { return JSON.parse(localStorage.getItem(CLE)) || []; } catch { return []; } }; let lot = lit(), page = 0, edite = null; const garde = () => { try { localStorage.setItem(CLE, JSON.stringify(lot)); } catch { } };
 const L = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', jour = () => { const d = new Date(); return [d.getFullYear() % 100, d.getMonth() + 1, d.getDate()].map(v => String(v).padStart(2, '0')).join(''); }, modele = D.modeles.find(p => !p.legende);
@@ -21,7 +21,7 @@ const vue = el('canvas', { class: 'tr-vue', role: 'img', 'aria-label': 'Aperçu'
 // la Corne d'abondance : un nom, des lots (les artéfacts), pas de question
 const lots = D.garderobe.filter(o => o.type === 'artefact' && o.niveau !== 'honte').map(o => ({ o, b: el('input', { type: 'checkbox', checked: '' }) })), zoneLots = el('fieldset', { class: 'tr-lots cache' }, el('legend', {}, 'Ce que la carte peut faire gagner'), el('div', {}, lots.map(({ o, b }) => el('label', {}, b, `${o.nom} (${o.niveau === 'legende' ? 'légende' : o.niveau})`))));
 const estCorne = () => choix.value === 'CORNE', bascule = () => { const c = estCorne(); zoneLots.classList.toggle('cache', !c); for (const n of creer.querySelectorAll('.tr-reps, .tr-reps + *, fieldset:not(.tr-lots), .rg-opt')) n.classList.toggle('cache', c); quest.parentNode.firstChild.textContent = c ? 'Nom de la carte' : 'Question'; quest.placeholder = c ? 'La corne du buffet' : 'Quelle chanson doit passer avant minuit ?'; go.textContent = edite ? 'Enregistrer' : c ? 'Ajouter cette carte' : 'Ajouter ce trésor'; };
-function apercu() { if (estCorne()) { stop?.(); const g = vue.getContext('2d'); vue.width = vue.height = 128; import('../site/corne.js?v=362').then(K => { stop = (() => { let f = true; const b = t => { if (!f || !vue.isConnected) return; K.corne(g, 128, 96, t / 1000); requestAnimationFrame(b); }; requestAnimationFrame(b); return () => f = false; })(); }); dit.replaceChildren(el('b', {}, "Corne d'abondance"), "Une carte de loterie : chaque personnage tente sa chance une fois. Gagné, perdu, ou un gage à faire valider."); bascule(); return; } bascule(); const o = objetDe(choix.value); stop?.(); stop = montreObjet(vue, o, modele, 128); dit.replaceChildren(el('b', {}, o.nom), o.texte); }
+function apercu() { if (estCorne()) { stop?.(); const g = vue.getContext('2d'); vue.width = vue.height = 128; import('../site/corne.js?v=363').then(K => { stop = (() => { let f = true; const b = t => { if (!f || !vue.isConnected) return; K.corne(g, 128, 96, t / 1000); requestAnimationFrame(b); }; requestAnimationFrame(b); return () => f = false; })(); }); dit.replaceChildren(el('b', {}, "Corne d'abondance"), "Une carte de loterie : chaque personnage tente sa chance une fois. Gagné, perdu, ou un gage à faire valider."); bascule(); return; } bascule(); const o = objetDe(choix.value); stop?.(); stop = montreObjet(vue, o, modele, 128); dit.replaceChildren(el('b', {}, o.nom), o.texte); }
 function vide() { edite = null; quest.value = lieu.value = ''; plusieurs.checked = false; for (const r of reps) { r.t.value = ''; r.b.checked = false; } err.textContent = ''; go.textContent = 'Ajouter ce trésor'; annule.classList.add('cache'); if (typeof bascule === 'function') bascule(); }
 async function ajoute() {
   const l = reps.map(r => ({ t: r.t.value.trim(), b: r.b.checked })).filter(r => r.t), q = quest.value.trim(); if (estCorne()) return ajouteCorne(q); if (!q) { err.textContent = 'Écris une question.'; return quest.focus(); } if (l.length < 2) { err.textContent = 'Il faut au moins deux réponses.'; return reps[l.length].t.focus(); }

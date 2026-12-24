@@ -1,7 +1,7 @@
 // Chargement des données, thème, sauvegarde et petits outils communs à toutes les pages.
-import { TEXTES } from './textes.js?v=362';
-import qrcode from '../lib/qrcode.mjs?v=362';
-import * as G from './tresors.js?v=362';
+import { TEXTES } from './textes.js?v=363';
+import qrcode from '../lib/qrcode.mjs?v=363';
+import * as G from './tresors.js?v=363';
 export const racine = new URL('.', location.href); // dossier du jeu ouvert (Olympe/, ...)
 const brut = {}; // texte de chaque fichier de données, tel qu'il a été lu
 // au départ, les fichiers ont déjà été demandés par commun/chargeur.js (window.donnees) ; « frais » : relu sur le réseau
@@ -71,7 +71,7 @@ export function relis(tout = true) {
 export async function init({ leger } = {}) {
   try {
     await Promise.all([...OBLIGES.map(async n => brut[n] = await lire(n)), ...LIBRES.map(async n => brut[n] = await lire(n).catch(() => ''))]);
-    monte(); if (!leger) await import(new URL('univers/index.js?v=362', racine));
+    monte(); if (!leger) await import(new URL('univers/index.js?v=363', racine));
   } catch (e) {
     document.documentElement.classList.add('pret');
     document.body.prepend(el('p', { class: 'alerte' }, location.protocol === 'file:' ? "Le site doit être ouvert depuis GitHub Pages ou un petit serveur local : le navigateur refuse de lire les fichiers JSON en double-cliquant sur la page." : `Un fichier de données est introuvable ou mal écrit : ${e.message}`));
@@ -121,7 +121,11 @@ export function pixelsEntiers() { cancelAnimationFrame(pxAttente); pxAttente = r
   for (const s of L) if (s.dataset.px) { s.style.width = s.style.height = ''; }
   const T = L.map(s => s.getBoundingClientRect().width);
   L.forEach((s, i) => { const w = T[i]; if (!w) return; const k = Math.max(1, Math.round(w * r / 12)), n = k * 12 / r; if (Math.abs(n - w) > w / 4) return; s.dataset.px = k; s.style.width = s.style.height = `${n}px`; }); }); }
-if (typeof window !== 'undefined') { addEventListener('resize', pixelsEntiers); addEventListener('load', pixelsEntiers); new MutationObserver(ms => { if (ms.some(m => [...m.addedNodes].some(n => n.nodeType === 1 && (n.matches?.('svg') || n.querySelector?.('svg'))))) pixelsEntiers(); }).observe(document.documentElement, { childList: true, subtree: true }); }
+if (typeof window !== 'undefined') {
+  // Contour du focus : seulement après une première touche Tab, plus au clic ni au chargement.
+  addEventListener('keydown', e => { if (e.key === 'Tab') document.documentElement.classList.add('clavier'); }, true);
+  addEventListener('pointerdown', () => document.documentElement.classList.remove('clavier'), true);
+  addEventListener('resize', pixelsEntiers); addEventListener('load', pixelsEntiers); new MutationObserver(ms => { if (ms.some(m => [...m.addedNodes].some(n => n.nodeType === 1 && (n.matches?.('svg') || n.querySelector?.('svg'))))) pixelsEntiers(); }).observe(document.documentElement, { childList: true, subtree: true }); }
 export function teinte(noeud, p) { for (const k in p.palette) noeud.style.setProperty(`--p-${k}`, p.palette[k]); }
 
 // ---------- sauvegarde ----------
@@ -271,15 +275,15 @@ export const rivalite = (x, y) => { const a = base(x), b = base(y); return a ===
 // champ masqué : sur un écran partagé, personne ne doit lire le code du voisin. suite({p, cle}) ou suite(null)
 export function champCode(input, suite) {
   let n = 0;
-  input.addEventListener('input', async () => { input.value = nettoie(input.value); const moi = ++n; if (input.value.length < 6) return; const code = input.value; input.setAttribute('aria-busy', 'true'); const r = await identifie(code); if (moi === n) { input.removeAttribute('aria-busy'); suite(r && { ...r, code }); if (r) import('./identite.js?v=362').then(I => I.alertePapier('Code tapé')); } });
+  input.addEventListener('input', async () => { input.value = nettoie(input.value); const moi = ++n; if (input.value.length < 6) return; const code = input.value; input.setAttribute('aria-busy', 'true'); const r = await identifie(code); if (moi === n) { input.removeAttribute('aria-busy'); suite(r && { ...r, code }); if (r) import('./identite.js?v=363').then(I => I.alertePapier('Code tapé')); } });
 }
 // où se trouve chaque page : un seul chemin, du plus large au plus précis
 const CHEMIN = { jouer: ['Jouer', './#jouer'], arene: ['1v1', 'arene.html', 'jouer'], tournoi: ['Tournoi', 'tournoi.html', 'jouer'], ressources: ['Ressources', 'ressources.html'], musique: ['Platines', 'musique.html'], scoreboard: ['Classement', 'scoreboard.html', 'ressources'], nouveau: ['Nouveau personnage', 'nouveau.html', 'ressources'], tresors: ['Trésors et sondage', 'tresors.html', 'ressources'] };
 export const fil = page => { const l = []; for (let k = page; CHEMIN[k]; k = CHEMIN[k][2]) l.unshift(CHEMIN[k]); return [['Arena', '../'], [D.config.jeu.nom, './'], ...l].map(([t, h], i, a) => i === a.length - 1 ? el('span', { 'aria-current': 'page' }, t) : el('a', { href: h }, t)); };
 export async function entete(page) {
-  const V = await import('./verrou.js?v=362'); V.installe(); // d'abord le verrou : une page réservée est verrouillée comme les autres
-  const O = await import('./officielle.js?v=362'); await (page === 'scoreboard' ? O.reserve() : O.prepare());
-  const { reglages } = await import('./reglages.js?v=362'), jeu = page === 'arene' || page === 'tournoi';
+  const V = await import('./verrou.js?v=363'); V.installe(); // d'abord le verrou : une page réservée est verrouillée comme les autres
+  const O = await import('./officielle.js?v=363'); await (page === 'scoreboard' ? O.reserve() : O.prepare());
+  const { reglages } = await import('./reglages.js?v=363'), jeu = page === 'arene' || page === 'tournoi';
   document.body.prepend(el('header', { class: 'entete' }, el('b', { class: 'marque' }, D.config.jeu.nom), el('nav', { class: 'fil', 'aria-label': 'Tu es ici' }, fil(page)), reglages(['son', 'musique', ...(jeu ? ['manette', 'effets', 'identite', 'portes'] : []), 'veille', 'cadenas'], page)));
 }
 
