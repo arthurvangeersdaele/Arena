@@ -1,7 +1,7 @@
 // Dessine les personnages pixel par pixel, à partir du champ "apparence" de personnages.json.
 // Aucun fichier image : corps articulé + cheveux, barbe, tenue, coiffe et arme interchangeables.
-import { boucle as anim } from './boucle.js?v=337';
-import { U } from './univers.js?v=337';
+import { boucle as anim } from './boucle.js?v=342';
+import { U } from './univers.js?v=342';
 const RR = new Map(), rp = h => { if (!RR.has(h)) RR.set(h, rampe(h)); return RR.get(h); };
 export const LARG = 112, HAUT = 100, PX = 50, PY = 90; // taille d'une image et position des pieds
 export const NOIR = [11, 9, 7];
@@ -121,7 +121,8 @@ export const ANIMS = {
   esquive: { fps: 10, images: suite([{ pen: 24, jA: [55, -10], jR: [-35, -70], bA: [-40, -30], bR: [-50, -40], arme: 120 }, { pen: 16, jA: [40, 0], jR: [-30, -50], bA: [-30, -10], bR: [-40, -20], arme: 130 }])(3) },
   touche: { fps: 8, images: suite([{ pen: -26, av: -4, tete: [-4, 1], bA: [70, 110], bR: [50, 90], arme: 140, jA: [34, 14], jR: [2, -20], mal: 1, mord: .7 }, { pen: -18, av: -3, tete: [-3, 2], bA: [50, 90], bR: [40, 80], arme: 150, jA: [28, 10], jR: [-2, -22], mal: 1 }])(3) },
   etourdi: { fps: 4, images: boucle(4, a => ({ mal: 1, pen: 5 + 5 * Math.sin(a), tete: [2 * Math.sin(a), 2], bA: [0, 4], bR: [-4, 0], arme: 160 })) },
-  victoire: { fps: 6, images: boucle(4, a => ({ bA: [168, 176], bR: [-150, -168], arme: 180, y: Math.sin(a) > 0 ? 1 : 0, tete: [0, -1] })) },
+  // victoire : l'arme brandie en avant, au-dessus de l'épaule et devant le visage, jamais posée sur la tête ; l'autre bras (et le bouclier) reste à la hanche, le visage dégagé
+  victoire: { fps: 6, images: boucle(4, a => ({ bA: [100 + 4 * Math.sin(a), 124 + 4 * Math.sin(a)], bR: [-30, -8], arme: 150 + 4 * Math.sin(a), y: Math.sin(a) > 0 ? 1 : 0, tete: [0, -1] })) },
   ko: { fps: 9, images: suite([{ mal: 1, mord: 1, pen: -16, tete: [-2, 1], bA: [60, 90], bR: [40, 70] }, { mal: 1, mord: .6, pen: -30, tete: [-2, 2], bA: [90, 110], bR: [60, 90], jA: [40, 10], jR: [20, -10] }])(4) }
 };
 

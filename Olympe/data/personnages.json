@@ -2090,7 +2090,7 @@
         "stats": {
             "force": 3,
             "defense": 5,
-            "vitesse": 9,
+            "vitesse": 8,
             "vie": 8,
             "faveur": 8
         },
@@ -4948,9 +4948,9 @@
             "metal": "#f0b93a"
         },
         "stats": {
-            "force": 6,
+            "force": 7,
             "defense": 7,
-            "vitesse": 6,
+            "vitesse": 7,
             "vie": 7,
             "faveur": 8
         },

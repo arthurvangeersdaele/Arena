@@ -13,9 +13,9 @@
     },
     "stats": {
       "force": 7,
-      "defense": 4,
+      "defense": 5,
       "vitesse": 6,
-      "vie": 6,
+      "vie": 7,
       "faveur": 5
     },
     "croissance": [
@@ -179,9 +179,9 @@
     },
     "stats": {
       "force": 5,
-      "defense": 5,
+      "defense": 6,
       "vitesse": 4,
-      "vie": 5,
+      "vie": 7,
       "faveur": 6
     },
     "croissance": [
@@ -424,10 +424,10 @@
       "metal": "#e8a64a"
     },
     "stats": {
-      "force": 9,
+      "force": 8,
       "defense": 10,
       "vitesse": 2,
-      "vie": 10,
+      "vie": 9,
       "faveur": 4
     },
     "croissance": [
@@ -677,9 +677,9 @@
       "metal": "#b9c6cf"
     },
     "stats": {
-      "force": 7,
+      "force": 6,
       "defense": 5,
-      "vitesse": 7,
+      "vitesse": 6,
       "vie": 8,
       "faveur": 7
     },
@@ -770,7 +770,7 @@
     "stats": {
       "force": 6,
       "defense": 7,
-      "vitesse": 8,
+      "vitesse": 7,
       "vie": 7,
       "faveur": 5
     },

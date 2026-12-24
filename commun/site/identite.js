@@ -1,9 +1,9 @@
 // Reconnaître quelqu'un à la caméra de l'ordinateur : QR code de la carte, ou de la fiche sur téléphone.
 // La fiche transporte aussi la progression, sous sceau, et les trésors trouvés : ils entrent dans la mémoire de cet ordinateur à chaque présentation.
-import { prenoms, D, el, identifie, nettoie, relis } from './commun.js?v=337';
-import { recoitTresors, recoitPorte, aObjet, condamne, sentence } from './tresors.js?v=337';
-import { recoit, active, officielle } from './sceau.js?v=337';
-import * as X from './scanner.js?v=337';
+import { prenoms, D, el, identifie, nettoie, relis } from './commun.js?v=342';
+import { recoitTresors, recoitPorte, aObjet, condamne, sentence } from './tresors.js?v=342';
+import { recoit, active, officielle } from './sceau.js?v=342';
+import * as X from './scanner.js?v=342';
 const lis = k => { try { return localStorage.getItem(k); } catch { return null; } }, ecris = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { } dispatchEvent(new Event('identite')); };
 // la saisie du code au clavier est un secours, éteint par défaut
 export const saisieCode = () => lis(`${D.config.jeu.id}.saisie`) === '1', regleSaisie = v => ecris(`${D.config.jeu.id}.saisie`, v ? '1' : null);
@@ -12,7 +12,8 @@ export const cameras = async () => (await navigator.mediaDevices?.enumerateDevic
 
 // La carte imprimée sert à invoquer sa fiche sur le téléphone. Présentée ici, comme un code tapé, elle ne dit que qui on est : ce qui a été gagné voyage avec le QR code de la fiche. L'alerte ne prend ni le clavier ni la souris.
 let rappel = null;
-export function alertePapier(titre = 'Carte papier') { clearTimeout(rappel?.t); rappel?.n.remove(); const n = el('div', { class: 'alerte-papier', role: 'alert', popover: 'manual' }, el('b', {}, titre), el('span', {}, "Pour avoir accès à vos gains d'expérience et à vos trésors, scannez votre QR code numérique.")); document.body.append(n); n.showPopover?.(); rappel = { n, t: setTimeout(() => n.remove(), 9000) }; }
+// l'alerte se pose sous l'en-tête : ni le fil d'Ariane ni le menu ne sont cachés
+export function alertePapier(titre = 'Carte papier') { clearTimeout(rappel?.t); rappel?.n.remove(); const n = el('div', { class: 'alerte-papier', role: 'alert', popover: 'manual' }, el('b', {}, titre), el('span', {}, "Pour avoir accès à tes gains d'expérience et à tes trésors, scanne ton QR code numérique.")); document.body.append(n); { const h = document.querySelector('.entete'); if (h) n.style.top = `${Math.max(16, Math.round(h.getBoundingClientRect().bottom) + 10)}px`; } n.showPopover?.(); rappel = { n, t: setTimeout(() => n.remove(), 9000) }; }
 
 const connus = new Map();
 // sur l'ordinateur central, qui a triché avec un don le paie à chaque passage : l'objet repart, le bonnet d'âne reste

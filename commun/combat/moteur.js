@@ -1,15 +1,15 @@
 // Règles du combat. Ne touche jamais à la page : il reçoit des commandes et prévient par ev(type, données).
-import { dessineArtefact } from './artefacts.js?v=337';
-import { planche, prechauffe } from './sprites.js?v=337';
-import { creeFamilier, majFamilier, dessineFamilier } from './familiers.js?v=337';
-import { parure, majPotion } from './parure.js?v=337';
-import * as FX from './effets.js?v=337';
-import * as DV from './speciaux.js?v=337';
-import * as FT from './fatal.js?v=337';
-import * as LG from './dessins/legendes.js?v=337';
-import * as MS from './dessins/mises.js?v=337';
-import * as LB from './dessins/labyrinthe.js?v=337';
-import * as MT from './matiere.js?v=337';
+import { dessineArtefact } from './artefacts.js?v=342';
+import { planche, prechauffe } from './sprites.js?v=342';
+import { creeFamilier, majFamilier, dessineFamilier } from './familiers.js?v=342';
+import { parure, majPotion } from './parure.js?v=342';
+import * as FX from './effets.js?v=342';
+import * as DV from './speciaux.js?v=342';
+import * as FT from './fatal.js?v=342';
+import * as LG from './dessins/legendes.js?v=342';
+import * as MS from './dessins/mises.js?v=342';
+import * as LB from './dessins/labyrinthe.js?v=342';
+import * as MT from './matiere.js?v=342';
 // chaque jeu fournit son decor.js ; la page le transmet ici avant de créer un combat
 let D, CENTRE, RAYONS, COLONNES, ARBRES, fond, colonne, arbre, L, H;
 export const regleDecor = d => { D = d; ({ CENTRE, RAYONS, COLONNES, ARBRES, fond, colonne, arbre, L, H } = d); };
@@ -160,7 +160,8 @@ export class Combat {
     for (const p of this.part) { p.t -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.vz -= (p.g || 0) * dt; if (p.z < 0) { p.z = 0; p.vz *= -.4; p.vx *= .6; } }
     this.part = this.part.filter(p => p.t > 0); if (this.part.length > 500) this.part.splice(0, this.part.length - 500);
     if (this.gel > 0) { this.gel -= dt; return; }
-    this.j.forEach((j, i) => { if (!j) return; this.majJ(j, dt, cmd[i] || {}); if (j.fam) { if (j.fam.dore > 0) j.fam.dore -= dt; else majFamilier(this, j, dt); } });
+    // chacun son tour d'agir le premier, une image sur deux : sinon le joueur de gauche frappe toujours avant l'autre quand les deux attaquent ensemble
+    for (const i of (this.tour = !this.tour) ? [0, 1] : [1, 0]) { const j = this.j[i]; if (!j) continue; this.majJ(j, dt, cmd[i] || {}); if (j.fam) { if (j.fam.dore > 0) j.fam.dore -= dt; else majFamilier(this, j, dt); } }
     const [a, b] = this.j;
     if (a && b && a.etat !== 'ko' && b.etat !== 'ko' && !a.z && !b.z) { const d = dist(a, b), m = 17; if (d < m) { const dx = (a.x - b.x) / (d || 1) || (a.i ? 1 : -1), q = (m - d) / 2; a.x += dx * q; b.x -= dx * q; this.contient(a); this.contient(b); } }
     for (const e of this.ent) this.majE(e, dt);

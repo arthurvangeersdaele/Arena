@@ -1,12 +1,12 @@
 // Tout ce qui s'imprime, au même endroit : un aperçu par-dessus la page Ressources, avec la clé si elle est utile, le PDF et l'impression.
-import { D, el, typo, identifie, croixFermer } from './commun.js?v=337';
-import { serrure, codesPublies, aCoffre, lit } from './coffre.js?v=337';
-import { boutonPdf } from './pdf.js?v=337';
-import { objetDe } from './tresors.js?v=337';
-import { carteTresor, dosTresor } from './carte-tresor.js?v=337';
-import { planche9 } from './cartes-personnages.js?v=337';
-import * as F from './feuilles.js?v=337';
-import { suis, heure } from './planning.js?v=337';
+import { D, el, typo, identifie, croixFermer } from './commun.js?v=342';
+import { serrure, codesPublies, aCoffre, lit } from './coffre.js?v=342';
+import { boutonPdf } from './pdf.js?v=342';
+import { objetDe } from './tresors.js?v=342';
+import { carteTresor, dosTresor } from './carte-tresor.js?v=342';
+import { planche9 } from './cartes-personnages.js?v=342';
+import * as F from './feuilles.js?v=342';
+import { suis, heure } from './planning.js?v=342';
 const doc = (k, c) => { const n = el('section', { class: `doc doc-${k}` }); n.append(...c); return n; }, neuf = l => Array.from({ length: Math.ceil(l.length / 9) }, (_, i) => l.slice(i * 9, i * 9 + 9)), bt = (t, f, c = '') => el('button', { type: 'button', class: `bouton ${c}`, onclick: f }, t);
 let plan = [], codes = null, cle = null, clairs = {}, choisis = null, vue = null; suis({ maj(l) { plan = l; if (['programme', 'inscriptions'].includes(vue?.k)) vue.dessine(); }, change() { }, bientot() { } });
 const prepares = () => { try { return JSON.parse(localStorage.getItem(`${D.config.jeu.id}.atelier`)) || []; } catch { return []; } };
@@ -20,7 +20,7 @@ export const DOCS = {
   soin: { nom: 'Affiche du soin du matériel', fichier: 'affiche_prendre_soin_des_manettes', pages: () => [() => [doc('affiche doc-soin', F.soin())]], note: () => 'Une à côté de chaque manette et de chaque clavier.' },
   emploi: { nom: "Affiche du mode d'emploi", fichier: 'affiche_du_mode_d_emploi', pages: () => [() => [doc('emploi', F.emploi())]], note: () => "À l'entrée, ou à côté des cartes." },
   file: { nom: "Affiche de la file d'attente", fichier: 'affiche_de_la_file_d_attente', pages: () => [() => [doc('affiche', F.file())]], note: () => "À côté de l'écran des portes. La file n'existe qu'avec un deuxième écran." },
-  inscriptions: { nom: 'Affiche des inscriptions au tournoi', fichier: 'affiche_des_inscriptions_au_tournoi', pages: () => [() => [doc('affiche', F.inscriptions(plan))]], note: () => { const e = F.debutTournoi(plan); return e ? `À poser à côté de la caméra. Heure lue dans planning.txt : ${heure(e.t)}, « ${e.nom} ».` : "À poser à côté de la caméra. Pas encore d'heure pour le tournoi dans planning.txt : la ligne reste à remplir à la main."; } },
+  inscriptions: { nom: 'Affiche des inscriptions au tournoi', fichier: 'affiche_des_inscriptions_au_tournoi', pages: () => [() => [doc('affiche', F.inscriptions(plan))]], note: () => { const e = F.debutTournoi(plan); return e ? `À poser à côté de la caméra. Heure lue dans planning.txt : ${heure(e.t)}, « ${e.nom} ».` : plan.some(x => /tournoi/i.test(x.nom) && /exemple/i.test(x.nom)) ? "À poser à côté de la caméra. La ligne du tournoi dans planning.txt est encore l'exemple : retire « (exemple) » de cette ligne pour que son heure s'imprime. Sinon, l'heure reste à remplir à la main." : "À poser à côté de la caméra. Pas encore d'heure pour le tournoi dans planning.txt : la ligne reste à remplir à la main."; } },
   programme: { nom: 'Programme', fichier: 'programme', pages: () => [() => [doc('programme', F.programme(plan))]], note: () => 'Les horaires viennent de planning.txt.' },
   cle: { nom: "Clé de l'arène", fichier: 'cle_de_l_arene', recto: true, pages: () => [() => F.cle(cle).map(c => doc('cle', c))], ferme: () => !cle, note: () => 'Montrée à la caméra, elle ouvre tout ce qui est protégé.', ouvre: k => { cle = k.toUpperCase().replace(/[^A-Z0-9]/g, '').match(/.{4}/g).join('-'); } }
 };
