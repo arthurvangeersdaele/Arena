@@ -679,3 +679,9 @@ html:not(.clavier) :focus-visible{outline:none!important;box-shadow:none!importa
 .t-suite .t-now{opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.t-suite .t-now i{font-style:normal;font-weight:700;letter-spacing:.02em}
 .t-baremes{gap:.15em;font-size:.88em}.t-baremes li{padding:.05em .4em;border-width:3px;border-image-width:3px}.t-baremes span{font-size:.78em;line-height:1.05}
 @media (max-height:700px){.feuille-t:has(.t-baremes) h2{margin:0}.t-baremes{font-size:.8em}}
+.tel .cle-cam .gu{width:min(11rem,24dvh);height:min(11rem,24dvh)}.tel .cle[open]{gap:.45rem;overflow-y:auto;overscroll-behavior:contain}.tel .cle .cle-cote>p{margin:0;font-size:.9em;line-height:1.25}.tel .cle h2{margin:0}
+@media (max-height:600px){.tel .cle-cam .gu{width:20dvh;height:20dvh}.tel .cle h2{font-size:1.5em}}
+.tel .cle>*{min-width:0;max-width:100%}.tel .cle .cle-cote,.tel .cle form{width:100%;min-width:0}.tel .cle input{width:100%;box-sizing:border-box;min-width:0}.tel .cle .rangee{display:flex;gap:.5rem}.tel .cle .rangee .bouton{flex:1 1 0;min-width:0;padding-left:.3rem;padding-right:.3rem}
+.tel .cle.avec,.tel .cle{grid-template-columns:minmax(0,1fr)}.tel .cle label{display:grid;min-width:0}.tel .cle input{font-size:max(16px,.9em)}
+.cle .cle-cote,.cle form,.cle label{grid-template-columns:minmax(0,1fr)}
+@media (max-height:600px){.tel .cle .cle-cote,.tel .cle form{gap:.35rem}.tel .cle .cle-dit{min-height:0}.tel .cle-cam p{margin:0}}
