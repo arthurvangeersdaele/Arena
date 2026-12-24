@@ -1,10 +1,10 @@
 // Scène plein écran de la fiche : le décor du personnage sur plusieurs plans, et le personnage qui y vit.
 // Plus un plan est proche, plus il glisse quand la caméra bouge : c'est ce décalage qui donne la profondeur.
-import { U } from './univers.js?v=370';
-import { parure, petiteFiole } from './parure.js?v=370';
-import { dessineFamilier } from './familiers.js?v=370';
-import { boucle } from './boucle.js?v=370';
-import { planche } from './sprites.js?v=370';
+import { U } from './univers.js?v=374';
+import { parure, petiteFiole } from './parure.js?v=374';
+import { dessineFamilier } from './familiers.js?v=374';
+import { boucle } from './boucle.js?v=374';
+import { planche } from './sprites.js?v=374';
 const toile = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }, borne = (v, a, b) => Math.max(a, Math.min(b, v)), hasard = (a, b) => a + Math.random() * (b - a);
 const HORIZON = 108, plan = y => y < 130 ? .3 : .3 + (y - 130) / 80; // vitesse de glissement d'une ligne du sol
 export function scene(zone, p) {
@@ -12,8 +12,10 @@ export function scene(zone, p) {
   document.querySelector('.ciel')?.remove(); c.className = 'ciel'; c.setAttribute('aria-hidden', 'true'); document.body.prepend(c);
   const fond = toile(640, 360), gf = fond.getContext('2d'), air = toile(640, 360), ga = air.getContext('2d'); let dec, sol, objets = [], R = 1, W, H, Z, S, X, Y, y0, cx, cad, pre, bords = [94, 94], vif = true, avant = 0, lent = 0, tCiel = -1;
   const cam = { x: 0, doigt: 0, pente: 0 }, h = { x: 0, sens: 1, nom: 'repos', t: 0, fin: 3, but: null, saut: 0 }, part = [];
+  // la taille et la place de la scène, relues souvent : sur iPhone, la barre d'adresse, le retour d'arrière-plan ou un bandeau qui arrive plus tard déplacent la zone sans toujours prévenir
+  let vu = '', relu = 0; const signe = b => [b.left, b.top, b.width, b.height, c.clientWidth, c.clientHeight].map(Math.round).join();
   function mesure() {
-    if (!vif || !zone.isConnected) return; R = lent > 20 ? 1 : Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; c.width = W * R; c.height = H * R; const b = zone.getBoundingClientRect(), bas = b.bottom - 12;
+    if (!vif || !zone.isConnected) return; R = lent > 20 ? 1 : Math.min(2, devicePixelRatio || 1); W = c.clientWidth || innerWidth; H = c.clientHeight || innerHeight; c.width = W * R; c.height = H * R; const b = zone.getBoundingClientRect(), bas = b.bottom - 12; vu = signe(b);
     S = Math.max(1.5, Math.floor(Math.min((b.height - 14) / (80 * P.k), b.width / (64 * P.k)) * 2) / 2); X = b.left + b.width / 2; Y = bas; Z = Math.max(2, Math.round(Math.max(S * P.k * .72, W / 500, H / 330) * 2) / 2);
     y0 = HORIZON - (Y - 80 * P.k * S * .5) / Z; if (y0 + H / Z > 358) y0 = 358 - H / Z; const g1 = X / Z + 34, d1 = (W - X) / Z + 34; cad = borne(p.cadrage ?? 320, g1, Math.max(g1, 640 - d1)); recule(); if (pre) pre.width = pre.height = 0; pre = toile(Math.ceil(W / 3), Math.ceil(Math.min(H, Y + 46) / 3)); try { rendu(performance.now()); } catch { } // la boucle redessinera
   }
@@ -70,7 +72,7 @@ export function scene(zone, p) {
     if (p.familier && !cache) compagnon();
     for (let k = 0; k < 9; k++) { const u = (T * .03 * (1 + k % 3) + k * .37) % 1, s = 6 + k % 3 * 4; g.globalAlpha = .16 + .12 * Math.sin(T + k); g.fillStyle = aura[k % 3 ? 0 : 2]; g.fillRect(((k * 137 + Math.sin(T * .4 + k) * 20 - cam.x * 9) % (W + 40) + W + 40) % (W + 40) - 20, H * (1 - u), s, s); } g.globalAlpha = 1; // poussière floue au premier plan
   }
-  const image = t => { if (t - avant < 28) return; const dt = Math.max(0, Math.min(.1, (t - avant) / 1000)); avant = t; vit(dt); const a = performance.now(); rendu(t); lent = lent * .9 + (performance.now() - a) * .1; if (lent > 20 && R > 1 && t > 4000) { R = 1; c.width = W; c.height = H; } };
+  const image = t => { if (t - avant < 28) return; if (t - relu > 400) { relu = t; if (zone.isConnected && signe(zone.getBoundingClientRect()) !== vu) mesure(); } const dt = Math.max(0, Math.min(.1, (t - avant) / 1000)); avant = t; vit(dt); const a = performance.now(); rendu(t); lent = lent * .9 + (performance.now() - a) * .1; if (lent > 20 && R > 1 && t > 4000) { R = 1; c.width = W; c.height = H; } };
   // ---------- toucher, glisser, incliner ----------
   let fx = null, fs = 1, pxx = null, arrete = () => { }, tient = false, dx0 = 0, bouge = false, dernier = 0; const special = () => { h.but = null; joue('special'); gerbe(26); dernier = performance.now(); };
   zone.onpointerdown = e => { tient = true; bouge = false; dx0 = e.clientX; zone.setPointerCapture?.(e.pointerId); }; zone.onpointermove = e => { if (!tient) return; const d = e.clientX - dx0; if (Math.abs(d) > 8) bouge = true; if (bouge) cam.doigt = borne(-d / 6, -24, 24); }; zone.onpointerup = zone.onpointercancel = () => { tient = false; };
@@ -78,6 +80,6 @@ export function scene(zone, p) {
   Promise.resolve(U).then(m => {
     if (!vif) return; dec = m.DECORS.find(d => d.id === (p.decor || 'pantheon')) || m.DECORS[0]; sol = dec.fond(); dec.COLONNES.forEach(([x, y], i) => { const c = dec.colonne(i); objets.push({ y, c, x: x - 23, b: y - 86 }); }); dec.ARBRES.forEach(([r, s, x, y]) => { const c = dec.arbre(r, s); objets.push({ y, c, x: x - (c.width >> 1), b: y - c.height + 3 }); }); objets.sort((a, b) => a.y - b.y); arrete = boucle(image); mesure();
   });
-  const ob = new ResizeObserver(mesure); ob.observe(zone); addEventListener('resize', mesure); mesure();
-  return { touche: () => !bouge, joue(n) { n === 'special' ? special() : (h.but = null, joue(n)); }, stop() { vif = false; arrete(); ob.disconnect(); for (const t of [c, fond, air, pre, sol, ...objets.map(o => o.c)]) if (t) t.width = t.height = 0; /* un iPhone a peu de mémoire pour les images */ removeEventListener('resize', mesure); removeEventListener('deviceorientation', penche); } };
+  const ob = new ResizeObserver(mesure); ob.observe(zone); ob.observe(c); addEventListener('resize', mesure); addEventListener('pageshow', mesure); visualViewport?.addEventListener('resize', mesure); mesure();
+  return { touche: () => !bouge, joue(n) { n === 'special' ? special() : (h.but = null, joue(n)); }, stop() { vif = false; arrete(); ob.disconnect(); for (const t of [c, fond, air, pre, sol, ...objets.map(o => o.c)]) if (t) t.width = t.height = 0; /* un iPhone a peu de mémoire pour les images */ removeEventListener('resize', mesure); removeEventListener('pageshow', mesure); visualViewport?.removeEventListener('resize', mesure); removeEventListener('deviceorientation', penche); } };
 }

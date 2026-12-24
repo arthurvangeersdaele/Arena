@@ -34,7 +34,7 @@ for h in [R / 'index.html', *[f for u in [*UNIVERS, R / 'modele'] for f in sorte
     base = cloture([P], uni, sans=('vue-telephone.js', 'vue-ordinateur.js') if accueil else ('verrou.js', 'reglages.js') if P.name == 'page-arena.js' else ()); o = {'css': ici(COMMUN / 'css/style.css') + f'?v={v}', 'm': [f'{ici(f)}?v={v}' for f in base], 'p': [ici(f) for f in sorted((COMMUN / 'fonts').glob('*.woff2'))]}
     if accueil:
         for k, x in (('tel', V[0]), ('pc', V[1])): o[k] = [f'{ici(f)}?v={v}' for f in cloture([x], uni) if f not in base]
-        TEL[uni.name] = [f for f in cloture([P], uni, True, ('vue-ordinateur.js', 'attente.js'))]
+        TEL[uni.name] = [f for f in cloture([P, V[0]], uni, True, ('vue-ordinateur.js', 'attente.js'))]  # la vue du téléphone est importée par une expression : on la donne à la main
     if uni: o['d'] = [d for d in DONNEES if (uni / (d if d.endswith('.txt') else f'data/{d}.json')).exists()]
     bloc = '<!--chargeur--><script>\n' + modele_chargeur.replace('/*LISTE*/{}', json.dumps(o, separators=(',', ':'))).strip() + '\n</script><noscript><link rel="stylesheet" href="' + o['css'] + '"></noscript><!--/chargeur-->'
     s = re.sub(r'<!--chargeur-->.*?<!--/chargeur-->', lambda m: bloc, s, flags=re.S) if '<!--chargeur-->' in s else re.sub(r'<link rel="stylesheet" href="[^"]+">', lambda m: bloc, s, count=1); h.write_text(s)
