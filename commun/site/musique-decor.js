@@ -1,7 +1,7 @@
 // L'écran musical : les trois décors peints (ciel, nuages, montagnes, temple, liquide qui reflète), le parvis de pierre, le DJ, le 2027 d'or et les shaders.
 // Le décor fixe se peint une fois, pixel par pixel ; à chaque image ne bougent que le liquide, les reflets, les personnages, les lumières et le 2027.
-import { D } from './commun.js?v=335';
-import { planche } from '../combat/sprites.js?v=335';
+import { D } from './commun.js?v=336';
+import { planche } from '../combat/sprites.js?v=336';
 export const LARGEUR = 640, HAUTEUR = 360;
 const W = 640, H = 360, WL = 262; // WL : la ligne d'eau, au pied du temple
 const hash = (x, y, s) => { let h = (x * 374761393 + y * 668265263 + s * 982451653) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
@@ -204,9 +204,9 @@ vec3 ac=mix(fond,n1c,smoothstep(.2,.9,l));ac=mix(ac,n2c,smoothstep(.55,.95,fract
 c=mix(c,ac,(.25+.3*k)*(.5+.5*f));c+=vec3(.9,.3,.05)*coule*2.;gl_FragColor=vec4(mix(tx(q),c,min(1.,f*1.6)),1);}`,
   // E : éclairs de Zeus — un éclair en zigzag (et sa branche) tombe du ciel sur le temple, avec un flash bref ; lx sa place, la son âge (0 à 1), ls son tirage
   eclairs: ENTETE + `void main(){vec2 q=px(v);vec3 col=tx(q);float vie=step(la,1.)*(1.-la),scint=vie*(.55+.45*step(.35,fract(la*5.)));
-float yb=.58,y=q.y,off=(vn(vec2(y*9.,ls))-.5)*.11+(vn(vec2(y*31.,ls+7.))-.5)*.035,x0=lx+off*(1.-y)*2.2,d=abs(q.x-x0)*R.x/R.y,dans=step(yb,y);
-float coeur=smoothstep(.0045,0.,d)*dans,halo=smoothstep(.07,0.,d)*dans;float sg=h(vec2(ls,3.))<.5?-1.:1.,y1=.8+.1*h(vec2(ls,9.));
-float x1=x0+(y<y1?(y1-y)*.7*sg:0.)+(vn(vec2(y*17.,ls+3.))-.5)*.05,d1=abs(q.x-x1)*R.x/R.y,dans1=step(yb+.07,y)*step(y,y1);coeur+=.8*smoothstep(.0035,0.,d1)*dans1;halo+=.5*smoothstep(.045,0.,d1)*dans1;
+float yb=.5+.12*h(vec2(ls,5.)),y=q.y,off=(vn(vec2(y*9.,ls))-.5)*.11+(vn(vec2(y*31.,ls+7.))-.5)*.035,x0=lx+off*(1.-y)*2.2,d=abs(q.x-x0)*R.x/R.y,dans=smoothstep(yb,yb+.12,y),fin=mix(.35,1.,dans);
+float coeur=smoothstep(.0045*fin,0.,d)*dans,halo=smoothstep(.07*fin,0.,d)*dans*dans;float sg=h(vec2(ls,3.))<.5?-1.:1.,y1=.8+.1*h(vec2(ls,9.));
+float x1=x0+(y<y1?(y1-y)*.7*sg:0.)+(vn(vec2(y*17.,ls+3.))-.5)*.05,d1=abs(q.x-x1)*R.x/R.y,dans1=smoothstep(yb+.05,yb+.16,y)*smoothstep(y1,y1-.04,y);coeur+=.8*smoothstep(.0035,0.,d1)*dans1;halo+=.5*smoothstep(.045,0.,d1)*dans1;
 float flash=vie*vie*.4*(.5+.5*f);col=col*(1.+flash)+vec3(.55,.65,1.)*flash*.3+(vec3(.9,.95,1.)*coeur*2.2+vec3(.45,.55,1.)*halo*.9)*scint;
 gl_FragColor=vec4(mix(tx(q),col,min(1.,f*1.6)),1);}`,
   // C : cymatique — les figures de Chladni de la note dominante se dessinent en lignes d'or, l'eau vibre en anneaux

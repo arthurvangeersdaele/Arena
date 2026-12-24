@@ -1,5 +1,5 @@
 // L'oreille de l'écran musical : le micro (ou l'entrée ligne branchée sur la table de mixage), branché sur le cœur d'analyse.
-import { coeur, REGLAGES } from './oreille-coeur.js?v=335';
+import { coeur, REGLAGES } from './oreille-coeur.js?v=336';
 export { REGLAGES };
 export async function micros() { try { return (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput'); } catch { return []; } }
 export async function ecoute(id) {
