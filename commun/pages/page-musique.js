@@ -1,9 +1,9 @@
 // Les platines : un décor de l'Olympe qui danse sur ce que le micro entend. D'abord l'aperçu et les réglages, puis le spectacle en plein écran.
-import { init, D, $, el, entete, telephone, prenoms } from '../site/commun.js?v=364';
-import { ciel } from '../site/ciel.js?v=364';
-import { guichet } from '../site/identite.js?v=364';
-import { prepare, image, frappe, shader, AMBIANCES, EFFETS, LARGEUR, HAUTEUR } from '../site/musique-decor.js?v=364';
-import { ecoute, micros } from '../site/oreille.js?v=364';
+import { init, D, $, el, entete, telephone, prenoms } from '../site/commun.js?v=365';
+import { ciel } from '../site/ciel.js?v=365';
+import { guichet } from '../site/identite.js?v=365';
+import { prepare, image, frappe, shader, AMBIANCES, EFFETS, LARGEUR, HAUTEUR } from '../site/musique-decor.js?v=365';
+import { ecoute, micros } from '../site/oreille.js?v=365';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); } await entete('musique'); ciel();
 const R = $('#p'), bt = (t, f, c = '') => el('button', { type: 'button', class: `bouton ${c}`, onclick(e) { this.blur(); f(e); } }, t);
 const vue = el('canvas', { width: LARGEUR, height: HAUTEUR, class: 'mu-image' }), GL = (() => { try { return shader(); } catch { return null; } })(); if (GL) GL.c.className = 'mu-image cache';
@@ -18,7 +18,7 @@ const FORCES = [0, .4, .7, 1], MOTS = ['éteint', 'faible', 'moyen', 'fort'], FX
   // un appui long (plus d'une demi-seconde) éteint l'effet, quelle que soit sa force
   presse = (x, cle) => { monte(x); clearTimeout(appuis[cle]); appuis[cle] = setTimeout(() => eteint(x), 550); }, lache = cle => { clearTimeout(appuis[cle]); delete appuis[cle]; }, eteins = () => { FX.forEach(x => { x.n = 0; }); majEffets(); };
 const PAR_TOUCHE = [...FX].sort((a, b) => a.touche - b.touche), btsEffet = PAR_TOUCHE.map(x => el('button', { type: 'button', class: 'mu-effet', disabled: !GL && !x.plan, onpointerdown(e) { e.preventDefault(); presse(x, 'b' + x.touche); }, onpointerup() { this.blur(); lache('b' + x.touche); }, onpointerleave() { lache('b' + x.touche); }, onpointercancel() { lache('b' + x.touche); }, onclick(e) { this.blur(); if (e.detail === 0) monte(x); } }, el('kbd', {}, String(x.touche)), el('span', {}, x.titre), el('i', { 'aria-hidden': 'true' })));
-const majEffets = () => PAR_TOUCHE.forEach((x, i) => { const b = btsEffet[i]; b.dataset.force = x.n; b.title = `${x.long} : ${MOTS[x.n]} (touche ${x.touche})`; b.setAttribute('aria-label', b.title); b.querySelector('i').textContent = '●'.repeat(x.n) + '○'.repeat(3 - x.n); });
+const majEffets = () => PAR_TOUCHE.forEach((x, i) => { const b = btsEffet[i]; b.dataset.force = x.n; b.title = `${x.long} : ${MOTS[x.n]} (touche ${x.touche})`; b.setAttribute('aria-label', b.title); b.querySelector('i').replaceChildren(...[0, 1, 2].map(k => el('b', { class: k < x.n ? 'on' : '' }))); });
 let attendDj = false, noir = 0, noirVoulu = false, etaitSilence = false, show = true, force = null, cible = false, X = { refrain: 0, montee: 0, drop: 0, flash: 0, dropNeuf: false }, dernierDrop = -9;
 const etatShow = el('small', { class: 'mu-etat' }), btShow = el('button', { type: 'button', role: 'switch', class: 'mu-switch', onclick() { this.blur(); basculeShow(); } }, el('span', {}, 'Refrains et drops'), el('i', { 'aria-hidden': 'true' })), basculeShow = () => regleShow(!show), regleShow = v => { show = v; btShow.setAttribute('aria-checked', String(show)); }; btShow.setAttribute('aria-checked', 'true');
 const liste = el('select', { 'aria-label': 'Micro', class: 'cache', async onchange() { liste.blur(); await branche(liste.value); } }), btMicro = bt('Écouter', () => branche());
