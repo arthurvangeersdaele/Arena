@@ -1,8 +1,8 @@
 // Dessine les personnages pixel par pixel, à partir du champ "apparence" de personnages.json.
 // Aucun fichier image : corps articulé + cheveux, barbe, tenue, coiffe et arme interchangeables.
-import { boucle as anim } from './boucle.js?v=379';
-import { U } from './univers.js?v=379';
-import { NIVEAUX } from './artefacts.js?v=379';
+import { boucle as anim } from './boucle.js?v=380';
+import { U } from './univers.js?v=380';
+import { NIVEAUX } from './artefacts.js?v=380';
 const RR = new Map(), rp = h => { if (!RR.has(h)) RR.set(h, rampe(h)); return RR.get(h); };
 export const LARG = 112, HAUT = 100, PX = 50, PY = 90; // taille d'une image et position des pieds
 export const NOIR = [11, 9, 7];

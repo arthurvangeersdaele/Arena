@@ -1,13 +1,13 @@
 // La Corne d'abondance sur le téléphone : l'annonce des lots, un jeu de chance tiré au hasard parmi quatre, puis le résultat (gagné, perdu, ou un gage que la clé de l'arène valide).
 // Le résultat ne dépend pas du jeu ni du doigt : tirage() l'a fixé d'après le QR code et le personnage. Le jeu ne fait que le dévoiler.
-import { D, el } from './commun.js?v=379';
-import { objetDe, tirage, lotNumero, trouves, note, ajoute, equipe, CHANCE, aObjet } from './tresors.js?v=379';
-import { dessineObjet } from '../combat/parure.js?v=379';
-import { NIVEAUX } from '../combat/artefacts.js?v=379';
-import { dessineArtefact } from '../combat/artefacts.js?v=379';
-import { objet } from '../combat/dessins/objets.js?v=379';
-import { pal, css, corps, disqueP, P } from '../combat/matiere.js?v=379';
-import { boucle } from '../combat/boucle.js?v=379';
+import { D, el } from './commun.js?v=380';
+import { objetDe, tirage, lotNumero, trouves, note, ajoute, equipe, CHANCE, aObjet } from './tresors.js?v=380';
+import { dessineObjet } from '../combat/parure.js?v=380';
+import { NIVEAUX } from '../combat/artefacts.js?v=380';
+import { dessineArtefact } from '../combat/artefacts.js?v=380';
+import { objet } from '../combat/dessins/objets.js?v=380';
+import { pal, css, corps, disqueP, P } from '../combat/matiere.js?v=380';
+import { boucle } from '../combat/boucle.js?v=380';
 const TAU = 6.2832, un = n => Math.round(1 / n), toile = (w, h, c) => el('canvas', { width: w, height: h, class: c }), vignette = (o, p, n = 64) => { const c = toile(n, n, 'cr-objet'); let fin = false; const st = boucle(t => { if (!c.isConnected) { if (fin) st?.(); fin = true; } dessineObjet(c.getContext('2d'), o, p, n, t / 1000); }); return c; };
 const px = (g, x, y, w, h, k) => { g.fillStyle = k; g.fillRect(Math.round(x), Math.round(y), Math.ceil(w), Math.ceil(h)); };
 // la Corne d'abondance, dessinée comme les autres objets du jeu (matière, volume, contour d'encre) ; quelques éclats d'or scintillent autour ; t en secondes
@@ -107,7 +107,7 @@ export async function joueCorne(o) {
   const { s, t, secret, p, feuille, son } = o, x = await tirage(secret, s.id, t), lots = t.lots.map(objetDe), deja = trouves(s.id).find(a => a.s === secret);
   if (deja?.r === '?') return gage(o, x); // un gage en attente : on reprend là
   const desc = el('p', { class: 'cr-desc', role: 'status' }); // la description s'affiche à la place de la corne, sans allonger la page
-  const C = toile(160, 120, 'cr-corne'); tab(o, "La Corne d'abondance", el('div', { class: 'cr-scene', onclick: () => { desc.replaceChildren(); for (const b of document.querySelectorAll('.cr-lot.choisi')) b.classList.remove('choisi'); } }, C, desc), el('p', { class: 'cr-nom' }, t.corne), el('div', { class: 'cr-lots' }, lots.map(l => el('button', { type: 'button', class: `cr-lot n-${l.niveau}`, 'aria-label': l.nom, onclick(e) { const b0 = e.currentTarget, deja = b0.classList.contains('choisi'); for (const b of b0.parentNode.children) b.classList.toggle('choisi', !deja && b === b0); son.joue('tic'); if (deja) return desc.replaceChildren(); desc.replaceChildren(el('b', { class: `n-${l.niveau}` }, l.nom), el('small', { class: `n-${l.niveau}` }, `${NIVEAUX[l.niveau][0]} · 1 chance sur ${un(CHANCE[l.niveau])}`), el('span', {}, l.texte)); } }, vignette(l, p, 96)))), el('button', { class: 'bouton cr-tenter', onclick: () => { son.joue('cr_lance'); jeu(o, x); } }, 'Tenter ma chance'));
+  const C = toile(160, 120, 'cr-corne'); tab(o, "La Corne d'abondance", el('div', { class: 'cr-scene', onclick: () => { desc.replaceChildren(); for (const b of document.querySelectorAll('.cr-lot.choisi')) b.classList.remove('choisi'); } }, C, desc), el('p', { class: 'cr-nom' }, t.corne), el('div', { class: 'cr-lots' }, lots.map(l => el('button', { type: 'button', class: `cr-lot n-${l.niveau}`, 'aria-label': l.nom, onclick(e) { const b0 = e.currentTarget, deja = b0.classList.contains('choisi'); for (const b of b0.parentNode.children) b.classList.toggle('choisi', !deja && b === b0); son.joue('tic'); if (deja) return desc.replaceChildren(); desc.replaceChildren(el('b', { class: `n-${l.niveau}` }, l.nom), el('small', { class: `n-${l.niveau}` }, `${NIVEAUX[l.niveau][0]}, 1 chance sur ${un(CHANCE[l.niveau])}`), el('span', {}, l.texte)); } }, vignette(l, p, 96)))), el('button', { class: 'bouton cr-tenter', onclick: () => { son.joue('cr_lance'); jeu(o, x); } }, 'Tenter ma chance'));
   const st = boucle(q => { if (!C.isConnected) return st?.(); corne(C.getContext('2d'), 160, 120, q / 1000); }); son.joueDes('cr_corne'); navigator.vibrate?.([40, 40, 120]);
 }
 function jeu(o, x) {
