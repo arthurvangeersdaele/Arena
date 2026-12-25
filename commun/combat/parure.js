@@ -1,11 +1,11 @@
 // Ce qui habille un personnage : effets autour de lui, potions, et le dessin de chaque objet de la garde-robe.
-import { dessineArtefact } from './artefacts.js?v=385';
-import { etincelle, ecrit } from './effets.js?v=385';
-import { planche, imageArme } from './sprites.js?v=385';
-import { dessineFamilier } from './familiers.js?v=385';
-import { habit } from './habit.js?v=385';
-import { boucle } from './boucle.js?v=385';
-import * as MT from './matiere.js?v=385';
+import { dessineArtefact } from './artefacts.js?v=386';
+import { etincelle, ecrit } from './effets.js?v=386';
+import { planche, imageArme } from './sprites.js?v=386';
+import { dessineFamilier } from './familiers.js?v=386';
+import { habit } from './habit.js?v=386';
+import { boucle } from './boucle.js?v=386';
+import * as MT from './matiere.js?v=386';
 const TAU = 6.283, h1 = n => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
 const croix = (r, x, y, c, b) => { r(x - b, y, b * 2 + 1, 1, c); r(x, y - b, 1, b * 2 + 1, c); };
 // (r, T, H, couche, va) : r(x, y, w, h, couleur) dessine par rapport aux pieds ; H hauteur du personnage ; couche 0 derrière lui, 1 devant ; va : il se déplace
@@ -61,10 +61,10 @@ export function grosPlanPotion(g, b, pl, police) {
   g.save(); g.imageSmoothingEnabled = false; g.translate(x, base - gorgee * 2 * z); g.scale(d * z, z); g.rotate(penche); g.drawImage(img, -pl.ox, -pl.oy + 8);
   if (eclat) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = eclat * .8; g.drawImage(img, -pl.ox, -pl.oy + 8); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; }
   // la fiole, de la main à la bouche, puis lancée au loin en tournant
-  if (!habit) { const mx = 9 * pl.k, my = 8 - 43 * pl.k, s = boit ? entre(u, 0, .22) : entre(u, 0, .25), hx = mx + 12, hy = my + 26;
-    let fx = boit ? hx + (mx + 1 - hx) * s : mx + 13, fy = boit ? hy + (my + 1 - hy) * s - Math.sin(s * Math.PI) * 10 : my + 4 + (1 - s) * 30 + Math.sin(b.t * 4) * 1.5, rot = boit ? -1.85 * entre(u, .22, .34) : Math.sin(b.t * 3) * .12, al = 1;
+  if (!habit) { const mx = 9 * pl.k, my = 8 - 43 * pl.k, s = boit ? entre(u, 0, .22) : entre(u, 0, .25), hx = mx + 13, hy = my - 9;
+    let fx = boit ? hx + (mx + 1 - hx) * s : mx + 15, fy = boit ? hy + (my + 1 - hy) * s - Math.sin(s * Math.PI) * 4 + (1 - s) * 14 : my - 12 + (1 - s) * 14 + Math.sin(b.t * 4) * 1.2, rot = boit ? -1.85 * entre(u, .22, .34) : Math.sin(b.t * 3) * .12, al = 1;
     if (boit && u > .6) { const v = (u - .6) / .2; fx += v * 60; fy += -30 * v + 60 * v * v; rot += v * 9; al = 1 - lisse(v); }
-    if (al > .02) { g.save(); g.globalAlpha = al; g.translate(fx, fy); g.rotate(rot); fiole(g, 0, 22 * .8, P.couleurs, b.t, .8); g.restore(); }
+    if (al > .02) { g.save(); g.globalAlpha = al; g.translate(fx, fy); g.rotate(rot); const L = g.createRadialGradient(0, 10, 1, 0, 10, 18); L.addColorStop(0, cc + 'aa'); L.addColorStop(1, cc + '00'); g.fillStyle = L; g.fillRect(-24, -12, 48, 44); fiole(g, 0, 22 * .9, P.couleurs, b.t, .9); g.restore(); }
     if (gorgee || (boit && u > .34 && u < .58)) for (let q = 0; q < 4; q++) { const v = ((b.t * 6 + q / 4) % 1); g.fillStyle = q % 2 ? cc : cm; g.fillRect(Math.round(mx + 2 - v * 2), Math.round(my - 1 + v * 3), 1, 1); } }
   g.restore();
   // étincelles qui montent

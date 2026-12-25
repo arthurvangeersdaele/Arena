@@ -17,9 +17,9 @@ export function camera(video, vue, vu, o = {}) {
   const c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true });
   const stop = () => { fini = true; ouvrier?.terminate(); clearTimeout(minuteur); cancelAnimationFrame(trame); if (flux) range(flux, o.appareil || ''); flux = null; video.srcObject = null; };
   const pret = (async () => {
-    const jsQR = import('../lib/jsqr.mjs?v=385'); jsQR.catch(() => { }); flux = sort(o.appareil || '') || await navigator.mediaDevices.getUserMedia({ audio: false, video: { ...(o.appareil ? { deviceId: { exact: o.appareil } } : { facingMode: { ideal: o.face || 'environment' } }), width: { ideal: 1280 }, height: { ideal: 720 } } });
+    const jsQR = import('../lib/jsqr.mjs?v=386'); jsQR.catch(() => { }); flux = sort(o.appareil || '') || await navigator.mediaDevices.getUserMedia({ audio: false, video: { ...(o.appareil ? { deviceId: { exact: o.appareil } } : { facingMode: { ideal: o.face || 'environment' } }), width: { ideal: 1280 }, height: { ideal: 720 } } });
     if (fini) return stop(); video.srcObject = flux; await video.play().catch(() => { }); affiche(); let lis = (await jsQR).default, tour = 0;
-    if (o.aPart) try { const w = new Worker(new URL('./lecteur.js?v=385', import.meta.url), { type: 'module' }); let suite; suiteDe = f => { suite = f; }; w.onmessage = e => suite?.(e.data && { data: e.data }); w.onerror = () => { suite?.(null); ouvrier = null; }; ouvrier = w; } catch { }
+    if (o.aPart) try { const w = new Worker(new URL('./lecteur.js?v=386', import.meta.url), { type: 'module' }); let suite; suiteDe = f => { suite = f; }; w.onmessage = e => suite?.(e.data && { data: e.data }); w.onerror = () => { suite?.(null); ouvrier = null; }; ouvrier = w; } catch { }
     const pas = async () => {
       if (fini) return; const w = video.videoWidth, h = video.videoHeight;
       if (w && video.readyState > 1) { // le carré visible, puis une fois sur deux son centre agrandi, pour un code lointain
