@@ -1,8 +1,8 @@
 // Dessine les personnages pixel par pixel, à partir du champ "apparence" de personnages.json.
 // Aucun fichier image : corps articulé + cheveux, barbe, tenue, coiffe et arme interchangeables.
-import { boucle as anim } from './boucle.js?v=389';
-import { U } from './univers.js?v=389';
-import { NIVEAUX } from './artefacts.js?v=389';
+import { boucle as anim } from './boucle.js?v=390';
+import { U } from './univers.js?v=390';
+import { NIVEAUX } from './artefacts.js?v=390';
 const RR = new Map(), rp = h => { if (!RR.has(h)) RR.set(h, rampe(h)); return RR.get(h); };
 export const LARG = 112, HAUT = 100, PX = 50, PY = 90; // taille d'une image et position des pieds
 export const NOIR = [11, 9, 7];
@@ -73,7 +73,7 @@ export class Toile { // k = échelle : les monstres sont dessinés plus grands, 
 
 // ---------- poses ----------
 // angles en degrés : 0 = vers le bas, 90 = devant, 180 = vers le haut
-const BASE = { y: 0, pen: 0, jA: [18, 2], jR: [-16, -24], bA: [28, 84], bR: [-14, 6], arme: 164, tete: [0, 0], lueur: 0, av: 0, mord: 0, mal: 0, boire: 0, t: 0 }; // av : avancée, mord : gueule, mal : visage de douleur, t : phase
+const BASE = { y: 0, pen: 0, jA: [18, 2], jR: [-16, -24], bA: [28, 84], bR: [-14, 6], arme: 164, tete: [0, 0], lueur: 0, av: 0, mord: 0, mal: 0, boire: 0, allonge: 0, t: 0 }; // av : avancée, mord : gueule, mal : visage de douleur, t : phase
 const mix = (a, b, t) => {
   const o = {};
   for (const k in BASE) {
@@ -134,7 +134,7 @@ export const ANIMS = {
   // vague hip-hop : rebond des genoux, un bras qui ondule au-dessus de la tête, l'autre au cœur
   vague: { fps: 8, images: boucle(8, a => { const s = Math.sin(a), s2 = Math.sin(a * 2); return { y: s2 > 0 ? 2 : 0, pen: 4 + 4 * s2, tete: [Math.round(s * 1.5), s2 > 0 ? 1 : 0], bA: [120 + 40 * s, 160 + 50 * Math.sin(a + 1)], bR: [20, 120], jA: [22, s2 > 0 ? -12 : 4], jR: [-16, s2 > 0 ? -40 : -26], arme: 160 }; }) },
   // boire une potion (gros plan d'avant-combat) : la fiole tenue au ventre, montée à la bouche, puis bue la tête renversée ; la main ne tient plus l'arme
-  boire: { fps: 6, images: [{ boire: 1, bA: [40, 128], bR: [-14, 6] }, { boire: 1, bA: [80, 150], bR: [-14, 6] }, { boire: 1, bA: [108, 146], bR: [-16, 6], tete: [0, -1] }, { boire: 1, bA: [114, 158], bR: [-18, 4], tete: [-1, -2], pen: -6 }].map(p => mix(BASE, p, 1)) },
+  boire: { fps: 6, images: [{ boire: 1, bA: [40, 128], bR: [-14, 6] }, { boire: 1, bA: [126, 106], allonge: 3, bR: [-14, 6], tete: [0, -1] }, { boire: 1, bA: [132, 142], allonge: 3, bR: [-18, 4], tete: [-1, -2], pen: -6 }, { boire: 1, bA: [148, 146], allonge: 3, bR: [-20, 2], tete: [-2, -3], pen: -9 }].map(p => mix(BASE, p, 1)) },
   ko: { fps: 9, images: suite([{ mal: 1, mord: 1, pen: -16, tete: [-2, 1], bA: [60, 90], bR: [40, 70] }, { mal: 1, mord: .6, pen: -30, tete: [-2, 2], bA: [90, 110], bR: [60, 90], jA: [40, 10], jR: [20, -10] }])(4) }
 };
 
@@ -151,7 +151,7 @@ function dessine(ap, P, usure = 0) {
   const hA = add(bassin, [-1, 0]), hR = add(bassin, [2, 0]);
   const haut = (x, y) => { const a = rad(P.pen); return [bassin[0] + x * Math.cos(a) - y * Math.sin(a), bassin[1] + P.y + x * Math.sin(a) + y * Math.cos(a)]; };
   const epA = haut(-4 - e, -14), epR = haut(5 + e, -14), cou = haut(1, -17);
-  const coA = bout(epA, 8, P.bA[0]), maA = bout(coA, 8, P.bA[1]), coR = bout(epR, 8, P.bR[0]), maR = bout(coR, 8, P.bR[1]);
+  const coA = bout(epA, 8 + P.allonge / 2, P.bA[0]), maA = bout(coA, 8 + P.allonge / 2, P.bA[1]), coR = bout(epR, 8, P.bR[0]), maR = bout(coR, 8, P.bR[1]);
   const tete = add(haut(2, -26), P.tete), tx = Math.round(tete[0]), ty = Math.round(tete[1]);
   const at = (x, y) => [tx + x, ty + y];
   const r = ap.os ? 1.7 : F ? 2.5 : 3 + e * .6;
