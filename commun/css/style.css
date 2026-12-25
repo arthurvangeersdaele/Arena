@@ -685,3 +685,5 @@ html:not(.clavier) :focus-visible{outline:none!important;box-shadow:none!importa
 .tel .cle.avec,.tel .cle{grid-template-columns:minmax(0,1fr)}.tel .cle label{display:grid;min-width:0}.tel .cle input{font-size:max(16px,.9em)}
 .cle .cle-cote,.cle form,.cle label{grid-template-columns:minmax(0,1fr)}
 @media (max-height:600px){.tel .cle .cle-cote,.tel .cle form{gap:.35rem}.tel .cle .cle-dit{min-height:0}.tel .cle-cam p{margin:0}}
+.t-niveaux{grid-template-columns:1fr}.t-niveaux li{grid-template-columns:5.2em minmax(0,1fr);padding-top:.1em;padding-bottom:.1em}.t-niveaux span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t-niveaux span{font-size:.9em}
