@@ -1,11 +1,11 @@
 // Ce qui habille un personnage : effets autour de lui, potions, et le dessin de chaque objet de la garde-robe.
-import { dessineArtefact } from './artefacts.js?v=377';
-import { etincelle } from './effets.js?v=377';
-import { planche, imageArme } from './sprites.js?v=377';
-import { dessineFamilier } from './familiers.js?v=377';
-import { habit } from './habit.js?v=377';
-import { boucle } from './boucle.js?v=377';
-import * as MT from './matiere.js?v=377';
+import { dessineArtefact } from './artefacts.js?v=378';
+import { etincelle, ecrit } from './effets.js?v=378';
+import { planche, imageArme } from './sprites.js?v=378';
+import { dessineFamilier } from './familiers.js?v=378';
+import { habit } from './habit.js?v=378';
+import { boucle } from './boucle.js?v=378';
+import * as MT from './matiere.js?v=378';
 const TAU = 6.283, h1 = n => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
 const croix = (r, x, y, c, b) => { r(x - b, y, b * 2 + 1, 1, c); r(x, y - b, 1, b * 2 + 1, c); };
 // (r, T, H, couche, va) : r(x, y, w, h, couleur) dessine par rapport aux pieds ; H hauteur du personnage ; couche 0 derrière lui, 1 devant ; va : il se déplace
@@ -33,6 +33,35 @@ export function majPotion(C, j) { // C : combat en cours
   const P = j.p.potion; if (!P || j.bu || C.mode !== 'combat' || (P.quand === 'bas' && j.pv > j.pvMax * .35)) return; j.bu = true; const u = P.gorgee || {};
   if (u.soin) j.pv = Math.min(j.pvMax, j.pv + u.soin); if (u.faveur) C.gagne(j, u.faveur); for (const k of ['force', 'vitesse', 'garde']) if (u[k]) j.elan = { ...(j.elan || {}), [k]: u[k], t: u.duree || 12, c: P.couleurs[1] };
   C.gerbe(j, P.couleurs[1], 26, 80); C.gerbe(j, P.couleurs[2], 14, 60); C.mots.push({ x: j.x, y: j.y - 88, t: 0, fin: 1.1, txt: P.nom, gros: .55, rot: -.06 }); C.ev('boit', j);
+}
+
+// ce que fait la potion, en une ligne
+export function effetPotion(P) {
+  const u = P.gorgee || {}, d = u.duree ? ` pendant ${u.duree} s` : '', l = [];
+  if (u.soin) l.push(`+${u.soin} de vie`); if (u.force) l.push(`Force +${Math.round((u.force - 1) * 100)} %${d}`); if (u.vitesse) l.push(`Vitesse +${Math.round((u.vitesse - 1) * 100)} %${d}`);
+  if (u.garde) l.push(`Coups reçus −${Math.round((1 - u.garde) * 100)} %${d}`); if (u.faveur) l.push(`+${u.faveur} de faveur`);
+  return (P.quand === 'bas' ? 'Quand sa vie baisse : ' : '') + l.join(', ');
+}
+// gros plan d'avant-combat : le personnage boit sa potion (ou la garde pour plus tard), son nom et son effet s'affichent
+export function grosPlanPotion(g, b, img, pl, police) {
+  const W = g.canvas.width, H = g.canvas.height, u = b.t / b.fin, ouv = Math.min(1, u * 7) * Math.min(1, (1 - u) * 7), d = b.j.i ? -1 : 1, P = b.P, [cf, cm, cc] = P.couleurs, h = 300 * ouv, cy = H * .5, boit = P.quand !== 'bas';
+  g.save(); g.fillStyle = `rgba(8,10,30,${.62 * ouv})`; g.fillRect(0, 0, W, H); if (h < 4) { g.restore(); return; }
+  g.beginPath(); g.moveTo(0, cy - h / 2 + 30 * d); g.lineTo(W, cy - h / 2 - 30 * d); g.lineTo(W, cy + h / 2 - 30 * d); g.lineTo(0, cy + h / 2 + 30 * d); g.closePath(); g.save(); g.lineWidth = 22; g.strokeStyle = cm; g.stroke(); g.lineWidth = 10; g.strokeStyle = '#10203c'; g.stroke(); g.restore(); g.clip();
+  const G = g.createLinearGradient(0, cy - h / 2, 0, cy + h / 2); G.addColorStop(0, '#10203c'); G.addColorStop(1, cf); g.fillStyle = G; g.fillRect(0, 0, W, H);
+  // halo de la potion, qui grandit une fois bue
+  const fini = boit ? Math.max(0, Math.min(1, (u - .55) / .2)) : 0, k = pl.k ** .75, z = 6.2 / k, x = d > 0 ? W * .27 : W * .73, base = cy + 34 + 38 * z * k;
+  if (fini) { const R = (120 + 60 * Math.sin(b.t * 6)) * fini, Q = g.createRadialGradient(x, cy, 4, x, cy, R * 1.6); Q.addColorStop(0, cc + 'cc'); Q.addColorStop(1, cm + '00'); g.fillStyle = Q; g.fillRect(x - R * 2, cy - R * 2, R * 4, R * 4); }
+  g.save(); g.imageSmoothingEnabled = false; g.translate(x, base); g.scale(d * z, z); g.drawImage(img, -pl.ox, -pl.oy + 8);
+  // la fiole : monte jusqu'à la bouche, bascule, se vide ; ou reste levée si elle est gardée pour plus tard
+  const mx = 9 * pl.k, my = (8 - 43 * pl.k), monte = Math.min(1, u / .25), bas = (1 - monte) ** 2 * 40, bascule = boit ? Math.max(0, Math.min(1, (u - .25) / .2)) * -1.85 : 0, alpha = boit ? 1 - fini : 1;
+  if (alpha > .02) { g.globalAlpha = alpha; g.translate(boit ? mx + 1 : mx + 13, (boit ? my + 1 : my + 2) + bas); g.rotate(bascule); fiole(g, 0, 22 * .8, P.couleurs, b.t, .8); g.globalAlpha = 1; }
+  g.restore();
+  if (fini) for (let i = 0; i < 18; i++) { const a = i * 2.4 + b.t * 2, r = 40 + ((b.t * 90 + i * 37) % 160); g.globalAlpha = fini * (1 - r / 200); g.fillStyle = i % 2 ? cc : '#ffffff'; g.fillRect(Math.round(x + Math.cos(a) * r), Math.round(cy - 20 + Math.sin(a) * r * .7), 6, 6); } g.globalAlpha = 1;
+  // le nom, puis l'effet
+  const tx = d > 0 ? W - 70 : 70, ent = Math.max(0, 1 - u * 5); g.textAlign = d > 0 ? 'right' : 'left'; g.translate(tx + d * ent * 600, cy - 6); g.transform(1, -.05 * d, 0, 1, 0, 0);
+  let t = 84; g.font = `${t}px ${police}`; while (g.measureText(P.nom).width > W * .55) g.font = `${t -= 4}px ${police}`; ecrit(g, P.nom, 0, 0, t);
+  g.font = `${t * .42}px ${police}`; ecrit(g, b.j.p.nom + (boit ? ' boit sa potion' : ' garde sa potion'), 0, -t * .95, t * .42, '#ffffff');
+  const e = effetPotion(P); let s2 = 38; g.font = `${s2}px ${police}`; while (g.measureText(e).width > W * .55) g.font = `${s2 -= 2}px ${police}`; g.globalAlpha = Math.min(1, Math.max(0, (u - .3) * 5)); ecrit(g, e, 0, s2 * 1.6, s2, cc); g.restore();
 }
 
 // ---------- montrer un objet ----------

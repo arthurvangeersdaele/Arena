@@ -1,15 +1,15 @@
 // Règles du combat. Ne touche jamais à la page : il reçoit des commandes et prévient par ev(type, données).
-import { dessineArtefact } from './artefacts.js?v=377';
-import { planche, prechauffe } from './sprites.js?v=377';
-import { creeFamilier, majFamilier, dessineFamilier } from './familiers.js?v=377';
-import { parure, majPotion } from './parure.js?v=377';
-import * as FX from './effets.js?v=377';
-import * as DV from './speciaux.js?v=377';
-import * as FT from './fatal.js?v=377';
-import * as LG from './dessins/legendes.js?v=377';
-import * as MS from './dessins/mises.js?v=377';
-import * as LB from './dessins/labyrinthe.js?v=377';
-import * as MT from './matiere.js?v=377';
+import { dessineArtefact } from './artefacts.js?v=378';
+import { planche, prechauffe } from './sprites.js?v=378';
+import { creeFamilier, majFamilier, dessineFamilier } from './familiers.js?v=378';
+import { parure, majPotion, grosPlanPotion } from './parure.js?v=378';
+import * as FX from './effets.js?v=378';
+import * as DV from './speciaux.js?v=378';
+import * as FT from './fatal.js?v=378';
+import * as LG from './dessins/legendes.js?v=378';
+import * as MS from './dessins/mises.js?v=378';
+import * as LB from './dessins/labyrinthe.js?v=378';
+import * as MT from './matiere.js?v=378';
 // chaque jeu fournit son decor.js ; la page le transmet ici avant de créer un combat
 let D, CENTRE, RAYONS, COLONNES, ARBRES, fond, colonne, arbre, L, H;
 export const regleDecor = d => { D = d; ({ CENTRE, RAYONS, COLONNES, ARBRES, fond, colonne, arbre, L, H } = d); };
@@ -148,6 +148,7 @@ export class Combat {
   maj(dt, cmd = []) {
     if (this.mode === 'combat' && !this.bande && !this.duel) this.tm = (this.tm || 0) + dt;
     if (this.duel) { this.majDuel(dt, cmd); return; }
+    if (this.gorgee) { const b = this.gorgee; b.t += dt; if (!b.bu && b.t > b.fin * .3 && b.P.quand !== 'bas') { b.bu = true; this.ev('gorgee', b.j); } if (b.t >= b.fin) this.gorgee = null; this.t += dt; return; }
     if (this.bande) { // gros plan : le temps s'arrête, mais l'adversaire peut répondre avec son propre mouvement
       const b = this.bande, a = this.autre(b.j), k = a && cmd[a.i]; if (a) { const S = k?.special && !a.avant.special; a.avant = { ...a.avant, special: k?.special }; if (S && b.t < .7 && a.faveur >= 100 && !a.entrave && ['libre', 'attaque', 'touche', 'esquive'].includes(a.etat)) { this.invoque(a); return; } }
       b.t += dt; if (b.t >= b.fin) this.bande = null; this.t += dt; return;
@@ -303,6 +304,7 @@ export class Combat {
     if (this.fatal) FT.dessine(sortie, this, this.fatal, calme, ecran, C.z * k, this.police);
     for (const m of this.mots) { const u = m.t / m.fin, q = (u < .15 ? 1.7 - u * 4.6 : 1 + u * .12) * m.gros; sortie.save(); sortie.translate(...ecran(m.x, m.y - u * 10)); sortie.rotate(m.rot); sortie.scale(q, q); sortie.globalAlpha = u > .75 ? (1 - u) * 4 : 1; sortie.font = `54px ${this.police}`; sortie.textAlign = 'center'; FX.ecrit(sortie, m.txt, 0, 0, 54); sortie.restore(); }
     if (this.bulles?.length && !this.bande && !this.duel && !(this.fatal && this.fatal.etape < 3)) { const l = this.bulles.map(b => { const p = planche(b.j.p), [x, y] = ecran(b.j.x, b.j.y - b.j.z - (b.j.p.hitbox.hauteur + 16) * (p.k || 1)); return { ...b, x, y }; }); FX.bulles(sortie, l, this.policeTexte || this.police, this.mode === 'libre'); }
+    if (this.gorgee) { const p = planche(this.gorgee.j.p); grosPlanPotion(sortie, this.gorgee, p.repos.images[0], p, this.police); }
     if (this.bande) { DV.prepare(this, this.bande); const p = planche(this.bande.j.p), im = p.special.images; FX.bandeau(sortie, this.bande, im[0], p, this.police); }
     if (this.duel) DV.dessineDuel(sortie, this.duel, T, this.police, this.aides);
   }
@@ -315,7 +317,7 @@ export class Combat {
     }
     if (j.invul > 0 && j.etat === 'libre' && (T * 20 | 0) % 2) return;
     if (j.p.legende && j.etat !== 'ko') { MT.lueur(g, j.x, j.y - 24 - j.z, 46, 'rgb(246,208,106)', .42 + .1 * Math.sin(T * 3)); for (let i = 0; i < 7; i++) { const u = (T * .55 + i / 7) % 1, a = i * 2.4 + T; g.globalAlpha = (1 - u) * .95; g.fillStyle = i % 2 ? '#fdeeb4' : '#f0b93a'; g.fillRect(j.x + Math.cos(a) * 17 | 0, j.y - j.z - u * 58 | 0, 2, 2); } g.globalAlpha = 1; }
-    if (j.p.artefact && !ko && !(j.invis > 0)) { const a = T * 1.6 + j.i * 3, z = .5 * (j.p.apparence.echelle || 1); dessineArtefact(g, j.p.artefact, j.x + Math.cos(a) * 19, j.y - j.z - 40 + Math.sin(a) * 6, z, T, false); }
+    if (j.p.artefact && j.p.apparence.forme && !ko && !(j.invis > 0)) { const a = T * 1.6 + j.i * 3, z = .5 * (j.p.apparence.echelle || 1); dessineArtefact(g, j.p.artefact, j.x + Math.cos(a) * 19, j.y - j.z - 40 + Math.sin(a) * 6, z, T, false); }
     if (j.renfort > 0) MT.aura(g, j.x, j.y, 17, 70, T, MT.P.or, Math.min(1, j.renfort * 2));
     if (j.toucher > 0) { const k = Math.min(1, j.toucher * 2), X = j.x + j.dir * 11, Y = j.y - j.z - 30; MT.lueur(g, X, Y, 16 + Math.sin(T * 9) * 3, 'rgb(255,214,90)', .8 * k); for (let i = 0; i < 3; i++) { const a = T * 4 + i * 2.1; g.globalAlpha = k; g.fillStyle = i ? '#ffe27a' : '#fffbe8'; g.fillRect(X + Math.cos(a) * 8 | 0, Y + Math.sin(a) * 6 | 0, 2, 2); } g.globalAlpha = 1; } // la main qui brille, prête à dorer
     if (j.entrave?.nom === 'dore') FX.reflets(g, j.x, j.y - j.z, 56 * (j.p.apparence.echelle || 1), T); if (j.etat === 'saut' && j.spe.visuel === 'pegase') MT.pegase(g, j.x, j.y - j.z + 20, j.dir, T); if (j.etat === 'ruee' && j.spe.visuel === 'taureau' && this.bestiaire?.minotaure) { const q = planche(this.bestiaire.minotaure); MT.lueur(g, j.x, j.y - 40, 80, 'rgb(130,200,180)', .7); MT.statue(g, q.attaque.images[2], q.ox, q.oy, j.x - j.dir * 6, j.y, 1.15, j.dir, MT.P[j.p.matiere + 'S'] || MT.P.ames, T, { a: .85, bas: .25 }); } if (j.etat === 'ruee' && j.spe.visuel === 'feu') MT.boule(g, j.x + j.dir * 8, j.y - 26, 15, Math.cos(j.an), Math.sin(j.an) * APLAT, T, MT.P[j.p.matiere] || MT.P.feu, 2);

@@ -1,7 +1,8 @@
 // Dessine les personnages pixel par pixel, à partir du champ "apparence" de personnages.json.
 // Aucun fichier image : corps articulé + cheveux, barbe, tenue, coiffe et arme interchangeables.
-import { boucle as anim } from './boucle.js?v=377';
-import { U } from './univers.js?v=377';
+import { boucle as anim } from './boucle.js?v=378';
+import { U } from './univers.js?v=378';
+import { NIVEAUX } from './artefacts.js?v=378';
 const RR = new Map(), rp = h => { if (!RR.has(h)) RR.set(h, rampe(h)); return RR.get(h); };
 export const LARG = 112, HAUT = 100, PX = 50, PY = 90; // taille d'une image et position des pieds
 export const NOIR = [11, 9, 7];
@@ -343,6 +344,9 @@ function dessine(ap, P, usure = 0) {
     const [bx, by] = [maR[0] + 3, maR[1] - 1];
     T.piece([['e', bx, by, 8, 10]], met, { metal: 1 }); T.piece([['e', bx, by, 5, 7]], sec, { metal: 1 }); T.piece([['c', bx, by, 2]], rampe('#f0b93a'), { metal: 1 });
   }
+  // artéfact porté, partie du corps : ceinture à la taille, dent en collier (sous le bras avant)
+  const AR = ap.artefact, NV = AR && (NIVEAUX[AR.niveau] || NIVEAUX.bronze);
+  if (AR?.forme === 'ceinture') { const w = 6 + e; T.piece([['p', [haut(-w - 1, -3.5), haut(w + .5, -3.5), haut(w + .5, 0), haut(-w - 1, 0)]]], rampe(NV[2]), { metal: 1 }); T.piece([['p', [haut(1.5, -4.5), haut(5.5, -4.5), haut(5.5, 1), haut(1.5, 1)]]], rampe('#f0b429'), { metal: 1 }); T.pts([haut(3.5, -2), haut(3.5, -1.5)], hex('#e2452f')); }
   // bras avant
   T.piece([['k', ...epA, r + .2, ...coA, r], ['k', ...coA, r, ...maA, r - .5], ['c', ...maA, r]], peau, { ouvre: nu ? [[epA[0], epA[1] - 1, 4]] : [] });
   T.pts([[maA[0] + 1, maA[1]], [maA[0] + 1, maA[1] + 1]], peau[2]);
@@ -353,6 +357,24 @@ function dessine(ap, P, usure = 0) {
   if (ap.brassards !== false) { const a = mix2(coA, maA, .45), b = mix2(coA, maA, .75); T.piece([['k', ...a, r - .3, ...b, r - .3]], met, { contour: false, metal: 1 }); }
   if (ap.tatouage) { const tt = hex(ap.tatouage); for (const [a, b, c] of [[epR, coR, maR], [epA, coA, maA]]) for (let i = 2; i < 17; i++) { const t = i / 17, p = t < .5 ? mix2(a, b, t * 2) : mix2(b, c, t * 2 - 1), o = Math.sin(i * 1.15 + P.t * 2) * 1.7; if (i % 5 !== 4) { T.px(p[0] + o, p[1], tt); if (i % 3 === 0) T.px(p[0] + o + (o > 0 ? -1 : 1), p[1] - 1, tt); } } } // volutes de fumée
   if (ap.mainOs) { const os = rampe(ap.mainOs), s = haut(-6, -15); T.piece([['k', s[0] - 5, s[1] - 1.5, 1.3, s[0] - 2, s[1] - 1, 1.7], ['c', s[0], s[1] - .4, 2.7]], os, { metal: 1 }); for (const [x, y] of [[-2.6, 5.6], [.2, 6.8], [3, 6.2], [5.4, 3.6]]) { T.piece([['k', s[0] + x * .55, s[1] + 1, .9, s[0] + x, s[1] + y * .6, .9], ['k', s[0] + x, s[1] + y * .6, .9, s[0] + x + .2, s[1] + y, .6]], os, {}); T.px(s[0] + x, s[1] + y * .6, NOIR); } } // main de squelette posée sur l'épaule, phalange par phalange
+  if (AR?.forme === 'peau') { // la tête du lion en capuche, la crinière sur la nuque
+    const cr = rampe('#c9702c'), fa = rampe('#e8a25a');
+    T.piece([['p', [at(-12, 10), at(-13, -2), at(-10, -10), at(-4, -14), at(3, -14), at(8, -12), at(11, -8), at(10, -6), at(3, -8), at(-3, -7), at(-6, -2), at(-7, 4), at(-6, 12), at(-10, 13)]]], cr, { plis: (x, y) => (x * 2 + y) % 5 === 0 ? 1 : 0 });
+    T.piece([['c', ...at(-5, -14), 2.2], ['c', ...at(4, -14.5), 2.2]], cr, {}); T.piece([['p', [at(3, -12), at(10, -10), at(11, -7), at(4, -8)]]], fa, {}); T.pts([at(5, -11), at(8, -10)], NOIR); T.pts([at(11, -8)], cr[3]);
+  }
+  if (AR?.forme === 'plume') { // piquée derrière l'oreille, couchée vers l'arrière
+    T.piece([['k', ...at(-7, -4), 1.2, ...at(-12, -9), 2.6], ['k', ...at(-12, -9), 2.6, ...at(-20, -12), 1.4], ['k', ...at(-20, -12), 1.4, ...at(-24, -12), .6]], rampe('#ffffff'), {});
+    T.pts([at(-8, -5), at(-9, -6), at(-10, -7), at(-11, -8), at(-12, -9), at(-13, -9), at(-14, -10), at(-15, -10), at(-16, -11), at(-17, -11), at(-18, -11), at(-19, -12)], hex('#f0b429')); T.pts([at(-14, -12), at(-17, -13), at(-12, -6)], hex('#c4d0e2'));
+  }
+  if (AR?.forme === 'dent') { // la dent du dragon en pendentif, au cou
+    for (let i = -4; i <= 5; i++) T.px(...haut(i + 1, -15.5 + Math.abs(i - .5) * .35), hex('#f0b429'));
+    T.piece([['p', [haut(-1, -14), haut(4.5, -14), haut(3.5, -9), haut(1.5, -6)]]], rampe('#f6f1e3'), {}); T.pts([haut(0, -13), haut(.5, -12), haut(1, -11)], hex(NV[3]));
+  }
+  if (AR?.forme === 'casque') { const mt = rampe('#3b2d58'), cr = rampe('#7a3ad8');
+    T.piece([['p', [at(5, -16), at(8, -21), at(1, -24), at(-7, -22), at(-13, -15), at(-15, -6), at(-12, -8), at(-8, -13), at(-1, -16)]]], cr, { plis: (x, y) => (x + y) % 3 === 0 ? 1 : 0 });
+    T.piece([['p', [at(-10, 8), at(-11, -4), at(-8, -11), at(-2, -14), at(5, -13), at(9, -9), at(10, -5), at(0, -4), at(-3, 0), at(0, 6), at(-3, 8), at(-6, 7)]]], mt, { metal: 1 });
+    T.pts([at(6, -9), at(7, -9)], hex(NV[3]));
+  }
   return T;
 }
 // marques du combat : égratignures et poussière, puis bleus, plaies et bandages
@@ -412,8 +434,8 @@ const cache = new Map();
 const paresseux = fs => { const a = new Array(fs.length); fs.forEach((f, i) => { let v; Object.defineProperty(a, i, { enumerable: true, get: () => v || (v = f()) }); }); return a; };
 // renvoie { anim: { fps, images:[canvas] }, ox, oy, k } ; chaque image n'est calculée qu'à la première demande. usure : 0 indemne, 1 marqué, 2 en piteux état
 export function planche(perso, usure = 0) {
-  const cle = `${perso.id}|${perso.forme || ''}|${usure}`; if (cache.has(cle)) return cache.get(cle);
-  const ap = perso.apparence, k = ap.echelle || 1, out = { k, ox: Math.round(PX * k), oy: Math.round(PY * k) };
+  const cle = `${perso.id}|${perso.forme || ''}|${usure}|${perso.artefact?.forme || ''}`; if (cache.has(cle)) return cache.get(cle);
+  const ap = perso.artefact && !perso.apparence.forme ? { ...perso.apparence, artefact: perso.artefact } : perso.apparence, k = ap.echelle || 1, out = { k, ox: Math.round(PX * k), oy: Math.round(PY * k) };
   for (const n in ANIMS) {
     const poses = n === 'attaque' ? FRAPPE[ap.frappe || 'taille'](6) : n === 'lourd' && ap.frappe === 'morsure' ? FRAPPE.morsure(6) : ANIMS[n].images, fs = poses.map((p, i) => () => enCanvas(dessine(ap, { ...p, t: i / poses.length }, usure)));
     const a = { fps: ANIMS[n].fps }; a.images = paresseux(n !== 'ko' ? fs : [...fs, ...[-32, -62].map((d, i) => () => { // chute : on finit couché
