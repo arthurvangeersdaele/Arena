@@ -1,12 +1,12 @@
 // L'arène quand les portes sont ouvertes sur l'autre écran (page-portes.js) : les deux fenêtres se parlent par un canal du navigateur.
-import { mot, D, $, el, etat, niveau, prenom, rivalite, deuxEcrans, surEcrans } from './commun.js?v=380';
-import { anime } from '../combat/sprites.js?v=380';
-import { installe } from './verrou.js?v=380';
-import { canal, ouvrePortes } from './portes.js?v=380';
-import { seuil } from './seuil.js?v=380';
-import * as son from '../combat/son.js?v=380';
-import { suis, etatPlanning, dans, heure } from './planning.js?v=380';
-import { bandeau, dEnsuite } from './ensuite.js?v=380';
+import { mot, D, $, el, etat, niveau, prenom, rivalite, deuxEcrans, surEcrans } from './commun.js?v=381';
+import { anime } from '../combat/sprites.js?v=381';
+import { installe } from './verrou.js?v=381';
+import { canal, ouvrePortes } from './portes.js?v=381';
+import { seuil } from './seuil.js?v=381';
+import * as son from '../combat/son.js?v=381';
+import { suis, etatPlanning, dans, heure } from './planning.js?v=381';
+import { bandeau, dEnsuite } from './ensuite.js?v=381';
 export function ouvre(A) {
   const ch = canal(), S = { appel: 90, scan: 40, ...D.config.soiree }, dit = (t, x = {}) => ch.postMessage({ de: 'ecran', t, ...x }); let etape = 'libre', ids = [], file = [], plan = [], fin = null, passe = false, depuis = Date.now(), tours = 0, reste = 0, films = [], vues = Date.now(), seules = false; // seules : plus de nouvelles des portes
   const V = el('div', { class: 'ec-voile' }), barre = el('div', { class: 'ec-bas cache' }); document.body.append(barre); $('#scene').append(V);
@@ -21,7 +21,7 @@ export function ouvre(A) {
     if (seules) { vide(); V.classList.add('ec-libre'); const b = (t, d, f) => el('button', { type: 'button', class: `bouton${d}`, onclick: f }, t); V.append(el('section', {}, el('h2', {}, mot('portes_fermees')), el('p', {}, "Rouvre-les sur l'autre écran pour accueillir la file d'attente, ou joue directement ici."), el('div', { class: 'rangee' }, b(mot('portes_ouvrir'), '', () => ouvrePortes('1v1')), b(mot('portes_sans'), ' discret', () => location.replace('arene.html'))))); return; }
     vide(); V.classList.add('ec-libre'); const { suivant, enCours } = etatPlanning(plan), duels = []; for (let i = 0; i < file.length && duels.length < 5; i += 2) duels.push(paire(file[i], file[i + 1]));
     V.append(el('section', {}, el('h2', {}, duels.length ? 'Prochains combats' : mot('arene_attend')), duels.length ? el('ol', {}, duels.map(([a, b]) => el('li', {}, el('span', {}, ...nom(a)), el('i', {}, 'contre'), b ? el('span', {}, ...nom(b)) : el('span', { class: 'qui' }, 'toi ?')))) : el('p', {}, "Présente-toi aux portes avec le QR code de ta fiche, sur ton téléphone."), file.length > 10 ? el('p', {}, `et ${file.length - 10} personnes ensuite`) : ''),
-      plan.length ? el('footer', {}, enCours ? el('span', {}, `En ce moment : ${enCours.nom}`) : '', suivant ? el('span', {}, `${heure(suivant.t)}  ${suivant.nom}, ${dans(suivant)}`) : '') : '');
+      plan.length ? el('footer', {}, enCours ? el('span', {}, `En ce moment : ${enCours.nom}${enCours.fin ? `, jusqu'à ${heure(enCours.fin)}` : ''}`) : '', suivant ? el('span', {}, `${heure(suivant.t)}  ${suivant.nom}, ${dans(suivant)}`) : '') : '');
   }
   // ---------- appel : chacun prend son clavier et appuie sur Attaque ----------
   async function appel(d) {

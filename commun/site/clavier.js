@@ -1,6 +1,6 @@
 // Le clavier du DJ : la disposition de ce clavier-ci (lue par le navigateur quand il le permet), avec les touches des platines en couleur.
-import { el, croixFermer } from './commun.js?v=380';
-import { EFFETS, AMBIANCES } from './musique-decor.js?v=380';
+import { el, croixFermer } from './commun.js?v=381';
+import { EFFETS, AMBIANCES } from './musique-decor.js?v=381';
 
 // codes physiques des touches, rangée par rangée ; le nombre après « : » est la largeur de la touche
 const RANGEES = [
@@ -11,7 +11,7 @@ const RANGEES = [
   'ShiftLeft:1.25 IntlBackslash KeyZ KeyX KeyC KeyV KeyB KeyN KeyM Comma Period Slash ShiftRight:2.75',
   'ControlLeft:1.5 MetaLeft:1.25 AltLeft:1.25 Space:6.25 AltRight:1.25 ControlRight:1.5'
 ].map(r => r.split(' ').map(k => { const [c, l] = k.split(':'); return [c, +l || 1]; }));
-const NOMS = { Escape: 'Échap', Backspace: '⌫', Tab: 'Tab', Enter: 'Entrée', CapsLock: 'Verr. maj', ShiftLeft: 'Maj', ShiftRight: 'Maj', ControlLeft: 'Ctrl', ControlRight: 'Ctrl', MetaLeft: '', AltLeft: 'Alt', AltRight: 'Alt Gr', Space: 'Espace' };
+const NOMS = { Escape: 'Échap', Backspace: 'Retour', Tab: 'Tab', Enter: 'Entrée', CapsLock: 'Verr. maj', ShiftLeft: 'Maj', ShiftRight: 'Maj', ControlLeft: 'Ctrl', ControlRight: 'Ctrl', MetaLeft: '', AltLeft: 'Alt', AltRight: 'Alt Gr', Space: 'Espace' };
 // sans lecture possible, un AZERTY belge
 const AZERTY = { Backquote: '²', Digit1: '&', Digit2: 'é', Digit3: '"', Digit4: "'", Digit5: '(', Digit6: '§', Digit7: 'è', Digit8: '!', Digit9: 'ç', Digit0: 'à', Minus: ')', Equal: '-', KeyQ: 'a', KeyW: 'z', BracketLeft: '^', BracketRight: '$', KeyA: 'q', Semicolon: 'm', Quote: 'ù', Backslash: 'µ', IntlBackslash: '<', KeyZ: 'w', KeyM: ',', Comma: ';', Period: ':', Slash: '=' };
 

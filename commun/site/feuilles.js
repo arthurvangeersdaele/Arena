@@ -1,10 +1,10 @@
 // Les feuilles A4 à imprimer qui ne sont pas des planches de cartes : commandes, mode d'emploi, programme, et la clé de l'arène. Chacune rend son contenu ; imprimer.js les présente.
-import { vitrine, D, el, qr } from './commun.js?v=380';
-import { dessins, artFile, artTournoi, artSoin } from './affiche.js?v=380';
-import { encadre } from './tableau.js?v=380';
-import { planche } from '../combat/sprites.js?v=380';
-import { icone } from './icones.js?v=380';
-import { heure } from './planning.js?v=380';
+import { vitrine, D, el, qr } from './commun.js?v=381';
+import { dessins, artFile, artTournoi, artSoin } from './affiche.js?v=381';
+import { encadre } from './tableau.js?v=381';
+import { planche } from '../combat/sprites.js?v=381';
+import { icone } from './icones.js?v=381';
+import { heure, plage } from './planning.js?v=381';
 const perso = (p, n = 'repos', z = 1) => { const im = planche(p)[n].images[2 % planche(p)[n].images.length], c = el('canvas', { width: im.width, height: im.height, class: 'do-perso', style: `--z:${z}` }); c.getContext('2d').drawImage(im, 0, 0); return c; };
 const touches = t => t.split(' ou ').flatMap((x, i) => [...(i ? [el('span', { class: 'ou' }, 'ou')] : []), ...x.split(' ').map(k => el('kbd', {}, k))]);
 export function commandes() { const T = D.config.touches, L = [['bouger', 'Bouger', 'Stick'], ['attaque', 'Attaquer', 'A'], ['special', 'Mouvement spécial', 'Y'], ['esquive', 'Esquiver', 'B']]; return [el('h1', {}, 'Comment se battre'), el('div', { class: 'do-duel' }, vitrine('commandes', 2).map((p, i) => perso(p, i ? 'special' : 'attaque', 5))), el('table', { class: 'do-cmd' }, el('thead', {}, el('tr', {}, ['', 'À gauche', 'À droite', 'Manette'].map(t => el('th', {}, t)))), el('tbody', {}, L.map(([i, t, m], k) => el('tr', {}, el('th', {}, icone(i), t), el('td', {}, touches(T.gauche.libelle[k])), el('td', {}, touches(T.droite.libelle[k])), el('td', {}, el('kbd', {}, m)))))), el('ul', {}, ['Trois attaques de suite : la troisième fait très mal.', 'Remplis la jauge divine, puis lance ton mouvement spécial.', "Attaquer ou esquiver sans arrêt fatigue. Souffle un peu.", `Deux manches gagnées, et la victoire est à toi.`].map(t => el('li', {}, t)))]; }
@@ -34,7 +34,7 @@ export function inscriptions(plan) { const e = debutTournoi(plan); return [el('h
   ['Ouvre ton QR code', 'Sur ta fiche, touche ', bouton('identite'), '. Ton niveau et tes trésors viennent avec toi.'],
   ['Réserve ta place', 'Montre ton téléphone à la caméra. Dès que ton personnage apparaît, ta place est prise.'],
   ['Gravis le mont Olympe', "Deux manches gagnées, et tu montes d'une terrasse. Le podium t'attend au sommet !"]]), el('p', { class: 'em-pied' }, "Les places sont limitées. Un empêchement ? Préviens l'équipe : un bot prendra ta place.")]; }
-export function programme(plan) { return [el('h1', {}, 'Au programme'), plan.length ? el('ol', { class: 'do-prog' }, plan.map(e => el('li', {}, el('b', {}, heure(e.t)), el('span', {}, e.nom)))) : el('p', {}, 'Le programme arrive…'), el('div', { class: 'do-rang' }, vitrine('programme', 3).map(p => perso(p, 'repos', 4)))]; }
+export function programme(plan) { return [el('h1', {}, 'Au programme'), plan.length ? el('ol', { class: 'do-prog' }, plan.map(e => el('li', {}, el('b', {}, plage(e)), el('span', {}, e.nom)))) : el('p', {}, 'Le programme arrive…'), el('div', { class: 'do-rang' }, vitrine('programme', 3).map(p => perso(p, 'repos', 4)))]; }
 // ---------- la clé de l'arène : le QR code au recto, une grande clé d'or au verso ----------
 const L = 108, H = 158, OR = ['#4a2c06', '#8a5a14', '#c98f26', '#f0bf45', '#fdeeb4', '#fffbe6'], NUIT = ['#0a1030', '#131f4e', '#1d2f6e', '#2a4794', '#3d63b8'], T4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 function dosCle() { // un pixel du dessin = un demi-millimètre

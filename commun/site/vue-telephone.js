@@ -1,15 +1,16 @@
 // Téléphone : un portail, puis la fiche du joueur. Rien ne défile et rien ne mène ailleurs.
-import { relis, mot, qr, D, $, el, etat, niveau, cadre, stats, STATS, titre, TITRES, aSucces, nbSpeciaux, prenom, prenoms, teinte, nettoie, identifie, emballe, session, surChangement } from './commun.js?v=380';
-import { TYPES, tresorDe, objetDe, possedes, porte, equipe, ajoute, juste, propre, trouves, note, donnable, pourDon, recoitDon, retireObjet, donAffiche, appliqueDons, ANE, aObjet } from './tresors.js?v=380';
-import { montreObjet, dessineObjet, dessineComplet } from '../combat/parure.js?v=380';
-import { boucle } from '../combat/boucle.js?v=380';
-import { recoit, lienFiche, plusRecent } from './sceau.js?v=380';
-import { ciel } from './ciel.js?v=380';
-import { scene } from '../combat/scene.js?v=380';
-import { speciaux } from '../combat/speciaux.js?v=380';
-import * as son from '../combat/son.js?v=380';
-import * as X from './scanner.js?v=380';
-import * as P from './planning.js?v=380';
+import { relis, mot, qr, D, $, el, etat, niveau, cadre, stats, STATS, titre, TITRES, aSucces, nbSpeciaux, prenom, prenoms, teinte, nettoie, identifie, emballe, session, surChangement } from './commun.js?v=381';
+import { icone as pic } from './icones.js?v=381';
+import { TYPES, tresorDe, objetDe, possedes, porte, equipe, ajoute, juste, propre, trouves, note, donnable, pourDon, recoitDon, retireObjet, donAffiche, appliqueDons, ANE, aObjet } from './tresors.js?v=381';
+import { montreObjet, dessineObjet, dessineComplet } from '../combat/parure.js?v=381';
+import { boucle } from '../combat/boucle.js?v=381';
+import { recoit, lienFiche, plusRecent } from './sceau.js?v=381';
+import { ciel } from './ciel.js?v=381';
+import { scene } from '../combat/scene.js?v=381';
+import { speciaux } from '../combat/speciaux.js?v=381';
+import * as son from '../combat/son.js?v=381';
+import * as X from './scanner.js?v=381';
+import * as P from './planning.js?v=381';
 const icone = s => { const n = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); n.setAttribute('viewBox', '0 0 8 8'); n.setAttribute('shape-rendering', 'crispEdges'); n.setAttribute('aria-hidden', 'true'); n.innerHTML = `<path d="${s.icone.flatMap((l, y) => [...l].map((c, x) => c === '#' ? `M${x} ${y}h1v1h-1z` : '')).join('')}"/>`; return n; };
 const CINTRE = ['...##...', '..#..#..', '.....#..', '...##...', '..####..', '.##..##.', '##....##', '########'], GENRES = { tenue: ['.##..##.', '########', '########', '#.####.#', '..####..', '..####..', '..####..', '..####..'], arme: ['......##', '.....###', '....###.', '#..###..', '##.##...', '.###....', '..##....', '.#.##...'], effet: ['...#....', '...#....', '.#####..', '...#..#.', '...#.###', '.#....#.', '###.....', '.#......'], familier: ['..#..#..', '..#..#..', '#......#', '#.####.#', '..####..', '.######.', '.######.', '..#..#..'], potion: ['..####..', '...##...', '...##...', '..#..#..', '.#....#.', '.######.', '.######.', '..####..'], dialogue: ['.######.', '########', '#.#.#.##', '########', '########', '.######.', '..##....', '..#.....'], artefact: ['...##...', '..####..', '.##..##.', '##.##.##', '##.##.##', '.##..##.', '..####..', '...##...'] }, INFO = ['...##...', '...##...', '........', '..###...', '...##...', '...##...', '..####..', '........'], CARTE = ['###..###', '#.#..#.#', '###..###', '........', '###..#.#', '#.#.#.#.', '###..#.#', '......##'], SCAN = ['###..###', '#......#', '#.####.#', '..#..#..', '..#..#..', '#.####.#', '#......#', '###..###'], LAURIER = ['.#....#.', '##....##', '.##..##.', '#.#..#.#', '##.##.##', '.##..##.', '..####..', '...##...'];
 // Plein écran au premier toucher : les navigateurs le refusent sans geste. Il revient après une absence, pas si on en est sorti exprès. Sur iPhone, Safari ne le permet pas : rien ne se passe.
@@ -26,7 +27,7 @@ async function toutEffacer() {
   try { sessionStorage.clear(); } catch { }
   try { await new Promise(r => { const q = indexedDB.deleteDatabase('arena'); q.onsuccess = q.onerror = q.onblocked = r; }); } catch { }
   try { for (const k of await caches.keys()) if (/^arena-/.test(k)) await caches.delete(k); } catch { }
-  try { const sw = new URL('../sw.js?v=380', location.href).href; for (const r of await navigator.serviceWorker?.getRegistrations?.() || []) if ([r.active, r.waiting, r.installing].some(w => w?.scriptURL.split('?')[0] === sw)) await r.unregister(); } catch { }
+  try { const sw = new URL('../sw.js?v=381', location.href).href; for (const r of await navigator.serviceWorker?.getRegistrations?.() || []) if ([r.active, r.waiting, r.installing].some(w => w?.scriptURL.split('?')[0] === sw)) await r.unregister(); } catch { }
 }
 export async function ouvre() {
   document.documentElement.classList.add('tel'); pleinEcran(); const A = $('#app'), q = new URLSearchParams(location.search), code = nettoie(q.get('c') || '');
@@ -118,13 +119,13 @@ export async function ouvre() {
       el('section', { class: 't-lauriers', 'aria-label': 'Accomplissements' }, D.succes.map(u => { const o = aSucces(e, u.id); return el('button', { class: o ? 'oui' : 'non', 'aria-label': `${u.nom}, ${o ? 'obtenu' : 'à obtenir'}`, onclick: () => feuille(u.nom, el('div', { class: 'grosse ' + (o ? 'oui' : 'non') }, icone(u)), el('p', {}, u.texte), el('p', { class: 'note' }, o ? `Obtenu. Donne le titre « ${u.titre} ».` : 'Pas encore obtenu.')) }, icone(u)); })),
       el('div', { class: 't-actions' }, [['rond t-info', 'Informations', menu, INFO], ['rond t-carre', 'Scanner un QR code', scanne, SCAN], ['rond t-carre', 'Mon QR code', monCode, CARTE], ['rond t-carre', mot('garderobe'), () => garderobe(), CINTRE]].map(([c, t, f, i]) => el('button', { class: c, 'aria-label': t, title: t, onclick: f }, icone({ icone: i })))));
     heros = scene(cad, p); if (p.dits) setTimeout(() => cad.isConnected && parle(true), 700); majSuite(); if (!ecoute) { ecoute = true; P.suis({ maj(l, lu, perdu) { Object.assign(plan, { l, lu, perdu: !!perdu }); majSuite(); if (page !== null && $('.t-planning')) planning(page); }, change: c => annonce('Planning mis à jour', c.map(P.phrase)), bientot: e => annonce('Dans cinq minutes', [e.nom], true) }); surChangement(() => session.lit() ? (fiche()) : location.reload()); }
-    if (corne) { const c = corne; corne = null; import('./corne.js?v=380').then(async K => { const [{ demandeCle }, { signeGage }] = await Promise.all([import('./cle.js?v=380'), import('./sceau.js?v=380')]); K.joueCorne({ s, t: c.t, secret: c.secret, p, feuille, son, demandeCle, signeGage, habille: () => { habits = true; } }); }); }
+    if (corne) { const c = corne; corne = null; import('./corne.js?v=381').then(async K => { const [{ demandeCle }, { signeGage }] = await Promise.all([import('./cle.js?v=381'), import('./sceau.js?v=381')]); K.joueCorne({ s, t: c.t, secret: c.secret, p, feuille, son, demandeCle, signeGage, habille: () => { habits = true; } }); }); }
     else if (trouve) { const t = trouve; trouve = null; revele(t); } else if (avant) recompense(avant, e, p); else if (message) feuille(message[0], el('p', {}, message[1])); avant = message = null;
   }
   // bandeau « à suivre », toujours visible sur la fiche
   function majSuite() {
     const b = $('.t-suite'); if (!b) return; const { suivant, enCours } = P.etatPlanning(plan.l);
-    b.replaceChildren(el('span', { class: 't-quand' }, suivant ? P.heure(suivant.t) : '--:--'), el('span', { class: 't-quoi' }, suivant && enCours ? el('small', { class: 't-now' }, el('i', {}, 'Now:'), ' ', enCours.nom) : '', el('small', {}, suivant ? `À suivre, ${P.dans(suivant)}` : enCours ? 'Now:' : plan.l.length ? 'Fin du programme' : 'Planning'), el('b', {}, suivant ? suivant.nom : enCours ? enCours.nom : plan.perdu ? 'Pas de réseau pour le moment' : 'Chargement…')), el('span', { class: 't-cloche' + (plan.nonLus ? ' neuf' : '') }, plan.nonLus ? String(plan.nonLus) : icone({ icone: ['...##...', '..####..', '.######.', '.######.', '.######.', '########', '........', '...##...'] })));
+    b.replaceChildren(el('span', { class: 't-quand' }, suivant ? P.heure(suivant.t) : '--:--'), el('span', { class: 't-quoi' }, suivant && enCours ? el('small', { class: 't-now' }, el('i', {}, 'Now:'), ' ', enCours.nom, enCours.fin ? `, jusqu'à ${P.heure(enCours.fin)}` : '') : '', el('small', {}, suivant ? `À suivre, ${P.dans(suivant)}` : enCours ? 'Now:' : plan.l.length ? 'Fin du programme' : 'Planning'), el('b', {}, suivant ? suivant.nom : enCours ? enCours.nom : plan.perdu ? 'Pas de réseau pour le moment' : 'Chargement…')), el('span', { class: 't-cloche' + (plan.nonLus ? ' neuf' : '') }, plan.nonLus ? String(plan.nonLus) : icone({ icone: ['...##...', '..####..', '.######.', '.######.', '.######.', '########', '........', '...##...'] })));
     b.setAttribute('aria-label', `${enCours ? `En ce moment : ${enCours.nom}. ` : ''}${suivant ? `À suivre à ${P.heure(suivant.t)} : ${suivant.nom}. ` : ''}Ouvrir le planning${plan.nonLus ? `, ${plan.nonLus} nouveauté(s)` : ''}`);
   }
   function annonce(t, l, rappel) {
@@ -133,8 +134,8 @@ export async function ouvre() {
     $('.t-toast')?.remove(); const n = el('button', { class: 't-toast', role: 'alert', onclick() { n.remove(); planning(); } }, el('b', {}, t), ...l.slice(0, 3).map(x => el('span', {}, x)), l.length > 3 ? el('span', {}, `et ${l.length - 3} autre(s)`) : ''); A.append(n); setTimeout(() => n.remove(), rappel ? 9000 : 20000);
   }
   function planning(pg) { // par pages, sans défilement
-    const N = innerHeight < 600 ? 4 : 6, l = plan.l, { indice } = P.etatPlanning(l), nb = Math.max(1, Math.ceil(l.length / N)); page = Math.max(0, Math.min(nb - 1, pg ?? Math.max(0, indice - 1) / N | 0)); const n = P.maintenant(), neufs = plan.notes; plan.nonLus = 0; majSuite(); $('.t-toast')?.remove();
-    const ligne = (e, i) => el('li', { class: i < indice - 1 ? 'passe' : i === indice - 1 ? 'encours' : i === indice ? 'suivant' : '' }, el('b', {}, P.heure(e.t)), el('span', {}, e.nom), el('small', {}, i === indice - 1 ? 'en cours' : i === indice ? P.dans(e, n) : ''));
+    const N = innerHeight < 600 ? 4 : 6, l = plan.l, { indice, enCours: ec } = P.etatPlanning(l), nb = Math.max(1, Math.ceil(l.length / N)); page = Math.max(0, Math.min(nb - 1, pg ?? Math.max(0, indice - 1) / N | 0)); const n = P.maintenant(), neufs = plan.notes; plan.nonLus = 0; majSuite(); $('.t-toast')?.remove();
+    const ligne = (e, i) => el('li', { class: e === ec ? 'encours' : i === indice ? 'suivant' : i < indice ? 'passe' : '' }, el('b', {}, P.plage(e)), el('span', {}, e.nom), el('small', {}, e === ec ? 'en cours' : i === indice ? P.dans(e, n) : ''));
     const nav = nb > 1 ? el('div', { class: 't-pages' }, el('button', { class: 'bouton discret', disabled: page ? null : '', 'aria-label': 'Page précédente', onclick: () => planning(page - 1) }, el('span', { class: 'jalon g' })), el('span', {}, `${page + 1} sur ${nb}`), el('button', { class: 'bouton discret', disabled: page < nb - 1 ? null : '', 'aria-label': 'Page suivante', onclick: () => planning(page + 1) }, el('span', { class: 'jalon d' }))) : '';
     const anim = !$('.t-planning'); feuille('Planning', el('div', { class: 't-planning' + (anim ? '' : ' fixe') }, l.length ? el('ol', {}, l.slice(page * N, page * N + N).map((e, i) => ligne(e, i + page * N))) : el('p', {}, "Le planning est vide pour l'instant."), nav, el('section', { class: 't-notes' }, el('h3', {}, 'Notifications'), neufs.length ? el('ul', {}, neufs.slice(0, innerHeight < 600 ? 1 : 3).map(x => el('li', {}, el('b', {}, x.h), x.x))) : el('p', { class: 'note' }, 'Aucun changement.')), el('p', { class: 'note' }, plan.perdu ? 'Hors ligne : ce planning peut être ancien.' : `Vérifié à ${new Date(plan.lu).toLocaleTimeString('fr-BE', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`)));
   }
@@ -155,7 +156,7 @@ export async function ouvre() {
   function menu() {
     ferme(); const p = D.parId[s.id], e = etat(p.id), item = (t, f) => el('button', { class: 'bouton discret', onclick: f }, t);
     const v = el('div', { class: 'voile', onclick: x => x.target === v && ferme() }, el('nav', { class: 't-menu', 'aria-label': 'Informations' },
-      item('Scanner', scanne), item('Planning', () => planning()), item('Mon QR code', monCode), item(mot('garderobe'), () => garderobe()),
+      item('Planning', () => planning()), item('Scanner', scanne), item('Mon QR code', monCode), item(mot('garderobe'), () => garderobe()),
       item('Mouvements spéciaux', () => { const nb = nbSpeciaux(niveau(e.xp)); feuille('Mouvements spéciaux', el('ol', { class: 't-spe' }, speciaux(p).map((x, i) => el('li', { class: i < nb ? 'oui' : 'non' }, el('b', {}, x.nom), el('span', {}, x.texte), i < nb ? '' : el('small', {}, `Se gagne au niveau ${D.config.niveaux_speciaux[i]}`)))), el('p', { class: 'note' }, "Dans l'arène, la jauge divine a un niveau par mouvement. Plus tu la remplis, plus il est puissant.")); }),
       item('Palmarès', () => feuille('Palmarès', el('dl', { class: 't-bilan' }, [['Combats', e.combats], ['Victoires', e.victoires], ['Série en cours', e.serie], ['Meilleure série', e.record], ['Tournois gagnés', e.tournois], ['Expérience', e.xp], ['Lauriers', `${D.succes.filter(u => aSucces(e, u.id)).length} sur ${D.succes.length}`]].map(([a, b]) => el('div', {}, el('dt', {}, a), el('dd', {}, String(b))))))),
       item(son.estMuet() ? 'Activer le son' : 'Couper le son', () => { son.coupe(!son.estMuet()); ferme(); }), el('button', { class: 'rond', 'aria-label': 'Fermer le menu', onclick: ferme }, icone({ icone: ['........', '.#....#.', '..#..#..', '...##...', '...##...', '..#..#..', '.#....#.', '........'] }))));
@@ -171,7 +172,7 @@ export async function ouvre() {
   }
   async function monCode() { if (!prenoms.de(s.id)) return monPrenom(); // déconnexion cachée : garder le doigt sur le code deux secondes
     let m; const sortie = el('button', { class: 'bouton discret cache', onclick() { session.garde(s); session.ecrit(null); location.reload(); } }, 'Se déconnecter'), remet = el('button', { class: 'bouton discret cache', async onclick() { // tout effacer de cette fiche sur ce téléphone, avec la clé de l'arène pour qu'on ne rejoue pas la Corne à volonté
-      const [{ demandeCle }, T] = await Promise.all([import('./cle.js?v=380'), import('./tresors.js?v=380')]); const k = await demandeCle({ titre: 'Réinitialiser le téléphone', texte: "Efface tout ce que le jeu garde ici : fiches, trésors, progression, réglages, copie hors ligne. La clé de l'arène confirme.", action: 'Effacer', danger: true, toujours: true }); if (!k) return;
+      const [{ demandeCle }, T] = await Promise.all([import('./cle.js?v=381'), import('./tresors.js?v=381')]); const k = await demandeCle({ titre: 'Réinitialiser le téléphone', texte: "Efface tout ce que le jeu garde ici : fiches, trésors, progression, réglages, copie hors ligne. La clé de l'arène confirme.", action: 'Effacer', danger: true, toujours: true }); if (!k) return;
       T.efface(s.id); await toutEffacer(); location.replace(location.pathname); } }, 'Réinitialiser le téléphone'), c = el('button', { class: 't-code', 'aria-label': `Ton code : ${s.code.split('').join(' ')}`, onpointerdown() { m = setTimeout(() => { sortie.classList.remove('cache'); remet.classList.remove('cache'); }, 2000); }, oncontextmenu: e => e.preventDefault() }, s.code); for (const n of ['pointerup', 'pointerleave', 'pointercancel']) c.addEventListener(n, () => clearTimeout(m));
     feuille('Mon QR code', el('div', { class: 't-monqr' }, qr(await lienFiche(s), 'Ton QR code', 'L')), el('button', { type: 'button', class: 't-moi', 'aria-label': `${prenoms.de(s.id)}, changer de prénom`, onclick: monPrenom }, prenoms.de(s.id), icone({ icone: ['.....##.', '....####', '...###.#', '..###.#.', '.###.#..', '##.##...', '#..#....', '###.....'] })), c, el('p', {}, "Montre ce QR code aux portes ou à la caméra de l'arène. Il contient toute ta progression et ta garde-robe. Garde-le pour toi."), el('div', { class: 'cr-actions' }, sortie, remet));
   }
@@ -184,7 +185,7 @@ export async function ouvre() {
   function niveaux(e) {
     const S = D.config.seuils_niveau, n = niveau(e.xp), max = n >= S.length;
     feuille('Niveaux', el('p', { class: 't-note' }, max ? `${e.xp} points d'expérience : niveau maximal.` : `${e.xp} points d'expérience. Encore ${S[n] - e.xp} pour le niveau ${n + 1}.`),
-      el('ol', { class: 't-baremes t-niveaux' }, S.map((x, i) => { const v = i + 1, sp = nbSpeciaux(v) > nbSpeciaux(v - 1) && v > 1; return el('li', { class: (v <= n ? 'oui' : 'non') + (v === n ? ' ici' : '') }, el('b', {}, `Niveau ${v}`), el('span', {}, `${x} pts`, sp ? ' ⭐️ Nouveau coup spécial' : '')); })),
+      el('ol', { class: 't-baremes t-niveaux' }, S.map((x, i) => { const v = i + 1, sp = nbSpeciaux(v) > nbSpeciaux(v - 1) && v > 1; return el('li', { class: (v <= n ? 'oui' : 'non') + (v === n ? ' ici' : '') }, el('b', {}, `Niveau ${v}`), el('span', {}, `${x} pts`, ...(sp ? [pic('etoile'), 'Nouveau coup spécial'] : []))); })),
       el('p', { class: 't-note' }, 'Chaque niveau ajoute 1 point à une stat.'));
   }
   function recompense(a, e, p) {

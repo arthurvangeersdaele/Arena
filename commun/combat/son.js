@@ -5,7 +5,9 @@ let cx, sortie, effets, cible, envoi, musique, envoiM, salle, bruitB, muet = fal
 try { muet = localStorage.getItem('arena.muet') === '1'; } catch { }
 const VOL = .85, attente = [], enAttente = [];
 export function demarre() {
-  if (cx) { if (cx.state === 'suspended') cx.resume(); return; }
+  // Safari met le contexte en « interrupted » (pas « suspended ») quand on quitte le navigateur : on relance tout état qui n'est pas « running », avec un son muet joué dans le geste, et on recrée un contexte fermé
+  if (cx && cx.state === 'closed') cx = null;
+  if (cx) { if (cx.state !== 'running') { cx.resume?.().catch(() => { }); try { const s = cx.createBufferSource(); s.buffer = cx.createBuffer(1, 1, 22050); s.connect(cx.destination); s.start(0); } catch { } } return; }
   const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
   cx = new A(); const sr = cx.sampleRate; cx.onstatechange = () => { if (cx.state === 'running') enAttente.splice(0).forEach(f => f()); }; sortie = cx.createGain(); sortie.gain.value = muet ? 0 : VOL;
   const comp = cx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 5; comp.attack.value = .004; comp.release.value = .18; const lim = cx.createDynamicsCompressor(); lim.threshold.value = -4; lim.knee.value = 2; lim.ratio.value = 20; lim.attack.value = .001; lim.release.value = .08; const fin = cx.createGain(); fin.gain.value = .86; sortie.connect(comp).connect(lim).connect(fin).connect(cx.destination); 

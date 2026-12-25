@@ -4,9 +4,18 @@ const NUIT = 8 * 60; // avant 8 h du matin, on est encore dans la soirée de la 
 const minutes = (h, m) => h * 60 + m + (h * 60 + m < NUIT ? 1440 : 0);
 export const heure = t => `${String((t / 60 | 0) % 24).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
 export const maintenant = (d = new Date()) => minutes(d.getHours(), d.getMinutes()) + d.getSeconds() / 60;
+// Une ligne : « 20:30 - Remise des codes ». Durée facultative, de deux façons : une heure de fin (« 20:30 à 21:00 - Remise des codes », ou « 20:30-21:00 - … »), ou une durée en fin de ligne entre parenthèses (« … (30 min) », « … (1 h 30) »).
 export function analyse(texte) {
-  return texte.split(/\r?\n/).map(l => /^\s*(\d{1,2})\s*(?:[:hH.]\s*(\d{2})?)\s*[-–—:]?\s*(\S.*?)\s*$/.exec(l)).filter(m => m && +m[1] < 25 && +(m[2] || 0) < 60).map(m => ({ t: minutes(+m[1] % 24, +(m[2] || 0)), nom: m[3] })).sort((a, b) => a.t - b.t);
+  const H = String.raw`(\d{1,2})\s*(?:[:hH.]\s*(\d{2})?)`, re = new RegExp(String.raw`^\s*${H}(?:\s*(?:à|a|au|jusqu'à|->|→|-|–|—)\s*${H}(?=\s*[-–—:]\s*\S))?\s*[-–—:]?\s*(\S.*?)\s*$`, 'i');
+  return texte.split(/\r?\n/).map(l => re.exec(l)).filter(m => m && +m[1] < 25 && +(m[2] || 0) < 60).map(m => {
+    const t = minutes(+m[1] % 24, +(m[2] || 0)); let nom = m[5].replace(/^[-–—:]\s*/, ''), fin = null;
+    if (m[3] != null && +m[3] < 25 && +(m[4] || 0) < 60) { fin = minutes(+m[3] % 24, +(m[4] || 0)); if (fin <= t) fin += 1440; }
+    const d = /\s*\((?:(\d+)\s*h\s*(\d{1,2})?|(\d+)\s*min)\)\s*$/i.exec(nom); if (d) { nom = nom.slice(0, d.index); fin = t + (d[3] ? +d[3] : +d[1] * 60 + +(d[2] || 0)); }
+    return fin && fin > t ? { t, fin, nom } : { t, nom };
+  }).sort((a, b) => a.t - b.t);
 }
+// 20:30 ou 20:30 – 21:00
+export const plage = e => e.fin ? `${heure(e.t)} – ${heure(e.fin)}` : heure(e.t);
 // ce qui a changé entre deux versions
 export function compare(a, b) {
   const av = [...a], out = [], neufs = []; for (const e of b) { const i = av.findIndex(x => x.nom === e.nom && x.t === e.t); if (i >= 0) av.splice(i, 1); else neufs.push(e); }
@@ -14,7 +23,12 @@ export function compare(a, b) {
   return [...out, ...av.map(e => ({ type: 'retire', e }))];
 }
 export const phrase = c => ({ deplace: () => `${c.e.nom} : ${heure(c.e.t)} au lieu de ${heure(c.avant.t)}`, remplace: () => `${heure(c.e.t)} : ${c.e.nom}, à la place de ${c.avant.nom}`, ajout: () => `Ajouté à ${heure(c.e.t)} : ${c.e.nom}`, retire: () => `Annulé : ${c.e.nom} (${heure(c.e.t)})` })[c.type]();
-export function etatPlanning(l, n = maintenant()) { const i = l.findIndex(e => e.t > n); return { suivant: i < 0 ? null : l[i], enCours: i < 0 ? l[l.length - 1] || null : l[i - 1] || null, indice: i < 0 ? l.length : i }; }
+// en cours : le dernier commencé qui n'est pas fini ; sans durée, un moment dure jusqu'au suivant (le dernier, une heure)
+export function etatPlanning(l, n = maintenant()) {
+  const i = l.findIndex(e => e.t > n), k = i < 0 ? l.length : i, finDe = j => l[j].fin ?? (j + 1 < l.length ? l[j + 1].t : l[j].t + 60);
+  let enCours = null; for (let j = k - 1; j >= 0; j--) if (n < finDe(j)) { enCours = l[j]; break; }
+  return { suivant: i < 0 ? null : l[i], enCours, indice: k };
+}
 export const dans = (e, n = maintenant()) => { const d = Math.ceil(e.t - n); return d <= 0 ? 'maintenant' : d < 60 ? `dans ${d} min` : `dans ${d / 60 | 0} h${d % 60 ? ' ' + String(d % 60).padStart(2, '0') : ''}`; };
 
 // suis({ maj(liste), change(changements), bientot(evenement) }) : rappelle à chaque nouveauté

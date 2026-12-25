@@ -1,9 +1,9 @@
 // Le programme de la soirée, seul, en plein écran : pour les ordinateurs qui ne servent pas à l'arène.
-import { init, D, $, el, telephone } from '../site/commun.js?v=380';
-import { demande, installe, verrouille } from '../site/verrou.js?v=380';
-import { icone } from '../site/icones.js?v=380';
-import { ciel } from '../site/ciel.js?v=380';
-import { suis, etatPlanning, dans, heure, maintenant, phrase } from '../site/planning.js?v=380';
+import { init, D, $, el, telephone } from '../site/commun.js?v=381';
+import { demande, installe, verrouille } from '../site/verrou.js?v=381';
+import { icone } from '../site/icones.js?v=381';
+import { ciel } from '../site/ciel.js?v=381';
+import { suis, etatPlanning, dans, heure, plage, maintenant, phrase } from '../site/planning.js?v=381';
 await init({ leger: true }); if (telephone) { location.replace('./'); await new Promise(() => { }); } ciel(); document.body.classList.add('plein');
 const R = $('#p'), h = el('time', {}), grand = el('section', { class: 'panneau pg-grand' }), liste = el('ol', { class: 'pg-liste' }), avis = el('div', { class: 'pg-avis cache', role: 'status' }), pied = el('p', { class: 'pg-pied' });
 R.append(el('header', {}, el('h1', {}, 'Au programme'), h), grand, el('section', { class: 'panneau pg-tout' }, liste), pied, avis);
@@ -14,7 +14,7 @@ function maj() {
   grand.replaceChildren(...(plan.length ? [enCours ? el('div', { class: 'pg-la' }, el('small', {}, suivant ? 'En ce moment' : 'Pour finir'), el('b', {}, enCours.nom)) : '', suivant ? el('div', { class: 'pg-suite' }, el('small', {}, `À suivre, ${dans(suivant, n)}`), el('b', {}, suivant.nom), el('span', {}, heure(suivant.t))) : '', enCours && suivant ? el('div', { class: 'pg-jauge' }, el('i', { style: `width:${av * 100}%` })) : ''] : [el('div', { class: 'pg-la' }, el('b', {}, perdu ? 'Planning injoignable pour le moment' : 'Le planning arrive'))]));
   // aucune barre de défilement : la liste se feuillette seule
   par = Math.max(3, Math.floor(liste.parentNode.clientHeight / (parseFloat(getComputedStyle(liste).fontSize) * 1.75))); const nb = Math.max(1, Math.ceil(plan.length / par)); if (nb > 1 && Date.now() - chg > 10000) { page++; chg = Date.now(); } page %= nb;
-  liste.replaceChildren(...plan.slice(page * par, page * par + par).map((e, k) => { const i = k + page * par; return el('li', { class: i < indice - 1 ? 'passe' : i === indice - 1 ? 'encours' : i === indice ? 'suivant' : '' }, el('b', {}, heure(e.t)), el('span', {}, e.nom)); }));
+  liste.replaceChildren(...plan.slice(page * par, page * par + par).map((e, k) => { const i = k + page * par; return el('li', { class: e === enCours ? 'encours' : i === indice ? 'suivant' : i < indice ? 'passe' : '' }, el('b', {}, plage(e)), el('span', {}, e.nom)); }));
   pied.textContent = perdu ? 'Hors ligne : ce programme peut être ancien.' : nb > 1 ? `Page ${page + 1} sur ${nb}` : '';
 }
 const dit = (t, l) => { avis.replaceChildren(el('b', {}, t), ...l.slice(0, 3).map(x => el('span', {}, x))); avis.classList.remove('cache'); clearTimeout(t0); t0 = setTimeout(() => avis.classList.add('cache'), 25000); };
