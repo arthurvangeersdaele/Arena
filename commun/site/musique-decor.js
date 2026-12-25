@@ -1,7 +1,7 @@
 // Les platines : les trois décors peints (ciel, nuages, montagnes, temple, liquide qui reflète), le parvis de pierre, le DJ, le 2027 d'or et les shaders.
 // Le décor fixe se peint une fois, pixel par pixel ; à chaque image ne bougent que le liquide, les reflets, les personnages, les lumières et le 2027.
-import { D } from './commun.js?v=384';
-import { planche } from '../combat/sprites.js?v=384';
+import { D } from './commun.js?v=385';
+import { planche } from '../combat/sprites.js?v=385';
 export const LARGEUR = 640, HAUTEUR = 360;
 const W = 640, H = 360, WL = 262; // WL : la ligne d'eau, au pied du temple
 const hash = (x, y, s) => { let h = (x * 374761393 + y * 668265263 + s * 982451653) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
@@ -140,18 +140,20 @@ function dj(g, M, p, u, S, nom) { const x = 320, y = 252, top = 214, t = u.t || 
     const ang = (u.phase || 0) * Math.PI * 2 + (a > 0 ? 1 : 0); g.fillStyle = '#fff0b0'; g.fillRect(Math.round(cx + Math.cos(ang) * 10) - 1, Math.round(cy - 1.5 + Math.sin(ang) * 2.4), 3, 1); g.fillStyle = '#3a2408'; g.fillRect(cx - 1, cy - 2, 2, 1); }
   for (let k = 0; k < 4; k++) { g.fillStyle = '#2a3048'; g.fillRect(x - 8 + k * 5, top - 3, 2, 4); g.fillStyle = '#f0bf45'; g.fillRect(x - 9 + k * 5, top - 3 + Math.round(((u.t || 0) * 2 + k) % 3), 4, 1); }
   // le prénom du DJ sur une plaque de bronze, à la place de la frise
-  if (nom) { if (S.plaque?.nom !== nom) S.plaque = { nom, c: plaque(nom) }; g.drawImage(S.plaque.c, x - (S.plaque.c.width >> 1), top + 11); }
+  if (nom) { if (S.plaque?.nom !== nom) S.plaque = { nom, c: plaque(nom) }; g.drawImage(S.plaque.c, x - (S.plaque.c.width >> 1), top + 9); }
   if (M.lueurDj) { const q = g.createRadialGradient(x, y - 40, 4, x, y - 40, 90); q.addColorStop(0, M.lueurDj); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.globalCompositeOperation = 'screen'; g.fillRect(x - 90, y - 130, 180, 180); g.globalCompositeOperation = 'source-over'; } }
 
 // une plaque de bronze gravée d'or ; les lettres sont seuillées pour rester en pixels nets
-const PH = 13;
+const PH = 17;
 function plaque(nom) {
-  const m = document.createElement('canvas').getContext('2d'), police = n => `${n}px "Jersey 20", monospace`; let s = 12; m.font = police(s); while (m.measureText(nom).width > 110 && s > 6) m.font = police(--s);
-  const PW = Math.min(118, Math.ceil(m.measureText(nom).width) + 12), c = document.createElement('canvas'); c.width = PW; c.height = PH; const g = c.getContext('2d');
-  g.fillStyle = '#c98f26'; g.fillRect(0, 0, PW, PH); g.fillStyle = '#3a2408'; g.fillRect(1, 1, PW - 2, PH - 2); g.fillStyle = '#5a3a10'; g.fillRect(1, 1, PW - 2, 1);
-  const t = document.createElement('canvas'); t.width = PW; t.height = PH; const h = t.getContext('2d'); h.font = m.font; h.textAlign = 'center'; h.textBaseline = 'middle'; h.fillStyle = '#fff'; h.fillText(nom, PW / 2, PH / 2 + 1);
-  const d = h.getImageData(0, 0, PW, PH).data, o = g.getImageData(0, 0, PW, PH), e = o.data;
-  for (let y = 2; y < PH - 2; y++) for (let x = 2; x < PW - 2; x++) { const j = (y * PW + x) * 4; if (d[j + 3] > 120) { e[j] = 246; e[j + 1] = 213; e[j + 2] = 128; const b = j + PW * 4; if (y + 1 < PH - 1 && d[b + 3] <= 120) { e[b] = 106; e[b + 1] = 62; e[b + 2] = 12; } } }
+  const m = document.createElement('canvas').getContext('2d'), police = n => `${n}px "Jersey 20", monospace`; let s = 15; m.font = police(s); while (m.measureText(nom).width > 92 && s > 8) m.font = police(--s);
+  const PW = Math.min(104, Math.ceil(m.measureText(nom).width) + 12), c = document.createElement('canvas'); c.width = PW; c.height = PH; const g = c.getContext('2d');
+  g.fillStyle = '#f0bf45'; g.fillRect(0, 0, PW, PH); g.fillStyle = '#7a4a12'; g.fillRect(0, PH - 1, PW, 1); g.fillStyle = '#241205'; g.fillRect(1, 1, PW - 2, PH - 3);
+  const t = document.createElement('canvas'); t.width = PW; t.height = PH; const h = t.getContext('2d'); h.font = m.font; h.textAlign = 'center'; h.textBaseline = 'middle'; h.fillStyle = '#fff'; h.fillText(nom, PW / 2, PH / 2);
+  const d = h.getImageData(0, 0, PW, PH).data, o = g.getImageData(0, 0, PW, PH), e = o.data, lettre = (x, y) => x > 1 && y > 1 && x < PW - 2 && y < PH - 3 && d[(y * PW + x) * 4 + 3] > 110;
+  // lettres d'or (claires en haut, plus chaudes en bas), cernées de brun foncé pour se lire de loin
+  for (let y = 1; y < PH - 2; y++) for (let x = 1; x < PW - 1; x++) { const j = (y * PW + x) * 4; if (lettre(x, y)) { const k = (y - 3) / (PH - 6), r = [255, 246, 216, 174], gg = [244, 214, 160, 112], b = [176, 110, 48, 30], i = Math.max(0, Math.min(3, k * 3.4 | 0)); e[j] = r[i]; e[j + 1] = gg[i]; e[j + 2] = b[i]; }
+    else if (lettre(x - 1, y) || lettre(x + 1, y) || lettre(x, y - 1) || lettre(x, y + 1)) { e[j] = 20; e[j + 1] = 8; e[j + 2] = 2; } }
   g.putImageData(o, 0, 0); return c;
 }
 // la barre de son : dans les entrecolonnements du temple (quatre bandes par intervalle), en blocs de pixels, un dégradé de couleurs qui tourne avec l'harmonie, un plafond qui retombe
@@ -292,10 +294,15 @@ export function image(S, gFin, u, sc) { const M = S.M, X = u.sec || SEC0, buf = 
   g.putImageData(out, 0, WL);
   // le parvis, les combattants qui frappent et esquivent en rythme, leur ombre et leur reflet
   const q = S.tmp ||= Object.assign(document.createElement('canvas'), { width: W, height: H }), h = q.getContext('2d'); h.imageSmoothingEnabled = false; h.clearRect(0, 0, W, H); h.drawImage(S.sol, 0, 0);
-  h.fillStyle = 'rgba(8,10,24,.38)'; for (const x of [262, 380]) { h.beginPath(); h.ellipse(x - M.L[0] * 10, 302, 24, 5, 0, 0, 7); h.fill(); }
-  const tour = (u.temps || 0) % 2, vif = u.phase < .45, lourd = X.refrain > .5, filtre = { enfers: FB, nuit: FN }[S.k];
-  sc.duo.forEach((p, i) => { if (!p) return; const qui = i === tour, nom = vif ? (qui ? (lourd && (u.temps || 0) % 4 === 0 ? 'lourd' : 'attaque') : 'esquive') : 'repos', P = planche(p), a = P[nom] || P.repos, f = vif ? Math.min(a.images.length - 1, Math.floor(u.phase / .45 * a.images.length)) : Math.floor(t * (a.fps || 6)) % a.images.length, pas = vif && qui ? Math.round(6 * Math.sin(u.phase / .45 * Math.PI)) : 0;
-    perso(h, p, (i ? 380 : 262) + (i ? -pas : pas), i ? 302 : 300, 1.35, nom, i ? -1 : 1, f, filtre); });
+  h.fillStyle = 'rgba(8,10,24,.38)'; for (const x of [254, 388]) { h.beginPath(); h.ellipse(x - M.L[0] * 10, 302, 24, 5, 0, 0, 7); h.fill(); }
+  const tour = (u.temps || 0) % 2, lourd = X.refrain > .5, filtre = { enfers: FB, nuit: FN }[S.k];
+  // ils dansent sur le temps : chacun change de pas toutes les huit mesures (dandinement, saut sur place, toprock, vague) ; sans musique, ils attendent
+  const vit = (u.phase ?? .99) < .98, bp = ((u.temps || 0) % 2) + Math.min(1, u.phase || 0), PAS = ['dandine', 'bond', 'toprock', 'vague'];
+  sc.duo.forEach((p, i) => { if (!p) return; const P = planche(p), x0 = i ? 388 : 254, y0 = i ? 302 : 300; let nom = 'repos', f = Math.floor(t * (P.repos.fps || 6)) % P.repos.images.length, dx = 0, dy = 0, sens = i ? -1 : 1;
+    if (vit) { nom = lourd && i === tour ? 'bond' : PAS[(Math.floor((u.temps || 0) / 16) + i * 2) % 4]; const a = P[nom], ph = u.phase || 0;
+      if (nom === 'bond') { f = Math.min(3, Math.floor(ph * 4)); dy = -Math.round(16 * Math.sin(Math.min(1, ph / .8) * Math.PI)); }
+      else { f = Math.floor(bp / 2 * a.images.length) % a.images.length; if (nom === 'dandine') dx = Math.round(4 * Math.sin(bp * Math.PI)); if (nom === 'toprock') { dx = Math.round(7 * Math.sin(bp * Math.PI)); if ((u.temps || 0) % 8 >= 6) sens = -sens; } if (nom === 'vague') dy = (bp % 1) < .3 ? 2 : 0; } }
+    perso(h, p, x0 + dx * (i ? -1 : 1), y0 + dy, 1.35, nom, sens, f, filtre); });
   const bas = 300 + 28 + 16; for (let y = bas; y < H; y++) { const d = y - bas, o = Math.sin(y * .6 + ph) * (1 + d / 12) * amp; g.globalAlpha = M.lave ? .18 : .42 * (1 - d / 80); g.drawImage(q, 0, bas - d * 1.6 - 1, W, 1, o, y, W, 1); } g.globalAlpha = 1;
   g.drawImage(q, 0, 0);
   devant(S, g, u, X);

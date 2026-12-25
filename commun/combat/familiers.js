@@ -1,6 +1,6 @@
 // Les familiers : de petits compagnons qui suivent leur maître dans l'arène et sur la fiche. Dessinés comme les personnages, avec des pièces ombrées et cernées.
 // Un familier vient de data/garderobe.json : { espece, robe: { dos, feu }, aide: { type, toutes_les, ... } }
-import { Toile, rampe, hex as hexa } from './sprites.js?v=384';
+import { Toile, rampe, hex as hexa } from './sprites.js?v=385';
 const hasard = (a, b) => a + Math.random() * (b - a), APLAT = .55, dist = (a, b) => Math.hypot(a.x - b.x, (a.y - b.y) / APLAT);
 const X = x => 50 + x, Y = y => 90 - y, TRUFFE = [24, 18, 20], BLANC = [255, 252, 244];
 

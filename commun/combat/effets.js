@@ -1,4 +1,4 @@
-import { lueur } from './matiere.js?v=384';
+import { lueur } from './matiere.js?v=385';
 // Effets de mise en scène : arcs de frappe, impacts, éclairs, lignes de vitesse, bandeau de coup spécial.
 const al = (a, b) => a + Math.random() * (b - a), ENCRE = '#0b1024';
 const graine = n => { let s = (n * 7919 + 13) % 2147483647 || 1; return () => (s = s * 16807 % 2147483647) / 2147483647; };
@@ -72,7 +72,7 @@ export function bandeau(g, b, img, pl, police) {
   g.save(); const nom = b.nom || b.j.p.special.nom; let t = 92; g.font = `${t}px ${police}`; while (g.measureText(nom).width > W * .56) g.font = `${t -= 4}px ${police}`; g.textAlign = d > 0 ? 'right' : 'left'; g.translate((d > 0 ? W - 60 : 60) + d * Math.max(0, 1 - u * 5) * 600, cy + 18); g.transform(1, -.07 * d, 0, 1, 0, 0); ecrit(g, nom, 0, 0, t); g.font = `${t * .42}px ${police}`; ecrit(g, b.j.p.nom + ['', '', ', niveau 2', ', niveau 3'][b.niv || 1], 0, -t * .95, t * .42, '#ffffff'); g.restore();
 }
 export function ecrit(g, t, x, y, s, c = '#ffd24a') { g.lineJoin = 'round'; g.lineWidth = s * .26; g.strokeStyle = ENCRE; g.strokeText(t, x, y + s * .05); g.fillStyle = '#9a5a10'; if (c === '#ffd24a') g.fillText(t, x, y + s * .055); g.fillStyle = c; g.fillText(t, x, y); }
-export const mots = { leger: ['PAF !', 'TAC !', 'BIM !'], lourd: ['BAM !', 'KRAK !', 'VLAN !'], pare: ['TCHING !'], foudre: ['KRAAAK !'], colonne: ['BOUM !'], sol: ['BRAAM !'], atome: ['KA-BOUM !'], or: ['GLING !', 'DING !'], esquive: ['RATÉ !', 'FIOU !'], reflet: ['MIROIR !'], sparte: ['SPARTE !'] };
+export const mots = { leger: ['PAF !', 'TAC !', 'BIM !'], lourd: ['BAM !', 'KRAK !', 'VLAN !'], pare: ['TCHING !'], foudre: ['KRAAAK !'], colonne: ['BOUM !'], sol: ['BRAAM !'], atome: ['KA-BOUM !'], or: ['GLING !', 'DING !'], esquive: ['RATÉ !', 'FIOU !'], reflet: ['MIROIR !'], sparte: ['SPARTE !'], bloque: ['BLOQUÉ !'] };
 // bulles de dialogue en pixels : coins crantés, pointe vers celui qui parle, et jamais l'une sur l'autre
 export function bulles(g, l, police, apercu) { // dans l'aperçu, l'arène est affichée en petit : le texte est plus gros
   const W = g.canvas.width, H = g.canvas.height, k = W / 1280 * (apercu ? 1.4 : 1), p = Math.round(4 * k), c = Math.round(30 * k); g.save(); g.font = `${c}px ${police}`; g.textAlign = 'center'; g.textBaseline = 'middle';

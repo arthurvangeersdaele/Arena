@@ -1,11 +1,11 @@
 // Ce qui habille un personnage : effets autour de lui, potions, et le dessin de chaque objet de la garde-robe.
-import { dessineArtefact } from './artefacts.js?v=384';
-import { etincelle, ecrit } from './effets.js?v=384';
-import { planche, imageArme } from './sprites.js?v=384';
-import { dessineFamilier } from './familiers.js?v=384';
-import { habit } from './habit.js?v=384';
-import { boucle } from './boucle.js?v=384';
-import * as MT from './matiere.js?v=384';
+import { dessineArtefact } from './artefacts.js?v=385';
+import { etincelle, ecrit } from './effets.js?v=385';
+import { planche, imageArme } from './sprites.js?v=385';
+import { dessineFamilier } from './familiers.js?v=385';
+import { habit } from './habit.js?v=385';
+import { boucle } from './boucle.js?v=385';
+import * as MT from './matiere.js?v=385';
 const TAU = 6.283, h1 = n => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
 const croix = (r, x, y, c, b) => { r(x - b, y, b * 2 + 1, 1, c); r(x, y - b, 1, b * 2 + 1, c); };
 // (r, T, H, couche, va) : r(x, y, w, h, couleur) dessine par rapport aux pieds ; H hauteur du personnage ; couche 0 derrière lui, 1 devant ; va : il se déplace
@@ -42,26 +42,39 @@ export function effetPotion(P) {
   if (u.garde) l.push(`Coups reçus −${Math.round((1 - u.garde) * 100)} %${d}`); if (u.faveur) l.push(`+${u.faveur} de faveur`);
   return (P.quand === 'bas' ? 'Quand sa vie baisse : ' : '') + l.join(', ');
 }
-// gros plan d'avant-combat : le personnage boit sa potion (ou la garde pour plus tard), son nom et son effet s'affichent
-export function grosPlanPotion(g, b, img, pl, police) {
-  const W = g.canvas.width, H = g.canvas.height, u = b.t / b.fin, ouv = Math.min(1, u * 7) * Math.min(1, (1 - u) * 7), d = b.j.i ? -1 : 1, P = b.P, [cf, cm, cc] = P.couleurs, h = 300 * ouv, cy = H * .5, boit = P.quand !== 'bas';
+// gros plan : le personnage boit sa potion (ou la garde pour plus tard), ou son T-shirt orange se montre et bloque ; le nom et l'effet s'affichent
+const lisse = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x), entre = (u, a, b) => lisse((u - a) / (b - a));
+export function grosPlanPotion(g, b, pl, police) {
+  const W = g.canvas.width, H = g.canvas.height, u = b.t / b.fin, ouv = Math.min(1, u * 7) * Math.min(1, (1 - u) * 7), d = b.j.i ? -1 : 1, P = b.P, habit = P.type === 'tenue', boit = !habit && P.quand !== 'bas';
+  const [cf, cm, cc] = habit ? ['#7a2e06', '#ff8a1e', '#ffd08a'] : P.couleurs, h = 300 * ouv, cy = H * .5;
   g.save(); g.fillStyle = `rgba(8,10,30,${.62 * ouv})`; g.fillRect(0, 0, W, H); if (h < 4) { g.restore(); return; }
   g.beginPath(); g.moveTo(0, cy - h / 2 + 30 * d); g.lineTo(W, cy - h / 2 - 30 * d); g.lineTo(W, cy + h / 2 - 30 * d); g.lineTo(0, cy + h / 2 + 30 * d); g.closePath(); g.save(); g.lineWidth = 22; g.strokeStyle = cm; g.stroke(); g.lineWidth = 10; g.strokeStyle = '#10203c'; g.stroke(); g.restore(); g.clip();
   const G = g.createLinearGradient(0, cy - h / 2, 0, cy + h / 2); G.addColorStop(0, '#10203c'); G.addColorStop(1, cf); g.fillStyle = G; g.fillRect(0, 0, W, H);
-  // halo de la potion, qui grandit une fois bue
-  const fini = boit ? Math.max(0, Math.min(1, (u - .55) / .2)) : 0, k = pl.k ** .75, z = 6.2 / k, x = d > 0 ? W * .27 : W * .73, base = cy + 34 + 38 * z * k;
-  if (fini) { const R = (120 + 60 * Math.sin(b.t * 6)) * fini, Q = g.createRadialGradient(x, cy, 4, x, cy, R * 1.6); Q.addColorStop(0, cc + 'cc'); Q.addColorStop(1, cm + '00'); g.fillStyle = Q; g.fillRect(x - R * 2, cy - R * 2, R * 4, R * 4); }
-  g.save(); g.imageSmoothingEnabled = false; g.translate(x, base); g.scale(d * z, z); g.drawImage(img, -pl.ox, -pl.oy + 8);
-  // la fiole : monte jusqu'à la bouche, bascule, se vide ; ou reste levée si elle est gardée pour plus tard
-  const mx = 9 * pl.k, my = (8 - 43 * pl.k), monte = Math.min(1, u / .25), bas = (1 - monte) ** 2 * 40, bascule = boit ? Math.max(0, Math.min(1, (u - .25) / .2)) * -1.85 : 0, alpha = boit ? 1 - fini : 1;
-  if (alpha > .02) { g.globalAlpha = alpha; g.translate(boit ? mx + 1 : mx + 13, (boit ? my + 1 : my + 2) + bas); g.rotate(bascule); fiole(g, 0, 22 * .8, P.couleurs, b.t, .8); g.globalAlpha = 1; }
+  // rayons qui tournent lentement derrière le personnage
+  const x = d > 0 ? W * .27 : W * .73; g.save(); g.globalAlpha = .16; g.fillStyle = cc; for (let k = 0; k < 10; k++) { const a = k * .628 + b.t * .5; g.beginPath(); g.moveTo(x, cy); g.lineTo(x + Math.cos(a) * 900, cy + Math.sin(a) * 900); g.lineTo(x + Math.cos(a + .16) * 900, cy + Math.sin(a + .16) * 900); g.fill(); } g.restore();
+  // moments : la fiole monte (0-.22), bascule (.22-.34), il boit en trois gorgées (.34-.6), jette la fiole et l'effet éclate (.6-1)
+  const fini = boit ? entre(u, .58, .7) : habit ? entre(u, .2, .35) : 0, eclat = boit || habit ? Math.max(0, 1 - Math.abs(u - (boit ? .62 : .26)) * 9) : 0, k = pl.k ** .75, pousse = 1 + .1 * lisse(u), z = 6 / k * pousse * (1 + .06 * eclat), base = cy + 34 + 38 * z * k;
+  if (fini) { const R = (130 + 50 * Math.sin(b.t * 7)) * fini, Q = g.createRadialGradient(x, cy, 4, x, cy, R * 1.6); Q.addColorStop(0, cc + 'cc'); Q.addColorStop(1, cm + '00'); g.fillStyle = Q; g.fillRect(x - R * 2, cy - R * 2, R * 4, R * 4); }
+  if (eclat) { g.strokeStyle = '#ffffff'; g.globalAlpha = eclat; for (const r of [1, .6]) { g.lineWidth = 10 * r; g.beginPath(); g.arc(x, cy - 20, (1 - eclat) * 380 * r + 30, 0, 7); g.stroke(); } g.globalAlpha = 1; }
+  const gorgee = boit && u > .34 && u < .6 ? Math.abs(Math.sin((u - .34) / .26 * Math.PI * 3)) : 0, penche = boit ? -.16 * entre(u, .22, .34) * (1 - entre(u, .58, .66)) : 0;
+  const anim = (boit && u > .62) || (habit && u > .25) ? pl.victoire || pl.repos : pl.repos, img = anim.images[Math.floor(b.t * (anim.fps || 6)) % anim.images.length];
+  g.save(); g.imageSmoothingEnabled = false; g.translate(x, base - gorgee * 2 * z); g.scale(d * z, z); g.rotate(penche); g.drawImage(img, -pl.ox, -pl.oy + 8);
+  if (eclat) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = eclat * .8; g.drawImage(img, -pl.ox, -pl.oy + 8); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; }
+  // la fiole, de la main à la bouche, puis lancée au loin en tournant
+  if (!habit) { const mx = 9 * pl.k, my = 8 - 43 * pl.k, s = boit ? entre(u, 0, .22) : entre(u, 0, .25), hx = mx + 12, hy = my + 26;
+    let fx = boit ? hx + (mx + 1 - hx) * s : mx + 13, fy = boit ? hy + (my + 1 - hy) * s - Math.sin(s * Math.PI) * 10 : my + 4 + (1 - s) * 30 + Math.sin(b.t * 4) * 1.5, rot = boit ? -1.85 * entre(u, .22, .34) : Math.sin(b.t * 3) * .12, al = 1;
+    if (boit && u > .6) { const v = (u - .6) / .2; fx += v * 60; fy += -30 * v + 60 * v * v; rot += v * 9; al = 1 - lisse(v); }
+    if (al > .02) { g.save(); g.globalAlpha = al; g.translate(fx, fy); g.rotate(rot); fiole(g, 0, 22 * .8, P.couleurs, b.t, .8); g.restore(); }
+    if (gorgee || (boit && u > .34 && u < .58)) for (let q = 0; q < 4; q++) { const v = ((b.t * 6 + q / 4) % 1); g.fillStyle = q % 2 ? cc : cm; g.fillRect(Math.round(mx + 2 - v * 2), Math.round(my - 1 + v * 3), 1, 1); } }
   g.restore();
-  if (fini) for (let i = 0; i < 18; i++) { const a = i * 2.4 + b.t * 2, r = 40 + ((b.t * 90 + i * 37) % 160); g.globalAlpha = fini * (1 - r / 200); g.fillStyle = i % 2 ? cc : '#ffffff'; g.fillRect(Math.round(x + Math.cos(a) * r), Math.round(cy - 20 + Math.sin(a) * r * .7), 6, 6); } g.globalAlpha = 1;
+  // étincelles qui montent
+  if (fini) for (let i = 0; i < 22; i++) { const a = i * 2.4 + b.t * 2, r = 40 + ((b.t * 90 + i * 37) % 170); g.globalAlpha = fini * (1 - r / 210); g.fillStyle = i % 2 ? cc : '#ffffff'; g.fillRect(Math.round(x + Math.cos(a) * r), Math.round(cy - 20 + Math.sin(a) * r * .7 - (b.t * 60 % 40)), 6, 6); } g.globalAlpha = 1;
   // le nom, puis l'effet
-  const tx = d > 0 ? W - 70 : 70, ent = Math.max(0, 1 - u * 5); g.textAlign = d > 0 ? 'right' : 'left'; g.translate(tx + d * ent * 600, cy - 6); g.transform(1, -.05 * d, 0, 1, 0, 0);
+  const tx = d > 0 ? W - 70 : 70, ent = Math.max(0, 1 - u * 5), qui = b.j.p.nom; g.textAlign = d > 0 ? 'right' : 'left'; g.translate(tx + d * (1 - lisse(1 - ent)) * 600, cy - 6); g.transform(1, -.05 * d, 0, 1, 0, 0);
   let t = 84; g.font = `${t}px ${police}`; while (g.measureText(P.nom).width > W * .55) g.font = `${t -= 4}px ${police}`; ecrit(g, P.nom, 0, 0, t);
-  g.font = `${t * .42}px ${police}`; ecrit(g, b.j.p.nom + (boit ? ' boit sa potion' : ' garde sa potion'), 0, -t * .95, t * .42, '#ffffff');
-  const e = effetPotion(P); let s2 = 38; g.font = `${s2}px ${police}`; while (g.measureText(e).width > W * .55) g.font = `${s2 -= 2}px ${police}`; g.globalAlpha = Math.min(1, Math.max(0, (u - .3) * 5)); ecrit(g, e, 0, s2 * 1.6, s2, cc); g.restore();
+  const sous = habit ? (b.bloque ? `${qui} bloque le coup spécial` : `${qui} porte le ${P.nom}`) : qui + (boit ? ' boit sa potion' : ' garde sa potion');
+  g.font = `${t * .42}px ${police}`; ecrit(g, sous, 0, -t * .95, t * .42, '#ffffff');
+  const e = habit ? (b.bloque ? `Le coup ${/^[aeiouyéèêâîôûh]/i.test(b.bloque.p.nom) ? "d’" : "de "}${b.bloque.p.nom} ne passe pas` : 'Bloque un coup spécial par combat, jauge divine à un niveau') : effetPotion(P); let s2 = 38; g.font = `${s2}px ${police}`; while (g.measureText(e).width > W * .55) g.font = `${s2 -= 2}px ${police}`; g.globalAlpha = Math.min(1, Math.max(0, (u - .3) * 5)); ecrit(g, e, 0, s2 * 1.6, s2, cc); g.restore();
 }
 
 // ---------- montrer un objet ----------

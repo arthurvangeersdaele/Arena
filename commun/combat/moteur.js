@@ -1,15 +1,15 @@
 // Règles du combat. Ne touche jamais à la page : il reçoit des commandes et prévient par ev(type, données).
-import { dessineArtefact } from './artefacts.js?v=384';
-import { planche, prechauffe } from './sprites.js?v=384';
-import { creeFamilier, majFamilier, dessineFamilier } from './familiers.js?v=384';
-import { parure, majPotion, grosPlanPotion } from './parure.js?v=384';
-import * as FX from './effets.js?v=384';
-import * as DV from './speciaux.js?v=384';
-import * as FT from './fatal.js?v=384';
-import * as LG from './dessins/legendes.js?v=384';
-import * as MS from './dessins/mises.js?v=384';
-import * as LB from './dessins/labyrinthe.js?v=384';
-import * as MT from './matiere.js?v=384';
+import { dessineArtefact } from './artefacts.js?v=385';
+import { planche, prechauffe } from './sprites.js?v=385';
+import { creeFamilier, majFamilier, dessineFamilier } from './familiers.js?v=385';
+import { parure, majPotion, grosPlanPotion } from './parure.js?v=385';
+import * as FX from './effets.js?v=385';
+import * as DV from './speciaux.js?v=385';
+import * as FT from './fatal.js?v=385';
+import * as LG from './dessins/legendes.js?v=385';
+import * as MS from './dessins/mises.js?v=385';
+import * as LB from './dessins/labyrinthe.js?v=385';
+import * as MT from './matiere.js?v=385';
 // chaque jeu fournit son decor.js ; la page le transmet ici avant de créer un combat
 let D, CENTRE, RAYONS, COLONNES, ARBRES, fond, colonne, arbre, L, H;
 export const regleDecor = d => { D = d; ({ CENTRE, RAYONS, COLONNES, ARBRES, fond, colonne, arbre, L, H } = d); };
@@ -28,7 +28,7 @@ export class Combat {
   place(i, perso, st, nSpe = 1) {
     const X = perso.artefact?.bonus || {}, B = { ...this.bonus[perso.id], degats: (this.bonus[perso.id]?.degats || 1) * (X.degats || 1) }; // les bonus de l'artéfact porté
     this.j[i] = {
-      i, p: perso, st, B, sp: DV.speciaux(perso), nSpe: Math.min(nSpe, DV.speciaux(perso).length), spe: perso.special, tampon: 0, x: i ? 420 : 220, y: CENTRE[1], z: 0, dir: i ? -1 : 1, pvMax: Math.round((90 + st.vie * 7) * (X.vie || 1)), pv: Math.round((90 + st.vie * 7) * (X.vie || 1)), vit: (74 + st.vitesse * 5) * (B.vitesse || 1),
+      i, p: perso, st, B, sp: DV.speciaux(perso), nSpe: perso.tshirt ? 1 : Math.min(nSpe, DV.speciaux(perso).length), blocs: perso.tshirt ? 1 : 0, spe: perso.special, tampon: 0, x: i ? 420 : 220, y: CENTRE[1], z: 0, dir: i ? -1 : 1, pvMax: Math.round((90 + st.vie * 7) * (X.vie || 1)), pv: Math.round((90 + st.vie * 7) * (X.vie || 1)), vit: (74 + st.vitesse * 5) * (B.vitesse || 1),
       etat: 'libre', te: 0, anim: 'repos', ta: 0, kx: 0, ky: 0, invul: 0, bouclier: 0, renfort: 0, brule: 0, charme: 0, entrave: null, immunise: 0, reload: 0, reEsq: 0, faveur: 0,
       flash: 0, touche: 0, souffle: 100, combo: 0, tCombo: 0, suite: 0, tSuite: 0, bilan: { colonnes: 0, ambroisie: false, foudroye: false, final: false, parfait: false }, avant: {}
     };
@@ -102,6 +102,8 @@ export class Combat {
   // ---------- mouvement spécial ----------
   // lance le plus haut niveau rempli de la jauge divine
   invoque(j) {
+    // le T-shirt orange de l'adversaire arrête un coup spécial par combat : la jauge est dépensée, le coup ne part pas, et un gros plan l'annonce
+    const ad = this.autre(j); if (this.mode === 'combat' && ad?.blocs > 0 && ad.pv > 0) { const n = Math.min(j.nSpe, j.faveur / 100 | 0); ad.blocs--; j.faveur -= n * 100; j.tampon = 0; this.gerbe(ad, '#ff8a1e', 40, 160); this.mot(ad, 'bloque', 1.3); this.ev('bloque', ad); this.gorgee = { j: ad, t: 0, fin: 2, P: ad.p.tshirt, bloque: j }; return; }
     const n = Math.min(j.nSpe, j.faveur / 100 | 0); j.niv = n; j.spe = j.sp[n - 1]; j.faveur -= n * 100; j.tampon = 0; j.etat = 'special'; j.te = .5; j.lance = false; j.invul = .3; this.anime(j, 'special');
     if (this.mode === 'combat') { if (this.bande) { this.ouvreDuel(this.bande.j, j); return; } this.bande = { j, t: 0, fin: [.85, 1, 1.25][n - 1], nom: j.spe.nom, niv: n }; } this.ev('invoque', j);
   }
@@ -304,7 +306,7 @@ export class Combat {
     if (this.fatal) FT.dessine(sortie, this, this.fatal, calme, ecran, C.z * k, this.police);
     for (const m of this.mots) { const u = m.t / m.fin, q = (u < .15 ? 1.7 - u * 4.6 : 1 + u * .12) * m.gros; sortie.save(); sortie.translate(...ecran(m.x, m.y - u * 10)); sortie.rotate(m.rot); sortie.scale(q, q); sortie.globalAlpha = u > .75 ? (1 - u) * 4 : 1; sortie.font = `54px ${this.police}`; sortie.textAlign = 'center'; FX.ecrit(sortie, m.txt, 0, 0, 54); sortie.restore(); }
     if (this.bulles?.length && !this.bande && !this.duel && !(this.fatal && this.fatal.etape < 3)) { const l = this.bulles.map(b => { const p = planche(b.j.p), [x, y] = ecran(b.j.x, b.j.y - b.j.z - (b.j.p.hitbox.hauteur + 16) * (p.k || 1)); return { ...b, x, y }; }); FX.bulles(sortie, l, this.policeTexte || this.police, this.mode === 'libre'); }
-    if (this.gorgee) { const p = planche(this.gorgee.j.p); grosPlanPotion(sortie, this.gorgee, p.repos.images[0], p, this.police); }
+    if (this.gorgee) grosPlanPotion(sortie, this.gorgee, planche(this.gorgee.j.p), this.police);
     if (this.bande) { DV.prepare(this, this.bande); const p = planche(this.bande.j.p), im = p.special.images; FX.bandeau(sortie, this.bande, im[0], p, this.police); }
     if (this.duel) DV.dessineDuel(sortie, this.duel, T, this.police, this.aides);
   }

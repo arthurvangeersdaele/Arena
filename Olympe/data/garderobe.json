@@ -200,6 +200,18 @@
       }
     },
     {
+      "code": "TD",
+      "type": "tenue",
+      "nom": "T-shirt orange",
+      "texte": "Une fois par combat, il arrête tout seul un coup spécial adverse. En échange, ta jauge divine ne dépasse pas un niveau.",
+      "bloque": 1,
+      "couleurs": {
+        "tissu": "#f07a1a",
+        "second": "#ffb35c",
+        "cape": "#d8601a"
+      }
+    },
+    {
       "code": "PA",
       "type": "potion",
       "nom": "Nectar",

@@ -1,8 +1,8 @@
 // Dessine les personnages pixel par pixel, à partir du champ "apparence" de personnages.json.
 // Aucun fichier image : corps articulé + cheveux, barbe, tenue, coiffe et arme interchangeables.
-import { boucle as anim } from './boucle.js?v=384';
-import { U } from './univers.js?v=384';
-import { NIVEAUX } from './artefacts.js?v=384';
+import { boucle as anim } from './boucle.js?v=385';
+import { U } from './univers.js?v=385';
+import { NIVEAUX } from './artefacts.js?v=385';
 const RR = new Map(), rp = h => { if (!RR.has(h)) RR.set(h, rampe(h)); return RR.get(h); };
 export const LARG = 112, HAUT = 100, PX = 50, PY = 90; // taille d'une image et position des pieds
 export const NOIR = [11, 9, 7];
@@ -124,6 +124,15 @@ export const ANIMS = {
   etourdi: { fps: 4, images: boucle(4, a => ({ mal: 1, pen: 5 + 5 * Math.sin(a), tete: [2 * Math.sin(a), 2], bA: [0, 4], bR: [-4, 0], arme: 160 })) },
   // victoire : l'arme brandie en avant, au-dessus de l'épaule et devant le visage, jamais posée sur la tête ; l'autre bras (et le bouclier) reste à la hanche, le visage dégagé
   victoire: { fps: 6, images: boucle(4, a => ({ bA: [100 + 4 * Math.sin(a), 124 + 4 * Math.sin(a)], bR: [-30, -8], arme: 150 + 4 * Math.sin(a), y: Math.sin(a) > 0 ? 1 : 0, tete: [0, -1] })) },
+  // danses de la scène des platines (jamais en combat) : un cycle = deux temps de la musique
+  // dandinement : le poids passe d'un pied à l'autre, les épaules roulent, les bras se balancent
+  dandine: { fps: 8, images: boucle(8, a => { const s = Math.sin(a), c = Math.cos(a); return { y: Math.abs(s) > .7 ? 0 : 1, pen: 7 * s, tete: [Math.round(s), Math.abs(c) > .7 ? 1 : 0], bA: [30 + 26 * s, 90 + 20 * s], bR: [-10 - 26 * s, 40 - 10 * s], jA: [12 + 10 * s, 6 + 10 * s - (s > 0 ? 14 * s : 0)], jR: [-12 + 10 * s, -18 + 10 * s + (s < 0 ? 14 * s : 0)], arme: 120 }; }) },
+  // saut sur place : accroupi, bras levés en haut du saut, jambes repliées, réception
+  bond: { fps: 8, images: suite([{ y: 3, pen: 8, bA: [20, 60], bR: [10, 50], jA: [34, -14], jR: [-18, -46] }, { y: 0, pen: -2, bA: [150, 172], bR: [-150, -172], arme: 175, jA: [40, -30], jR: [-34, -70] }, { y: 0, pen: -4, bA: [160, 178], bR: [-160, -178], arme: 178, jA: [46, -40], jR: [-40, -80] }, { y: 2, pen: 6, bA: [60, 100], bR: [-20, 30], jA: [24, -6], jR: [-20, -30] }])(8) },
+  // toprock : pas croisé devant, poing levé puis bras croisés, le buste qui bouge
+  toprock: { fps: 8, images: boucle(8, a => { const s = Math.sin(a), c = Math.cos(a), cr = c > 0; return { y: Math.abs(s) > .5 ? 0 : 1, pen: 6 * c, av: 2 * s, bA: cr ? [70, 150] : [20, 110], bR: cr ? [-20, 60] : [40, 120], jA: [26 * s, 26 * s - (s > 0 ? 18 : 4)], jR: [-22 * s - 6, -22 * s - 24], arme: 130 }; }) },
+  // vague hip-hop : rebond des genoux, un bras qui ondule au-dessus de la tête, l'autre au cœur
+  vague: { fps: 8, images: boucle(8, a => { const s = Math.sin(a), s2 = Math.sin(a * 2); return { y: s2 > 0 ? 2 : 0, pen: 4 + 4 * s2, tete: [Math.round(s * 1.5), s2 > 0 ? 1 : 0], bA: [120 + 40 * s, 160 + 50 * Math.sin(a + 1)], bR: [20, 120], jA: [22, s2 > 0 ? -12 : 4], jR: [-16, s2 > 0 ? -40 : -26], arme: 160 }; }) },
   ko: { fps: 9, images: suite([{ mal: 1, mord: 1, pen: -16, tete: [-2, 1], bA: [60, 90], bR: [40, 70] }, { mal: 1, mord: .6, pen: -30, tete: [-2, 2], bA: [90, 110], bR: [60, 90], jA: [40, 10], jR: [20, -10] }])(4) }
 };
 
@@ -444,9 +453,10 @@ export function planche(perso, usure = 0) {
   }
   cache.set(cle, out); return out;
 }
+export const DANSES = new Set(['dandine', 'bond', 'toprock', 'vague']);
 // calcule les images d'avance, par petites tranches, pour ne pas saccader pendant le combat
 export function prechauffe(perso) {
-  const f = []; for (const u of [0, 1, 2]) { const p = planche(perso, u); for (const n in ANIMS) for (let i = 0; i < p[n].images.length; i++) f.push(() => p[n].images[i]); }
+  const f = []; for (const u of [0, 1, 2]) { const p = planche(perso, u); for (const n in ANIMS) if (!DANSES.has(n)) for (let i = 0; i < p[n].images.length; i++) f.push(() => p[n].images[i]); }
   const pas = () => { const t = performance.now(); while (f.length && performance.now() - t < 6) f.shift()(); if (f.length) setTimeout(pas, 12); }; pas();
 }
 // petit lecteur pour les fiches : anime un <canvas>
