@@ -1,6 +1,6 @@
 // Le clavier du DJ : la disposition de ce clavier-ci (lue par le navigateur quand il le permet), avec les touches des platines en couleur.
-import { el, croixFermer } from './commun.js?v=383';
-import { EFFETS, AMBIANCES } from './musique-decor.js?v=383';
+import { el, croixFermer } from './commun.js?v=384';
+import { EFFETS, AMBIANCES } from './musique-decor.js?v=384';
 
 // codes physiques des touches, rangée par rangée ; le nombre après « : » est la largeur de la touche
 const RANGEES = [
@@ -23,7 +23,8 @@ const ROLES = {
   Digit4: ['show', 'Refrains et drops automatiques', 'Appui : les couper ou les rallumer. Appui long : les couper'],
   KeyR: ['show', 'Refrain', 'Le forcer, ou le couper. Encore : retour à l’automatique'], KeyD: ['show', 'Drop', 'En lance un tout de suite'],
   ...Object.fromEntries([5, 6, 7, 8, 9].map(n => [`Digit${n}`, ['effet', effet(n).long, 'Appui : un cran de plus (faible, moyen, fort, éteint). Appui long : éteint']])),
-  Digit0: ['effet', 'Tous les effets', 'Les éteint d’un coup'],
+  Digit0: ['effet', 'Barre de son', 'L’allume ou l’éteint, en fondu'],
+  Enter: ['sortie', 'Tout éteindre', 'Éteint tous les effets d’un coup'],
   Space: ['noir', 'Fondu au noir', 'Seul reste le 2027. Le spectacle commence ainsi : le DJ le lance avec Espace'],
   Escape: ['sortie', 'Quitter le spectacle', 'Retour à l’aperçu (double-clic sur l’aperçu pour y revenir)']
 };
@@ -54,7 +55,7 @@ export function dessin() {
   const bloc = (t, d, ...l) => el('section', { class: 'kb-bloc' }, el('h3', {}, t), el('ul', { class: l.length > 5 ? 'deux' : '' }, ...l), d ? el('p', {}, d) : '');
   const legende = el('div', { class: 'kb-legende' },
     bloc('Ambiances', 'Passe en fondu à l’ambiance.', ...['Digit1', 'Digit2', 'Digit3'].map(c => ligne(c))),
-    bloc('Effets visuels', 'Appui : un cran de plus (faible, moyen, fort, puis éteint). Appui long : éteint.', ...[5, 6, 7, 8, 9].map(n => ligne(`Digit${n}`, effet(n).titre)), ligne('Digit0', 'Tout éteindre')),
+    bloc('Effets visuels', 'Appui : un cran de plus (faible, moyen, fort, puis éteint). Appui long : éteint.', ...[5, 6, 7, 8, 9].map(n => ligne(`Digit${n}`, effet(n).titre)), ligne('Digit0', 'Barre de son'), ligne('Enter', 'Tout éteindre')),
     bloc('Spectacle', '', ligne('Digit4', 'Refrains et drops auto : appui pour basculer, appui long pour couper'), ligne('KeyR', 'Forcer ou couper le refrain ; encore : automatique'), ligne('KeyD', 'Lancer un drop'), ligne('Space', 'Fondu au noir, le 2027 seul ; le spectacle s’ouvre ainsi'), ligne('Escape', 'Quitter le spectacle (double-clic sur l’aperçu pour l’ouvrir)')));
   return [clavier, legende];
 }

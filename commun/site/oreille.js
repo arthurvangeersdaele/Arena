@@ -1,5 +1,5 @@
 // L'oreille des platines : le micro (ou l'entrée ligne branchée sur la table de mixage), branché sur le cœur d'analyse.
-import { coeur, REGLAGES } from './oreille-coeur.js?v=383';
+import { coeur, REGLAGES } from './oreille-coeur.js?v=384';
 export { REGLAGES };
 export async function micros() { try { return (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput'); } catch { return []; } }
 export async function ecoute(id) {
@@ -13,5 +13,7 @@ export async function ecoute(id) {
     get bpm() { return C.bpm; },
     get source() { return C.source; },
     qualite: () => C.qualite(flux.getAudioTracks()[0]?.getSettings?.() || {}),
+    // le spectre de la dernière image, en dB, pour la barre de son
+    get spectre() { return db; }, get hzParCase() { return ctx.sampleRate / an.fftSize; },
     maj(dt) { an.getFloatFrequencyData(db); an.getFloatTimeDomainData(onde); return C.pas(dt, db, onde); } };
 }

@@ -1,9 +1,9 @@
 // Les cartes des personnages, recto verso, 63 × 88 mm : leur dessin, et les planches de neuf.
-import { mot, D, el, etat, niveau, cadre, teinte, qr, lienCode, prenom } from './commun.js?v=383';
-import { encadre } from './tableau.js?v=383';
-import { icone } from './icones.js?v=383';
-import { U } from '../combat/univers.js?v=383';
-import { planche } from '../combat/sprites.js?v=383';
+import { mot, D, el, etat, niveau, cadre, teinte, qr, lienCode } from './commun.js?v=384';
+import { encadre } from './tableau.js?v=384';
+import { icone } from './icones.js?v=384';
+import { U } from '../combat/univers.js?v=384';
+import { planche } from '../combat/sprites.js?v=384';
 const { DECORS } = U;
 // le personnage en grand devant son décor
 // carte légendaire : rayons d'or, couronne de laurier et poussière d'or derrière le personnage
@@ -26,7 +26,7 @@ const fonds = {}, image = p => { if (p.legende) return orfevre(p);
 export function planche9(L, codes) {
   U.toujoursJour(); const r = el('section', { class: 'feuille' }), v = el('section', { class: 'feuille verso' });
   for (const p of L) { const k = cadre(niveau(etat(p.id).xp)), c = codes[p.id], nom = p.legende ? D.parId[p.base].nom : p.nom;
-    const a = el('article', { class: 'carte' + (p.legende ? ' or' : '') }, image(p), el('div', { class: 'bas' }, p.legende ? el('small', { class: 'rang' }, mot('rare')) : '', el('h3', {}, nom), prenom(p)));
+    const a = el('article', { class: 'carte' + (p.legende ? ' or' : '') }, image(p), el('div', { class: 'bas' }, p.legende ? el('small', { class: 'rang' }, mot('rare')) : '', el('h3', {}, nom)));
     const b = el('article', { class: 'carte dos' + (p.legende ? ' or' : '') }, el('h3', {}, nom), c ? qr(lienCode(c), `QR code de ${p.nom}`) : el('span', { class: 'qr tr-clos' }, icone('cadenas')), el('div', { class: 'id' }, c || '••••••'), prenom(p)); for (const x of [a, b]) { teinte(x, p); encadre(x, k); } r.append(a); v.append(b); }
   return [r, v];
 }

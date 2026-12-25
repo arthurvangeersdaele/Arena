@@ -1,7 +1,7 @@
 // Les platines : les trois décors peints (ciel, nuages, montagnes, temple, liquide qui reflète), le parvis de pierre, le DJ, le 2027 d'or et les shaders.
 // Le décor fixe se peint une fois, pixel par pixel ; à chaque image ne bougent que le liquide, les reflets, les personnages, les lumières et le 2027.
-import { D } from './commun.js?v=383';
-import { planche } from '../combat/sprites.js?v=383';
+import { D } from './commun.js?v=384';
+import { planche } from '../combat/sprites.js?v=384';
 export const LARGEUR = 640, HAUTEUR = 360;
 const W = 640, H = 360, WL = 262; // WL : la ligne d'eau, au pied du temple
 const hash = (x, y, s) => { let h = (x * 374761393 + y * 668265263 + s * 982451653) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
@@ -130,7 +130,7 @@ function meuble(M) { const c = document.createElement('canvas'); c.width = MW; c
       if (y > 26 && (x - 16) % 30 === 0) t -= .25; k = pierre(x, y, 0, 0, 1, t); }
     put(x, y, k); }
   g.putImageData(im, 0, 0); return c; }
-function dj(g, M, p, u, S) { const x = 320, y = 252, top = 214, t = u.t || 0;
+function dj(g, M, p, u, S, nom) { const x = 320, y = 252, top = 214, t = u.t || 0;
   // le DJ, au repos : il hoche la tête sur le temps pour qu'on la voie bien, et change parfois de côté
   const cote = Math.floor((u.temps || 0) / 8) % 3 === 2 ? -1 : 1, hoche = Math.round(Math.sin(Math.min(1, (u.phase || 0) * 2) * Math.PI) * 3 * (.4 + .6 * (u.k || 0))), P = planche(p), A = P.repos, i = Math.floor(t * (A.fps || 6)) % A.images.length;
   perso(g, p, x, y - 16 + hoche, 1.2, 'repos', cote, i, M.filtreDj);
@@ -139,7 +139,30 @@ function dj(g, M, p, u, S) { const x = 320, y = 252, top = 214, t = u.t || 0;
   for (const a of [-34, 34]) { const cx = x + a, cy = top + 1; g.fillStyle = '#2a1a08'; g.beginPath(); g.ellipse(cx, cy, 20, 5.5, 0, 0, 7); g.fill(); g.fillStyle = '#8a5a14'; g.beginPath(); g.ellipse(cx, cy - 1, 18, 4.5, 0, 0, 7); g.fill(); g.fillStyle = '#c98f26'; g.beginPath(); g.ellipse(cx, cy - 1.5, 13, 3, 0, 0, 7); g.fill();
     const ang = (u.phase || 0) * Math.PI * 2 + (a > 0 ? 1 : 0); g.fillStyle = '#fff0b0'; g.fillRect(Math.round(cx + Math.cos(ang) * 10) - 1, Math.round(cy - 1.5 + Math.sin(ang) * 2.4), 3, 1); g.fillStyle = '#3a2408'; g.fillRect(cx - 1, cy - 2, 2, 1); }
   for (let k = 0; k < 4; k++) { g.fillStyle = '#2a3048'; g.fillRect(x - 8 + k * 5, top - 3, 2, 4); g.fillStyle = '#f0bf45'; g.fillRect(x - 9 + k * 5, top - 3 + Math.round(((u.t || 0) * 2 + k) % 3), 4, 1); }
+  // le prénom du DJ sur une plaque de bronze, à la place de la frise
+  if (nom) { if (S.plaque?.nom !== nom) S.plaque = { nom, c: plaque(nom) }; g.drawImage(S.plaque.c, x - (S.plaque.c.width >> 1), top + 11); }
   if (M.lueurDj) { const q = g.createRadialGradient(x, y - 40, 4, x, y - 40, 90); q.addColorStop(0, M.lueurDj); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.globalCompositeOperation = 'screen'; g.fillRect(x - 90, y - 130, 180, 180); g.globalCompositeOperation = 'source-over'; } }
+
+// une plaque de bronze gravée d'or ; les lettres sont seuillées pour rester en pixels nets
+const PH = 13;
+function plaque(nom) {
+  const m = document.createElement('canvas').getContext('2d'), police = n => `${n}px "Jersey 20", monospace`; let s = 12; m.font = police(s); while (m.measureText(nom).width > 110 && s > 6) m.font = police(--s);
+  const PW = Math.min(118, Math.ceil(m.measureText(nom).width) + 12), c = document.createElement('canvas'); c.width = PW; c.height = PH; const g = c.getContext('2d');
+  g.fillStyle = '#c98f26'; g.fillRect(0, 0, PW, PH); g.fillStyle = '#3a2408'; g.fillRect(1, 1, PW - 2, PH - 2); g.fillStyle = '#5a3a10'; g.fillRect(1, 1, PW - 2, 1);
+  const t = document.createElement('canvas'); t.width = PW; t.height = PH; const h = t.getContext('2d'); h.font = m.font; h.textAlign = 'center'; h.textBaseline = 'middle'; h.fillStyle = '#fff'; h.fillText(nom, PW / 2, PH / 2 + 1);
+  const d = h.getImageData(0, 0, PW, PH).data, o = g.getImageData(0, 0, PW, PH), e = o.data;
+  for (let y = 2; y < PH - 2; y++) for (let x = 2; x < PW - 2; x++) { const j = (y * PW + x) * 4; if (d[j + 3] > 120) { e[j] = 246; e[j + 1] = 213; e[j + 2] = 128; const b = j + PW * 4; if (y + 1 < PH - 1 && d[b + 3] <= 120) { e[b] = 106; e[b + 1] = 62; e[b + 2] = 12; } } }
+  g.putImageData(o, 0, 0); return c;
+}
+// la barre de son : dans les entrecolonnements du temple (quatre bandes par intervalle), en blocs de pixels, un dégradé de couleurs qui tourne avec l'harmonie, un plafond qui retombe
+function barreSon(g, B) {
+  const ec = [-110, -55, 0, 55, 110], y1 = 240, H0 = 104, n = B.v.length; g.save();
+  for (let i = 0; i < n; i++) { const e = ec[Math.floor(i / 4)], x = 320 + e - 14 + (i % 4) * 7, v = B.v[i] * B.f, blocs = Math.round(v * H0 / 4), teinte = ((B.hu + i / n * .75) % 1) * 360;
+    for (let b = 0; b < blocs; b++) { const y = y1 - (b + 1) * 4, l = 52 + b / (H0 / 4) * 18; g.globalAlpha = B.f * (.55 + .45 * b / (H0 / 4)); g.fillStyle = `hsl(${teinte},95%,${l}%)`; g.fillRect(x, y + 1, 6, 3); }
+    const yp = y1 - Math.max(1, Math.round(B.pic[i] * B.f * H0 / 4)) * 4; g.globalAlpha = B.f; g.fillStyle = '#ffffff'; g.fillRect(x, yp, 6, 1); }
+  g.globalCompositeOperation = 'screen'; g.globalAlpha = .35 * B.f; for (let i = 0; i < n; i++) { const e = ec[Math.floor(i / 4)], x = 320 + e - 14 + (i % 4) * 7, h = B.v[i] * H0 * B.f; const q = g.createLinearGradient(0, y1 - h, 0, y1); q.addColorStop(0, `hsla(${((B.hu + i / n * .75) % 1) * 360},100%,60%,0)`); q.addColorStop(1, `hsla(${((B.hu + i / n * .75) % 1) * 360},100%,60%,.8)`); g.fillStyle = q; g.fillRect(x - 2, y1 - h - 6, 10, h + 6); }
+  g.restore();
+}
 
 // ---------- les trois ambiances ----------
 const pl = (h, l, a, b) => { perso(h, l[a[0]], 262, 300, 1.35, a[1], 1, a[2], a[3]); perso(h, l[b[0]], 380, 302, 1.35, b[1], -1, b[2], b[3]); };
@@ -250,8 +273,9 @@ const ACTIONS = ['attaque', 'esquive'];
 export function image(S, gFin, u, sc) { const M = S.M, X = u.sec || SEC0, buf = S.buf ||= Object.assign(document.createElement('canvas'), { width: W, height: H }), g = buf.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(S.fond, 0, 0, W, HAUTEUR);
   // les lumières du temple (chenillard des colonnes, faisceaux, aurore, halo du refrain) passent derrière le DJ et son autel
   lumieres(g, S.k, u, S); ciel(S, g, u, X);
+  if (u.barre) barreSon(g, u.barre);
   if (X.refrain > .05) { const q = g.createRadialGradient(320, 112, 10, 320, 112, 130); q.addColorStop(0, `rgba(255,220,120,${.45 * X.refrain * (.6 + .4 * u.k)})`); q.addColorStop(1, 'rgba(255,200,80,0)'); g.globalCompositeOperation = 'screen'; g.fillStyle = q; g.fillRect(320 - 130, 112 - 130, 260, 260); g.globalCompositeOperation = 'source-over'; }
-  if (sc.dj) dj(g, M, sc.dj, u, S);
+  if (sc.dj) dj(g, M, sc.dj, u, S, sc.djNom);
   // l'humeur de la musique teinte le décor, très doucement : chaud et doré quand elle est joyeuse, bleu froid quand elle est sombre ; une musique calme baisse un peu la lumière
   { const hu = u.humeur; if (hu) { const vv = hu.valence * (1 - (u.noir || 0)); if (Math.abs(vv) > .05) { g.globalCompositeOperation = 'soft-light'; g.fillStyle = vv > 0 ? `rgba(255,190,90,${(.22 * vv).toFixed(3)})` : `rgba(60,90,210,${(-.3 * vv).toFixed(3)})`; g.fillRect(0, 0, W, H); }
     if (hu.arousal < .35) { g.globalCompositeOperation = 'source-over'; g.fillStyle = `rgba(0,0,10,${((.35 - hu.arousal) * .45).toFixed(3)})`; g.fillRect(0, 0, W, H); } g.globalCompositeOperation = 'source-over'; } }
