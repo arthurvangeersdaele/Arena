@@ -1,15 +1,15 @@
 // Règles du combat. Ne touche jamais à la page : il reçoit des commandes et prévient par ev(type, données).
-import { dessineArtefact } from './artefacts.js?v=376';
-import { planche, prechauffe } from './sprites.js?v=376';
-import { creeFamilier, majFamilier, dessineFamilier } from './familiers.js?v=376';
-import { parure, majPotion } from './parure.js?v=376';
-import * as FX from './effets.js?v=376';
-import * as DV from './speciaux.js?v=376';
-import * as FT from './fatal.js?v=376';
-import * as LG from './dessins/legendes.js?v=376';
-import * as MS from './dessins/mises.js?v=376';
-import * as LB from './dessins/labyrinthe.js?v=376';
-import * as MT from './matiere.js?v=376';
+import { dessineArtefact } from './artefacts.js?v=377';
+import { planche, prechauffe } from './sprites.js?v=377';
+import { creeFamilier, majFamilier, dessineFamilier } from './familiers.js?v=377';
+import { parure, majPotion } from './parure.js?v=377';
+import * as FX from './effets.js?v=377';
+import * as DV from './speciaux.js?v=377';
+import * as FT from './fatal.js?v=377';
+import * as LG from './dessins/legendes.js?v=377';
+import * as MS from './dessins/mises.js?v=377';
+import * as LB from './dessins/labyrinthe.js?v=377';
+import * as MT from './matiere.js?v=377';
 // chaque jeu fournit son decor.js ; la page le transmet ici avant de créer un combat
 let D, CENTRE, RAYONS, COLONNES, ARBRES, fond, colonne, arbre, L, H;
 export const regleDecor = d => { D = d; ({ CENTRE, RAYONS, COLONNES, ARBRES, fond, colonne, arbre, L, H } = d); };
@@ -195,7 +195,7 @@ export class Combat {
     if (this.mode === 'libre') j.faveur = Math.min(100 * j.nSpe, j.faveur + 30 * dt); else this.gagne(j, .9 * dt);
     if (j.renfort > 0 && Math.random() < .5) this.part.push({ x: j.x + hasard(-10, 10), y: j.y + 1, z: hasard(0, 50), vx: 0, vy: 0, vz: 30, t: .4, c: '#ffe27a', s: 1 });
     const X = j.p.artefact?.bonus; if (X && this.mode === 'combat' && a && a.etat !== 'ko') { // les artéfacts qui agissent tout seuls
-      if (X.clone && (j.reflet = (j.reflet ?? X.clone) - dt) <= 0) { j.reflet = X.clone; const d = a.x > j.x ? -1 : 1; this.fant.push({ j, n: 'attaque', i: 2, x: a.x + d * 22, y: a.y, z: 0, dir: -d, t: .55, fin: .55, c: '#bfeeff' }); this.gerbe({ x: a.x + d * 22, y: a.y }, '#dff8ff', 16, 70); this.blesse(a, 6, j, { recul: 70, ox: a.x + d * 22, oy: a.y }); this.mot(a, 'reflet', 1.1); }
+      if (X.clone && (j.reflet = (j.reflet ?? X.clone) - dt) <= 0) { j.reflet = X.clone; const d = a.x > j.x ? -1 : 1; const sp = this.bestiaire?.spartoi; this.fant.push({ j: sp ? { p: sp } : j, n: 'attaque', i: 2, x: a.x + d * 22, y: a.y, z: 0, dir: -d, t: .6, fin: .6, c: '#e2c48a' }); this.gerbe({ x: a.x + d * 22, y: a.y }, '#9a7448', 22, 90); this.blesse(a, 6, j, { recul: 70, ox: a.x + d * 22, oy: a.y }); this.mot(a, 'sparte', 1.1); }
       if (X.invisible && (j.ombre = (j.ombre ?? X.invisible) - dt) <= 0) { j.ombre = X.invisible; j.invis = 2.2; this.gerbe(j, '#b07cf0', 26, 90); }
     }
     if (j.entrave) { j.entrave.t -= dt; if (j.entrave.nom === 'dore') j.ta -= dt; else this.anime(j, 'etourdi'); if (j.entrave.t <= 0) { j.entrave = null; j.etat = 'libre'; } this.contient(j); return; }

@@ -408,9 +408,9 @@
       "code": "XA",
       "type": "artefact",
       "niveau": "bronze",
-      "forme": "obole",
-      "nom": "Obole de Charon",
-      "texte": "Glissée sous la langue des défunts, cette pièce paie à Charon la traversée du Styx. Qui la porte tient tête à la mort : un dixième de vie en plus à chaque combat.",
+      "forme": "peau",
+      "nom": "Peau du lion de Némée",
+      "texte": "Aucune arme ne perçait la peau du lion de Némée : Héraclès l'étouffa à mains nues, puis la porta comme une armure. Qui s'en couvre encaisse mieux : un dixième de vie en plus à chaque combat.",
       "bonus": {
         "vie": 1.1
       }
@@ -419,9 +419,9 @@
       "code": "XB",
       "type": "artefact",
       "niveau": "argent",
-      "forme": "fiole",
-      "nom": "Fiole d'ambroisie",
-      "texte": "Quelques gouttes du nectar qui nourrit les dieux de l'Olympe. Une gorgée suffit : chaque coup frappe un dixième plus fort.",
+      "forme": "ceinture",
+      "nom": "Ceinture d'Hippolyte",
+      "texte": "Offerte par Arès à la reine des Amazones, elle donne la force des guerrières. Une fois bouclée, chaque coup frappe un dixième plus fort.",
       "bonus": {
         "degats": 1.1
       }
@@ -430,9 +430,9 @@
       "code": "XC",
       "type": "artefact",
       "niveau": "or",
-      "forme": "ailes",
-      "nom": "Sandales d'Hermès",
-      "texte": "Les sandales ailées du messager des dieux, plus vif que le vent. Elles dérobent ton corps aux coups : environ un sur sept passe à côté.",
+      "forme": "plume",
+      "nom": "Plume de Pégase",
+      "texte": "Tombée d'une aile du cheval ailé, elle rend léger comme le vent. Elle dérobe ton corps aux coups : environ un sur sept passe à côté.",
       "bonus": {
         "esquive": 0.15
       }
@@ -441,9 +441,9 @@
       "code": "XD",
       "type": "artefact",
       "niveau": "platine",
-      "forme": "miroir",
-      "nom": "Miroir de Narcisse",
-      "texte": "Le miroir dont Narcisse ne put jamais détacher les yeux. Toutes les quatorze secondes, ton reflet s'en échappe et frappe ton adversaire.",
+      "forme": "dent",
+      "nom": "Dent du dragon de Cadmos",
+      "texte": "Cadmos sema les dents du dragon d'Arès, et des guerriers armés jaillirent de la terre : les Spartes. Toutes les quatorze secondes, l'un d'eux surgit du sol et frappe ton adversaire.",
       "bonus": {
         "clone": 14
       }

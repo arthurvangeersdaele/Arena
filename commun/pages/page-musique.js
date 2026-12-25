@@ -1,9 +1,9 @@
 // Les platines : un décor de l'Olympe qui danse sur ce que le micro entend. D'abord l'aperçu et les réglages, puis le spectacle en plein écran.
-import { init, D, $, el, entete, telephone, prenoms } from '../site/commun.js?v=376';
-import { ciel } from '../site/ciel.js?v=376';
-import { guichet } from '../site/identite.js?v=376';
-import { prepare, image, frappe, shader, AMBIANCES, EFFETS, LARGEUR, HAUTEUR } from '../site/musique-decor.js?v=376';
-import { ecoute, micros } from '../site/oreille.js?v=376';
+import { init, D, $, el, entete, telephone, prenoms } from '../site/commun.js?v=377';
+import { ciel } from '../site/ciel.js?v=377';
+import { guichet } from '../site/identite.js?v=377';
+import { prepare, image, frappe, shader, AMBIANCES, EFFETS, LARGEUR, HAUTEUR } from '../site/musique-decor.js?v=377';
+import { ecoute, micros } from '../site/oreille.js?v=377';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); } await entete('musique'); ciel();
 const R = $('#p'), bt = (t, f, c = '') => el('button', { type: 'button', class: `bouton ${c}`, onclick(e) { this.blur(); f(e); } }, t);
 const vue = el('canvas', { width: LARGEUR, height: HAUTEUR, class: 'mu-image' }), GL = (() => { try { return shader(); } catch { return null; } })(); if (GL) GL.c.className = 'mu-image cache';
