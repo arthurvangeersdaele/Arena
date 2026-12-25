@@ -1,9 +1,9 @@
 // Les platines : un décor de l'Olympe qui danse sur ce que le micro entend. D'abord l'aperçu et les réglages, puis le spectacle en plein écran.
-import { init, D, $, el, entete, telephone, prenoms } from '../site/commun.js?v=382';
-import { ciel } from '../site/ciel.js?v=382';
-import { guichet } from '../site/identite.js?v=382';
-import { prepare, image, frappe, shader, AMBIANCES, EFFETS, LARGEUR, HAUTEUR } from '../site/musique-decor.js?v=382';
-import { ecoute, micros } from '../site/oreille.js?v=382';
+import { init, D, $, el, entete, telephone, prenoms } from '../site/commun.js?v=383';
+import { ciel } from '../site/ciel.js?v=383';
+import { guichet } from '../site/identite.js?v=383';
+import { prepare, image, frappe, shader, AMBIANCES, EFFETS, LARGEUR, HAUTEUR } from '../site/musique-decor.js?v=383';
+import { ecoute, micros } from '../site/oreille.js?v=383';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); } await entete('musique'); ciel();
 const R = $('#p'), bt = (t, f, c = '') => el('button', { type: 'button', class: `bouton ${c}`, onclick(e) { this.blur(); f(e); } }, t);
 const vue = el('canvas', { width: LARGEUR, height: HAUTEUR, class: 'mu-image' }), GL = (() => { try { return shader(); } catch { return null; } })(); if (GL) GL.c.className = 'mu-image cache';
@@ -55,6 +55,7 @@ addEventListener('keydown', e => { if (e.code === 'Escape' && enScene) scene(fal
 addEventListener('keyup', e => lache(e.code));
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && enScene) scene(false); });
 ecran.addEventListener('dblclick', () => scene(!enScene));
+const CY = { n1: 3, n2: 5 };
 const g = vue.getContext('2d'); let av = performance.now(), t = 0, calme = { b: 0, m: 0, a: 0, k: 0, phase: .99, temps: 0, n1: 3, n2: 5 };
 // la rémanence : tout ce qui bouge laisse une traînée lumineuse qui s'efface lentement, en s'éloignant un peu du centre
 const T = Object.assign(document.createElement('canvas'), { width: LARGEUR, height: HAUTEUR }), tg = T.getContext('2d');
@@ -86,5 +87,7 @@ function boucle(m) { const dt = Math.min(.1, (m - av) / 1000); av = m; t += dt; 
   for (const x of FX) x.f += (FORCES[x.n] - x.f) * Math.min(1, dt / .8);
   // les éclairs : toujours sur un drop ; sinon, sur le contretemps (là où frappe la caisse claire), d'autant plus souvent que l'effet est fort et que le refrain est là ; jamais plus de deux par seconde
   { const z = FX[0]; Z.la += dt / .35; if (z.n && t - Z.quand > .5 && (Z.veut || (u.nouveau && u.temps % 2 === 1 && Math.random() < [0, .15, .35, .7][z.n] * (cible ? 1.5 : 1)))) { Z.quand = t; Z.la = 0; Z.ls = Math.random() * 100; Z.lx = .12 + Math.random() * .76; } Z.veut = false; }
-  if (noir < .99) { const q = 1 - noir; for (const x of FX) if (x.f > .01) { if (x.plan) traine(x.f * q); else if (GL) g.drawImage(GL.passe(vue, x.nom, { ...u, b: u.b * q, m: u.m * q, a: u.a * q, k: u.k * q, t, f: x.f * q, hu: H.hu, hc: H.hc * q, te: ha?.tension || 0, sd: H.sd, lx: Z.lx, la: Z.la, ls: Z.ls }), 0, 0); } else if (x.plan) traine.vide = true; } }
+  // les figures de la cymatique glissent d'une note à l'autre (environ une seconde) au lieu de sauter
+  { const r = 1 - Math.exp(-dt * 2.2); CY.n1 += ((u.n1 ?? 3) - CY.n1) * r; CY.n2 += ((u.n2 ?? 5) - CY.n2) * r; }
+  if (noir < .99) { const q = 1 - noir; for (const x of FX) if (x.f > .01) { if (x.plan) traine(x.f * q); else if (GL) g.drawImage(GL.passe(vue, x.nom, { ...u, n1: CY.n1, n2: CY.n2, b: u.b * q, m: u.m * q, a: u.a * q, k: u.k * q, t, f: x.f * q, hu: H.hu, hc: H.hc * q, te: ha?.tension || 0, sd: H.sd, lx: Z.lx, la: Z.la, ls: Z.ls }), 0, 0); } else if (x.plan) traine.vide = true; } }
 majEffets(); k = null; await change('fete'); requestAnimationFrame(boucle); for (const c of Object.keys(AMBIANCES)) await pret(c); // les deux autres se peignent d'avance, pour des fondus sans attente

@@ -1,7 +1,7 @@
 // Les platines : les trois décors peints (ciel, nuages, montagnes, temple, liquide qui reflète), le parvis de pierre, le DJ, le 2027 d'or et les shaders.
 // Le décor fixe se peint une fois, pixel par pixel ; à chaque image ne bougent que le liquide, les reflets, les personnages, les lumières et le 2027.
-import { D } from './commun.js?v=382';
-import { planche } from '../combat/sprites.js?v=382';
+import { D } from './commun.js?v=383';
+import { planche } from '../combat/sprites.js?v=383';
 export const LARGEUR = 640, HAUTEUR = 360;
 const W = 640, H = 360, WL = 262; // WL : la ligne d'eau, au pied du temple
 const hash = (x, y, s) => { let h = (x * 374761393 + y * 668265263 + s * 982451653) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
@@ -190,8 +190,8 @@ vec3 tx(vec2 q){return texture2D(T,clamp(q,0.,1.)).rgb;}
 vec2 px(vec2 q){return (floor(q*R)+.5)/R;}`;
 const FS = {
   // A : éclats de prisme — le décor se fend en cellules de verre qui glissent et diffractent ; elles prennent la couleur de l'accord (cercle des quintes)
-  // et se redistribuent à chaque changement d'accord, avec un éclat ; f est la force choisie au clavier (faible, moyen, fort)
-  prisme: ENTETE + `void main(){vec2 q=px(v),g=q*vec2(R.x/R.y,1.)*(4.+2.*f);vec2 i=floor(g),fr=fract(g);float d1=9.,d2=9.;vec2 c=vec2(0);vec2 gr=vec2(sd*1.7,sd*3.1);
+  // et se redistribuent à chaque changement d'accord, avec un éclat ; f est la force choisie au clavier (faible, moyen, fort) ; la grille part du centre de l'image, et change à peine de taille avec la force
+  prisme: ENTETE + `void main(){vec2 q=px(v),g=(q-vec2(.5,.45))*vec2(R.x/R.y,1.)*(5.2+.8*f)+vec2(37.,19.);vec2 i=floor(g),fr=fract(g);float d1=9.,d2=9.;vec2 c=vec2(0);vec2 gr=vec2(sd*1.7,sd*3.1);
 for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 o=vec2(x,y),r=o+h2(i+o+gr)*(.5+.5*sin(t*.6+6.28*h2(i+o+gr)))-fr;float d=dot(r,r);if(d<d1){d2=d1;d1=d;c=i+o;}else if(d<d2)d2=d;}
 vec2 dir=normalize(h2(c+gr)-.5),dep=dir*(.004+.03*k*h(c)+.025*hc)*(.4+b)*(.4+.6*f);float s=(.004+.012*a+.018*hc+.01*te)*(.5+.5*f);
 vec3 col=vec3(tx(q+dep+dir*s).r,tx(q+dep).g,tx(q+dep-dir*s).b);float e=sqrt(d2)-sqrt(d1);
