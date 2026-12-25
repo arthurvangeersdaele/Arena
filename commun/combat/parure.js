@@ -1,11 +1,11 @@
 // Ce qui habille un personnage : effets autour de lui, potions, et le dessin de chaque objet de la garde-robe.
-import { dessineArtefact } from './artefacts.js?v=388';
-import { etincelle, ecrit } from './effets.js?v=388';
-import { planche, imageArme } from './sprites.js?v=388';
-import { dessineFamilier } from './familiers.js?v=388';
-import { habit } from './habit.js?v=388';
-import { boucle } from './boucle.js?v=388';
-import * as MT from './matiere.js?v=388';
+import { dessineArtefact } from './artefacts.js?v=389';
+import { etincelle, ecrit } from './effets.js?v=389';
+import { planche, imageArme } from './sprites.js?v=389';
+import { dessineFamilier } from './familiers.js?v=389';
+import { habit } from './habit.js?v=389';
+import { boucle } from './boucle.js?v=389';
+import * as MT from './matiere.js?v=389';
 const TAU = 6.283, h1 = n => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
 const croix = (r, x, y, c, b) => { r(x - b, y, b * 2 + 1, 1, c); r(x, y - b, 1, b * 2 + 1, c); };
 // (r, T, H, couche, va) : r(x, y, w, h, couleur) dessine par rapport aux pieds ; H hauteur du personnage ; couche 0 derrière lui, 1 devant ; va : il se déplace
@@ -42,6 +42,19 @@ export function effetPotion(P) {
   if (u.garde) l.push(`Coups reçus −${Math.round((1 - u.garde) * 100)} %${d}`); if (u.faveur) l.push(`+${u.faveur} de faveur`);
   return (P.quand === 'bas' ? 'Quand sa vie baisse : ' : '') + l.join(', ');
 }
+// une fiole en pixels qui se vide : chaque case intérieure est remplie par le bas du monde (la surface reste horizontale quand la fiole penche)
+// les cases intérieures de la fiole du jeu (verre, reflet, liquide)
+const CASES = []; FLACON.forEach((r, y) => [...r].forEach((c, x) => { if ('wvcmf'.includes(c)) CASES.push([x - 5, y - 7]); }));
+function flacon(g, rot, niveau, [cf, cm, cc]) {
+  const sn = Math.sin(rot), cs = Math.cos(rot), plein = Math.round(niveau * CASES.length), tri = CASES.map(([x, y]) => [x, y, x * sn + y * cs]).sort((a, b) => b[2] - a[2]), liq = new Set(tri.slice(0, plein).map(([x, y]) => x + ',' + y)), surface = plein ? tri[plein - 1][2] : 99;
+  g.save(); g.rotate(rot);
+  FLACON.forEach((r, yy) => [...r].forEach((ch, xx) => { const x = xx - 5, y = yy - 7; if (ch === '.') return;
+    if (ch === 'o') g.fillStyle = '#10203c'; else if (ch === 'b') g.fillStyle = '#a5713e';
+    else if (liq.has(x + ',' + y)) { const w = x * sn + y * cs; g.fillStyle = w < surface + 1.2 ? cc : w > surface + 4 ? cf : cm; }
+    else g.fillStyle = ch === 'w' ? '#ffffff' : 'rgba(220,236,248,.6)';
+    g.fillRect(x - .5, y - .5, 1, 1); if (ch === 'w' && liq.has(x + ',' + y)) { g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(x - .5, y - .5, 1, 1); } }));
+  g.restore();
+}
 // gros plan : le personnage boit sa potion (ou la garde pour plus tard), ou son T-shirt orange se montre et bloque ; le nom et l'effet s'affichent
 const lisse = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x), entre = (u, a, b) => lisse((u - a) / (b - a));
 export function grosPlanPotion(g, b, pl, police) {
@@ -59,7 +72,7 @@ export function grosPlanPotion(g, b, pl, police) {
   const gorgee = boit && u > .34 && u < .6 ? Math.abs(Math.sin((u - .34) / .26 * Math.PI * 3)) : 0;
   // la pose : la main (ou un tentacule, pour une créature) tient la fiole ; au ventre, montée à la bouche, renversée, puis les bras levés
   const B = pl.boire, fB = habit ? -1 : !boit ? 0 : u < .12 ? 0 : u < .2 ? 1 : u < .3 ? 2 : u < .6 ? 3 : -1, anim = fB < 0 ? (habit && u < .25 ? pl.repos : pl.victoire || pl.repos) : null;
-  const img = anim ? anim.images[Math.floor(b.t * (anim.fps || 6)) % anim.images.length] : B.images[fB], jete = boit && u > .6;
+  const img = anim ? anim.images[Math.floor(b.t * (anim.fps || 6)) % anim.images.length] : B.images[fB], jete = boit && u >= .6;
   g.save(); g.imageSmoothingEnabled = false; g.translate(x, base - gorgee * 2 * z); g.scale(d * z, z); g.drawImage(img, -pl.ox, -pl.oy + 8);
   if (eclat) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = eclat * .8; g.drawImage(img, -pl.ox, -pl.oy + 8); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; }
   if (!habit) {
@@ -68,13 +81,16 @@ export function grosPlanPotion(g, b, pl, police) {
     if (tentacule) { const s0 = [[16, 12], [14, 2], [10, -2], [9, 1]][Math.max(0, fB)]; main = [bouche[0] + s0[0] * pl.k, bouche[1] + s0[1] * pl.k]; }
     // la fiole jetée vole seule, en tournant
     let fx = main[0], fy = main[1], rot = 0, al = 1;
-    if (!jete) { const dx = bouche[0] - main[0], dy = bouche[1] - main[1], l = Math.hypot(dx, dy) || 1, vise = Math.atan2(dx, -dy); rot = fB <= 0 ? .15 + Math.sin(b.t * 3) * .08 : fB === 1 ? vise * .35 : fB === 2 ? vise * .7 : vise + .35; if (fB >= 2) { fx -= dx / l * 5; fy -= dy / l * 5; } }
+    if (!jete) { const dx = bouche[0] - main[0], dy = bouche[1] - main[1], l = Math.hypot(dx, dy) || 1, vise = Math.atan2(dx, -dy); rot = fB <= 0 ? .15 + Math.sin(b.t * 3) * .08 : fB === 1 ? vise * .35 : fB === 2 ? vise * .7 : vise - .35; if (fB >= 2) { fx -= dx / l * 5; fy -= dy / l * 5; } }
     else { const v = (u - .6) / .2; fx += v * 60; fy += -30 * v + 60 * v * v; rot = v * 9; al = 1 - lisse(v); }
     if (tentacule && !jete) { const cs = b.j.p.palette || {}, c0 = [-2 * pl.k, -20 * pl.k + 8]; g.lineCap = 'round'; for (const [w, c] of [[5, '#10203c'], [3, cs.principal || cm]]) { g.lineWidth = w; g.strokeStyle = c; g.beginPath(); g.moveTo(...c0); g.quadraticCurveTo(c0[0] + 18 * pl.k, c0[1] + 8 * pl.k, fx, fy); g.stroke(); } }
-    if (al > .02) { g.save(); g.globalAlpha = al; g.translate(fx, fy); g.rotate(rot); const L = g.createRadialGradient(0, 0, 1, 0, 0, 16); L.addColorStop(0, cc + '99'); L.addColorStop(1, cc + '00'); g.fillStyle = L; g.fillRect(-18, -18, 36, 36); fiole(g, 0, 11 * .75, P.couleurs, b.t, .75); g.restore(); }
+    // le niveau baisse pendant les trois gorgées ; vidée, la fiole doit pencher davantage
+    const niveau = !boit ? 1 : 1 - entre(u, .33, .58) * (.85 + .15 * (gorgee > .5 ? 1 : .6)); if (fB === 3) rot -= 1.1 * (1 - niveau);
+    if (al > .02) { g.save(); g.globalAlpha = al; g.translate(fx, fy); const L = g.createRadialGradient(0, 0, 1, 0, 0, 14); L.addColorStop(0, cc + '66'); L.addColorStop(1, cc + '00'); g.fillStyle = L; g.fillRect(-16, -16, 32, 32); flacon(g, rot, jete ? 0 : niveau, P.couleurs); g.restore(); }
+    // le filet qui coule du goulot dans la bouche
+    if (fB === 3 && niveau > .04) { const nx = fx + Math.sin(rot) * 6.5, ny = fy - Math.cos(rot) * 6.5; for (let q = 0; q <= 6; q++) { const v = q / 6, w = (b.t * 9 + q) % 2 < 1; g.fillStyle = w ? cm : cc; g.fillRect(Math.round(nx + (bouche[0] - nx) * v) - .5, Math.round(ny + (bouche[1] - ny) * v) - .5, 1, 1); } }
     // la main par-dessus la fiole, pour qu'on la voie tenue
     if (!tentacule && !jete) { const pe = b.j.p.apparence?.peau || '#e0a77a'; g.fillStyle = '#10203c'; g.fillRect(Math.round(main[0]) - 2, Math.round(main[1]) - 2, 4, 4); g.fillStyle = pe; g.fillRect(Math.round(main[0]) - 1, Math.round(main[1]) - 1, 2, 2); }
-    if (fB === 3) for (let q = 0; q < 4; q++) { const v = ((b.t * 6 + q / 4) % 1); g.fillStyle = q % 2 ? cc : cm; g.fillRect(Math.round(bouche[0] + 1 - v * 2), Math.round(bouche[1] + v * 2), 1, 1); }
   }
   g.restore();
   // étincelles qui montent
