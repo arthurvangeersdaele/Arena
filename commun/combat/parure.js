@@ -1,11 +1,11 @@
 // Ce qui habille un personnage : effets autour de lui, potions, et le dessin de chaque objet de la garde-robe.
-import { dessineArtefact } from './artefacts.js?v=387';
-import { etincelle, ecrit } from './effets.js?v=387';
-import { planche, imageArme } from './sprites.js?v=387';
-import { dessineFamilier } from './familiers.js?v=387';
-import { habit } from './habit.js?v=387';
-import { boucle } from './boucle.js?v=387';
-import * as MT from './matiere.js?v=387';
+import { dessineArtefact } from './artefacts.js?v=388';
+import { etincelle, ecrit } from './effets.js?v=388';
+import { planche, imageArme } from './sprites.js?v=388';
+import { dessineFamilier } from './familiers.js?v=388';
+import { habit } from './habit.js?v=388';
+import { boucle } from './boucle.js?v=388';
+import * as MT from './matiere.js?v=388';
 const TAU = 6.283, h1 = n => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
 const croix = (r, x, y, c, b) => { r(x - b, y, b * 2 + 1, 1, c); r(x, y - b, 1, b * 2 + 1, c); };
 // (r, T, H, couche, va) : r(x, y, w, h, couleur) dessine par rapport aux pieds ; H hauteur du personnage ; couche 0 derrière lui, 1 devant ; va : il se déplace
@@ -56,16 +56,26 @@ export function grosPlanPotion(g, b, pl, police) {
   const fini = boit ? entre(u, .58, .7) : habit ? entre(u, .2, .35) : 0, eclat = boit || habit ? Math.max(0, 1 - Math.abs(u - (boit ? .62 : .26)) * 9) : 0, k = pl.k ** .75, pousse = 1 + .1 * lisse(u), z = 6 / k * pousse * (1 + .06 * eclat), base = cy + 34 + 38 * z * k;
   if (fini) { const R = (130 + 50 * Math.sin(b.t * 7)) * fini, Q = g.createRadialGradient(x, cy, 4, x, cy, R * 1.6); Q.addColorStop(0, cc + 'cc'); Q.addColorStop(1, cm + '00'); g.fillStyle = Q; g.fillRect(x - R * 2, cy - R * 2, R * 4, R * 4); }
   if (eclat) { g.strokeStyle = '#ffffff'; g.globalAlpha = eclat; for (const r of [1, .6]) { g.lineWidth = 10 * r; g.beginPath(); g.arc(x, cy - 20, (1 - eclat) * 380 * r + 30, 0, 7); g.stroke(); } g.globalAlpha = 1; }
-  const gorgee = boit && u > .34 && u < .6 ? Math.abs(Math.sin((u - .34) / .26 * Math.PI * 3)) : 0, penche = boit ? -.16 * entre(u, .22, .34) * (1 - entre(u, .58, .66)) : 0;
-  const anim = (boit && u > .62) || (habit && u > .25) ? pl.victoire || pl.repos : pl.repos, img = anim.images[Math.floor(b.t * (anim.fps || 6)) % anim.images.length];
-  g.save(); g.imageSmoothingEnabled = false; g.translate(x, base - gorgee * 2 * z); g.scale(d * z, z); g.rotate(penche); g.drawImage(img, -pl.ox, -pl.oy + 8);
+  const gorgee = boit && u > .34 && u < .6 ? Math.abs(Math.sin((u - .34) / .26 * Math.PI * 3)) : 0;
+  // la pose : la main (ou un tentacule, pour une créature) tient la fiole ; au ventre, montée à la bouche, renversée, puis les bras levés
+  const B = pl.boire, fB = habit ? -1 : !boit ? 0 : u < .12 ? 0 : u < .2 ? 1 : u < .3 ? 2 : u < .6 ? 3 : -1, anim = fB < 0 ? (habit && u < .25 ? pl.repos : pl.victoire || pl.repos) : null;
+  const img = anim ? anim.images[Math.floor(b.t * (anim.fps || 6)) % anim.images.length] : B.images[fB], jete = boit && u > .6;
+  g.save(); g.imageSmoothingEnabled = false; g.translate(x, base - gorgee * 2 * z); g.scale(d * z, z); g.drawImage(img, -pl.ox, -pl.oy + 8);
   if (eclat) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = eclat * .8; g.drawImage(img, -pl.ox, -pl.oy + 8); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; }
-  // la fiole, de la main à la bouche, puis lancée au loin en tournant
-  if (!habit) { const mx = 9 * pl.k, my = 8 - 43 * pl.k, s = boit ? entre(u, 0, .22) : entre(u, 0, .25), hx = mx + 13, hy = my - 9;
-    let fx = boit ? hx + (mx + 1 - hx) * s : mx + 15, fy = boit ? hy + (my + 1 - hy) * s - Math.sin(s * Math.PI) * 4 + (1 - s) * 14 : my - 12 + (1 - s) * 14 + Math.sin(b.t * 4) * 1.2, rot = boit ? -1.85 * entre(u, .22, .34) : Math.sin(b.t * 3) * .12, al = 1;
-    if (boit && u > .6) { const v = (u - .6) / .2; fx += v * 60; fy += -30 * v + 60 * v * v; rot += v * 9; al = 1 - lisse(v); }
-    if (al > .02) { g.save(); g.globalAlpha = al; g.translate(fx, fy); g.rotate(rot); const L = g.createRadialGradient(0, 10, 1, 0, 10, 18); L.addColorStop(0, cc + 'aa'); L.addColorStop(1, cc + '00'); g.fillStyle = L; g.fillRect(-24, -12, 48, 44); fiole(g, 0, 22 * .9, P.couleurs, b.t, .9); g.restore(); }
-    if (gorgee || (boit && u > .34 && u < .58)) for (let q = 0; q < 4; q++) { const v = ((b.t * 6 + q / 4) % 1); g.fillStyle = q % 2 ? cc : cm; g.fillRect(Math.round(mx + 2 - v * 2), Math.round(my - 1 + v * 3), 1, 1); } }
+  if (!habit) {
+    const ref = B.images[Math.max(0, fB)], vers = v => [v[0] - pl.ox, v[1] - pl.oy + 8], bouche = ref.bouche ? vers(ref.bouche) : [8 * pl.k, 8 - 41 * pl.k];
+    let main = ref.main ? vers(ref.main) : null, tentacule = !main;
+    if (tentacule) { const s0 = [[16, 12], [14, 2], [10, -2], [9, 1]][Math.max(0, fB)]; main = [bouche[0] + s0[0] * pl.k, bouche[1] + s0[1] * pl.k]; }
+    // la fiole jetée vole seule, en tournant
+    let fx = main[0], fy = main[1], rot = 0, al = 1;
+    if (!jete) { const dx = bouche[0] - main[0], dy = bouche[1] - main[1], l = Math.hypot(dx, dy) || 1, vise = Math.atan2(dx, -dy); rot = fB <= 0 ? .15 + Math.sin(b.t * 3) * .08 : fB === 1 ? vise * .35 : fB === 2 ? vise * .7 : vise + .35; if (fB >= 2) { fx -= dx / l * 5; fy -= dy / l * 5; } }
+    else { const v = (u - .6) / .2; fx += v * 60; fy += -30 * v + 60 * v * v; rot = v * 9; al = 1 - lisse(v); }
+    if (tentacule && !jete) { const cs = b.j.p.palette || {}, c0 = [-2 * pl.k, -20 * pl.k + 8]; g.lineCap = 'round'; for (const [w, c] of [[5, '#10203c'], [3, cs.principal || cm]]) { g.lineWidth = w; g.strokeStyle = c; g.beginPath(); g.moveTo(...c0); g.quadraticCurveTo(c0[0] + 18 * pl.k, c0[1] + 8 * pl.k, fx, fy); g.stroke(); } }
+    if (al > .02) { g.save(); g.globalAlpha = al; g.translate(fx, fy); g.rotate(rot); const L = g.createRadialGradient(0, 0, 1, 0, 0, 16); L.addColorStop(0, cc + '99'); L.addColorStop(1, cc + '00'); g.fillStyle = L; g.fillRect(-18, -18, 36, 36); fiole(g, 0, 11 * .75, P.couleurs, b.t, .75); g.restore(); }
+    // la main par-dessus la fiole, pour qu'on la voie tenue
+    if (!tentacule && !jete) { const pe = b.j.p.apparence?.peau || '#e0a77a'; g.fillStyle = '#10203c'; g.fillRect(Math.round(main[0]) - 2, Math.round(main[1]) - 2, 4, 4); g.fillStyle = pe; g.fillRect(Math.round(main[0]) - 1, Math.round(main[1]) - 1, 2, 2); }
+    if (fB === 3) for (let q = 0; q < 4; q++) { const v = ((b.t * 6 + q / 4) % 1); g.fillStyle = q % 2 ? cc : cm; g.fillRect(Math.round(bouche[0] + 1 - v * 2), Math.round(bouche[1] + v * 2), 1, 1); }
+  }
   g.restore();
   // étincelles qui montent
   if (fini) for (let i = 0; i < 22; i++) { const a = i * 2.4 + b.t * 2, r = 40 + ((b.t * 90 + i * 37) % 170); g.globalAlpha = fini * (1 - r / 210); g.fillStyle = i % 2 ? cc : '#ffffff'; g.fillRect(Math.round(x + Math.cos(a) * r), Math.round(cy - 20 + Math.sin(a) * r * .7 - (b.t * 60 % 40)), 6, 6); } g.globalAlpha = 1;

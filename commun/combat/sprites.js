@@ -1,8 +1,8 @@
 // Dessine les personnages pixel par pixel, à partir du champ "apparence" de personnages.json.
 // Aucun fichier image : corps articulé + cheveux, barbe, tenue, coiffe et arme interchangeables.
-import { boucle as anim } from './boucle.js?v=387';
-import { U } from './univers.js?v=387';
-import { NIVEAUX } from './artefacts.js?v=387';
+import { boucle as anim } from './boucle.js?v=388';
+import { U } from './univers.js?v=388';
+import { NIVEAUX } from './artefacts.js?v=388';
 const RR = new Map(), rp = h => { if (!RR.has(h)) RR.set(h, rampe(h)); return RR.get(h); };
 export const LARG = 112, HAUT = 100, PX = 50, PY = 90; // taille d'une image et position des pieds
 export const NOIR = [11, 9, 7];
@@ -73,7 +73,7 @@ export class Toile { // k = échelle : les monstres sont dessinés plus grands, 
 
 // ---------- poses ----------
 // angles en degrés : 0 = vers le bas, 90 = devant, 180 = vers le haut
-const BASE = { y: 0, pen: 0, jA: [18, 2], jR: [-16, -24], bA: [28, 84], bR: [-14, 6], arme: 164, tete: [0, 0], lueur: 0, av: 0, mord: 0, mal: 0, t: 0 }; // av : avancée, mord : gueule, mal : visage de douleur, t : phase
+const BASE = { y: 0, pen: 0, jA: [18, 2], jR: [-16, -24], bA: [28, 84], bR: [-14, 6], arme: 164, tete: [0, 0], lueur: 0, av: 0, mord: 0, mal: 0, boire: 0, t: 0 }; // av : avancée, mord : gueule, mal : visage de douleur, t : phase
 const mix = (a, b, t) => {
   const o = {};
   for (const k in BASE) {
@@ -133,6 +133,8 @@ export const ANIMS = {
   toprock: { fps: 8, images: boucle(8, a => { const s = Math.sin(a), c = Math.cos(a), cr = c > 0; return { y: Math.abs(s) > .5 ? 0 : 1, pen: 6 * c, av: 2 * s, bA: cr ? [70, 150] : [20, 110], bR: cr ? [-20, 60] : [40, 120], jA: [26 * s, 26 * s - (s > 0 ? 18 : 4)], jR: [-22 * s - 6, -22 * s - 24], arme: 130 }; }) },
   // vague hip-hop : rebond des genoux, un bras qui ondule au-dessus de la tête, l'autre au cœur
   vague: { fps: 8, images: boucle(8, a => { const s = Math.sin(a), s2 = Math.sin(a * 2); return { y: s2 > 0 ? 2 : 0, pen: 4 + 4 * s2, tete: [Math.round(s * 1.5), s2 > 0 ? 1 : 0], bA: [120 + 40 * s, 160 + 50 * Math.sin(a + 1)], bR: [20, 120], jA: [22, s2 > 0 ? -12 : 4], jR: [-16, s2 > 0 ? -40 : -26], arme: 160 }; }) },
+  // boire une potion (gros plan d'avant-combat) : la fiole tenue au ventre, montée à la bouche, puis bue la tête renversée ; la main ne tient plus l'arme
+  boire: { fps: 6, images: [{ boire: 1, bA: [40, 128], bR: [-14, 6] }, { boire: 1, bA: [80, 150], bR: [-14, 6] }, { boire: 1, bA: [108, 146], bR: [-16, 6], tete: [0, -1] }, { boire: 1, bA: [114, 158], bR: [-18, 4], tete: [-1, -2], pen: -6 }].map(p => mix(BASE, p, 1)) },
   ko: { fps: 9, images: suite([{ mal: 1, mord: 1, pen: -16, tete: [-2, 1], bA: [60, 90], bR: [40, 70] }, { mal: 1, mord: .6, pen: -30, tete: [-2, 2], bA: [90, 110], bR: [60, 90], jA: [40, 10], jR: [20, -10] }])(4) }
 };
 
@@ -257,7 +259,7 @@ function dessine(ap, P, usure = 0) {
   for (let x = -6; x <= 6; x++) { T.px(...haut(x, -4), met[x > 3 ? 2 : 1]); T.px(...haut(x, -3), met[2]); T.px(...haut(x, -2), NOIR); }
   T.pts([haut(1, -4), haut(2, -4), haut(1, -3)], met[0]);
 
-  arme(T, ap, maA, P.arme, maR);
+  if (P.boire) { T.main = maA; T.bouche = at(6, 4); } else arme(T, ap, maA, P.arme, maR);
 
   if (ap.tete) U.TETES[ap.tete](T, at, { P, ap, peau, chev, met, tx, ty });
   else {
@@ -444,7 +446,7 @@ function arme(T, ap, m, ang, m2) {
 
 // une arme seule, posée en biais, dans une image de 64 × 64
 const rangees = new Map(); export function imageArme(nom, aura = '#ffe9a0', angle = 140) { const cle = nom + angle; if (!rangees.has(cle)) { const T = new Toile(1), c = document.createElement('canvas'); arme(T, { arme: nom, aura, metal: '#d3dce8' }, angle === 140 ? [46, 52] : [64, 64], angle); c.width = c.height = 64; const b = T.boite(), g = c.getContext('2d'), w = b[2] - b[0] + 1, h = b[3] - b[1] + 1, k = Math.min(2.4, 58 / Math.max(w, h)); g.imageSmoothingEnabled = false; g.drawImage(enCanvas(T), b[0], b[1], w, h, 32 - w * k / 2, 32 - h * k / 2, w * k, h * k); rangees.set(cle, c); } return rangees.get(cle); }
-const enCanvas = T => { const c = document.createElement('canvas'); c.width = T.W; c.height = T.H; c.getContext('2d').putImageData(new ImageData(T.d, T.W, T.H), 0, 0); return c; };
+const enCanvas = T => { const c = document.createElement('canvas'); c.width = T.W; c.height = T.H; c.getContext('2d').putImageData(new ImageData(T.d, T.W, T.H), 0, 0); const px = v => v && [(v[0] - PX) * T.k + T.ox, (v[1] - PY) * T.k + T.oy]; c.main = px(T.main); c.bouche = px(T.bouche); return c; };
 const cache = new Map();
 const paresseux = fs => { const a = new Array(fs.length); fs.forEach((f, i) => { let v; Object.defineProperty(a, i, { enumerable: true, get: () => v || (v = f()) }); }); return a; };
 // renvoie { anim: { fps, images:[canvas] }, ox, oy, k } ; chaque image n'est calculée qu'à la première demande. usure : 0 indemne, 1 marqué, 2 en piteux état
@@ -460,7 +462,7 @@ export function planche(perso, usure = 0) {
   }
   cache.set(cle, out); return out;
 }
-export const DANSES = new Set(['dandine', 'bond', 'toprock', 'vague']);
+export const DANSES = new Set(['dandine', 'bond', 'toprock', 'vague', 'boire']);
 // calcule les images d'avance, par petites tranches, pour ne pas saccader pendant le combat
 export function prechauffe(perso) {
   const f = []; for (const u of [0, 1, 2]) { const p = planche(perso, u); for (const n in ANIMS) if (!DANSES.has(n)) for (let i = 0; i < p[n].images.length; i++) f.push(() => p[n].images[i]); }
