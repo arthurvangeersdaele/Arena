@@ -1,8 +1,8 @@
 // Dessine les personnages pixel par pixel, à partir du champ "apparence" de personnages.json.
 // Aucun fichier image : corps articulé + cheveux, barbe, tenue, coiffe et arme interchangeables.
-import { boucle as anim } from './boucle.js?v=386';
-import { U } from './univers.js?v=386';
-import { NIVEAUX } from './artefacts.js?v=386';
+import { boucle as anim } from './boucle.js?v=387';
+import { U } from './univers.js?v=387';
+import { NIVEAUX } from './artefacts.js?v=387';
 const RR = new Map(), rp = h => { if (!RR.has(h)) RR.set(h, rampe(h)); return RR.get(h); };
 export const LARG = 112, HAUT = 100, PX = 50, PY = 90; // taille d'une image et position des pieds
 export const NOIR = [11, 9, 7];
@@ -371,6 +371,12 @@ function dessine(ap, P, usure = 0) {
     T.piece([['p', [at(-12, 10), at(-13, -2), at(-10, -10), at(-4, -14), at(3, -14), at(8, -12), at(11, -8), at(10, -6), at(3, -8), at(-3, -7), at(-6, -2), at(-7, 4), at(-6, 12), at(-10, 13)]]], cr, { plis: (x, y) => (x * 2 + y) % 5 === 0 ? 1 : 0 });
     T.piece([['c', ...at(-5, -14), 2.2], ['c', ...at(4, -14.5), 2.2]], cr, {}); T.piece([['p', [at(3, -12), at(10, -10), at(11, -7), at(4, -8)]]], fa, {}); T.pts([at(5, -11), at(8, -10)], NOIR); T.pts([at(11, -8)], cr[3]);
   }
+  if (AR?.forme === 'bonnet') { // le bonnet d'âne, posé de travers, avec ses deux oreilles grises
+    const cr = rampe('#f6f1e3'), gr = rampe('#9aa0ad'), ro = rampe('#e2452f');
+    T.piece([['p', [at(-3, -13), at(-9, -18), at(-11, -26), at(-6, -20)]], ['p', [at(6, -13), at(11, -18), at(14, -25), at(9, -19)]]], gr, {});
+    T.piece([['p', [at(-9, -8), at(8, -11), at(4, -24), at(1, -33), at(-3, -24)]]], cr, { plis: (x, y) => (x + 2 * y) % 6 === 0 ? 1 : 0 });
+    T.piece([['p', [at(-9, -8), at(8, -11), at(8, -14), at(-9, -11)]]], ro, {}); T.pts([at(1, -33), at(1, -34)], hex('#e2452f'));
+  }
   if (AR?.forme === 'plume') { // piquée derrière l'oreille, couchée vers l'arrière
     T.piece([['k', ...at(-7, -4), 1.2, ...at(-12, -9), 2.6], ['k', ...at(-12, -9), 2.6, ...at(-20, -12), 1.4], ['k', ...at(-20, -12), 1.4, ...at(-24, -12), .6]], rampe('#ffffff'), {});
     T.pts([at(-8, -5), at(-9, -6), at(-10, -7), at(-11, -8), at(-12, -9), at(-13, -9), at(-14, -10), at(-15, -10), at(-16, -11), at(-17, -11), at(-18, -11), at(-19, -12)], hex('#f0b429')); T.pts([at(-14, -12), at(-17, -13), at(-12, -6)], hex('#c4d0e2'));
@@ -444,7 +450,8 @@ const paresseux = fs => { const a = new Array(fs.length); fs.forEach((f, i) => {
 // renvoie { anim: { fps, images:[canvas] }, ox, oy, k } ; chaque image n'est calculée qu'à la première demande. usure : 0 indemne, 1 marqué, 2 en piteux état
 export function planche(perso, usure = 0) {
   const cle = `${perso.id}|${perso.forme || ''}|${usure}|${perso.artefact?.forme || ''}`; if (cache.has(cle)) return cache.get(cle);
-  const ap = perso.artefact && !perso.apparence.forme ? { ...perso.apparence, artefact: perso.artefact } : perso.apparence, k = ap.echelle || 1, out = { k, ox: Math.round(PX * k), oy: Math.round(PY * k) };
+  // un artéfact porté sur la tête (casque d'Hadès, peau du lion) remplace la coiffe du personnage, qui n'est qu'une pièce posée, jamais dessinée dans le corps
+  const ap = perso.artefact && !perso.apparence.forme ? { ...perso.apparence, artefact: perso.artefact, ...(['casque', 'peau', 'bonnet'].includes(perso.artefact.forme) && perso.apparence.coiffe !== 'ocornes' ? { coiffe: null, crete: null } : {}) } : perso.apparence, k = ap.echelle || 1, out = { k, ox: Math.round(PX * k), oy: Math.round(PY * k) };
   for (const n in ANIMS) {
     const poses = n === 'attaque' ? FRAPPE[ap.frappe || 'taille'](6) : n === 'lourd' && ap.frappe === 'morsure' ? FRAPPE.morsure(6) : ANIMS[n].images, fs = poses.map((p, i) => () => enCanvas(dessine(ap, { ...p, t: i / poses.length }, usure)));
     const a = { fps: ANIMS[n].fps }; a.images = paresseux(n !== 'ko' ? fs : [...fs, ...[-32, -62].map((d, i) => () => { // chute : on finit couché
