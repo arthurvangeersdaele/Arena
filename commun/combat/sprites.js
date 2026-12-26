@@ -1,8 +1,8 @@
 // Dessine les personnages pixel par pixel, à partir du champ "apparence" de personnages.json.
 // Aucun fichier image : corps articulé + cheveux, barbe, tenue, coiffe et arme interchangeables.
-import { boucle as anim } from './boucle.js?v=390';
-import { U } from './univers.js?v=390';
-import { NIVEAUX } from './artefacts.js?v=390';
+import { boucle as anim } from './boucle.js?v=391';
+import { U } from './univers.js?v=391';
+import { NIVEAUX } from './artefacts.js?v=391';
 const RR = new Map(), rp = h => { if (!RR.has(h)) RR.set(h, rampe(h)); return RR.get(h); };
 export const LARG = 112, HAUT = 100, PX = 50, PY = 90; // taille d'une image et position des pieds
 export const NOIR = [11, 9, 7];
@@ -177,6 +177,7 @@ function dessine(ap, P, usure = 0) {
   // bras arrière (et bouclier)
   const manche = ap.tenue === 'cuirasse' ? met : tis;
   T.piece([['k', ...epR, r, ...coR, r - .3], ['k', ...coR, r - .3, ...maR, r - .6], ['c', ...maR, r - .1]], peau, { sombre: 1 });
+  const TS = ap.tshirt && rampe('#f07a1a'); if (TS) T.piece([['k', ...epR, r + 1, ...bout(epR, 4.5, P.bR[0]), r + .9]], TS, { sombre: 1 });
   if (!F && !nu) T.piece([['k', ...epR, r + 1, ...bout(epR, 4, P.bR[0]), r + 1]], manche, { sombre: 1 });
   if (ap.epaulettes) T.piece([['e', epR[0], epR[1] - .5, r + 2.4, r + .6]], rampe(ap.epaulettes), { metal: 1, sombre: 1 }); // épaulettes de métal
 
@@ -355,6 +356,10 @@ function dessine(ap, P, usure = 0) {
     const [bx, by] = [maR[0] + 3, maR[1] - 1];
     T.piece([['e', bx, by, 8, 10]], met, { metal: 1 }); T.piece([['e', bx, by, 5, 7]], sec, { metal: 1 }); T.piece([['c', bx, by, 2]], rampe('#f0b93a'), { metal: 1 });
   }
+  // le T-shirt orange, par-dessus la tenue ou l'armure : manches courtes, encolure ronde, un cheval noir sur la poitrine (le ventre est caché par les bras)
+  if (TS) { const w = 6 + e; T.piece([['p', [haut(-w - 1.5, -15.5), haut(w + 1.5, -15.5), haut(w + 2, -1), haut(-w - 2, -1)]]], TS, { plis: (x, y) => (x * 3 + y) % 7 === 0 ? 1 : 0 });
+    for (let i = -2; i <= 3; i++) T.px(...haut(i, -15 + (i > -2 && i < 3 ? 1 : 0)), NOIR);
+    ['....##', '#..###', '#####.', '#####.', '#...#.'].forEach((l, j) => [...l].forEach((c, i) => { if (c === '#') T.px(...haut(i + 1, j - 13), hex('#16110c')); })); }
   // artéfact porté, partie du corps : ceinture à la taille, dent en collier (sous le bras avant)
   const AR = ap.artefact, NV = AR && (NIVEAUX[AR.niveau] || NIVEAUX.bronze);
   if (AR?.forme === 'ceinture') { const w = 6 + e; T.piece([['p', [haut(-w - 1, -3.5), haut(w + .5, -3.5), haut(w + .5, 0), haut(-w - 1, 0)]]], rampe(NV[2]), { metal: 1 }); T.piece([['p', [haut(1.5, -4.5), haut(5.5, -4.5), haut(5.5, 1), haut(1.5, 1)]]], rampe('#f0b429'), { metal: 1 }); T.pts([haut(3.5, -2), haut(3.5, -1.5)], hex('#e2452f')); }
@@ -365,6 +370,7 @@ function dessine(ap, P, usure = 0) {
   if (ap.epaulettes) T.piece([['e', epA[0], epA[1] - .5, r + 2.6, r + .8]], rampe(ap.epaulettes), { metal: 1 });
   else if (!nu) T.piece([['k', ...epA, r + .9, ...bout(epA, F ? 2 : 4, P.bA[0]), r + .8]], tis, { ouvre: [[epA[0], epA[1], 4]] });
   else if (ap.tenue === 'drape') T.piece([['k', epA[0], epA[1] - 1, r + .4, ...bout(epA, 1, 0), r + .4]], tis, { ouvre: [[epA[0] + 2, epA[1] + 1, 5]] });
+  if (TS) T.piece([['k', ...epA, r + 1.2, ...bout(epA, 4.5, P.bA[0]), r + 1.1]], TS, {});
   if (ap.brassards !== false) { const a = mix2(coA, maA, .45), b = mix2(coA, maA, .75); T.piece([['k', ...a, r - .3, ...b, r - .3]], met, { contour: false, metal: 1 }); }
   if (ap.tatouage) { const tt = hex(ap.tatouage); for (const [a, b, c] of [[epR, coR, maR], [epA, coA, maA]]) for (let i = 2; i < 17; i++) { const t = i / 17, p = t < .5 ? mix2(a, b, t * 2) : mix2(b, c, t * 2 - 1), o = Math.sin(i * 1.15 + P.t * 2) * 1.7; if (i % 5 !== 4) { T.px(p[0] + o, p[1], tt); if (i % 3 === 0) T.px(p[0] + o + (o > 0 ? -1 : 1), p[1] - 1, tt); } } } // volutes de fumée
   if (ap.mainOs) { const os = rampe(ap.mainOs), s = haut(-6, -15); T.piece([['k', s[0] - 5, s[1] - 1.5, 1.3, s[0] - 2, s[1] - 1, 1.7], ['c', s[0], s[1] - .4, 2.7]], os, { metal: 1 }); for (const [x, y] of [[-2.6, 5.6], [.2, 6.8], [3, 6.2], [5.4, 3.6]]) { T.piece([['k', s[0] + x * .55, s[1] + 1, .9, s[0] + x, s[1] + y * .6, .9], ['k', s[0] + x, s[1] + y * .6, .9, s[0] + x + .2, s[1] + y, .6]], os, {}); T.px(s[0] + x, s[1] + y * .6, NOIR); } } // main de squelette posée sur l'épaule, phalange par phalange

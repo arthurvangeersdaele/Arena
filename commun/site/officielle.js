@@ -1,9 +1,9 @@
 // Désigner l'arène officielle : le seul ordinateur où les combats font progresser les personnages.
-import { D, $, el } from './commun.js?v=390';
-import { prepare, officielle, centrale, active, desactive } from './sceau.js?v=390';
-import { ciel } from './ciel.js?v=390';
-import { demandeCle } from './cle.js?v=390';
-import { verrouille } from './verrou.js?v=390';
+import { D, $, el } from './commun.js?v=391';
+import { prepare, officielle, centrale, active, desactive } from './sceau.js?v=391';
+import { ciel } from './ciel.js?v=391';
+import { demandeCle } from './cle.js?v=391';
+import { verrouille } from './verrou.js?v=391';
 export async function designe() {
   const k = await demandeCle({ titre: 'Arène officielle', texte: "Cet ordinateur devient l'ordinateur central : les combats y comptent, et le classement s'y tient.", action: "En faire l'arène" }); if (k) await active(k);
 }

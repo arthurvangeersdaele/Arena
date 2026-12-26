@@ -1,7 +1,7 @@
 // Mise en scène du coup qui termine une manche. S'il donne aussi la victoire du match, elle est complète :
 // arrêt sur image en silhouettes, envol au ralenti, chute, long plan sur le perdant, puis le vainqueur.
-import { planche } from './sprites.js?v=390';
-import * as FX from './effets.js?v=390';
+import { planche } from './sprites.js?v=391';
+import * as FX from './effets.js?v=391';
 const ENCRE = '#0b1024', lis = (a, b, x) => { const u = Math.max(0, Math.min(1, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
 
 export function cree(C, g, c, src, special, temps) {

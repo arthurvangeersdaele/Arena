@@ -1,5 +1,5 @@
 // Les arènes de cet univers. fond() accepte des couleurs : voir commun/combat/decor.js, et Olympe/univers/decors.js pour des exemples poussés.
-import * as B from '../../commun/combat/decor.js?v=390';
+import * as B from '../../commun/combat/decor.js?v=391';
 const PIERRE = ['#e6eaf0', '#c2cad6', '#97a2b4', '#68748a', '#3d475a'];
 const plaine = {
   ...B, id: 'plaine', nom: 'La plaine',
