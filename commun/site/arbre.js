@@ -1,9 +1,9 @@
 // L'arbre du tournoi : le mont Olympe. Chaque tour est une terrasse, on monte jusqu'à la finale et son podium, au sommet. Le décor est peint par mont.js, plan par plan ; les plans glissent avec la souris.
-import { D, el, estBot, prenom } from './commun.js?v=403';
-import { temple, nuee } from './ilots.js?v=403';
-import { lointains, terrasse, premierPlan, podium } from './mont.js?v=403';
-import { U } from '../combat/univers.js?v=403';
-import { detoure, anime } from '../combat/sprites.js?v=403';
+import { D, el, estBot, prenom } from './commun.js?v=404';
+import { temple, nuee } from './ilots.js?v=404';
+import { lointains, terrasse, premierPlan, podium } from './mont.js?v=404';
+import { U } from '../combat/univers.js?v=404';
+import { detoure, anime } from '../combat/sprites.js?v=404';
 const TITRES = ['Finale', 'Demies', 'Quarts', 'Huitièmes'];
 // une branche de laurier, courbée vers la droite ; l'autre est son reflet
 const branche = () => { const c = el('canvas', { width: 22, height: 40, class: 'ar-branche', 'aria-hidden': 'true' }), g = c.getContext('2d'), P = new Map(), pt = (x, y, k) => P.set(`${Math.round(x)},${Math.round(y)}`, k), tige = u => [17 - Math.sin(u * 2.75 + .25) * 10.5, 36 - u * 32];
