@@ -1,13 +1,14 @@
 // Tout ce qui s'imprime, au même endroit : un aperçu par-dessus la page Ressources, avec la clé si elle est utile, le PDF et l'impression.
-import { D, el, typo, identifie, croixFermer } from './commun.js?v=421';
-import { serrure, codesPublies, aCoffre, lit } from './coffre.js?v=421';
-import { boutonPdf } from './pdf.js?v=421';
-import { objetDe } from './tresors.js?v=421';
-import { carteTresor, dosTresor } from './carte-tresor.js?v=421';
-import { planche9 } from './cartes-personnages.js?v=421';
-import * as F from './feuilles.js?v=421';
-import { dessin as clavierDj, dispositionLue } from './clavier.js?v=421';
-import { suis, heure } from './planning.js?v=421';
+import { D, el, typo, identifie, croixFermer } from './commun.js?v=424';
+import { serrure, codesPublies, aCoffre, lit } from './coffre.js?v=424';
+import { boutonPdf } from './pdf.js?v=424';
+import { objetDe } from './tresors.js?v=424';
+import { carteTresor, dosTresor } from './carte-tresor.js?v=424';
+import { planche9 } from './cartes-personnages.js?v=424';
+import * as F from './feuilles.js?v=424';
+import { dessin as clavierDj, dispositionLue } from './clavier.js?v=424';
+import { suis, heure } from './planning.js?v=424';
+import { liste as paiements, pagePaiement } from './paiements.js?v=424';
 const doc = (k, c) => { const n = el('section', { class: `doc doc-${k}` }); n.append(...c); return n; }, neuf = l => Array.from({ length: Math.ceil(l.length / 9) }, (_, i) => l.slice(i * 9, i * 9 + 9)), bt = (t, f, c = '') => el('button', { type: 'button', class: `bouton ${c}`, onclick: f }, t);
 let plan = [], codes = null, cle = null, clairs = {}, choisis = null, vue = null; suis({ maj(l) { plan = l; if (['programme', 'inscriptions'].includes(vue?.k)) vue.dessine(); }, change() { }, bientot() { } });
 const prepares = () => { try { return JSON.parse(localStorage.getItem(`${D.config.jeu.id}.atelier`)) || []; } catch { return []; } };
@@ -28,6 +29,8 @@ export const DOCS = {
   inscriptions: { nom: 'Affiche des inscriptions au tournoi', fichier: 'affiche_des_inscriptions_au_tournoi', pages: () => [() => [doc('affiche', F.inscriptions(plan))]], note: () => { const e = F.debutTournoi(plan); return e ? `À poser à côté de la caméra. Heure lue dans planning.txt : ${heure(e.t)}, « ${e.nom} ».` : plan.some(x => /tournoi/i.test(x.nom) && /exemple/i.test(x.nom)) ? "À poser à côté de la caméra. La ligne du tournoi dans planning.txt est encore l'exemple : retire « (exemple) » de cette ligne pour que son heure s'imprime. Sinon, l'heure reste à remplir à la main." : "À poser à côté de la caméra. Pas encore d'heure pour le tournoi dans planning.txt : la ligne reste à remplir à la main."; } },
   programme: { nom: 'Programme', fichier: 'programme', pages: () => [() => [doc('programme', F.programme(plan))]], note: () => 'Les horaires viennent de planning.txt.' },
   platines: { nom: 'Touches des platines', fichier: 'touches_des_platines', pages: () => [() => [doc('platines', [el('h1', {}, 'Touches des platines'), ...clavierDj(), el('p', { class: 'kb-note' }, 'Le pavé numérique marche aussi pour les chiffres.')])]], note: () => dispositionLue ? 'Disposition du clavier de cet ordinateur. À poser à côté des platines.' : 'Disposition AZERTY : ce navigateur ne dit pas celle du clavier. À poser à côté des platines.' },
+  // les QR codes de paiement : un par page A4, avec l'IBAN écrit en dessous pour les applis qui ne lisent pas ce format
+  paiements: { nom: 'QR codes de paiement', fichier: 'qr_codes_de_paiement', pages: () => paiements().map(p => () => [doc('paiement', pagePaiement(p))]), note: () => paiements().length ? `${pl(paiements().length, 'QR code')} de paiement, un par page A4.` : 'Aucun QR code de paiement. Ils se créent dans « QR codes de paiement ».' },
   // la clé de l'arène et la clé du magasin, dans le même document : recto les deux QR codes, verso les deux dos, l'une sous l'autre (le recto verso reste aligné)
   cle: { nom: "Clés de l'arène et du magasin", fichier: 'cles_de_l_arene_et_du_magasin', recto: true, pages: () => [() => { const [r, v] = F.cle(cle), m = magasin(); const cale = r[1].cloneNode(true); cale.style.visibility = 'hidden'; cale.setAttribute('aria-hidden', 'true'); return [doc('cle', m ? [...r, carteTresor(m)] : r), doc('cle', m ? [...v, cale, dosTresor(m)] : v)]; }], ferme: () => !cle, note: () => "La clé de l'arène, montrée à la caméra, ouvre tout ce qui est protégé. La clé du magasin, scannée avec une fiche, ouvre le magasin de tous les objets.", ouvre: async k => { cle = k.toUpperCase().replace(/[^A-Z0-9]/g, '').match(/.{4}/g).join('-'); const t = D.tresors.find(t => t.magasin); if (t?.coffre && !clairs[t.empreinte]) try { const [secret, lieu] = JSON.parse(await lit(t.coffre)); clairs[t.empreinte] = { secret, lieu }; } catch { } } }
 };
