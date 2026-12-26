@@ -1,6 +1,6 @@
 // Les QR codes de paiement : des virements SEPA au format EPC069-12, que les applis bancaires lisent pour pré-remplir un virement.
 // Ils restent sur cet ordinateur (localStorage), jamais sur GitHub : un IBAN et un nom n'ont rien à faire dans le dépôt public.
-import { D, el, qr, croixFermer } from './commun.js?v=432';
+import { D, el, qr, croixFermer } from './commun.js?v=435';
 
 const CLE = () => `${D.config.jeu.id}.paiements`;
 export const liste = () => { try { return JSON.parse(localStorage.getItem(CLE())) || []; } catch { return []; } };
@@ -9,6 +9,9 @@ const range = l => { try { localStorage.setItem(CLE(), JSON.stringify(l)); } cat
 // ---------- le format ----------
 export const propre = i => String(i || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 export const groupes = i => propre(i).replace(/(.{4})(?=.)/g, '$1 ');
+// l'IBAN s'écrit toujours dans une police où le 0 ne ressemble pas au D
+export const POLICE_IBAN = '"JetBrains Mono", Consolas, "DejaVu Sans Mono", monospace'; try { document.fonts.load(`700 16px ${POLICE_IBAN}`); } catch { }
+export const iban = i => el('span', { class: 'iban' }, groupes(i));
 // IBAN : les 4 premiers caractères passent à la fin, les lettres deviennent des nombres (A = 10 … Z = 35), le tout doit valoir 1 modulo 97
 export const ibanOk = i => {
   const s = propre(i); if (!/^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/.test(s)) return false;
@@ -32,7 +35,7 @@ export function pagePaiement(p) {
   return [el('h1', {}, p.titre), p.description ? el('p', { class: 'pa-desc' }, p.description) : '', el('div', { class: 'pa-qr' }, qrPaiement(p)),
     el('p', { class: 'pa-scan' }, p.montant ? `Scanne avec ton appli bancaire : ${euros(p.montant)}, déjà rempli.` : 'Scanne avec ton appli bancaire, puis choisis le montant.'),
     el('section', { class: 'pa-virement' }, el('h2', {}, 'Ton appli ne lit pas ce QR code ? Fais un virement :'),
-      el('dl', {}, rang('IBAN', groupes(p.iban), 'pa-iban'), rang('Bénéficiaire', ligne(p.nom, 70)), rang('Montant', p.montant ? euros(p.montant) : 'Au choix'), rang('Communication', ligne(p.libelle, 140))))];
+      el('dl', {}, rang('IBAN', iban(p.iban), 'pa-iban'), rang('Bénéficiaire', ligne(p.nom, 70)), rang('Montant', p.montant ? euros(p.montant) : 'Au choix'), rang('Communication', ligne(p.libelle, 140))))];
 }
 
 // ---------- la fenêtre : la liste, et le formulaire pour en ajouter autant qu'on veut ----------
@@ -45,7 +48,7 @@ export function ouvrePaiements(imprime) {
 
   function montreListe() {
     const l = liste(), N = 4, nb = Math.max(1, Math.ceil(l.length / N)); page = Math.min(page, nb - 1);
-    const fiche = (p, i) => el('li', { class: 'pa-fiche' }, qrPaiement(p), el('div', {}, el('b', {}, p.titre), el('small', {}, `${p.montant ? euros(p.montant) : 'Montant libre'}, ${groupes(p.iban)}`)),
+    const fiche = (p, i) => el('li', { class: 'pa-fiche' }, qrPaiement(p), el('div', {}, el('b', {}, p.titre), el('small', {}, `${p.montant ? euros(p.montant) : 'Montant libre'}, `, iban(p.iban))),
       el('div', { class: 'pa-gestes' }, bt('Modifier', () => montreForm(i), 'discret'), bt('Supprimer', () => { if (confirm(`Supprimer le QR code « ${p.titre} » ?`)) { range(l.filter((_, j) => j !== i)); montreListe(); } }, 'discret')));
     corps.replaceChildren(l.length ? el('ul', { class: 'pa-liste' }, l.slice(page * N, page * N + N).map((p, k) => fiche(p, page * N + k))) : el('p', { class: 'pa-vide' }, 'Aucun QR code de paiement pour le moment. Ajoutes-en un : il apparaîtra aussi dans les documents à imprimer.'),
       nb > 1 ? el('div', { class: 'feuillets' }, el('button', { type: 'button', 'aria-label': 'Page précédente', onclick() { page = (page + nb - 1) % nb; montreListe(); } }, el('span', { class: 'jalon g' })), el('span', {}, `Page ${page + 1} sur ${nb}`), el('button', { type: 'button', 'aria-label': 'Page suivante', onclick() { page = (page + 1) % nb; montreListe(); } }, el('span', { class: 'jalon d' }))) : '',
@@ -54,7 +57,7 @@ export function ouvrePaiements(imprime) {
 
   function montreForm(i) {
     const l = liste(), avant = l[i] || { titre: '', description: '', nom: l.at(-1)?.nom || '', iban: l.at(-1)?.iban || '', montant: '', libelle: '' };
-    const champ = (k, t, a = {}) => { const n = el('input', { name: k, value: k === 'iban' ? groupes(avant.iban) : k === 'montant' ? (avant.montant || '').replace('.', ',') : avant[k] || '', autocomplete: 'off', ...a }); n.addEventListener('input', voit); return [el('label', {}, el('span', {}, t), n), n]; };
+    const champ = (k, t, a = {}) => { const n = el('input', { name: k, value: k === 'iban' ? groupes(avant.iban) : k === 'montant' ? (avant.montant || '').replace('.', ',') : avant[k] || '', autocomplete: 'off', ...a }); if (k === 'iban') n.classList.add('iban'); n.addEventListener('input', voit); return [el('label', {}, el('span', {}, t), n), n]; };
     const [lT, T] = champ('titre', 'Titre sur la page', { maxlength: 40, placeholder: 'Boissons', required: '' }), [lD, De] = champ('description', 'Description (facultative)', { maxlength: 120, placeholder: 'Une boisson : 2 €' });
     const [lN, No] = champ('nom', 'Nom du bénéficiaire', { maxlength: 70, required: '' }), [lI, Ib] = champ('iban', 'IBAN', { maxlength: 42, placeholder: 'BE00 0000 0000 0000', spellcheck: 'false', required: '' });
     const [lM, Mo] = champ('montant', 'Montant en euros (vide : le payeur choisit)', { inputmode: 'decimal', placeholder: '5,00' }), [lL, Li] = champ('libelle', 'Communication (facultative)', { maxlength: 140, placeholder: 'Boissons Nouvel An' });

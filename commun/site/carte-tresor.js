@@ -1,13 +1,13 @@
 // Carte d'un trésor, recto verso : au recto la récompense posée sur le cadre du QR code ; au verso, sans rien dévoiler, le coffre (ou la corne) de l'Olympe.
-import { corne, coffreDe } from './corne.js?v=432';
-import { D, el, qr, racine } from './commun.js?v=432';
-import { icone } from './icones.js?v=432';
-import { encadre } from './tableau.js?v=432';
-import { qrPaiement, groupes, euros } from './paiements.js?v=432';
-import { TYPES, objetDe, avec } from './tresors.js?v=432';
-import { planche, imageArme } from '../combat/sprites.js?v=432';
-import { dessineFamilier } from '../combat/familiers.js?v=432';
-import { parure, fiole, bulle } from '../combat/parure.js?v=432';
+import { corne, coffreDe } from './corne.js?v=435';
+import { D, el, qr, racine } from './commun.js?v=435';
+import { icone } from './icones.js?v=435';
+import { encadre } from './tableau.js?v=435';
+import { qrPaiement, groupes, euros, POLICE_IBAN } from './paiements.js?v=435';
+import { TYPES, objetDe, avec } from './tresors.js?v=435';
+import { planche, imageArme } from '../combat/sprites.js?v=435';
+import { dessineFamilier } from '../combat/familiers.js?v=435';
+import { parure, fiole, bulle } from '../combat/parure.js?v=435';
 const L = 108, H = 158, S = 8, SOL = 57, OR = ['#4a2c06', '#8a5a14', '#c98f26', '#f0bf45', '#fdeeb4'], BLEU = ['#1b4a94', '#2460b4', '#2f78cf', '#4d97e2', '#7fbcf2', '#b4dcfb']; // un pixel du dessin = un demi-millimètre
 const T4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 let fond; const decor = () => { if (fond) return fond; fond = el('canvas', { width: L, height: H }); const g = fond.getContext('2d'), px = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
@@ -83,7 +83,7 @@ function dessineCB(g, cx, cy, k) {
   px(14, 7, OR[4]); px(15, 7, OR[4]); px(14, 8, OR[2]); px(15, 8, OR[2]);
 }
 const textes = (g, l) => { const P = D.theme.polices, police = q => `"${P[q].nom}", ${P[q].repli}`, corps = police(Object.keys(P).find(q => q !== 'titre') || 'titre'), mil = L * S / 2; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
-  for (const [t, y, n, titre, coul] of l) { const f = titre ? police('titre') : corps; g.font = `${n * S}px ${f}`; const w = g.measureText(t).width, max = (L - 9) * S; if (w > max) g.font = `${Math.floor(n * S * max / w)}px ${f}`; g.lineJoin = 'round'; g.lineWidth = n * S * .22; g.strokeStyle = '#10203c'; g.strokeText(t, mil, y * S); g.fillStyle = coul; g.fillText(t, mil, y * S); } };
+  for (const [t, y, n, titre, coul] of l) { const f = titre === 2 ? POLICE_IBAN : titre ? police('titre') : corps, gras = titre === 2 ? '700 ' : ''; g.font = `${gras}${n * S}px ${f}`; const w = g.measureText(t).width, max = (L - 9) * S; if (w > max) g.font = `${gras}${Math.floor(n * S * max / w)}px ${f}`; g.lineJoin = 'round'; g.lineWidth = n * S * .22; g.strokeStyle = '#10203c'; g.strokeText(t, mil, y * S); g.fillStyle = coul; g.fillText(t, mil, y * S); } };
 export function carteDon(p) {
   const c = el('canvas', { width: L * S, height: H * S }), g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(decor(), 0, 0, L * S, H * S);
   g.fillStyle = 'rgba(74,44,6,.45)'; g.fillRect(L / 2 * S - 30 * S, (SOL - 1) * S, 60 * S, 2 * S); dessineCB(g, L / 2 * S, (SOL - 26) * S, 3 * S); etincelles(g, S, [[18, 24, 1], [90, 20, 1], [82, 46, 0], [25, 47, 0], [54, 12, 1]]);
@@ -92,6 +92,6 @@ export function carteDon(p) {
 }
 export function dosDon(p) {
   const c = el('canvas', { width: L * S, height: H * S }), g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(fondDos(), 0, 0, L * S, H * S); dessineCB(g, L * S / 2, 72 * S, 4 * S); etincelles(g, S, [[22, 46, 1], [86, 42, 1], [80, 98, 0], [30, 96, 0]]);
-  textes(g, [[D.config.jeu.nom || 'Olympe', 12.5, 10, 1, '#ffd65a'], ['Merci !', 120, 11, 1, '#ffd65a'], ['Ou par virement :', 140, 5, 0, '#ffffff'], [groupes(p.iban), 148.5, 9, 0, '#ffffff'], ['Le QR du recto se scanne avec ton appli bancaire', 155.5, 4.4, 0, '#ffffff']]);
+  textes(g, [[D.config.jeu.nom || 'Olympe', 12.5, 10, 1, '#ffd65a'], ['Merci !', 120, 11, 1, '#ffd65a'], ['Ou par virement :', 140, 5, 0, '#ffffff'], [groupes(p.iban), 148.5, 8, 2, '#ffffff'], ['Le QR du recto se scanne avec ton appli bancaire', 155.5, 4.4, 0, '#ffffff']]);
   const a = el('article', { class: 'tr-carte tr-dos', 'aria-label': 'Dos de la carte de don' }, c); encadre(a, 'or'); return el('div', { class: 'tr-place' }, a, el('small', {}, ' '));
 }

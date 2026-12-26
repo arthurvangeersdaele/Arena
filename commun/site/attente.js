@@ -1,12 +1,12 @@
 // Écran d'attente de l'ordinateur central : les personnages défilent, avec le classement, le prochain combat et le planning.
 // Il s'ouvre seul quand personne ne touche à rien, ou avec « Écran d'attente » en haut. N'importe quelle touche le ferme.
-import { D, el, etat, niveau, tournoi, qr, prenom } from './commun.js?v=432';
-import { centrale } from './sceau.js?v=432';
-import { liste as paiements, qrPaiement, groupes } from './paiements.js?v=432';
-import { U } from '../combat/univers.js?v=432';
-import { boucle } from '../combat/boucle.js?v=432';
-import { planche } from '../combat/sprites.js?v=432';
-import { suis, etatPlanning, dans, heure, maintenant } from './planning.js?v=432';
+import { D, el, etat, niveau, tournoi, qr, prenom } from './commun.js?v=435';
+import { centrale } from './sceau.js?v=435';
+import { liste as paiements, qrPaiement, iban } from './paiements.js?v=435';
+import { U } from '../combat/univers.js?v=435';
+import { boucle } from '../combat/boucle.js?v=435';
+import { planche } from '../combat/sprites.js?v=435';
+import { suis, etatPlanning, dans, heure, maintenant } from './planning.js?v=435';
 let ouvert = null; export const enVeille = () => !!ouvert;
 const hasard = (a, b) => a + Math.random() * (b - a), tete = p => { const P = planche(p), c = el('canvas', { width: 24, height: 24, 'aria-hidden': 'true' }); c.getContext('2d').drawImage(P.repos.images[0], -(P.ox - 10), -(P.oy - 58)); return c; };
 const qui = p => el('span', { class: 'a-qui' }, tete(p), el('span', {}, el('b', {}, p.nom), prenom(p)));
@@ -23,7 +23,7 @@ const PANNEAUX = [
   () => { const r = D.rivalites.filter(r => r.entre.every(i => D.modeles.includes(D.parId[i]))), x = r[Math.random() * r.length | 0]; return x && face(...x.entre.map(i => D.parId[i]), x.annonce, `${D.parId[x.entre[0]].nom} : « ${x.repliques[x.entre[0]]} »`); },
   () => el('section', { class: 'a-scan' }, qr(new URL('./', location.href).href, 'QR code du site'), el('div', {}, el('h2', {}, 'Ta fiche sur ton téléphone'), el('p', {}, 'Scanne ce QR code, ou directement celui de ta carte.'))),
   // les QR codes de paiement créés dans Ressources : un à la fois, chacun son tour
-  () => { const l = paiements(); if (!l.length) return null; const p = l[tourPaie++ % l.length]; return el('section', { class: 'a-scan a-paie' }, qrPaiement(p), el('div', {}, el('h2', {}, p.titre), p.description ? el('p', {}, p.description) : '', el('p', { class: 'a-iban' }, `Par virement : ${groupes(p.iban)}`))); }
+  () => { const l = paiements(); if (!l.length) return null; const p = l[tourPaie++ % l.length]; return el('section', { class: 'a-scan a-paie' }, qrPaiement(p), el('div', {}, el('h2', {}, p.titre), p.description ? el('p', {}, p.description) : '', el('p', { class: 'a-iban' }, 'Par virement : ', iban(p.iban)))); }
 ];
 let tourPaie = 0;
 
