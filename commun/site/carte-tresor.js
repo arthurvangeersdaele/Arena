@@ -1,12 +1,12 @@
 // Carte d'un trésor, recto verso : au recto la récompense posée sur le cadre du QR code ; au verso, sans rien dévoiler, le coffre (ou la corne) de l'Olympe.
-import { corne, coffreDe } from './corne.js?v=396';
-import { D, el, qr, racine } from './commun.js?v=396';
-import { icone } from './icones.js?v=396';
-import { encadre } from './tableau.js?v=396';
-import { TYPES, objetDe, avec } from './tresors.js?v=396';
-import { planche, imageArme } from '../combat/sprites.js?v=396';
-import { dessineFamilier } from '../combat/familiers.js?v=396';
-import { parure, fiole, bulle } from '../combat/parure.js?v=396';
+import { corne, coffreDe } from './corne.js?v=397';
+import { D, el, qr, racine } from './commun.js?v=397';
+import { icone } from './icones.js?v=397';
+import { encadre } from './tableau.js?v=397';
+import { TYPES, objetDe, avec } from './tresors.js?v=397';
+import { planche, imageArme } from '../combat/sprites.js?v=397';
+import { dessineFamilier } from '../combat/familiers.js?v=397';
+import { parure, fiole, bulle } from '../combat/parure.js?v=397';
 const L = 108, H = 158, S = 8, SOL = 57, OR = ['#4a2c06', '#8a5a14', '#c98f26', '#f0bf45', '#fdeeb4'], BLEU = ['#1b4a94', '#2460b4', '#2f78cf', '#4d97e2', '#7fbcf2', '#b4dcfb']; // un pixel du dessin = un demi-millimètre
 const T4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 let fond; const decor = () => { if (fond) return fond; fond = el('canvas', { width: L, height: H }); const g = fond.getContext('2d'), px = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
@@ -34,7 +34,7 @@ const dessins = {}; export function dessin(o) { const c = el('canvas', { width: 
 function ecrit(c, o) {
   const g = c.getContext('2d'), P = D.theme.polices, police = k => `"${P[k].nom}", ${P[k].repli}`, [titre, texte] = [police('titre'), police(Object.keys(P).find(k => k !== 'titre') || 'titre')], mil = L * S / 2; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
   const ligne = (t, y, n, f, coul) => { g.font = `${n}px ${f}`; const w = g.measureText(t).width, max = (L - 8) * S; if (w > max) g.font = `${Math.floor(n * max / w)}px ${f}`; g.lineJoin = 'round'; g.lineWidth = n * .22; g.strokeStyle = '#10203c'; g.strokeText(t, mil, y * S); g.fillStyle = coul; g.fillText(t, mil, y * S); };
-  ligne(o.nom, 148.5, 12 * S, titre, '#ffd65a'); ligne(o.type === 'magasin' ? 'Tous les trésors. Scanne-moi avec ta fiche !' : `${o.type === 'corne' ? "Corne d'abondance" : TYPES[o.type][0]}. Scanne-moi avec ta fiche !`, 155.5, 5.4 * S, texte, '#ffffff'); return c;
+  ligne(o.nom, 148.5, 12 * S, titre, '#ffd65a'); ligne(o.type === 'magasin' ? 'Le magasin. Scanne-moi avec ta fiche !' : `${o.type === 'corne' ? "Corne d'abondance" : TYPES[o.type][0]}. Scanne-moi avec ta fiche !`, 155.5, 5.4 * S, texte, '#ffffff'); return c;
 }
 // la carte d'une Corne d'abondance : la corne qui déverse, les artéfacts qu'elle promet en petit
 const cornes = {}; function dessinCorne(t) { const k = t.lots.join(), c = el('canvas', { width: L * S, height: H * S }), g = c.getContext('2d'); g.imageSmoothingEnabled = false; if (!cornes[k]) { const q = el('canvas', { width: L * S, height: H * S }), h = q.getContext('2d'); h.imageSmoothingEnabled = false; h.drawImage(decor(), 0, 0, L * S, H * S); const v = el('canvas', { width: 160, height: 120 }); corne(v.getContext('2d'), 160, 120, 1.3); h.drawImage(v, 8 * S, 1 * S, 92 * S, 69 * S); cornes[k] = q; } g.drawImage(cornes[k], 0, 0); return c; }
@@ -67,6 +67,6 @@ const dos = {}; function dessinDos(corneOui) { const cle = corneOui === 'magasin
   else { const b = coffreDe(false), z = Math.floor(76 * S / b.width); g.fillStyle = 'rgba(16,32,60,.35)'; g.fillRect(L * S / 2 - b.width * z * .42, 103 * S, b.width * z * .84, 3 * S); g.drawImage(b, Math.round(L * S / 2 - b.width * z / 2), Math.round(104 * S - b.height * z), b.width * z, b.height * z); }
   const P = D.theme.polices, police = q => `"${P[q].nom}", ${P[q].repli}`, mil = L * S / 2, ligne = (t, y, n, f, coul) => { g.font = `${n}px ${f}`; const w = g.measureText(t).width, max = (L - 10) * S; if (w > max) g.font = `${Math.floor(n * max / w)}px ${f}`; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = n * .22; g.strokeStyle = '#10203c'; g.strokeText(t, mil, y * S); g.fillStyle = coul; g.fillText(t, mil, y * S); };
   const texte = police(Object.keys(P).find(q => q !== 'titre') || 'titre');
-  ligne(D.config.jeu.nom || 'Olympe', 12.5, 10 * S, police('titre'), '#ffd65a'); ligne(cle ? 'Clé du magasin' : corneOui ? "Corne d'abondance" : 'Trésor caché', 145, 11 * S, police('titre'), '#ffd65a'); ligne(cle ? 'Tous les trésors : scanne le recto avec ta fiche' : corneOui ? 'Tente ta chance : scanne le recto avec ta fiche' : 'Retourne-moi et scanne le recto avec ta fiche', 153, 5 * S, texte, '#ffffff');
+  ligne(D.config.jeu.nom || 'Olympe', 12.5, 10 * S, police('titre'), '#ffd65a'); ligne(cle ? 'Clé du magasin' : corneOui ? "Corne d'abondance" : 'Trésor caché', 145, 11 * S, police('titre'), '#ffd65a'); ligne(cle ? 'Ouvre le magasin : scanne le recto avec ta fiche' : corneOui ? 'Tente ta chance : scanne le recto avec ta fiche' : 'Retourne-moi et scanne le recto avec ta fiche', 153, 5 * S, texte, '#ffffff');
   return dos[k] = c; }
 export function dosTresor(t) { const c = dessinDos(t.magasin ? 'magasin' : !!t.corne), k = el('canvas', { width: c.width, height: c.height }); k.getContext('2d').drawImage(c, 0, 0); const a = el('article', { class: 'tr-carte tr-dos', 'aria-label': t.magasin ? 'Dos de la clé du magasin' : t.corne ? "Dos d'une Corne d'abondance" : "Dos d'une carte trésor" }, k); encadre(a, 'or'); return el('div', { class: 'tr-place' }, a, el('small', {}, ' ')); }

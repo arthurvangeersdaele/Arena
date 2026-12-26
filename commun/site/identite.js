@@ -1,9 +1,9 @@
 // Reconnaître quelqu'un à la caméra de l'ordinateur : QR code de la carte, ou de la fiche sur téléphone.
 // La fiche transporte aussi la progression, sous sceau, et les trésors trouvés : ils entrent dans la mémoire de cet ordinateur à chaque présentation.
-import { prenoms, D, el, identifie, nettoie, relis } from './commun.js?v=396';
-import { recoitTresors, recoitPorte, aObjet, condamne, sentence } from './tresors.js?v=396';
-import { recoit, active, officielle } from './sceau.js?v=396';
-import * as X from './scanner.js?v=396';
+import { prenoms, D, el, identifie, nettoie, relis } from './commun.js?v=397';
+import { recoitTresors, recoitPorte, aObjet, condamne, sentence } from './tresors.js?v=397';
+import { recoit, active, officielle } from './sceau.js?v=397';
+import * as X from './scanner.js?v=397';
 const lis = k => { try { return localStorage.getItem(k); } catch { return null; } }, ecris = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { } dispatchEvent(new Event('identite')); };
 // la saisie du code au clavier est un secours, éteint par défaut
 export const saisieCode = () => lis(`${D.config.jeu.id}.saisie`) === '1', regleSaisie = v => ecris(`${D.config.jeu.id}.saisie`, v ? '1' : null);

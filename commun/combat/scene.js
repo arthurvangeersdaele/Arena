@@ -1,10 +1,10 @@
 // Scène plein écran de la fiche : le décor du personnage sur plusieurs plans, et le personnage qui y vit.
 // Plus un plan est proche, plus il glisse quand la caméra bouge : c'est ce décalage qui donne la profondeur.
-import { U } from './univers.js?v=396';
-import { parure, petiteFiole } from './parure.js?v=396';
-import { dessineFamilier } from './familiers.js?v=396';
-import { boucle } from './boucle.js?v=396';
-import { planche } from './sprites.js?v=396';
+import { U } from './univers.js?v=397';
+import { parure, petiteFiole } from './parure.js?v=397';
+import { dessineFamilier } from './familiers.js?v=397';
+import { boucle } from './boucle.js?v=397';
+import { planche } from './sprites.js?v=397';
 const toile = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }, borne = (v, a, b) => Math.max(a, Math.min(b, v)), hasard = (a, b) => a + Math.random() * (b - a);
 const HORIZON = 108, plan = y => y < 130 ? .3 : .3 + (y - 130) / 80; // vitesse de glissement d'une ligne du sol
 export function scene(zone, p) {

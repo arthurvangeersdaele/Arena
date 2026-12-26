@@ -1,18 +1,18 @@
 // Téléphone : un portail, puis la fiche du joueur. Rien ne défile et rien ne mène ailleurs.
-import { relis, mot, qr, D, $, el, etat, niveau, cadre, stats, STATS, titre, TITRES, aSucces, nbSpeciaux, prenom, prenoms, teinte, nettoie, identifie, emballe, session, surChangement } from './commun.js?v=396';
-import { icone as pic } from './icones.js?v=396';
-import { TYPES, tresorDe, objetDe, possedes, porte, equipe, ajoute, juste, propre, trouves, note, donnable, pourDon, recoitDon, retireObjet, donAffiche, appliqueDons, ANE, aObjet, obtientMagasin, aMagasin } from './tresors.js?v=396';
-import { montreObjet, dessineObjet, dessineComplet } from '../combat/parure.js?v=396';
-import { boucle } from '../combat/boucle.js?v=396';
-import { recoit, lienFiche, plusRecent } from './sceau.js?v=396';
-import { ciel } from './ciel.js?v=396';
-import { scene } from '../combat/scene.js?v=396';
-import { speciaux } from '../combat/speciaux.js?v=396';
-import * as son from '../combat/son.js?v=396';
-import * as X from './scanner.js?v=396';
-import * as P from './planning.js?v=396';
+import { relis, mot, qr, D, $, el, etat, niveau, cadre, stats, STATS, titre, TITRES, aSucces, nbSpeciaux, prenom, prenoms, teinte, nettoie, identifie, emballe, session, surChangement } from './commun.js?v=397';
+import { icone as pic } from './icones.js?v=397';
+import { TYPES, tresorDe, objetDe, possedes, porte, equipe, ajoute, juste, propre, trouves, note, donnable, pourDon, recoitDon, retireObjet, donAffiche, appliqueDons, ANE, aObjet, obtientObjet, enVente } from './tresors.js?v=397';
+import { montreObjet, dessineObjet, dessineComplet } from '../combat/parure.js?v=397';
+import { boucle } from '../combat/boucle.js?v=397';
+import { recoit, lienFiche, plusRecent } from './sceau.js?v=397';
+import { ciel } from './ciel.js?v=397';
+import { scene } from '../combat/scene.js?v=397';
+import { speciaux } from '../combat/speciaux.js?v=397';
+import * as son from '../combat/son.js?v=397';
+import * as X from './scanner.js?v=397';
+import * as P from './planning.js?v=397';
 const icone = s => { const n = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); n.setAttribute('viewBox', '0 0 8 8'); n.setAttribute('shape-rendering', 'crispEdges'); n.setAttribute('aria-hidden', 'true'); n.innerHTML = `<path d="${s.icone.flatMap((l, y) => [...l].map((c, x) => c === '#' ? `M${x} ${y}h1v1h-1z` : '')).join('')}"/>`; return n; };
-const CINTRE = ['...##...', '..#..#..', '.....#..', '...##...', '..####..', '.##..##.', '##....##', '########'], GENRES = { tenue: ['.##..##.', '########', '########', '#.####.#', '..####..', '..####..', '..####..', '..####..'], arme: ['......##', '.....###', '....###.', '#..###..', '##.##...', '.###....', '..##....', '.#.##...'], effet: ['...#....', '...#....', '.#####..', '...#..#.', '...#.###', '.#....#.', '###.....', '.#......'], familier: ['..#..#..', '..#..#..', '#......#', '#.####.#', '..####..', '.######.', '.######.', '..#..#..'], potion: ['..####..', '...##...', '...##...', '..#..#..', '.#....#.', '.######.', '.######.', '..####..'], dialogue: ['.######.', '########', '#.#.#.##', '########', '########', '.######.', '..##....', '..#.....'], artefact: ['...##...', '..####..', '.##..##.', '##.##.##', '##.##.##', '.##..##.', '..####..', '...##...'] }, INFO = ['...##...', '...##...', '........', '..###...', '...##...', '...##...', '..####..', '........'], CARTE = ['###..###', '#.#..#.#', '###..###', '........', '###..#.#', '#.#.#.#.', '###..#.#', '......##'], SCAN = ['###..###', '#......#', '#.####.#', '..#..#..', '..#..#..', '#.####.#', '#......#', '###..###'], LAURIER = ['.#....#.', '##....##', '.##..##.', '#.#..#.#', '##.##.##', '.##..##.', '..####..', '...##...'];
+const COCHE = ['........', '.......#', '......##', '#....##.', '##..##..', '.####...', '..##....', '........'], CINTRE = ['...##...', '..#..#..', '.....#..', '...##...', '..####..', '.##..##.', '##....##', '########'], GENRES = { tenue: ['.##..##.', '########', '########', '#.####.#', '..####..', '..####..', '..####..', '..####..'], arme: ['......##', '.....###', '....###.', '#..###..', '##.##...', '.###....', '..##....', '.#.##...'], effet: ['...#....', '...#....', '.#####..', '...#..#.', '...#.###', '.#....#.', '###.....', '.#......'], familier: ['..#..#..', '..#..#..', '#......#', '#.####.#', '..####..', '.######.', '.######.', '..#..#..'], potion: ['..####..', '...##...', '...##...', '..#..#..', '.#....#.', '.######.', '.######.', '..####..'], dialogue: ['.######.', '########', '#.#.#.##', '########', '########', '.######.', '..##....', '..#.....'], artefact: ['...##...', '..####..', '.##..##.', '##.##.##', '##.##.##', '.##..##.', '..####..', '...##...'] }, INFO = ['...##...', '...##...', '........', '..###...', '...##...', '...##...', '..####..', '........'], CARTE = ['###..###', '#.#..#.#', '###..###', '........', '###..#.#', '#.#.#.#.', '###..#.#', '......##'], SCAN = ['###..###', '#......#', '#.####.#', '..#..#..', '..#..#..', '#.####.#', '#......#', '###..###'], LAURIER = ['.#....#.', '##....##', '.##..##.', '#.#..#.#', '##.##.##', '.##..##.', '..####..', '...##...'];
 // Plein écran au premier toucher : les navigateurs le refusent sans geste. Il revient après une absence, pas si on en est sorti exprès. Sur iPhone, Safari ne le permet pas : rien ne se passe.
 function pleinEcran() {
   screen.orientation?.lock?.('portrait').catch(() => { }); // Android, appli installée ; ailleurs le navigateur refuse, et l'écran « redresse » prend le relais
@@ -27,11 +27,11 @@ async function toutEffacer() {
   try { sessionStorage.clear(); } catch { }
   try { await new Promise(r => { const q = indexedDB.deleteDatabase('arena'); q.onsuccess = q.onerror = q.onblocked = r; }); } catch { }
   try { for (const k of await caches.keys()) if (/^arena-/.test(k)) await caches.delete(k); } catch { }
-  try { const sw = new URL('../sw.js?v=396', location.href).href; for (const r of await navigator.serviceWorker?.getRegistrations?.() || []) if ([r.active, r.waiting, r.installing].some(w => w?.scriptURL.split('?')[0] === sw)) await r.unregister(); } catch { }
+  try { const sw = new URL('../sw.js?v=397', location.href).href; for (const r of await navigator.serviceWorker?.getRegistrations?.() || []) if ([r.active, r.waiting, r.installing].some(w => w?.scriptURL.split('?')[0] === sw)) await r.unregister(); } catch { }
 }
 export async function ouvre() {
   document.documentElement.classList.add('tel'); pleinEcran(); const A = $('#app'), q = new URLSearchParams(location.search), code = nettoie(q.get('c') || '');
-  let cadeau = q.get('d'), gain = q.get('g'), don = q.get('x'), cam = null, montre = '', s = session.lit(), message = null, avant = null, heros, ecoute, trouve = null, corne = null, boutique = null, habits = false, enSuite = false, plan = { l: [], lu: 0, perdu: false, notes: [], nonLus: 0 }, page = null; if (gain || code || don || cadeau) history.replaceState(null, '', './'); // ni code ni récompense dans l'historique
+  let cadeau = q.get('d'), gain = q.get('g'), don = q.get('x'), cam = null, montre = '', s = session.lit(), message = null, avant = null, heros, ecoute, trouve = null, corne = null, boutique = null, cadeauMag = null, habits = false, enSuite = false, plan = { l: [], lu: 0, perdu: false, notes: [], nonLus: 0 }, page = null; if (gain || code || don || cadeau) history.replaceState(null, '', './'); // ni code ni récompense dans l'historique
   if (!s && !code) ciel(null);
   if (code) await carte(code);
   appliqueDons(); setInterval(() => { if (appliqueDons()) habits = true; }, 2000); // les dons affichés partent au bout d'une minute, même après une fermeture
@@ -44,20 +44,32 @@ export async function ouvre() {
   async function connecte(c) { const r = await identifie(c); if (!r) return null; const n = { id: r.p.id, code: c, cle: r.cle }, g = session.retrouve(r.p.id); if (g) n.sceau = g; session.ecrit(n); return n; }
   // ---------- trésors : trouver, répondre, porter ----------
   async function tresor(x) {
-    don = null; const secret = propre(x); let t = await tresorDe(secret); if (!t && navigator.onLine !== false) { await relis(); t = await tresorDe(secret); } // ajouté à l'instant sur GitHub
+    don = null; const brut = String(x), tiret = brut.indexOf('-'), achat = tiret > 0 ? brut.slice(tiret + 1).toUpperCase() : '', secret = propre(tiret > 0 ? brut.slice(0, tiret) : brut); let t = await tresorDe(secret); if (!t && navigator.onLine !== false) { await relis(); t = await tresorDe(secret); } // ajouté à l'instant sur GitHub
     if (!t) { message = ['QR code inconnu', 'Ce QR code ne cache aucun trésor. Vérifie ta connexion, puis réessaie.']; return; }
-    if (t.magasin) { boutique = { t, secret }; return; } // la clé du magasin : tout, d'un coup
+    if (t.magasin) { // la clé du magasin ; « secret-code » : un objet donné depuis le magasin
+      if (!achat) { boutique = { t, secret }; return; } const o = objetDe(achat); if (!o || o.code === ANE) { message = ['QR code inconnu', 'Cet objet n’existe pas.']; return; }
+      if (aObjet(s.id, o.code)) { message = ['Déjà dans ta garde-robe', `${o.nom} est déjà dans ta garde-robe.`]; return; } if (!obtientObjet(s.id, secret, o.code).length) { message = ['Impossible', `${o.nom} ne peut pas entrer dans ta garde-robe.`]; return; } habits = true; cadeauMag = o; return; }
     if (t.corne) { const e = trouves(s.id).find(a => a.s === secret && a.r?.[0] !== 'D'); if (e && e.r !== '?') { message = ['Déjà tentée', "Tu as déjà tenté ta chance avec cette Corne d'abondance. Chaque personnage n'a qu'un essai par carte."]; return; } corne = { t, secret }; return; } // la Corne d'abondance : voir corne.js
     const l = trouves(s.id), e = l.find(a => a.i === t.i);
     if (e?.r || possedes(s.id).some(a => a.i === t.i)) { message = ['Déjà trouvé', `${objetDe(t.objet).nom} est dans ta garde-robe.`]; return; } if (!e) note(s.id, [...l, { s: secret, i: t.i }]); trouve = t;
   }
-  // la clé du magasin : « Obtenir » met tous les objets dans la garde-robe ; « QR code » la montre pour qu'un autre téléphone la scanne
-  async function magasin({ t, secret }) {
-    const { dessineCle } = await import('./carte-tresor.js?v=396'), c = el('canvas', { class: 't-objet t-cle', width: 240, height: 140 }), dit = el('p', { role: 'status', class: 'note' }, aMagasin(s.id, secret) ? 'Déjà obtenue : tout est dans ta garde-robe.' : '');
-    const k = c.getContext('2d'); k.imageSmoothingEnabled = false; dessineCle(k, 120, 70, 4);
-    const ob = el('button', { class: 'bouton', onclick() { const n = obtientMagasin(s.id, secret, t); habits = true; son.joueDes('tresor'); navigator.vibrate?.([40, 40, 120]); ob.disabled = true; ob.textContent = 'Obtenu'; dit.textContent = n.length ? `${n.length} objet${n.length > 1 ? 's' : ''} ajouté${n.length > 1 ? 's' : ''} à ta garde-robe.` : 'Tu avais déjà tout.'; } }, 'Obtenir');
-    const qb = el('button', { class: 'bouton discret', onclick() { const u = new URL('./', location.href); u.searchParams.set('x', secret); feuille(t.magasin, el('div', { class: 't-monqr' }, qr(u.href, 'QR code de la clé du magasin', 'L')), el('p', {}, 'Fais scanner ce QR code par le téléphone de qui la reçoit. Tu gardes tous tes objets.')); } }, 'QR code');
-    feuille(t.magasin, el('div', { class: 't-rayons' }, c), el('p', {}, 'Tous les trésors et artéfacts du jeu, en un clic.'), dit, el('div', { class: 'cr-actions' }, ob, qb)); son.joue('choix');
+  // le magasin, ouvert par sa clé : les objets rangés par genre, comme la garde-robe ; chacun : « Obtenir », ou un QR code pour le donner à quelqu'un
+  function magasin(b, type = 'tenue') {
+    const { t, secret } = b, p = D.parId[s.id], tous = Object.keys(TYPES).filter(k => enVente().some(o => o.type === k)), onglets = el('div', { class: 't-onglets', role: 'tablist' }), grille = el('div', { class: 't-casiers t-rayon' }), dit = el('p', { class: 't-detail', role: 'status' });
+    if (!tous.includes(type)) type = tous[0];
+    const remplit = () => {
+      onglets.replaceChildren(...tous.map(k => el('button', { type: 'button', role: 'tab', 'aria-selected': String(k === type), 'aria-label': TYPES[k][1], onclick() { type = k; remplit(); son.joue('tic'); } }, icone({ icone: GENRES[k] }))));
+      grille.replaceChildren(...enVente().filter(o => o.type === type).slice(0, 6).map(o => { const c = el('canvas', { width: 64, height: 64 }), a = aObjet(s.id, o.code); dessineObjet(c.getContext('2d'), o, p, 64, .4);
+        return el('div', { class: 't-casier t-article' }, c, el('span', {}, o.nom), el('div', { class: 't-achat' },
+          el('button', { type: 'button', class: 't-obtenir', disabled: a ? '' : null, 'aria-label': a ? `${o.nom}, déjà dans ta garde-robe` : `Obtenir ${o.nom}`, onclick() { if (!obtientObjet(s.id, secret, o.code).length) return; habits = true; son.joue('choix'); navigator.vibrate?.(30); dit.replaceChildren(el('b', {}, o.nom), 'est dans ta garde-robe.'); remplit(); } }, a ? icone({ icone: COCHE }) : 'Obtenir'),
+          el('button', { type: 'button', class: 't-qr', 'aria-label': `QR code pour donner ${o.nom}`, onclick() { son.joue('tic'); qrArticle(b, o, type); } }, icone({ icone: CARTE })))); }));
+    };
+    feuille('Magasin', el('div', { class: 't-garderobe t-magasin' }, onglets, grille, dit)); dit.replaceChildren(el('b', {}, 'Le magasin'), 'Obtiens un objet, ou montre son QR code pour le donner.'); remplit();
+  }
+  function qrArticle(b, o, type) {
+    const u = new URL('./', location.href); u.searchParams.set('x', `${b.secret}-${o.code}`); const c = el('canvas', { class: 't-objet' });
+    feuille('Donner', el('div', { class: 't-monqr' }, qr(u.href, `QR code pour donner ${o.nom}`, 'L')), el('div', { class: 't-don' }, c, el('b', {}, o.nom)), el('p', {}, 'Fais scanner ce QR code par le téléphone de qui le reçoit.'));
+    $('.feuille-t > .bouton:last-child').onclick = () => magasin(b, type); montreObjet(c, o, D.parId[s.id]);
   }
   function revele(t) {
     const o = objetDe(t.objet), c = el('canvas', { class: 't-objet' }); feuille('Trésor trouvé', el('div', { class: 't-rayons' }, c), el('h3', {}, o.nom), el('p', { class: 't-genre' }, TYPES[o.type][0]), el('p', {}, o.texte), el('button', { class: 'bouton', onclick: () => question(t) }, "Répondre pour l'équiper")); { const b = $('.feuille-t > .bouton:last-child'); b.textContent = 'Plus tard'; b.classList.remove('cr-ferme'); b.removeAttribute('aria-label'); } $('.feuille-t > .bouton:last-child').classList.add('discret'); montreObjet(c, o, D.parId[s.id]); son.joueDes('tresor'); navigator.vibrate?.([40, 40, 120]);
@@ -128,8 +140,9 @@ export async function ouvre() {
       el('section', { class: 't-lauriers', 'aria-label': 'Accomplissements' }, D.succes.map(u => { const o = aSucces(e, u.id); return el('button', { class: o ? 'oui' : 'non', 'aria-label': `${u.nom}, ${o ? 'obtenu' : 'à obtenir'}`, onclick: () => feuille(u.nom, el('div', { class: 'grosse ' + (o ? 'oui' : 'non') }, icone(u)), el('p', {}, u.texte), el('p', { class: 'note' }, o ? `Obtenu. Donne le titre « ${u.titre} ».` : 'Pas encore obtenu.')) }, icone(u)); })),
       el('div', { class: 't-actions' }, [['rond t-info', 'Informations', menu, INFO], ['rond t-carre', 'Scanner un QR code', scanne, SCAN], ['rond t-carre', 'Mon QR code', monCode, CARTE], ['rond t-carre', mot('garderobe'), () => garderobe(), CINTRE]].map(([c, t, f, i]) => el('button', { class: c, 'aria-label': t, title: t, onclick: f }, icone({ icone: i })))));
     heros = scene(cad, p); if (p.dits) setTimeout(() => cad.isConnected && parle(true), 700); majSuite(); if (!ecoute) { ecoute = true; P.suis({ maj(l, lu, perdu) { Object.assign(plan, { l, lu, perdu: !!perdu }); majSuite(); if (page !== null && $('.t-planning')) planning(page); }, change: c => annonce('Planning mis à jour', c.map(P.phrase)), bientot: e => annonce('Dans cinq minutes', [e.nom], true) }); surChangement(() => session.lit() ? (fiche()) : location.reload()); }
-    if (corne) { const c = corne; corne = null; import('./corne.js?v=396').then(async K => { const [{ demandeCle }, { signeGage }] = await Promise.all([import('./cle.js?v=396'), import('./sceau.js?v=396')]); K.joueCorne({ s, t: c.t, secret: c.secret, p, feuille, son, demandeCle, signeGage, habille: () => { habits = true; } }); }); }
+    if (corne) { const c = corne; corne = null; import('./corne.js?v=397').then(async K => { const [{ demandeCle }, { signeGage }] = await Promise.all([import('./cle.js?v=397'), import('./sceau.js?v=397')]); K.joueCorne({ s, t: c.t, secret: c.secret, p, feuille, son, demandeCle, signeGage, habille: () => { habits = true; } }); }); }
     else if (boutique) { const b = boutique; boutique = null; magasin(b); }
+    else if (cadeauMag) { const o = cadeauMag; cadeauMag = null; const c = el('canvas', { class: 't-objet' }); feuille('Cadeau reçu', el('div', { class: 't-rayons' }, c), el('h3', {}, o.nom), el('p', { class: 't-genre' }, TYPES[o.type][0]), el('p', {}, o.texte || '')); montreObjet(c, o, D.parId[s.id]); son.joueDes('tresor'); navigator.vibrate?.([40, 40, 120]); }
     else if (trouve) { const t = trouve; trouve = null; revele(t); } else if (avant) recompense(avant, e, p); else if (message) feuille(message[0], el('p', {}, message[1])); avant = message = null;
   }
   // bandeau « à suivre », toujours visible sur la fiche
@@ -182,7 +195,7 @@ export async function ouvre() {
   }
   async function monCode() { if (!prenoms.de(s.id)) return monPrenom(); // déconnexion cachée : garder le doigt sur le code deux secondes
     let m; const sortie = el('button', { class: 'bouton discret cache', onclick() { session.garde(s); session.ecrit(null); location.reload(); } }, 'Se déconnecter'), remet = el('button', { class: 'bouton discret cache', async onclick() { // tout effacer de cette fiche sur ce téléphone, avec la clé de l'arène pour qu'on ne rejoue pas la Corne à volonté
-      const [{ demandeCle }, T] = await Promise.all([import('./cle.js?v=396'), import('./tresors.js?v=396')]); const k = await demandeCle({ titre: 'Réinitialiser le téléphone', texte: "Efface tout ce que le jeu garde ici : fiches, trésors, progression, réglages, copie hors ligne. La clé de l'arène confirme.", action: 'Effacer', danger: true, toujours: true }); if (!k) return;
+      const [{ demandeCle }, T] = await Promise.all([import('./cle.js?v=397'), import('./tresors.js?v=397')]); const k = await demandeCle({ titre: 'Réinitialiser le téléphone', texte: "Efface tout ce que le jeu garde ici : fiches, trésors, progression, réglages, copie hors ligne. La clé de l'arène confirme.", action: 'Effacer', danger: true, toujours: true }); if (!k) return;
       T.efface(s.id); await toutEffacer(); location.replace(location.pathname); } }, 'Réinitialiser le téléphone'), c = el('button', { class: 't-code', 'aria-label': `Ton code : ${s.code.split('').join(' ')}`, onpointerdown() { m = setTimeout(() => { sortie.classList.remove('cache'); remet.classList.remove('cache'); }, 2000); }, oncontextmenu: e => e.preventDefault() }, s.code); for (const n of ['pointerup', 'pointerleave', 'pointercancel']) c.addEventListener(n, () => clearTimeout(m));
     feuille('Mon QR code', el('div', { class: 't-monqr' }, qr(await lienFiche(s), 'Ton QR code', 'L')), el('button', { type: 'button', class: 't-moi', 'aria-label': `${prenoms.de(s.id)}, changer de prénom`, onclick: monPrenom }, prenoms.de(s.id), icone({ icone: ['.....##.', '....####', '...###.#', '..###.#.', '.###.#..', '##.##...', '#..#....', '###.....'] })), c, el('p', {}, "Montre ce QR code aux portes ou à la caméra de l'arène. Il contient toute ta progression et ta garde-robe. Garde-le pour toi."), el('div', { class: 'cr-actions' }, sortie, remet));
   }
