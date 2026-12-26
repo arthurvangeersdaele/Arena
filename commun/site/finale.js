@@ -1,10 +1,10 @@
 // Grand final du tournoi : au sommet de l'Olympe, le podium sort de terre, le champion descend dans la lumière, la couronne se pose.
-import { mot, D, el, prenom } from './commun.js?v=410';
-import { U } from '../combat/univers.js?v=410';
-import { nuee, temple } from './ilots.js?v=410';
-import { lointains, terrasse, premierPlan, marche } from './mont.js?v=410';
-import { planche } from '../combat/sprites.js?v=410';
-import { joue, ambiance } from '../combat/son.js?v=410';
+import { mot, D, el, prenom } from './commun.js?v=411';
+import { U } from '../combat/univers.js?v=411';
+import { nuee, temple } from './ilots.js?v=411';
+import { lointains, terrasse, premierPlan, marche } from './mont.js?v=411';
+import { planche } from '../combat/sprites.js?v=411';
+import { joue, ambiance } from '../combat/son.js?v=411';
 const doux = u => 1 - (1 - Math.max(0, Math.min(1, u))) ** 3, OR = ['#ffd24a', '#fff2b0', '#e0992a', '#9cc44a', '#ffffff'];
 const COURONNE = ['..g...............g..', '.gGg.............gGg.', 'gGg.g...........g.gGg', 'gg.gGg.........gGg.gg', '.gGgg.gg.....gg.ggGg.', '..ggGgGgg.o.ggGgGgg..', '....gggGggoggGggg....', '.......gg.o.gg.......'];
 // t : tournoi terminé. Renvoie une promesse tenue quand l'écran est fermé.
