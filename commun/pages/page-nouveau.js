@@ -1,9 +1,9 @@
 // Créer un personnage en urgence : il reprend les coups, la voix et les forces d'un autre, avec son nom et ses couleurs.
 // La page prépare une ligne à coller dans nouveaux.txt sur GitHub. Le code secret reste ici, rien n'est envoyé.
-import { nettoie, init, D, $, el, entete, qr, lienCode, empreinte, telephone } from '../site/commun.js?v=411';
-import { enferme } from '../site/coffre.js?v=411';
-import { ciel } from '../site/ciel.js?v=411';
-import { planche } from '../combat/sprites.js?v=411';
+import { nettoie, init, D, $, el, entete, qr, lienCode, empreinte, telephone } from '../site/commun.js?v=413';
+import { enferme } from '../site/coffre.js?v=413';
+import { ciel } from '../site/ciel.js?v=413';
+import { planche } from '../combat/sprites.js?v=413';
 await init(); if (telephone) { location.replace('./' + location.search); await new Promise(() => { }); } await entete('nouveau'); ciel();
 const simple = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, ''), modeles = () => D.modeles.filter(p => !p.legende);
 const champ = (t, n) => el('label', { class: 'no-champ' }, el('span', {}, t), n), texte = (ph, max) => el('input', { type: 'text', placeholder: ph, maxlength: max, autocomplete: 'off', spellcheck: 'false', oninput: maj }), couleur = t => { const i = el('input', { type: 'color', oninput() { i.dataset.mis = '1'; maj(); } }); return { i, n: el('label', { class: 'no-coul' }, i, t) }; };

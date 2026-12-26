@@ -1,10 +1,10 @@
 // Les quatre dessins du mode d'emploi à afficher : sa carte, un trésor, se présenter, gagner. 124 × 100 pixels, agrandis sans flou.
-import { D, el, vitrine } from './commun.js?v=411';
-import { U } from '../combat/univers.js?v=411';
-import { planche } from '../combat/sprites.js?v=411';
-import { FACADE } from './facade.js?v=411';
-import { lointains, terrasse, podium } from './mont.js?v=411';
-import { dessin } from './carte-tresor.js?v=411';
+import { D, el, vitrine } from './commun.js?v=413';
+import { U } from '../combat/univers.js?v=413';
+import { planche } from '../combat/sprites.js?v=413';
+import { FACADE } from './facade.js?v=413';
+import { lointains, terrasse, podium } from './mont.js?v=413';
+import { dessin } from './carte-tresor.js?v=413';
 const E = '#10203c', W = 248, H = 200;
 const art = (f, W = 248, H = 200, k = 'em-art') => { const c = el('canvas', { width: W, height: H, class: k }), g = c.getContext('2d'); g.imageSmoothingEnabled = false; f(g, (x, y, w, h, k) => { g.fillStyle = k; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }); return c; };
 // un QR code pour le décor, sans rien dedans : trois repères et des carrés
@@ -66,3 +66,28 @@ export const artSoin = () => art((g, r) => {
   for (const [x, y] of [[132, 74], [232, 80], [186, 66], [252, 94]]) { r(x, y - 3, 1, 7, '#fff3b0'); r(x - 3, y, 7, 1, '#fff3b0'); r(x, y, 1, 1, '#ffffff'); }
   cadre(r); r(0, 211, L0, 3, E);
 }, L0, 214, 'af-art');
+// l'entrée réservée : la porte du temple, un cordon pourpre entre deux poteaux d'or, deux gardiens, et l'invitation scellée qui flotte au-dessus
+export const artPrive = () => art((g, r) => {
+  ciel(r, 150); g.drawImage(lointains(L0, 214, 100, 3, false), 0, 0); g.drawImage(lointains(L0, 214, 126, 8, true), 0, 0);
+  const pl = []; for (let i = 0; i < 12; i++) pl.push(['fleurs', i * 59 % L0, 192 + i * 7 % 16, 5]); pl.push(['cypres', 20, 176, 56], ['cypres', 342, 176, 56]);
+  g.drawImage(terrasse({ W: L0, H: 214, b: 40, l: L0, y: () => 170, arenes: [], plantes: pl, s: 4 }).c, 0, 0);
+  // le temple : fronton, colonnes de marbre, porte sombre
+  const M = ['#7d8798', '#b9c0cc', '#e3e7ee', '#ffffff'], x0 = 102, x1 = 262;
+  for (let i = 0; i <= 26; i++) { const w = Math.round((x1 - x0 + 24) * (1 - i / 27)), y = 46 - i; r(182 - w / 2 - 1, y, w + 2, 1, E); if (w > 4) { r(182 - w / 2 + 1, y, w - 2, 1, i < 3 ? M[1] : M[2]); r(182 - w / 2 + 1, y, 2, 1, M[3]); } }
+  r(x0 - 10, 46, x1 - x0 + 20, 8, E); r(x0 - 8, 47, x1 - x0 + 16, 5, M[2]); r(x0 - 8, 47, x1 - x0 + 16, 1, M[3]); r(176, 30, 12, 10, E); r(177, 31, 10, 8, '#f0bf45'); r(178, 32, 3, 2, '#fff0b0');
+  r(x0 - 12, 54, x1 - x0 + 24, 6, E); r(x0 - 10, 55, x1 - x0 + 20, 4, M[1]); for (let x = x0 - 6; x < x1 + 8; x += 8) r(x, 56, 4, 1, '#c98f26');
+  r(150, 74, 64, 112, E); r(152, 76, 60, 110, '#2a2040'); r(152, 76, 60, 4, '#3a2e58'); r(181, 80, 2, 106, '#1c1430'); r(172, 128, 3, 6, '#f0bf45'); r(189, 128, 3, 6, '#f0bf45');
+  for (const x of [x0, x0 + 24, x1 - 40, x1 - 16]) { r(x - 2, 60, 20, 6, E); r(x - 1, 61, 18, 4, M[2]); r(x, 66, 16, 118, E); r(x + 1, 66, 14, 118, M[2]); r(x + 1, 66, 3, 118, M[3]); r(x + 11, 66, 4, 118, M[1]); for (let k = 6; k < 12; k += 3) r(x + k, 66, 1, 118, M[1]); r(x - 2, 182, 20, 6, E); r(x - 1, 183, 18, 4, M[1]); }
+  r(x0 - 12, 186, x1 - x0 + 24, 8, E); r(x0 - 10, 187, x1 - x0 + 20, 6, M[1]); r(x0 - 10, 187, x1 - x0 + 20, 2, M[2]);
+  // le cordon pourpre entre deux poteaux d'or, devant la porte
+  for (const x of [138, 222]) { r(x - 4, 150, 8, 44, E); r(x - 3, 151, 6, 42, '#c98f26'); r(x - 3, 151, 2, 42, '#f0bf45'); r(x - 6, 146, 12, 7, E); r(x - 5, 147, 10, 5, '#f0bf45'); r(x - 6, 190, 12, 6, E); r(x - 5, 191, 10, 4, '#a66d14'); }
+  for (let x = 142; x < 219; x++) { const y = 152 + Math.round(Math.sin((x - 142) / 76 * Math.PI) * 10); r(x, y - 1, 1, 6, E); r(x, y, 1, 4, '#9a2236'); r(x, y, 1, 1, '#c84a5e'); }
+  // deux gardiens, de part et d'autre, tournés vers la porte
+  const l = gens(); [[78, 196, 1, 3], [286, 196, -1, 8]].forEach(([x, y, s, i]) => { g.fillStyle = 'rgba(40,24,30,.3)'; g.fillRect(x - 15, y - 2, 30, 4); perso(g, l[i % l.length], x, y, 1, 'repos', s, i); });
+  // l'invitation, en plaque crème scellée de cire rouge, pendue au milieu du cordon
+  const ix = 168, iy = 160; r(181, 158, 2, 4, E); r(ix - 2, iy, 32, 22, E); r(ix, iy + 2, 28, 18, '#fff6dc'); r(ix + 2, iy + 4, 24, 1, '#c98f26'); r(ix + 2, iy + 17, 24, 1, '#c98f26');
+  for (let k = 0; k < 3; k++) r(ix + 4, iy + 7 + k * 3, 12 - (k % 2) * 4, 1, '#9aa2b4'); r(ix + 18, iy + 7, 8, 8, E); r(ix + 19, iy + 8, 6, 6, '#c22f3a'); r(ix + 20, iy + 9, 2, 2, '#e86a6a');
+  for (const [x, y] of [[160, 154], [206, 152], [154, 182], [212, 180]]) { r(x, y - 3, 1, 7, '#fff3b0'); r(x - 3, y, 7, 1, '#fff3b0'); r(x, y, 1, 1, '#ffffff'); }
+  cadre(r); r(0, 211, L0, 3, E);
+}, L0, 214, 'af-art');
+

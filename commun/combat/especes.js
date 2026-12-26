@@ -1,7 +1,7 @@
 // Les autres espèces de familiers, dessinées exactement comme Lilou et Lola (le cavalier de familiers.js) : de profil vers la droite,
 // avec les pièces ombrées et cernées de noir de la Toile des personnages, même grain, même échelle, mêmes poses.
 // o : q queue, t tête [x, y], p quatre pattes, s assis, c couché, g gueule, l langue, o oreille, d dos, clos yeux fermés
-import { Toile, rampe, hex } from './sprites.js?v=411';
+import { Toile, rampe, hex } from './sprites.js?v=413';
 const X = x => 50 + x, Y = y => 90 - y, NOIR = [24, 18, 20], BLANC = [255, 252, 244], ROSE = [232, 120, 136], GUEULE = [196, 74, 84];
 const fin = T => { const k = document.createElement('canvas'); k.width = T.W; k.height = T.H; k.getContext('2d').putImageData(new ImageData(T.d, T.W, T.H), 0, 0); const r = document.createElement('canvas'); r.width = 56; r.height = 44; r.getContext('2d').drawImage(k, -(50 - 27), -(90 - 40)); return r; };
 const raccord = (T, formes, pal) => T.piece(formes, pal, { contour: false });

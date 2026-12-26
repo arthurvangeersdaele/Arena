@@ -1,5 +1,5 @@
 // L'oreille des platines : le micro (ou l'entrée ligne branchée sur la table de mixage), branché sur le cœur d'analyse.
-import { coeur, REGLAGES } from './oreille-coeur.js?v=411';
+import { coeur, REGLAGES } from './oreille-coeur.js?v=413';
 export { REGLAGES };
 export async function micros() { try { return (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput'); } catch { return []; } }
 export async function ecoute(id) {

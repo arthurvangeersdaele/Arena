@@ -1,10 +1,10 @@
 // Les feuilles A4 à imprimer qui ne sont pas des planches de cartes : commandes, mode d'emploi, programme, et la clé de l'arène. Chacune rend son contenu ; imprimer.js les présente.
-import { vitrine, D, el, qr } from './commun.js?v=411';
-import { dessins, artFile, artTournoi, artSoin } from './affiche.js?v=411';
-import { encadre } from './tableau.js?v=411';
-import { planche } from '../combat/sprites.js?v=411';
-import { icone } from './icones.js?v=411';
-import { heure, plage } from './planning.js?v=411';
+import { vitrine, D, el, qr } from './commun.js?v=413';
+import { dessins, artFile, artTournoi, artSoin, artPrive } from './affiche.js?v=413';
+import { encadre } from './tableau.js?v=413';
+import { planche } from '../combat/sprites.js?v=413';
+import { icone } from './icones.js?v=413';
+import { heure, plage } from './planning.js?v=413';
 const perso = (p, n = 'repos', z = 1) => { const im = planche(p)[n].images[2 % planche(p)[n].images.length], c = el('canvas', { width: im.width, height: im.height, class: 'do-perso', style: `--z:${z}` }); c.getContext('2d').drawImage(im, 0, 0); return c; };
 const touches = t => t.split(' ou ').flatMap((x, i) => [...(i ? [el('span', { class: 'ou' }, 'ou')] : []), ...x.split(' ').map(k => el('kbd', {}, k))]);
 export function commandes() { const T = D.config.touches, L = [['bouger', 'Bouger', 'Stick'], ['attaque', 'Attaquer', 'A'], ['special', 'Mouvement spécial', 'Y'], ['esquive', 'Esquiver', 'B']]; return [el('h1', {}, 'Comment se battre'), el('div', { class: 'do-duel' }, vitrine('commandes', 2).map((p, i) => perso(p, i ? 'special' : 'attaque', 5))), el('table', { class: 'do-cmd' }, el('thead', {}, el('tr', {}, ['', 'À gauche', 'À droite', 'Manette'].map(t => el('th', {}, t)))), el('tbody', {}, L.map(([i, t, m], k) => el('tr', {}, el('th', {}, icone(i), t), el('td', {}, touches(T.gauche.libelle[k])), el('td', {}, touches(T.droite.libelle[k])), el('td', {}, el('kbd', {}, m)))))), el('ul', {}, ['Trois attaques de suite : la troisième fait très mal.', 'Remplis la jauge divine, puis lance ton mouvement spécial.', "Attaquer ou esquiver sans arrêt fatigue. Souffle un peu.", `Deux manches gagnées, et la victoire est à toi.`].map(t => el('li', {}, t)))]; }
@@ -28,6 +28,11 @@ export function soin() { const c = (i, h, ...d) => el('li', {}, el('b', { 'aria-
   c('effets', 'Loin des verres', "Ni boisson ni nourriture à côté du matériel. Des mains sèches, des boutons qui ne collent pas."),
   c('orga', 'Un souci ? Appelle-nous', "Une manette qui ne répond plus ou un câble qui tire : on s'en occupe, ne débranche rien."),
   c('pause', 'Laisse tout en place', "Après ton combat, la manette et le clavier restent là pour le duo suivant.")), el('p', { class: 'em-pied' }, "Ce matériel nous est prêté : merci d'en prendre soin comme d'un trésor de l'Olympe.")]; }
+// l'événement privé : on n'entre que sur invitation ; des consignes, donc des icônes comme pour le soin du matériel
+export function prive() { const c = (i, h, ...d) => el('li', {}, el('b', { 'aria-hidden': 'true' }, icone(i)), el('div', {}, el('h2', {}, h), el('p', {}, ...d))); return [el('h1', {}, 'Événement privé'), artPrive(), el('ul', { class: 'af af-soin' },
+  c('cadenas', 'Sur invitation uniquement', "Ce soir, l'Olympe reçoit ses invités. L'entrée est réservée aux personnes invitées."),
+  c('identite', "Montre ton invitation", "À l'entrée, présente ton invitation à l'équipe d'accueil, sur ton téléphone ou sur papier."),
+  c('croix', "Sans invitation, pas d'entrée", "Même les dieux de l'Olympe doivent la montrer. Merci de ta compréhension.")), el('p', { class: 'em-pied' }, "Une question ? L'équipe d'accueil est là pour t'aider.")]; }
 // l'heure du tournoi vient de planning.txt ; tant que la ligne est celle d'exemple (22:30), ou qu'elle manque, il reste une place pour l'écrire à la main
 export const debutTournoi = plan => { const l = plan.filter(e => /tournoi/i.test(e.nom) && !(/exemple/i.test(e.nom) && heure(e.t) === '22:30')); return l.find(e => !/inscri|final|fin du|remise|r[ée]sultat/i.test(e.nom)); };
 export function inscriptions(plan) { const e = debutTournoi(plan); return [el('h1', {}, 'Inscriptions au tournoi'), artTournoi(), el('p', { class: 'af-heure' }, 'Début du tournoi : ', e ? el('b', {}, heure(e.t)) : el('i', {})), etapes([
