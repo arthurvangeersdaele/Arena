@@ -1,12 +1,13 @@
 // Carte d'un trésor, recto verso : au recto la récompense posée sur le cadre du QR code ; au verso, sans rien dévoiler, le coffre (ou la corne) de l'Olympe.
-import { corne, coffreDe } from './corne.js?v=428';
-import { D, el, qr, racine } from './commun.js?v=428';
-import { icone } from './icones.js?v=428';
-import { encadre } from './tableau.js?v=428';
-import { TYPES, objetDe, avec } from './tresors.js?v=428';
-import { planche, imageArme } from '../combat/sprites.js?v=428';
-import { dessineFamilier } from '../combat/familiers.js?v=428';
-import { parure, fiole, bulle } from '../combat/parure.js?v=428';
+import { corne, coffreDe } from './corne.js?v=432';
+import { D, el, qr, racine } from './commun.js?v=432';
+import { icone } from './icones.js?v=432';
+import { encadre } from './tableau.js?v=432';
+import { qrPaiement, groupes, euros } from './paiements.js?v=432';
+import { TYPES, objetDe, avec } from './tresors.js?v=432';
+import { planche, imageArme } from '../combat/sprites.js?v=432';
+import { dessineFamilier } from '../combat/familiers.js?v=432';
+import { parure, fiole, bulle } from '../combat/parure.js?v=432';
 const L = 108, H = 158, S = 8, SOL = 57, OR = ['#4a2c06', '#8a5a14', '#c98f26', '#f0bf45', '#fdeeb4'], BLEU = ['#1b4a94', '#2460b4', '#2f78cf', '#4d97e2', '#7fbcf2', '#b4dcfb']; // un pixel du dessin = un demi-millimètre
 const T4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 let fond; const decor = () => { if (fond) return fond; fond = el('canvas', { width: L, height: H }); const g = fond.getContext('2d'), px = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
@@ -70,3 +71,27 @@ const dos = {}; function dessinDos(corneOui) { const cle = corneOui === 'magasin
   ligne(D.config.jeu.nom || 'Olympe', 12.5, 10 * S, police('titre'), '#ffd65a'); ligne(cle ? 'Clé du magasin' : corneOui ? "Corne d'abondance" : 'Trésor caché', 145, 11 * S, police('titre'), '#ffd65a'); ligne(cle ? 'Ouvre le magasin : scanne le recto avec ta fiche' : corneOui ? 'Tente ta chance : scanne le recto avec ta fiche' : 'Retourne-moi et scanne le recto avec ta fiche', 153, 5 * S, texte, '#ffffff');
   return dos[k] = c; }
 export function dosTresor(t) { const c = dessinDos(t.magasin ? 'magasin' : !!t.corne), k = el('canvas', { width: c.width, height: c.height }); k.getContext('2d').drawImage(c, 0, 0); const a = el('article', { class: 'tr-carte tr-dos', 'aria-label': t.magasin ? 'Dos de la clé du magasin' : t.corne ? "Dos d'une Corne d'abondance" : "Dos d'une carte trésor" }, k); encadre(a, 'or'); return el('div', { class: 'tr-place' }, a, el('small', {}, ' ')); }
+
+// ---------- la carte de don : dorée, avec le QR code de virement (lu par l'appli bancaire, pas par la fiche) ----------
+// une carte bancaire en pixels d'or, comme l'icône des paiements ; chaque pixel de la grille vaut k points
+const CB = ['.bbbbbbbbbbbbbbbb.', 'bbbbbbbbbbbbbbbbbb', 'ssssssssssssssssss', 'ssssssssssssssssss', 'bbbbbbbbbbbbbbbbbb', 'bbbbbbbbbbbbbbbbbb', 'bbrrbyybbbbbbbbbbb', 'brrrryyybbbbbbbbbb', 'brrrryyybbbbbbbbbb', 'bbrrbyybbbbbbbbbbb', '.bbbbbbbbbbbbbbbb.'].map(l => l.replace(/^(.{4})b/, (m, a) => l[3] === 'r' && l[5] === 'y' ? a + 'o' : m));
+function dessineCB(g, cx, cy, k) {
+  const W = CB[0].length, H = CB.length, x0 = Math.round(cx - W * k / 2), y0 = Math.round(cy - H * k / 2), v = (x, y) => { const c = CB[y]?.[x]; return c && c !== '.' ? c : ''; }, px = (x, y, c) => { g.fillStyle = c; g.fillRect(x0 + x * k, y0 + y * k, k, k); };
+  for (let y = -1; y <= H; y++) for (let x = -1; x <= W; x++) { const c = v(x, y);
+    if (!c) { if (v(x - 1, y) || v(x + 1, y) || v(x, y - 1) || v(x, y + 1)) px(x, y, OR[0]); continue; }
+    px(x, y, c === 's' ? (y === 2 ? '#2b1a04' : '#3a2406') : c === 'r' ? '#c22f3a' : c === 'y' ? '#ffd65a' : c === 'o' ? '#e8742c' : y === 0 || !v(x, y - 1) ? OR[4] : y === H - 1 ? OR[1] : x === 0 || x === W - 1 ? OR[2] : OR[3]); }
+  px(14, 7, OR[4]); px(15, 7, OR[4]); px(14, 8, OR[2]); px(15, 8, OR[2]);
+}
+const textes = (g, l) => { const P = D.theme.polices, police = q => `"${P[q].nom}", ${P[q].repli}`, corps = police(Object.keys(P).find(q => q !== 'titre') || 'titre'), mil = L * S / 2; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  for (const [t, y, n, titre, coul] of l) { const f = titre ? police('titre') : corps; g.font = `${n * S}px ${f}`; const w = g.measureText(t).width, max = (L - 9) * S; if (w > max) g.font = `${Math.floor(n * S * max / w)}px ${f}`; g.lineJoin = 'round'; g.lineWidth = n * S * .22; g.strokeStyle = '#10203c'; g.strokeText(t, mil, y * S); g.fillStyle = coul; g.fillText(t, mil, y * S); } };
+export function carteDon(p) {
+  const c = el('canvas', { width: L * S, height: H * S }), g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(decor(), 0, 0, L * S, H * S);
+  g.fillStyle = 'rgba(74,44,6,.45)'; g.fillRect(L / 2 * S - 30 * S, (SOL - 1) * S, 60 * S, 2 * S); dessineCB(g, L / 2 * S, (SOL - 26) * S, 3 * S); etincelles(g, S, [[18, 24, 1], [90, 20, 1], [82, 46, 0], [25, 47, 0], [54, 12, 1]]);
+  textes(g, [[p.titre, 148.5, 12, 1, '#ffd65a'], [`${p.montant ? euros(p.montant) : 'Don libre'}. Scanne-moi avec ton appli bancaire !`, 155.5, 5.4, 0, '#ffffff']]);
+  const a = el('article', { class: 'tr-carte', 'aria-label': `Carte de don, ${p.titre}` }, c, qrPaiement(p)); encadre(a, 'or'); return el('div', { class: 'tr-place' }, a, el('small', {}, ' '));
+}
+export function dosDon(p) {
+  const c = el('canvas', { width: L * S, height: H * S }), g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(fondDos(), 0, 0, L * S, H * S); dessineCB(g, L * S / 2, 72 * S, 4 * S); etincelles(g, S, [[22, 46, 1], [86, 42, 1], [80, 98, 0], [30, 96, 0]]);
+  textes(g, [[D.config.jeu.nom || 'Olympe', 12.5, 10, 1, '#ffd65a'], ['Merci !', 120, 11, 1, '#ffd65a'], ['Ou par virement :', 140, 5, 0, '#ffffff'], [groupes(p.iban), 148.5, 9, 0, '#ffffff'], ['Le QR du recto se scanne avec ton appli bancaire', 155.5, 4.4, 0, '#ffffff']]);
+  const a = el('article', { class: 'tr-carte tr-dos', 'aria-label': 'Dos de la carte de don' }, c); encadre(a, 'or'); return el('div', { class: 'tr-place' }, a, el('small', {}, ' '));
+}
