@@ -1,9 +1,9 @@
 // Mises en scène de niveau 3 et matières d'impact des nouveaux personnages. e.t va de 0 à 3,1 s ; le coup final tombe à 2,5 s.
-import * as MT from '../matiere.js?v=391';
-import * as LG from './legendes.js?v=391';
-import { objet, images } from './objets.js?v=391';
-import { planche } from '../sprites.js?v=391';
-import { U } from '../univers.js?v=391';
+import * as MT from '../matiere.js?v=392';
+import * as LG from './legendes.js?v=392';
+import { objet, images } from './objets.js?v=392';
+import { planche } from '../sprites.js?v=392';
+import { U } from '../univers.js?v=392';
 const { P, lueur, pt, css, h1, film, corps } = MT, plein = MT.FXplein, TAU = 6.2832, APLAT = .55, lis = (a, b, v) => { v = Math.max(0, Math.min(1, (v - a) / (b - a))); return v * v * (3 - 2 * v); }, ray = (p, i) => `rgb(${p[i].slice(0, 3)})`;
 export const TAILLE = { fleche: .34, coeur: .36, atre: .36, ble: .34, etagere: .4, battant: .36, pic: .4, colonne: .42, jarre: .34, goutte: .26, atome: .3, boulon: .28, colis: .32, pepite: .3 };
 export const TOURNE = new Set(['pepite', 'faucille', 'faux', 'roue', 'laurier', 'solide', 'cube', 'pyramide', 'octaedre', 'icosaedre', 'caillou', 'croissant', 'equerre', 'compas', 'cle', 'levier', 'molette', 'boulon', 'colis', 'atome', 'rouleau', 'pain', 'baguette', 'jarre', 'point', 'ciseau']);
