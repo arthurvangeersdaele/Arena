@@ -156,7 +156,8 @@
         "ventre": "#eef2f6",
         "oreille": "#c99ac6",
         "nez": "#d98aa6",
-        "oeil": "#d8c040"
+        "oeil": "#d8c040",
+        "rayures": 1
       },
       "aide": {
         "type": "aboie",
@@ -182,7 +183,8 @@
         "ventre": "#fbf0de",
         "oreille": "#f4a0a8",
         "nez": "#d87080",
-        "oeil": "#7ab040"
+        "oeil": "#7ab040",
+        "rayures": 1
       },
       "aide": {
         "type": "leche",
@@ -207,7 +209,8 @@
           "ventre": "#eef2f6",
           "oreille": "#e8a0b0",
           "nez": "#d98aa6",
-          "oeil": "#70b0d0"
+          "oeil": "#70b0d0",
+          "rayures": 1
         },
         "b": {
           "dos": "#7a5236",

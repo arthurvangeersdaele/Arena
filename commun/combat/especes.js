@@ -1,123 +1,128 @@
-// Les autres espèces de familiers, en pixel art rétro dessiné case par case : chaque pièce est une grille de lettres (une lettre = une couleur d'une palette courte).
-// Chaque pièce reçoit un contour sombre d'un pixel (il sépare les membres entre eux), puis toute la silhouette un second pixel de contour : trait épais à l'extérieur.
-// Pas de lissage, pas de dégradé : trois tons par couleur (reflet, base, ombre), posés à la main.
-// o : q queue, t tête [x, y], p quatre pattes, s assis, c couché, g gueule, l langue, d dos, clos yeux fermés
-const W = 64, H = 48, AX = 24, AY = 46, TRAIT = [26, 18, 26];
-const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), mix = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k));
-const clair = c => mix(c, [255, 252, 238], .4), sombre = c => mix(c, [30, 18, 40], .36);
-// lettres : b robe, l reflet, d ombre, w blanc, W blanc ombré, p rose, P rose sombre, n nez, e œil, h reflet de l'œil, m museau, M museau sombre, k tache, K tache sombre, g verre, G reflet du verre, c corne, C corne sombre, f sabot, q queue, r joue
-function palette(R) {
-  const b = hex(R.dos), w = hex(R.ventre || '#f4f1ec'), m = hex(R.museau || R.ventre || R.dos), k = hex(R.taches || '#3a2414'), p = hex(R.oreille || '#f2a0b0'), q = hex(R.queue || R.dos);
-  return { b, l: R.reflet ? hex(R.reflet) : clair(b), d: R.ombre ? hex(R.ombre) : sombre(b), w, W: mix(w, [140, 150, 176], .32), p, P: sombre(p), n: hex(R.nez || '#e07888'), e: [26, 18, 26], h: [255, 255, 255], m, M: sombre(m), k, K: sombre(k), g: [20, 20, 30], G: [178, 194, 230], c: [240, 228, 196], C: [198, 176, 134], f: [52, 34, 26], q, r: [246, 150, 166] };
-}
-function colle(img, P, grille, x0, y0, fond) {
-  const h = grille.length, w = Math.max(...grille.map(r => r.length)), plein = (x, y) => y >= 0 && y < h && x >= 0 && x < w && !!grille[y][x] && grille[y][x] !== '.', px = (x, y, c) => { if (x < 0 || y < 0 || x >= W || y >= H) return; const i = (y * W + x) * 4; img[i] = c[0]; img[i + 1] = c[1]; img[i + 2] = c[2]; img[i + 3] = 255; };
-  for (let y = -1; y <= h; y++) for (let x = -1; x <= w; x++) if (!plein(x, y) && (plein(x - 1, y) || plein(x + 1, y) || plein(x, y - 1) || plein(x, y + 1))) px(x0 + x, y0 + y, TRAIT);
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (plein(x, y)) { const c = P[grille[y][x]] || P.b; px(x0 + x, y0 + y, fond ? sombre(c) : c); }
-}
-const retouche = (gr, l) => { const r = gr.map(s => s.split('')); for (const [x, y, c] of l) if (r[y]?.[x] !== undefined) r[y][x] = c; return r.map(s => s.join('')); };
-// yeux fermés : chaque bloc d'œil [x0, y0, x1, y1] prend la couleur voisine, avec un trait en bas
-const ferme = (gr, blocs) => { const l = []; for (const [x0, y0, x1, y1] of blocs) { const fond = gr[y0][x0 - 1] === '.' ? 'b' : gr[y0][x0 - 1]; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) l.push([x, y, y === y1 ? 'e' : fond]); } return retouche(gr, l); };
-// une espèce : ses pièces, et pour chaque posture (debout, assis, couche) la liste [pièce, x, y, rôle] ; rôles : j0 j1 (devant : fond, près), j2 j3 (derrière), tete, queue, corps
-function anime(E, o, dx = 0, pal = null) {
-  const { t = [0, 0], p = [0, 0, 0, 0], s = 0, c = 0, g = 0, l = 0, d = 0, clos = 0, q = 0 } = o, b = d > .7 ? 1 : 0, tx = Math.round((t[0] || 0) * .5), ty = Math.round(-(t[1] || 0) * .3);
-  let tete = E.tete; if (clos && E.yeux) tete = ferme(tete, E.yeux); if (g && E.gueule) tete = retouche(tete, E.gueule); if (l && E.langue) tete = retouche(tete, E.langue);
-  const L = (c ? E.couche : s ? E.assis : E.debout) || E.debout, out = [];
-  for (const [n, x, y, role] of L) {
-    if (n === 'queue' && o.sansQueue) continue;
-    const gr = n === 'tete' ? tete : n === 'queue' && q > .6 && E.queueHaut ? E.queueHaut : E[n]; let X = x + dx, Y = y; const fond = role === 'j0' || role === 'j2';
-    if (role?.[0] === 'j' && !s && !c) { const v = p[+role[1]] || 0; X += Math.round(v * (E.pas || 1.5)); if (v > .35) Y -= 1; }
-    if (role === 'tete' || role === 'oreille') { X += tx; Y += ty + (s || c ? 0 : b); } else if (role === 'corps' || role === 'queue') Y += s || c ? 0 : b;
-    out.push([gr, X, Y, fond, pal]);
+// Les autres espèces de familiers, dessinées exactement comme Lilou et Lola (le cavalier de familiers.js) : de profil vers la droite,
+// avec les pièces ombrées et cernées de noir de la Toile des personnages, même grain, même échelle, mêmes poses.
+// o : q queue, t tête [x, y], p quatre pattes, s assis, c couché, g gueule, l langue, o oreille, d dos, clos yeux fermés
+import { Toile, rampe, hex } from './sprites.js?v=408';
+const X = x => 50 + x, Y = y => 90 - y, NOIR = [24, 18, 20], BLANC = [255, 252, 244], ROSE = [232, 120, 136], GUEULE = [196, 74, 84];
+const fin = T => { const k = document.createElement('canvas'); k.width = T.W; k.height = T.H; k.getContext('2d').putImageData(new ImageData(T.d, T.W, T.H), 0, 0); const r = document.createElement('canvas'); r.width = 56; r.height = 44; r.getContext('2d').drawImage(k, -(50 - 27), -(90 - 40)); return r; };
+const pts = (T, l, c) => T.pts(l.map(([a, b]) => [X(a), Y(b)]), c), poly = l => ['p', l.map(([a, b]) => [X(a), Y(b)])];
+// l'œil du cavalier : quatre pixels sombres, un reflet ; fermé, un trait
+const oeil = (T, x, y, clos, iris) => { if (clos) return pts(T, [[x, y + 1], [x + 1, y], [x + 2, y + 1]], NOIR); pts(T, [[x, y], [x + 1, y], [x + 2, y], [x, y + 1], [x + 1, y + 1], [x + 2, y + 1], [x + 1, y + 2], [x, y + 2]], [30, 18, 14]); if (iris) pts(T, [[x + 2, y], [x + 2, y + 1]], iris); pts(T, [[x + 1, y + 2]], BLANC); };
+
+// ---------- le chat : souple, oreilles pointues, longue queue ; tigré si la robe a des rayures ----------
+function dessineChat(T, R, o, dx = 0) {
+  const x = v => v + dx, N = rampe(R.dos), B = rampe(R.ventre || R.dos), oreille = hex(R.oreille || '#e8a0a8'), iris = R.oeil ? hex(R.oeil) : null, { q = 0, t = [0, 0], p = [0, 0, 0, 0], s = 0, c = 0, g = 0, l = 0, o: or = 0, d = 0, clos = 0 } = o;
+  const raies = R.rayures ? (a, b) => (a + Math.floor(b / 3)) % 4 === 0 ? 1 : 0 : undefined, hx = x(10) + t[0], hy = (c ? 9 : 19) + t[1] + d;
+  const patte = (a0, a, h, sombre) => { const pied = a0 + Math.sin(a) * h * .8; T.piece([['k', X(x(a0)), Y(h), 1.8, X(x(pied)), Y(1.6), 1.5], ['e', X(x(pied) + .8), Y(1.1), 2.2, 1.3]], N, { sombre: sombre ? 1 : 0 }); if (R.ventre) T.piece([['e', X(x(pied) + .9), Y(1), 2, 1.1]], B, { contour: false, sombre: sombre ? 1 : 0 }); };
+  // la queue, longue, relevée en crosse
+  { const b = s || c ? [x(-8), 2.5] : [x(-9), 12.5 + d], a = (c ? 85 : s ? 70 : 20) - q * 22, r = a * Math.PI / 180, m = [b[0] - Math.sin(r) * 6, b[1] + Math.cos(r) * 6], u = [m[0] - (c || s ? 5 : 1.5), m[1] + (c || s ? -.5 : 5.5)];
+    T.piece([['k', X(b[0]), Y(b[1]), 1.6, X(m[0]), Y(m[1]), 1.5], ['k', X(m[0]), Y(m[1]), 1.5, X(u[0]), Y(u[1]), 1.3]], N, { plis: raies }); }
+  if (c) { T.piece([['e', X(x(-1)), Y(4.5), 11, 4.6]], N, { metal: 1, plis: raies }); T.piece([['k', X(x(5)), Y(1.8), 1.7, X(x(12)), Y(1.4), 1.5]], N, {}); if (R.ventre) T.piece([['e', X(x(12)), Y(1.2), 2, 1.1]], B, { contour: false }); }
+  else if (s) { patte(4, .05, 9, 1); T.piece([['k', X(x(-5)), Y(6), 5.2, X(x(4)), Y(12 + d), 4.4]], N, { metal: 1, plis: raies }); T.piece([['e', X(x(-5)), Y(4), 4.8, 4]], N, { plis: raies }); if (R.ventre) T.piece([['e', X(x(6)), Y(10 + d), 2.2, 3.4]], B, { contour: false }); patte(6.5, .02, 8, 0); }
+  else {
+    patte(-7, p[2], 8, 1); patte(5, p[0], 8, 1);
+    T.piece([['k', X(x(-6)), Y(11 + d), 4.8, X(x(5)), Y(12 + d), 4.9]], N, { metal: 1, plis: raies }); if (R.ventre) T.piece([['e', X(x(4)), Y(9 + d), 3.6, 2.4]], B, { contour: false });
+    patte(-5, p[3], 8, 0); patte(7, p[1], 8, 0);
   }
-  return out;
+  // la tête : ronde, museau court, oreilles pointues
+  T.piece([poly([[hx - 4.6, hy + 2.4], [hx - 3.8 - or, hy + 8.6], [hx - .6, hy + 4.6]])], N, { sombre: 1 });
+  if (g) T.piece([['e', X(hx + 5), Y(hy - 3.6), 2.4, 1.5]], N, {});
+  T.piece([['c', X(hx), Y(hy), 5.4], ['e', X(hx + 4), Y(hy - 1.6 + g * .5), 3, 2.4]], N, { metal: 1, plis: raies });
+  if (R.ventre) T.piece([['e', X(hx + 4.6), Y(hy - 2.4 + g * .5), 2.4, 1.6], ['e', X(hx + 2.5), Y(hy - 3.6), 2.2, 1.3]], B, { contour: false });
+  T.piece([poly([[hx - 1.4, hy + 4.6], [hx + 1.6 - or * .5, hy + 9.6], [hx + 3.8, hy + 3.8]])], N, {}); pts(T, [[hx + 1.2, hy + 6.2], [hx + 1.4, hy + 7.2], [hx + 2, hy + 5.6]], oreille);
+  pts(T, [[hx + 7, hy - 1 + g * .5]], hex(R.nez || '#d07080')); if (g) pts(T, [[hx + 4, hy - 4], [hx + 5, hy - 4], [hx + 6, hy - 4]], GUEULE); if (l) pts(T, [[hx + 5, hy - 5], [hx + 6, hy - 5]], ROSE);
+  oeil(T, hx + 1, hy, clos, iris);
+  if (!c) pts(T, [[hx + 8, hy - 2], [hx + 9, hy - 2], [hx + 8, hy - 3.2], [hx + 9, hy - 3.8]], [236, 232, 224]);
 }
-// on pose les pièces, puis le second pixel de contour autour de toute la silhouette
-function dessine(R, listes, P0) {
-  const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), im = g.createImageData(W, H), d = im.data;
-  for (const [gr, x, y, fond, pal] of listes) colle(d, P0 || palette(pal || R), gr, x, y, fond);
-  const a = (x, y) => x >= 0 && y >= 0 && x < W && y < H && d[(y * W + x) * 4 + 3], l = []; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (!a(x, y) && (a(x - 1, y) || a(x + 1, y) || a(x, y - 1) || a(x, y + 1))) l.push((y * W + x) * 4);
-  for (const i of l) { d[i] = TRAIT[0]; d[i + 1] = TRAIT[1]; d[i + 2] = TRAIT[2]; d[i + 3] = 255; }
-  g.putImageData(im, 0, 0); c.ox = AX; c.oy = AY; return c;
+export const chat = (R, o = {}) => { const T = new Toile(1); dessineChat(T, R, o); return fin(T); };
+// deux chattes : la seconde un peu derrière et décalée dans ses gestes
+export const chats = (R, o = {}) => { const T = new Toile(1); dessineChat(T, R.b, { ...o, t: [o.t?.[0] || 0, -(o.t?.[1] || 0) * .5], q: -(o.q || 0), p: (o.p || [0, 0, 0, 0]).map(v => -v), clos: o.clos && !o.s }, -11); dessineChat(T, R.a, o, 6); return fin(T); };
+
+// ---------- le chihuahua : petit corps, pattes fines, tête en pomme, oreilles immenses, gros yeux ----------
+export function chihuahua(R, o = {}) {
+  const T = new Toile(1), N = rampe(R.dos), B = rampe(R.ventre || R.dos), oreille = hex(R.oreille || '#e8a0a0'), { q = 0, t = [0, 0], p = [0, 0, 0, 0], s = 0, c = 0, g = 0, l = 0, o: or = 0, d = 0, clos = 0 } = o, hx = 8 + t[0], hy = (c ? 9 : 17.5) + t[1] + d;
+  const patte = (a0, a, h, sombre) => { const pied = a0 + Math.sin(a) * h * .8; T.piece([['k', X(a0), Y(h), 1.3, X(pied), Y(1.4), 1.1], ['e', X(pied + .6), Y(1), 1.6, 1]], N, { sombre: sombre ? 1 : 0 }); };
+  { const b = s || c ? [-6, 2.5] : [-6.5, 11 + d], a = (c ? 80 : s ? 60 : 15) - q * 25, r = a * Math.PI / 180, m = [b[0] - Math.sin(r) * 4.5, b[1] + Math.cos(r) * 4.5], u = [m[0] + 1.5, m[1] + 2.5];
+    T.piece([['k', X(b[0]), Y(b[1]), 1, X(m[0]), Y(m[1]), .9], ['k', X(m[0]), Y(m[1]), .9, X(u[0]), Y(u[1]), .7]], N, {}); }
+  if (c) T.piece([['e', X(0), Y(3.8), 8, 3.6]], N, { metal: 1 });
+  else if (s) { patte(3.5, .04, 8, 1); T.piece([['k', X(-3.5), Y(5), 3.8, X(3), Y(10 + d), 3.4]], N, { metal: 1 }); T.piece([['e', X(-3.5), Y(3.4), 3.6, 3]], N, {}); T.piece([['e', X(4.6), Y(8.5 + d), 1.6, 2.6]], B, { contour: false }); patte(5.5, .02, 7, 0); }
+  else { patte(-5, p[2], 7.5, 1); patte(4, p[0], 7.5, 1); T.piece([['k', X(-4.5), Y(10 + d), 3.6, X(4), Y(10.6 + d), 3.6]], N, { metal: 1 }); T.piece([['e', X(3), Y(8.2 + d), 2.6, 1.6]], B, { contour: false }); patte(-3.5, p[3], 7.5, 0); patte(5.5, p[1], 7.5, 0); }
+  // oreilles en ailes de chauve-souris, tête ronde, museau court et clair
+  T.piece([poly([[hx - 3.8, hy + 2.2], [hx - 7 - or, hy + 10.5], [hx - .4, hy + 4.4]])], N, { sombre: 1 });
+  if (g) T.piece([['e', X(hx + 4.6), Y(hy - 3.2), 2, 1.3]], N, {});
+  T.piece([['c', X(hx), Y(hy), 4.9], ['e', X(hx + 3.8), Y(hy - 1.6 + g * .5), 2.4, 1.9]], N, { metal: 1 });
+  T.piece([['e', X(hx + 4.2), Y(hy - 2 + g * .5), 2, 1.4]], rampe(R.museau || R.ventre || R.dos), { contour: false });
+  T.piece([poly([[hx - 1.2, hy + 4.2], [hx + 1 - or * .5, hy + 12.4], [hx + 3.8, hy + 3.4]])], N, {}); pts(T, [[hx + 1, hy + 6], [hx + 1.2, hy + 7], [hx + 1.4, hy + 8], [hx + 1.8, hy + 5.4], [hx + 1, hy + 9]], oreille);
+  pts(T, [[hx + 6, hy - 1.2 + g * .5], [hx + 6, hy - 2 + g * .5]], NOIR); if (g) pts(T, [[hx + 3.5, hy - 3.6], [hx + 4.5, hy - 3.6], [hx + 5.5, hy - 3.6]], GUEULE); if (l) pts(T, [[hx + 4.5, hy - 4.6], [hx + 5.5, hy - 4.6]], ROSE);
+  // de gros yeux ronds et brillants
+  if (clos) pts(T, [[hx, hy + 1], [hx + 1, hy], [hx + 2, hy + 1]], NOIR); else { pts(T, [[hx, hy], [hx + 1, hy], [hx + 2, hy], [hx, hy + 1], [hx + 1, hy + 1], [hx + 2, hy + 1], [hx, hy + 2], [hx + 1, hy + 2], [hx + 2, hy + 2], [hx + 1, hy - 1]], [30, 18, 14]); pts(T, [[hx + 1, hy + 2], [hx + 2, hy + 2]], BLANC); }
+  return fin(T);
 }
 
-// ---------- le chat : robe à plages sombres, masque et poitrail blancs, pattes blanches, oreilles roses ----------
-const CHAT = {
-  tete: ['.dd.......dd...', '.dpd.....dpd...', '.dppd...dppd...', 'dbbbbdbdbbbbbb.', 'dbbbbbdbbbbbbbb', 'lbbbbbbbbbbbbbb', 'lbbbhebbbbhebbw', 'bbbbeebbbbeewww', 'dbbbeebwwweewww', 'dbbbrbwwwnwwrww', '.dbbbwwwewewww.', '..ddWwwwwwwWW..'],
-  yeux: [[4, 6, 5, 8], [10, 6, 11, 8]], gueule: [[8, 10, 'e'], [9, 10, 'e'], [10, 10, 'e'], [9, 11, 'r']], langue: [[9, 11, 'r'], [9, 10, 'r']],
-  corps: ['...lllllllll....', '.llbbddbbbbbbll.', 'lbbbdddbbbbddbbb', 'bbbbbddbbbbdbbbw', 'bbbbbbbbbbbbbbww', 'dbbbbbbbbbbbbwww', 'ddbbbbbbbbbbwwwW', '.dddddddddddWWW.'],
-  jambe: ['bbbb', 'bbbb', 'bdbb', 'bbbb', 'bwww', 'wwww', 'wWWw'], cuisse: ['.bbbb', 'bbbbb', 'bbdbb', '.bbbb', '.bwww', '.wwww', '.wWWw'],
-  queue: ['...dd', '..ddb', '..db.', '.db..', 'db...', 'db...', 'bb...', 'bb...', '.bb..', '..bb.'],
-  queueHaut: ['.dd..', 'ddb..', 'db...', 'db...', 'db...', 'bb...', '.bb..', '..bb.', '...bb'],
-  corpsAssis: ['...bbbbbb...', '..bbddbbbbw.', '.bbbdddbbww.', 'bbbbbddbbwww', 'bbbbbbbbbwww', 'lbbbbbbbbbww', 'bbbbbbbbbbbw', 'dbbbbbbbbbbb', 'dbbbbbbbbbbb', 'ddbbbbbbbbbd', '.ddddddddddd'],
-  queueSol: ['.ddbbbbbb', 'db.......'], pattes: ['wwww.wwww', 'wWWw.wWWw'],
-  corpsCouche: ['....lllllllllll.....', '..llbbddbbbbbddbll..', '.lbbbdddbbbbbbdbbbb.', 'bbbbbbbbbbbbbbbbbwww', 'dbbbbbbbbbbbbbbbwwww', '.ddddddddddddddWWWW.'],
-  debout: [['jambe', 18, 39, 'j2'], ['jambe', 28, 39, 'j0'], ['queue', 11, 24, 'queue'], ['corps', 16, 32, 'corps'], ['cuisse', 14, 39, 'j3'], ['jambe', 26, 39, 'j1'], ['tete', 28, 22, 'tete']],
-  assis: [['queueSol', 7, 43, 'queue'], ['corpsAssis', 15, 34, 'corps'], ['jambe', 23, 39, 'j1'], ['pattes', 14, 44], ['tete', 19, 24, 'tete']],
-  couche: [['queueSol', 4, 43, 'queue'], ['corpsCouche', 12, 40, 'corps'], ['pattes', 28, 44], ['tete', 28, 31, 'tete']]
-};
-// le chihuahua : tête en pomme, oreilles immenses roses dedans, gros yeux brillants, museau clair, pattes fines
-const CHI = {
-  tete: ['d...........d..', 'dd.........dd..', 'dpd.......dpd..', 'dppd.....dppd..', 'dpppd...dpppd..', '.dppbbbbbppd...', '.bbbbbbbbbbbb..', 'lbbbhhebbhhebb.', 'lbbbheebbheebbb', 'bbbbeeebbeeebmm', '.bbrbbbbbbrmmmn', '..bbbbbbbbmmem.', '...ddbbbbmMM...'],
-  yeux: [[4, 7, 6, 9], [9, 7, 11, 9]], gueule: [[11, 11, 'e'], [12, 11, 'e'], [12, 12, 'r']], langue: [[12, 12, 'r'], [13, 12, 'r']],
-  corps: ['..lllllll...', '.lbbbbbbbbl.', 'lbbbbbbbbbbw', 'bbbbbbbbbbww', 'dbbbbbbbbwww', '.ddddddddWW.'],
-  jambe: ['bb', 'bb', 'bb', 'bb', 'bb', 'bb', 'bb', 'll'], cuisse: ['.bb', 'bbb', 'bbb', '.bb', '.bb', '.bb', '.bb', '.ll'],
-  queue: ['...b', '..bb', '.bb.', 'bb..', 'b...', 'b...'], queueHaut: ['b...', 'bb..', '.bb.', '..bb', '...b'],
-  corpsAssis: ['...bbbb..', '.bbbbbbw.', 'bbbbbbwww', 'bbbbbbwww', 'lbbbbbbww', 'bbbbbbbbw', 'dbbbbbbbb', 'ddbbbbbbd', '.dddddddd'], queueSol: ['bbbbb'], pattes: ['ll.ll'],
-  corpsCouche: ['..lllllllllll..', '.lbbbbbbbbbbbl.', 'bbbbbbbbbbbwwww', '.ddddddddddWWW.'],
-  pas: 1.3,
-  debout: [['jambe', 19, 38, 'j2'], ['jambe', 26, 38, 'j0'], ['queue', 15, 29, 'queue'], ['corps', 17, 33, 'corps'], ['cuisse', 16, 38, 'j3'], ['jambe', 24, 38, 'j1'], ['tete', 25, 20, 'tete']],
-  assis: [['queueSol', 13, 45, 'queue'], ['corpsAssis', 18, 37, 'corps'], ['jambe', 24, 38, 'j1'], ['pattes', 18, 45], ['tete', 19, 24, 'tete']],
-  couche: [['queueSol', 10, 44, 'queue'], ['corpsCouche', 14, 42, 'corps'], ['pattes', 27, 45], ['tete', 26, 30, 'tete']]
-};
-// la vache naine : robe à grandes taches, cornes courtes, oreilles roses, lunettes de soleil, museau rose à deux naseaux, sabots, queue à touffe
-const VACHE = {
-  tete: ['..cc........cc...', '..cC........Cc...', 'pp.dbbbbbbbbd.pp.', 'ppPbbbbbbbbbbPpp.', '.ppbbkkbbbbbbbpp.', '...bkkkbbbbbbb...', '..bggggggggggb...', '..bgGGggggGGgb...', '..bbggggbggggbb..', '..lbbbbbbbbbbbd..', '..mmmmmmmmmmmm...', '.mmmmmmmmmmmmmm..', '.mmMmmmmmmmMmmm..', '.mmmmmeeeemmmmm..', '..MMmmmmmmmmMM...'],
-  gueule: [[6, 13, 'e'], [7, 13, 'r'], [8, 13, 'r'], [9, 13, 'e']], langue: [[7, 14, 'r'], [8, 14, 'r']],
-  corps: ['...lllllllllllll....', '.llbbbbbkkkbbbbbbl..', 'lbbbbbbkkkkbbbbbbbl.', 'bkkbbbbbkkbbbbbkkbbb', 'bkkkbbbbbbbbbbkkkbbb', 'bkkbbbbbbbbbbbbkbbbb', 'dbbbbbbbbbbbbbbbbbbd', 'ddbbbbbbbbbbbbbbbbdd', '.ddbbbbbbbbbbbbbbdd.', '...ddddddpppdddddd..'],
-  jambe: ['bbbb', 'bbbb', 'bbbb', 'bdbb', 'ffff', 'f.ff'],
-  queue: ['bb.', '.b.', '.b.', '.b.', '.b.', 'kkk', 'kkk', '.k.'], queueHaut: ['bb..', '.bb.', '..b.', '..b.', '.kkk', '.kkk', '..k.'],
-  corpsAssis: ['....bbbbbbbbb..', '..bbbbkkkkbbbbb', '.bbbbkkkkbbbbbb', 'bbkkbbkkbbbbbbb', 'bkkkbbbbbbbbbbb', 'bkkbbbbbbbbbbbb', 'dbbbbbbbbbbbbbb', 'ddbbbbbbbbbbbbd', '.ddddddddddddd.'], queueSol: ['bbbbbkk', '.....kk'], pattes: ['ffff.ffff'],
-  corpsCouche: ['....lllllllllllllll....', '..llbbbbbbkkkkbbbbbbl..', '.lbkkkbbbkkkkkbbbbkkbb.', 'bbkkkkbbbbkkkbbbbkkkkbb', 'dbbkkbbbbbbbbbbbbbkkbbd', '.ddddddddddddddddddddd.'],
-  pas: 1.2,
-  debout: [['jambe', 13, 40, 'j2'], ['jambe', 25, 40, 'j0'], ['queue', 7, 33, 'queue'], ['corps', 10, 31, 'corps'], ['jambe', 11, 40, 'j3'], ['jambe', 23, 40, 'j1'], ['tete', 26, 17, 'tete']],
-  assis: [['queueSol', 6, 44, 'queue'], ['corpsAssis', 12, 37, 'corps'], ['jambe', 22, 40, 'j1'], ['pattes', 13, 45], ['tete', 18, 22, 'tete']],
-  couche: [['queueSol', 2, 44, 'queue'], ['corpsCouche', 9, 40, 'corps'], ['pattes', 26, 45], ['tete', 25, 26, 'tete']]
-};
-// la souris : boule grise à ventre blanc, grandes oreilles rondes roses bordées de gris, joue rose, longue queue rose
-const SOURIS = {
-  oreille: ['..bbbb..', '.bppppb.', 'bppPPppb', 'bpPPPPpb', 'bpPPPPpb', 'bppPPppb', '.bppppb.', '..bbbb..'],
-  tete: ['....bbbbb....', '..bbbbbbbbb..', '.lbbbbbbbbbb.', 'lbbbbbbbhebb.', 'lbbbbbbbeebbw', 'bbbbbbrbeebww', 'bbbbbbbbbwwww', '.bbbbbbwwwwwn', '..bbbwwwwwew.', '...WwwwwwW...'],
-  yeux: [[8, 3, 9, 5]], gueule: [[10, 8, 'e'], [11, 8, 'e'], [10, 9, 'r']],
-  corps: ['....lllll....', '..llbbbbbll..', '.lbbbbbbbbbb.', 'lbbbbbbbbbbww', 'bbbbbbbbbbwww', 'bbbbbbbbbwwww', 'dbbbbbbbbwwww', 'dbbbbbbbwwwwW', '.ddbbbbbwwwW.', '...ddddWWW...'],
-  pied: ['ppp', 'PPP'], main: ['pp', 'pp'],
-  queue: ['...........q', '..........q.', 'q........q..', '.q......q...', '..qq..qq....', '....qq......'],
-  queueHaut: ['qq..........', 'q...........', '.q..........', '..q.....qq..', '...qqqqq....'],
-  corpsCouche: ['.....lllllll....', '..llbbbbbbbbbl..', '.lbbbbbbbbbbbbw.', 'dbbbbbbbbbbwwwww', '.ddddddddddWWWW.'],
-  pas: 1,
-  debout: [['pied', 20, 44, 'j2'], ['pied', 27, 44, 'j0'], ['queue', 5, 37, 'queue'], ['corps', 17, 35, 'corps'], ['oreille', 23, 20, 'oreille'], ['pied', 18, 44, 'j3'], ['pied', 25, 44, 'j1'], ['tete', 25, 27, 'tete'], ['main', 31, 39], ['oreille', 29, 19, 'oreille']],
-  assis: [['queueHaut', 6, 39, 'queue'], ['corps', 17, 34, 'corps'], ['oreille', 23, 19, 'oreille'], ['pied', 18, 44], ['pied', 25, 44], ['tete', 25, 26, 'tete'], ['main', 30, 37], ['oreille', 29, 18, 'oreille']],
-  couche: [['queue', 4, 39, 'queue'], ['corpsCouche', 15, 41, 'corps'], ['oreille', 24, 28, 'oreille'], ['pied', 28, 45], ['tete', 28, 33, 'tete'], ['oreille', 31, 27, 'oreille']]
-};
-export const chat = (R, o = {}) => dessine(R, anime(CHAT, o));
-export const chihuahua = (R, o = {}) => dessine(R, anime(CHI, o));
-export const vache = (R, o = {}) => dessine(R, anime(VACHE, o));
-export const souris = (R, o = {}) => dessine(R, anime(SOURIS, o));
-// deux chattes : la seconde derrière, à gauche, décalée dans ses gestes ; celle de devant n'a pas de queue qui lui passerait devant
-export const chats = (R, o = {}) => { const b = { ...o, t: [o.t?.[0] || 0, -(o.t?.[1] || 0)], q: o.q > .6 ? 0 : 1, p: (o.p || [0, 0, 0, 0]).map(v => -v), clos: o.clos && !o.s }; return dessine(R.a, [...anime(CHAT, b, -9, R.b), ...anime(CHAT, { ...o, sansQueue: 1 }, 8, R.a)]); };
+// ---------- la vache naine : corps trapu à taches, pattes courtes à sabots, museau rose, cornes, oreilles en ailes, lunettes de soleil ----------
+export function vache(R, o = {}) {
+  const T = new Toile(1), N = rampe(R.dos), K = rampe(R.taches || '#4a2a16'), M = rampe(R.museau || '#f0b0a8'), SABOT = rampe('#3a2618'), CORNE = rampe('#efe2c0'), oreille = hex(R.oreille || '#f0a8a8'), { q = 0, t = [0, 0], p = [0, 0, 0, 0], s = 0, c = 0, g = 0, l = 0, o: or = 0, d = 0 } = o, hx = 12 + t[0], hy = (c ? 10 : 17.5) + t[1] + d;
+  const patte = (a0, a, sombre) => { const pied = a0 + Math.sin(a) * 4; T.piece([['k', X(a0), Y(7), 2.2, X(pied), Y(2), 2]], N, { sombre: sombre ? 1 : 0 }); T.piece([['e', X(pied + .3), Y(1.1), 2.4, 1.2]], SABOT, { sombre: sombre ? 1 : 0 }); };
+  const taches = yb => { T.piece([['e', X(-5), Y(yb + 2), 3.2, 2.4]], K, { contour: false }); T.piece([['e', X(2.5), Y(yb + 3.2), 2.4, 1.8]], K, { contour: false }); T.piece([['e', X(-9), Y(yb - 1), 1.6, 2]], K, { contour: false }); T.piece([['e', X(4), Y(yb - 1.6), 2, 1.6]], K, { contour: false }); };
+  // la queue fine qui pend, la touffe au bout
+  { const b = s || c ? [-10, 3] : [-12.5, 13 + d], u = s || c ? [-16, 2] : [-14 - q * 1.5, 6.5 + d]; T.piece([['k', X(b[0]), Y(b[1]), .9, X(u[0]), Y(u[1]), .8]], N, {}); T.piece([['e', X(u[0]), Y(u[1] - .8), 1.4, 1.8]], K, {}); }
+  if (c) { T.piece([['e', X(-1), Y(5), 12.5, 5]], N, { metal: 1 }); taches(4); T.piece([['e', X(9), Y(1.2), 2.4, 1.2]], SABOT, {}); }
+  else if (s) { T.piece([['k', X(-6), Y(6.5), 6.2, X(4), Y(11 + d), 5.4]], N, { metal: 1 }); taches(7); patte(6, 0, 0); }
+  else {
+    patte(-9, p[2], 1); patte(5, p[0], 1);
+    T.piece([['k', X(-8), Y(11.5 + d), 6, X(5), Y(12 + d), 6]], N, { metal: 1 }); taches(10 + d); T.piece([['e', X(-2), Y(5.8 + d), 1.8, 1.1]], rampe('#f2a8b8'), {});
+    patte(-7, p[3], 0); patte(7, p[1], 0);
+  }
+  // oreille du fond, cornes, tête, museau, oreille de devant
+  T.piece([['k', X(hx - 3), Y(hy + 3), 1.2, X(hx - 7.5 - or), Y(hy + 2), 1.6]], N, { sombre: 1 });
+  T.piece([['k', X(hx - 2.2), Y(hy + 4.6), 1.1, X(hx - 2.8), Y(hy + 7.6), .8], ['k', X(hx + 1.6), Y(hy + 4.6), 1.1, X(hx + 2.2), Y(hy + 7.6), .8]], CORNE, {});
+  T.piece([['e', X(hx), Y(hy), 4.8, 5.2], ['k', X(hx), Y(hy - 2), 3.8, X(hx + 3), Y(hy - 3.4), 3.4]], N, { metal: 1 });
+  if (g) T.piece([['e', X(hx + 4), Y(hy - 7), 2.2, 1.2]], M, {});
+  T.piece([['e', X(hx + 3.6), Y(hy - 4.2 + g * .4), 3.6, 2.7]], M, { metal: 1 }); pts(T, [[hx + 3, hy - 3.6], [hx + 6, hy - 3.6]], [110, 56, 56]); if (l) pts(T, [[hx + 4, hy - 7.2], [hx + 5, hy - 7.2]], ROSE);
+  T.piece([['k', X(hx - 2.4), Y(hy + 2.2), 1.2, X(hx - 6.5 - or), Y(hy + .6), 1.7]], N, {}); pts(T, [[hx - 5, hy + 1], [hx - 4, hy + 1.2]], oreille);
+  // les lunettes de soleil : un verre noir, un reflet, la branche jusqu'à l'oreille
+  { const l = []; for (let a = -1; a <= 4; a++) for (let b = -1; b <= 2; b++) if (!((a === -1 || a === 4) && (b === -1 || b === 2))) l.push([hx + a, hy + b]); pts(T, [...l, [hx - 2, hy + 1.6], [hx - 3, hy + 1.8], [hx - 4, hy + 2]], [16, 16, 24]); }
+  pts(T, [[hx + 2, hy + 2], [hx + 3, hy + 1], [hx + 3, hy + 2]], [200, 214, 244]);
+  return fin(T);
+}
 
-// ---------- la tortue : grande carapace brune à plaques cernées (trois bruns), tête et pattes vertes (trois verts), petite queue ----------
-const TORTUE = {
-  carapace: ['........zzzzzzzz........', '......zzSSSzsssszz......', '.....zSSSSSzssssssz.....', '....zSSSSSzzzsssssszz...', '...zSSSSzzsssszzsssssz..', '..zSSSzzssssssszssssssz.', '..zSSzssssssssssszsssssz', '.zSSzssssssssssssszssssz', '.zSzzzzzzzssssssssszzzzz', 'zSzsssssssszzzzzzzzsssz.', 'zssssssssssszssssssssszz', 'zzzzzzzzzzzzzzzzzzzzzzzz', 'ZZZZZZZZZZZZZZZZZZZZZZZZ'],
-  tete: ['..vvvvv..', '.vVVvvvv.', 'vVVvvvhe.', 'vVvvvvee.', 'vvvvvvvvv', 'vvvvvvxxx', 'xvvvvvvx.', '.xxxxxx..'],
-  yeux: [[6, 2, 7, 3]], gueule: [[6, 5, 'e'], [7, 5, 'e'], [8, 5, 'e'], [7, 6, 'r']], langue: [[7, 6, 'r']],
-  cou: ['vvvv', 'vVvv', 'vvvv', 'xxxx'],
-  jambe: ['vvvv', 'vVVv', 'vVvv', 'vvvv', 'xxxx'], jambeDevant: ['vvvv.', 'vVVvv', '.vVvv', '.vvvv', '.xxxx'], queue: ['vvvv', '.vv.'],
-  pas: 1.2,
-  debout: [['jambe', 15, 41, 'j2'], ['jambe', 30, 41, 'j0'], ['queue', 9, 39, 'queue'], ['cou', 34, 35, 'tete'], ['tete', 37, 29, 'tete'], ['carapace', 12, 29, 'corps'], ['jambe', 17, 42, 'j3'], ['jambeDevant', 28, 42, 'j1']],
-  couche: [['jambe', 15, 42], ['jambe', 30, 42], ['tete', 33, 34], ['carapace', 12, 30, 'corps'], ['jambe', 17, 43], ['jambe', 28, 43]]
-};
+// ---------- la souris : petit corps rond, ventre blanc, grandes oreilles rondes roses, museau pointu, longue queue rose ----------
+export function souris(R, o = {}) {
+  const T = new Toile(1), N = rampe(R.dos), B = rampe(R.ventre || '#f2f0ec'), Ro = rampe(R.oreille || '#f0a0b0'), Q = rampe(R.queue || R.oreille || '#e8a0b0'), { q = 0, t = [0, 0], p = [0, 0, 0, 0], s = 0, c = 0, g = 0, d = 0, clos = 0 } = o, hx = (c ? 7 : 6) + t[0] * .7, hy = (c ? 4.6 : s ? 9 : 7) + t[1] * .5 + d * .6;
+  // la queue, longue et fine, en S
+  { const b = [-7, c ? 2 : 4 + d * .5], w = q * 1.5; T.piece([['k', X(b[0]), Y(b[1]), .7, X(-12), Y(1.2), .6], ['k', X(-12), Y(1.2), .6, X(-16 - w), Y(4), .55], ['k', X(-16 - w), Y(4), .55, X(-15 - w), Y(8), .5]], Q, {}); }
+  const pied = (a0, a, sombre) => T.piece([['e', X(a0 + Math.sin(a) * 1.5), Y(.9), 1.6, 1]], Ro, { sombre: sombre ? 1 : 0 });
+  if (!c) { pied(-4, p[2], 1); pied(2, p[0], 1); }
+  T.piece([['e', X(-1), Y(c ? 3.4 : s ? 5.4 : 4.6), c ? 7.5 : s ? 5.6 : 6.6, c ? 3.4 : s ? 5.4 : 4.2]], N, { metal: 1 });
+  T.piece([['e', X(1.5), Y(c ? 2.2 : s ? 4.2 : 3), c ? 4.5 : 3.6, c ? 1.4 : s ? 3.2 : 2.2]], B, { contour: false });
+  if (!c) { pied(-2.5, p[3], 0); pied(3.5, p[1], 0); }
+  // oreille du fond, tête et museau pointu, oreille de devant
+  T.piece([['c', X(hx - 2.6), Y(hy + 3.6), 2.8]], N, { sombre: 1 }); T.piece([['c', X(hx - 2.6), Y(hy + 3.6), 1.6]], Ro, { contour: false, sombre: 1 });
+  T.piece([['c', X(hx), Y(hy), 3.6], ['k', X(hx + 1), Y(hy - .4), 2.6, X(hx + 5.2), Y(hy - 1.6), 1]], N, { metal: 1 });
+  T.piece([['e', X(hx + 2.4), Y(hy - 1.8), 2.2, 1.1]], B, { contour: false });
+  T.piece([['c', X(hx - .2), Y(hy + 4.2), 3.1]], N, {}); T.piece([['c', X(hx), Y(hy + 4), 1.8]], Ro, { contour: false });
+  pts(T, [[hx + 6, hy - 1.6]], hex(R.nez || '#e07888')); if (g) pts(T, [[hx + 3.5, hy - 2.8], [hx + 4.5, hy - 2.8]], GUEULE);
+  if (clos) pts(T, [[hx, hy + .4], [hx + 1, hy - .2], [hx + 2, hy + .4]], NOIR); else { pts(T, [[hx + 1, hy], [hx + 2, hy], [hx + 1, hy + 1], [hx + 2, hy + 1]], [30, 18, 14]); pts(T, [[hx + 1, hy + 1]], BLANC); }
+  pts(T, [[hx + 6.5, hy - 1], [hx + 7.5, hy - .6], [hx + 6.5, hy - 2.4], [hx + 7.5, hy - 2.8]], [230, 226, 222]);
+  return fin(T);
+}
+
+// ---------- la tortue : grande carapace bombée à plaques cernées, bordure sombre, tête et pattes vertes ----------
 export function tortue(R, o = {}) {
-  const k = hex(R.carapace), v = hex(R.peau), P = { ...palette({ dos: R.carapace }), s: k, S: clair(k), z: hex(R.ecaille || '#4a2c18'), Z: sombre(hex(R.ecaille || '#4a2c18')), v, V: clair(v), x: sombre(v), e: [26, 18, 26], h: [255, 255, 255], r: [246, 150, 166] };
-  return dessine(null, anime(TORTUE, { ...o, s: 0 }), P);
+  const T = new Toile(1), C = rampe(R.carapace), K = rampe(R.peau), J = hex(R.ecaille || '#4a2c18'), Bord = rampe(R.ecaille || '#4a2c18'), { t = [0, 0], p = [0, 0, 0, 0], c = 0, g = 0, l = 0, d = 0, clos = 0, s = 0 } = o, by = 3 + d * .3;
+  const patte = (a0, a, sombre) => { const pied = a0 + Math.sin(a) * 1.6; T.piece([['k', X(a0), Y(by + 1), 1.9, X(pied), Y(1.2), 1.8], ['e', X(pied + .5), Y(.9), 2.2, 1.1]], K, { sombre: sombre ? 1 : 0, metal: 1 }); };
+  patte(-6, p[2], 1); patte(5, p[0], 1);
+  T.piece([['k', X(-10), Y(by + .6), 1.1, X(-12.5), Y(by - .2), .6]], K, {});
+  // la tête au bout du cou, ou rentrée
+  const sort = c ? 0 : 1, hx = (sort ? 13.5 + t[0] * .6 : 9.5) + (s ? -1 : 0), hy = by + (sort ? 4.2 + t[1] * .4 : 2.4);
+  if (sort) T.piece([['k', X(7), Y(by + 2), 2, X(hx - 1.5), Y(hy - .2), 1.9]], K, { metal: 1 });
+  T.piece([['e', X(hx), Y(hy), 3.4, 2.8]], K, { metal: 1 });
+  if (!(c && clos)) { if (clos || c) pts(T, [[hx, hy + .6], [hx + 1, hy + .2], [hx + 2, hy + .6]], NOIR); else { pts(T, [[hx + 1, hy + 1], [hx + 2, hy + 1], [hx + 1, hy], [hx + 2, hy]], [30, 18, 14]); pts(T, [[hx + 1, hy + 1]], BLANC); } }
+  if (g) pts(T, [[hx + 1.6, hy - 1.4], [hx + 2.6, hy - 1.4]], GUEULE); if (l) pts(T, [[hx + 3, hy - 1.6]], [140, 210, 100]);
+  // la carapace : un dôme, puis des plaques cernées de brun sombre, puis la bordure
+  const dome = []; for (let i = 0; i <= 16; i++) { const a = Math.PI * i / 16; dome.push([-10.5 * Math.cos(a), by + 1 + 8.4 * Math.sin(a)]); }
+  T.piece([poly(dome)], C, { metal: 1 });
+  for (const [cx, cy, rx, ry] of [[0, 8.2, 3.4, 2.4], [-5.6, 6.6, 3, 2.4], [5.6, 6.6, 3, 2.4], [-2.6, 4.2, 2.4, 1.6], [2.8, 4.2, 2.4, 1.6], [-8.2, 3.6, 1.6, 1.4], [8.2, 3.6, 1.6, 1.4]]) T.piece([['e', X(cx), Y(by + cy - 2), rx, ry]], C, { cerne: J, metal: 1 });
+  T.piece([['k', X(-10.8), Y(by + 1), 1.2, X(10.8), Y(by + 1), 1.2]], Bord, {});
+  patte(-3.5, p[3], 0); patte(7.5, p[1], 0);
+  return fin(T);
 }
