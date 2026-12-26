@@ -1,9 +1,9 @@
 // Les cartes des personnages, recto verso, 63 × 88 mm : leur dessin, et les planches de neuf.
-import { mot, D, el, etat, niveau, cadre, teinte, qr, lienCode } from './commun.js?v=392';
-import { encadre } from './tableau.js?v=392';
-import { icone } from './icones.js?v=392';
-import { U } from '../combat/univers.js?v=392';
-import { planche } from '../combat/sprites.js?v=392';
+import { mot, D, el, etat, niveau, cadre, teinte, qr, lienCode } from './commun.js?v=393';
+import { encadre } from './tableau.js?v=393';
+import { icone } from './icones.js?v=393';
+import { U } from '../combat/univers.js?v=393';
+import { planche } from '../combat/sprites.js?v=393';
 const { DECORS } = U;
 // le personnage en grand devant son décor
 // carte légendaire : rayons d'or, couronne de laurier et poussière d'or derrière le personnage
@@ -27,6 +27,6 @@ export function planche9(L, codes) {
   U.toujoursJour(); const r = el('section', { class: 'feuille' }), v = el('section', { class: 'feuille verso' });
   for (const p of L) { const k = cadre(niveau(etat(p.id).xp)), c = codes[p.id], nom = p.legende ? D.parId[p.base].nom : p.nom;
     const a = el('article', { class: 'carte' + (p.legende ? ' or' : '') }, image(p), el('div', { class: 'bas' }, p.legende ? el('small', { class: 'rang' }, mot('rare')) : '', el('h3', {}, nom)));
-    const b = el('article', { class: 'carte dos' + (p.legende ? ' or' : '') }, el('h3', {}, nom), p.type === 'monstre' ? el('span', { class: 'qr tr-clos' }, icone('attaque')) : c ? qr(lienCode(c), `QR code de ${p.nom}`) : el('span', { class: 'qr tr-clos' }, icone('cadenas')), el('div', { class: 'id' }, p.type === 'monstre' ? 'Créature de l’arène' : c || '••••••')); for (const x of [a, b]) { teinte(x, p); encadre(x, k); } r.append(a); v.append(b); }
+    const b = el('article', { class: 'carte dos' + (p.legende ? ' or' : '') }, el('h3', {}, nom), c ? qr(lienCode(c), `QR code de ${p.nom}`) : el('span', { class: 'qr tr-clos' }, icone('cadenas')), el('div', { class: 'id' }, c || '••••••')); for (const x of [a, b]) { teinte(x, p); encadre(x, k); } r.append(a); v.append(b); }
   return [r, v];
 }

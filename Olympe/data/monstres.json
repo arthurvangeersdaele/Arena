@@ -82,7 +82,12 @@
     },
     "decor": "enfers",
     "cadrage": 320,
-    "famille": "Créatures"
+    "famille": "Créatures",
+    "empreinte": "4a7d97d3c5b47b6ab6e6ade6e2566f22",
+    "empreintes_bis": [
+      "e013eb6b1308fa447d2f4b4ff095d423",
+      "defca9ae03967a978f146215224844b8"
+    ]
   },
   {
     "id": "harpie",
@@ -163,7 +168,12 @@
     "decor": "enfers",
     "cadrage": 320,
     "matiere": "charogne",
-    "famille": "Créatures"
+    "famille": "Créatures",
+    "empreinte": "e577f1eb95d4fc776133f612eccccf18",
+    "empreintes_bis": [
+      "fafc45e0061021cef34de586884f8027",
+      "d2c72c8f95848bdca504609fa1875f47"
+    ]
   },
   {
     "id": "meduse",
@@ -248,7 +258,12 @@
     },
     "decor": "pantheon",
     "cadrage": 320,
-    "famille": "Créatures"
+    "famille": "Créatures",
+    "empreinte": "d4b06feb08090c0f50eb29d0f8ad2e65",
+    "empreintes_bis": [
+      "2322cbf567cf927dd428d34033aa8c0f",
+      "717c57e87ee0ce7e81713d8c57972903"
+    ]
   },
   {
     "id": "minotaure",
@@ -329,7 +344,12 @@
     },
     "decor": "pantheon",
     "cadrage": 320,
-    "famille": "Créatures"
+    "famille": "Créatures",
+    "empreinte": "d3ec0535ddb5484601c2f619bf98e52d",
+    "empreintes_bis": [
+      "f52f0c1d33435c8960edc157839828ac",
+      "6ee01400a0aba4bfc20404ec448a5177"
+    ]
   },
   {
     "id": "cyclope",
@@ -409,7 +429,12 @@
     },
     "decor": "foret",
     "cadrage": 320,
-    "famille": "Créatures"
+    "famille": "Créatures",
+    "empreinte": "2414cee563af4d3f09f6e949ec8543b0",
+    "empreintes_bis": [
+      "e01fde698f147a5dfe689b159fb9f7cf",
+      "7a637870659b9d82ee673f19206a07b1"
+    ]
   },
   {
     "id": "talos",
@@ -494,7 +519,12 @@
     },
     "decor": "enfers",
     "cadrage": 320,
-    "famille": "Créatures"
+    "famille": "Créatures",
+    "empreinte": "a9ab6e2cf14e8fa5015322241d031236",
+    "empreintes_bis": [
+      "fd65612910729d072bbd6ead6bef75fb",
+      "a4df22f5874147ecefea4481db61cf80"
+    ]
   },
   {
     "id": "cerbere",
@@ -579,7 +609,12 @@
     },
     "decor": "enfers",
     "cadrage": 320,
-    "famille": "Créatures"
+    "famille": "Créatures",
+    "empreinte": "bf7ea90bbbbb2e2aa20170ea85816c38",
+    "empreintes_bis": [
+      "4f6e2c7017aa71f0b470a10e1f7d690a",
+      "000ba365e0eb160c8d86ba39ebeace1c"
+    ]
   },
   {
     "id": "hydre",
@@ -661,7 +696,12 @@
     },
     "decor": "foret",
     "cadrage": 320,
-    "famille": "Créatures"
+    "famille": "Créatures",
+    "empreinte": "1d93af34f38bf87636839aa6acef4e1d",
+    "empreintes_bis": [
+      "89d8ed3d1d6bc721a4447d72debebd83",
+      "00422be8de40d34ae435e3291576d24c"
+    ]
   },
   {
     "id": "sirene",
@@ -752,7 +792,12 @@
     },
     "decor": "ocean",
     "cadrage": 320,
-    "matiere": "sirene"
+    "matiere": "sirene",
+    "empreinte": "7054be13ba262421fbbe8ffefc8f742f",
+    "empreintes_bis": [
+      "ff506d0d0c6404a72ce82653aa08bd63",
+      "5c22edacbb34246696d403bb45b0ffbb"
+    ]
   },
   {
     "id": "chiron",
@@ -840,7 +885,12 @@
     },
     "decor": "foret",
     "cadrage": 320,
-    "matiere": "chiron"
+    "matiere": "chiron",
+    "empreinte": "696bd5bc247d37a9ea759015b902cbdd",
+    "empreintes_bis": [
+      "c869a313f054ea1fb895c0ab1b3cc4f5",
+      "1784e130fe43cbac5ff72f48608a4fa3"
+    ]
   },
   {
     "id": "typhon",
@@ -928,6 +978,11 @@
     },
     "decor": "enfers",
     "cadrage": 320,
-    "matiere": "typhon"
+    "matiere": "typhon",
+    "empreinte": "c32c2a92e397ee60b141fc0f21ffe516",
+    "empreintes_bis": [
+      "a472c7994356b48fd3bf5867a36022fe",
+      "3d5c2ee4a599ad7f8142d020c084e0e9"
+    ]
   }
 ]

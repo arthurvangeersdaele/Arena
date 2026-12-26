@@ -1,4 +1,4 @@
 // Même adresse pour tous : le téléphone ouvre la fiche, l'ordinateur le choix du mode de jeu.
-import { init, telephone } from '../site/commun.js?v=392';
+import { init, telephone } from '../site/commun.js?v=393';
 await init();
-(await import(telephone ? '../site/vue-telephone.js?v=392' : '../site/vue-ordinateur.js?v=392')).ouvre();
+(await import(telephone ? '../site/vue-telephone.js?v=393' : '../site/vue-ordinateur.js?v=393')).ouvre();

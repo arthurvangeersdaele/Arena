@@ -1,20 +1,18 @@
 // Tout ce qui s'imprime, au même endroit : un aperçu par-dessus la page Ressources, avec la clé si elle est utile, le PDF et l'impression.
-import { D, el, typo, identifie, croixFermer, variante } from './commun.js?v=392';
-import { serrure, codesPublies, aCoffre, lit } from './coffre.js?v=392';
-import { boutonPdf } from './pdf.js?v=392';
-import { objetDe } from './tresors.js?v=392';
-import { carteTresor, dosTresor } from './carte-tresor.js?v=392';
-import { planche9 } from './cartes-personnages.js?v=392';
-import * as F from './feuilles.js?v=392';
-import { dessin as clavierDj, dispositionLue } from './clavier.js?v=392';
-import { suis, heure } from './planning.js?v=392';
+import { D, el, typo, identifie, croixFermer } from './commun.js?v=393';
+import { serrure, codesPublies, aCoffre, lit } from './coffre.js?v=393';
+import { boutonPdf } from './pdf.js?v=393';
+import { objetDe } from './tresors.js?v=393';
+import { carteTresor, dosTresor } from './carte-tresor.js?v=393';
+import { planche9 } from './cartes-personnages.js?v=393';
+import * as F from './feuilles.js?v=393';
+import { dessin as clavierDj, dispositionLue } from './clavier.js?v=393';
+import { suis, heure } from './planning.js?v=393';
 const doc = (k, c) => { const n = el('section', { class: `doc doc-${k}` }); n.append(...c); return n; }, neuf = l => Array.from({ length: Math.ceil(l.length / 9) }, (_, i) => l.slice(i * 9, i * 9 + 9)), bt = (t, f, c = '') => el('button', { type: 'button', class: `bouton ${c}`, onclick: f }, t);
 let plan = [], codes = null, cle = null, clairs = {}, choisis = null, vue = null; suis({ maj(l) { plan = l; if (['programme', 'inscriptions'].includes(vue?.k)) vue.dessine(); }, change() { }, bientot() { } });
 const prepares = () => { try { return JSON.parse(localStorage.getItem(`${D.config.jeu.id}.atelier`)) || []; } catch { return []; } };
 const tresors = () => { const lot = prepares(); return [...lot, ...D.tresors.filter(t => !lot.some(x => x.empreinte === t.empreinte))].filter(t => !t.de && (t.corne || objetDe(t.objet))).map(t => t.secret || !clairs[t.empreinte] ? t : { ...t, ...clairs[t.empreinte], lieu: t.lieu || clairs[t.empreinte].lieu }); };
-// les monstres ne sont joués que par l'ordinateur : trois versions de chacun (l'original et deux variantes de couleurs), sans QR code, à la suite des personnages
-const monstres3 = () => D.monstres.flatMap(m => [m, variante(m, '', 2), variante(m, '', 3)]);
-const persos = () => [...D.personnages.filter(p => !choisis || choisis.has(p.id)), ...(choisis ? [] : monstres3())], pl = (n, t) => `${n} ${t}${n > 1 ? 's' : ''}`;
+const persos = () => D.personnages.filter(p => !choisis || choisis.has(p.id)), pl = (n, t) => `${n} ${t}${n > 1 ? 's' : ''}`;
 // pages : une fonction par vue de l'aperçu, qui rend une feuille, ou le recto et le verso. ferme : il faut encore la clé.
 export const DOCS = {
   personnages: { nom: 'Cartes des personnages', fichier: 'cartes_personnages', recto: true, pages: () => neuf(persos()).map(l => () => planche9(l, codes || {})), ferme: () => !codes, note: () => `${pl(persos().length, 'carte')}, neuf par feuille.`, ouvre: async () => { const o = await codesPublies(); codes = Object.fromEntries(D.personnages.filter(p => o[p.empreinte]).map(p => [p.id, o[p.empreinte]])); }, options: choix },
