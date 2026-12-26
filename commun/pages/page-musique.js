@@ -1,10 +1,16 @@
 // Les platines : un décor de l'Olympe qui danse sur ce que le micro entend. D'abord l'aperçu et les réglages, puis le spectacle en plein écran.
-import { init, D, $, el, entete, telephone, prenoms } from '../site/commun.js?v=419';
-import { ciel } from '../site/ciel.js?v=419';
-import { guichet } from '../site/identite.js?v=419';
-import { prepare, image, frappe, shader, AMBIANCES, EFFETS, LARGEUR, HAUTEUR } from '../site/musique-decor.js?v=419';
-import { ecoute, micros } from '../site/oreille.js?v=419';
-await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); } await entete('musique'); ciel();
+import { init, D, $, el, entete, telephone, prenoms } from '../site/commun.js?v=421';
+import { ciel } from '../site/ciel.js?v=421';
+import { guichet } from '../site/identite.js?v=421';
+import { prepare, image, frappe, shader, AMBIANCES, EFFETS, LARGEUR, HAUTEUR } from '../site/musique-decor.js?v=421';
+import { ecoute, micros } from '../site/oreille.js?v=421';
+import { dessin as clavierDj } from '../site/clavier.js?v=421';
+import { deuxEcrans } from '../site/commun.js?v=421';
+import { ecrans, sur } from '../site/portes.js?v=421';
+await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); }
+// ?grand : cette fenêtre est le grand écran (deuxième écran) ; elle attend sur l'écran de chargement, puis recopie l'image des platines
+if (new URLSearchParams(location.search).has('grand')) { (await import('../site/grand-ecran.js?v=421')).grandEcran(); await new Promise(() => { }); }
+await entete('musique'); ciel();
 const R = $('#p'), bt = (t, f, c = '') => el('button', { type: 'button', class: `bouton ${c}`, onclick(e) { this.blur(); f(e); } }, t);
 const vue = el('canvas', { width: LARGEUR, height: HAUTEUR, class: 'mu-image' }), GL = (() => { try { return shader(); } catch { return null; } })(); if (GL) GL.c.className = 'mu-image cache';
 const peint = el('p', { class: 'mu-peint cache' }, 'Le décor se peint…'), ecran = el('div', { class: 'mu-ecran' }, vue, GL?.c || '', peint);
@@ -26,12 +32,35 @@ async function branche(id) { try { oreille?.stop(); oreille = await ecoute(id); 
 const nomDj = el('p', { class: 'mu-dj' }, 'Platines libres.'), libere = bt('Libérer les platines', () => { dj = null; majDj(); }, 'discret cache'), majDj = () => { nomDj.textContent = dj ? `Aux platines : ${prenoms.de(dj.id) || dj.nom}` : 'Platines libres.'; libere.classList.toggle('cache', !dj); nomDj.closest('.mu-cam')?.classList.toggle('pris', !!dj); };
 const G = guichet({ lu(r) { if (r?.p) { dj = r.p; majDj(); } } });
 const lance = bt('Lancer le spectacle', () => scene(true), 'mu-lance');
+// ---------- le grand écran (deuxième écran) ----------
+let deux = false, vuGrand = 0; const grandLa = () => Date.now() - vuGrand < 3000;
+new BroadcastChannel(`${D.config.jeu.id}.platines`).onmessage = ({ data: m }) => { if (m?.de === 'grand') vuGrand = m.t === 'parti' ? 0 : Date.now(); };
+window.__platines = { get scene() { return deux && enScene; }, image: vue }; // ce que le grand écran recopie
+setInterval(() => { try { if (window.opener && window.opener !== window && !window.opener.closed) window.opener.__source = window; } catch { } }, 1000); // si c'est le grand écran qui nous a ouverts
+const ouvreGrand = bt('Ouvrir le grand écran', async () => { const E = await ecrans(); open('musique.html?grand=1', `${D.config.jeu.id}-grand`, `popup,${sur(E ? (E.ici === E.grand ? E.petit : E.grand) : null)}`); }, 'discret'), etatGrand = el('p', { class: 'mu-etat' });
+const majGrand = () => { const la = grandLa(); ouvreGrand.classList.toggle('cache', la || !deuxEcrans()); etatGrand.textContent = la ? 'Grand écran prêt : le spectacle s’y lancera.' : deuxEcrans() ? 'Deuxième écran branché : ouvre le grand écran pour y lancer le spectacle.' : ''; lance.textContent = la ? 'Lancer sur le grand écran' : 'Lancer le spectacle'; if (deux && !la) scene(false); };
+setInterval(majGrand, 1000);
+// le tableau de bord du petit écran, pendant le spectacle : les raccourcis du clavier, et ce qui est allumé
+const voyants = el('ul', { class: 'mu-voyants' }), arrete = bt('Arrêter le spectacle', () => scene(false), 'discret');
+const clavier = el('div', { class: 'mu-clavier-in' }, ...clavierDj()), cadreClavier = el('div', { class: 'mu-clavier' }, clavier), tableau = el('section', { class: 'panneau mu-tableau' }, el('header', {}, el('h2', {}, 'Sur le grand écran'), arrete), voyants, cadreClavier);
+// le clavier prend toute la place qui reste, sans déborder
+const ajuste = () => { if (!deux) return; clavier.style.zoom = 1; const k = Math.min(1.4, cadreClavier.clientWidth / clavier.scrollWidth, cadreClavier.clientHeight / clavier.scrollHeight); clavier.style.zoom = Math.max(.4, k).toFixed(3); }; addEventListener('resize', ajuste);
+const voyant = (on, t, d) => el('li', { class: on ? 'on' : '' }, el('b', {}, t), el('span', {}, d));
+function majTableau() { if (!deux) return; voyants.replaceChildren(
+  voyant(true, 'Ambiance', AMBIANCES[k]?.titre || ''),
+  voyant(!noirVoulu, noirVoulu ? 'Au noir' : 'Lumière', attendDj ? 'En attente du DJ : espace pour lancer' : noirVoulu ? 'Espace pour rallumer' : 'Espace pour le fondu au noir'),
+  voyant(show, 'Refrains et drops', show ? (force === null ? (cible ? 'refrain détecté' : 'automatiques') : force ? 'refrain forcé (R)' : 'refrain coupé (R)') : 'coupés (4)'),
+  voyant(BS.veut, 'Barre de son', BS.veut ? 'allumée (0)' : 'éteinte (0)'),
+  voyant(FX.some(x => x.n), 'Effets', FX.filter(x => x.n).map(x => `${x.titre} ${MOTS[x.n]}`).join(', ') || 'aucun (5 à 9)'),
+  voyant(!!dj, 'DJ', dj ? prenoms.de(dj.id) || dj.nom : 'platines libres'),
+  voyant(!!oreille, 'Son', oreille ? etat.textContent : 'son coupé')); }
+setInterval(majTableau, 250);
 R.append(el('h1', {}, 'Platines'), el('div', { class: 'mu-grille' },
   el('section', { class: 'panneau mu-reglages' },
     el('h2', {}, 'Ambiance'), el('div', { class: 'mu-choix-l' }, ...choix), el('div', { class: 'mu-effets' }, ...btsEffet), el('div', { class: 'mu-switchs' }, btShow),
-    el('h2', {}, 'Son'), el('div', { class: 'mu-micro' }, btMicro, liste, niveaux), etat, qualite,
+    el('h2', {}, 'Son'), el('div', { class: 'mu-micro' }, btMicro, liste, niveaux), etat, qualite, etatGrand, ouvreGrand,
     el('h2', {}, 'DJ'), el('div', { class: 'mu-cam' }, G.n, el('div', {}, el('p', {}, 'Montre ton QR code à la caméra pour passer aux platines.'), nomDj, libere))),
-  ecran));
+  ecran, tableau));
 ecran.append(lance);
 G.allume();
 // ---------- spectacle ----------
@@ -50,10 +79,13 @@ let midiPret = false; const midi = () => { if (midiPret || !navigator.requestMID
 const Z = { lx: .5, la: 9, ls: 0, quand: -9, veut: false };
 const lanceDrop = () => { if (t - dernierDrop < 4) return; dernierDrop = t; Z.veut = true; X.drop = 1; X.flash = 1; X.dropNeuf = true; };
 function scene(oui) { if (oui && !enScene) { attendDj = true; noirVoulu = true; noir = 1; midi(); } enScene = oui; // le spectacle s'ouvre sur le 2027 dans le noir : le DJ lance avec espace
+  // un grand écran ouvert : le spectacle part là-bas, cet écran devient le tableau de bord (raccourcis et état des fonctions)
+  if (oui && grandLa()) { deux = true; document.body.classList.add('mu-deux'); majTableau(); requestAnimationFrame(ajuste); return; }
+  if (!oui && deux) { deux = false; document.body.classList.remove('mu-deux'); return; }
   document.body.classList.toggle('mu-scene', oui); if (oui) document.documentElement.requestFullscreen?.().catch(() => { }); else if (document.fullscreenElement) document.exitFullscreen?.().catch(() => { }); }
 addEventListener('keydown', e => { if (e.code === 'Escape' && enScene) scene(false); });
 addEventListener('keyup', e => lache(e.code));
-document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && enScene) scene(false); });
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && enScene && !deux) scene(false); });
 ecran.addEventListener('dblclick', () => scene(!enScene));
 const CY = { n1: 3, n2: 5 };
 // la barre de son (touche 0) : 20 bandes de fréquence, de 45 Hz à 14 kHz en échelle logarithmique, entre les colonnes du temple ; monte tout de suite, retombe vite, apparaît et s'efface en fondu
