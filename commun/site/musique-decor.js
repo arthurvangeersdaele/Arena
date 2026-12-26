@@ -1,7 +1,7 @@
 // Les platines : les trois décors peints (ciel, nuages, montagnes, temple, liquide qui reflète), le parvis de pierre, le DJ, le 2027 d'or et les shaders.
 // Le décor fixe se peint une fois, pixel par pixel ; à chaque image ne bougent que le liquide, les reflets, les personnages, les lumières et le 2027.
-import { D } from './commun.js?v=397';
-import { planche } from '../combat/sprites.js?v=397';
+import { D } from './commun.js?v=399';
+import { planche } from '../combat/sprites.js?v=399';
 export const LARGEUR = 640, HAUTEUR = 360;
 const W = 640, H = 360, WL = 262; // WL : la ligne d'eau, au pied du temple
 const hash = (x, y, s) => { let h = (x * 374761393 + y * 668265263 + s * 982451653) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };

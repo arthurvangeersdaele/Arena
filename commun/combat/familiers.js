@@ -1,6 +1,7 @@
 // Les familiers : de petits compagnons qui suivent leur maître dans l'arène et sur la fiche. Dessinés comme les personnages, avec des pièces ombrées et cernées.
 // Un familier vient de data/garderobe.json : { espece, robe: { dos, feu }, aide: { type, toutes_les, ... } }
-import { Toile, rampe, hex as hexa } from './sprites.js?v=397';
+import { Toile, rampe, hex as hexa } from './sprites.js?v=399';
+import { chat, chats, chihuahua, vache, souris, tortue } from './especes.js?v=399';
 const hasard = (a, b) => a + Math.random() * (b - a), APLAT = .55, dist = (a, b) => Math.hypot(a.x - b.x, (a.y - b.y) / APLAT);
 const X = x => 50 + x, Y = y => 90 - y, TRUFFE = [24, 18, 20], BLANC = [255, 252, 244];
 
@@ -35,7 +36,7 @@ const cycle = (n, f) => Array.from({ length: n }, (_, i) => f(i / n * Math.PI * 
   aboie: { fps: 11, l: [{ t: [-1, 0], q: 1.4 }, { t: [2, 2], g: 1, q: 1.4, o: .7, d: 1 }, { t: [2, 1.5], g: 1, q: .6, o: .4 }, { t: [0, 0], q: 1 }] },
   leche: { fps: 8, l: cycle(4, a => ({ t: [1, 3 + Math.sin(a)], l: 1, q: Math.sin(a * 2) * 1.5, clos: 1, p: [-.2, -.2, .1, .1] })) },
   couche: { fps: 3, l: cycle(4, a => ({ c: 1, q: .2, t: [0, Math.sin(a) * .4 - .5], clos: Math.sin(a) < 0 })) }
-}, ESPECES = { cavalier }, cache = new Map();
+}, ESPECES = { cavalier, chat, chats, chihuahua, vache, souris, tortue }, cache = new Map();
 export function chenil(f) { const k = `${f.espece}|${JSON.stringify(f.robe)}`; if (!cache.has(k)) { const E = ESPECES[f.espece] || cavalier, o = {}; for (const n in POSES) { const P = POSES[n]; o[n] = { fps: P.fps, l: P.l.map(p => { let v; return () => v ||= E(f.robe, p); }) }; } cache.set(k, o); } return cache.get(k); }
 export function dessineFamilier(g, f, n, t, x, y, dir = 1, z = 1, fx) { const P = chenil(f)[n] || chenil(f).repos, im = P.l[Math.floor(Math.max(0, t) * P.fps) % P.l.length](); g.save(); g.imageSmoothingEnabled = false; g.translate(Math.round(x), Math.round(y)); g.scale(dir * z, z); g.drawImage(fx ? fx(im) : im, -OX, -OY); g.restore(); }
 
@@ -54,7 +55,7 @@ export function majFamilier(C, j, dt) {
     F.dir = Math.sign(c.x - F.x) || 1; pose(A.type === 'leche' ? 'leche' : 'aboie'); F.z = A.type === 'aboie' ? Math.max(0, Math.sin(b.t * 12)) * 4 : 0;
     if (!b.fait && b.t > .12) { b.fait = true; C.ev('familier', A.type);
       if (A.type === 'leche') { if (C.mode === 'combat') j.pv = Math.min(j.pvMax, j.pv + (A.soin || 4)); for (let k = 0; k < 10; k++) C.part.push({ x: j.x + hasard(-12, 12), y: j.y + 2, z: hasard(8, 40), vx: 0, vy: 0, vz: hasard(18, 36), t: hasard(.5, .9), c: k % 2 ? '#ff8fb0' : '#ffd6e2', s: 2 }); }
-      else { dit(C, F, 'Ouaf !'); if (C.mode === 'combat' && !c.z && dist(c, F) < 46 && !c.immunise && c.invul <= 0 && ['libre', 'attaque'].includes(c.etat)) { c.pv = Math.max(1, c.pv - (A.degats || 2)); c.entrave = { nom: 'etourdi', t: A.duree || .4 }; c.immunise = 1.6; c.flash = .1; } } }
+      else { dit(C, F, A.cri || 'Ouaf !'); if (C.mode === 'combat' && !c.z && dist(c, F) < 46 && !c.immunise && c.invul <= 0 && ['libre', 'attaque'].includes(c.etat)) { c.pv = Math.max(1, c.pv - (A.degats || 2)); c.entrave = { nom: 'etourdi', t: A.duree || .4 }; c.immunise = 1.6; c.flash = .1; } } }
     if (b.t > (A.type === 'leche' ? 1 : .7)) { F.but = null; F.aide = hasard(...(A.toutes_les || [8, 12])); } return;
   }
   const d = Math.hypot(j.x - j.dir * 26 - F.x, (j.y + 4 - F.y) / APLAT); F.suit = d > 30 || F.suit && d > 5;

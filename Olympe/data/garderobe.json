@@ -45,6 +45,185 @@
       }
     },
     {
+      "code": "FC",
+      "type": "familier",
+      "nom": "Joséphine",
+      "texte": "Une tortue de jardin, disparue un jour de pluie. Elle a retrouvé le chemin de l'arène : de temps en temps, elle t'apporte une feuille de trèfle qui redonne des forces.",
+      "espece": "tortue",
+      "robe": {
+        "carapace": "#7a5a2a",
+        "peau": "#8f9a4e",
+        "ecaille": "#c9a24e"
+      },
+      "aide": {
+        "type": "leche",
+        "toutes_les": [
+          11,
+          15
+        ],
+        "soin": 5
+      }
+    },
+    {
+      "code": "FD",
+      "type": "familier",
+      "nom": "Gismo",
+      "texte": "Le chihuahua blond de Grand-Mère, le chien le plus moche du monde. Il jappe si fort que l'adversaire en reste figé.",
+      "espece": "chihuahua",
+      "robe": {
+        "dos": "#e2b86a",
+        "ventre": "#f3dca8",
+        "oreille": "#e8a0a0",
+        "museau": "#f0d49a",
+        "nez": "#2a1a1a",
+        "oeil": "#3a2a10"
+      },
+      "aide": {
+        "type": "aboie",
+        "cri": "Yap !",
+        "toutes_les": [
+          7,
+          11
+        ],
+        "duree": 0.4,
+        "degats": 2
+      }
+    },
+    {
+      "code": "FE",
+      "type": "familier",
+      "nom": "Cowlette",
+      "texte": "Une vache naine brune, lunettes de soleil sur le museau. Rien ne l'impressionne. Son meuglement, lui, impressionne tout le monde.",
+      "espece": "vache",
+      "robe": {
+        "dos": "#7a4a2a",
+        "ventre": "#a26a40",
+        "oreille": "#8a5634",
+        "museau": "#e8a8a0",
+        "nez": "#6a3030",
+        "touffe": "#3a2414"
+      },
+      "aide": {
+        "type": "aboie",
+        "cri": "Meuh !",
+        "toutes_les": [
+          9,
+          13
+        ],
+        "duree": 0.6,
+        "degats": 1
+      }
+    },
+    {
+      "code": "FF",
+      "type": "familier",
+      "nom": "La souris",
+      "texte": "Elle terrifie quelqu'un toutes les nuits depuis un an. Son couinement glace l'adversaire sur place.",
+      "espece": "souris",
+      "robe": {
+        "dos": "#8a8a92",
+        "ventre": "#c8c8cc",
+        "oreille": "#9a9aa2",
+        "oreilleIn": "#f0b0b8",
+        "museau": "#b0b0b8",
+        "nez": "#e07888",
+        "queue": "#e0a0a8"
+      },
+      "aide": {
+        "type": "aboie",
+        "cri": "Couic !",
+        "toutes_les": [
+          8,
+          12
+        ],
+        "duree": 0.7,
+        "degats": 0
+      }
+    },
+    {
+      "code": "FG",
+      "type": "familier",
+      "nom": "Edgar",
+      "texte": "Un chat gris au regard sévère. Un coup de griffe, et l'adversaire comprend qu'il a dérangé.",
+      "espece": "chat",
+      "robe": {
+        "dos": "#7d838c",
+        "ventre": "#b4b9c0",
+        "oreille": "#e8a0a8",
+        "museau": "#c4c8cc",
+        "nez": "#d07080",
+        "oeil": "#d8c040"
+      },
+      "aide": {
+        "type": "aboie",
+        "cri": "Pssshh !",
+        "toutes_les": [
+          8,
+          12
+        ],
+        "duree": 0.3,
+        "degats": 3
+      }
+    },
+    {
+      "code": "FH",
+      "type": "familier",
+      "nom": "Berliose",
+      "texte": "Un chat roux qui ronronne contre tes jambes. Chaque ronron te redonne des forces.",
+      "espece": "chat",
+      "robe": {
+        "dos": "#d4782e",
+        "ventre": "#f0c08a",
+        "oreille": "#f0a0a0",
+        "museau": "#f4d0a0",
+        "nez": "#d07080",
+        "oeil": "#7ab040"
+      },
+      "aide": {
+        "type": "leche",
+        "toutes_les": [
+          9,
+          13
+        ],
+        "soin": 4
+      }
+    },
+    {
+      "code": "FI",
+      "type": "familier",
+      "nom": "Luna et Mable",
+      "texte": "Deux chattes inséparables, l'une grise, l'autre brune. Elles attaquent à deux, en miaulant faux.",
+      "espece": "chats",
+      "robe": {
+        "a": {
+          "dos": "#8a9098",
+          "ventre": "#c0c4ca",
+          "oreille": "#e8a0a8",
+          "museau": "#cdd0d4",
+          "nez": "#d07080",
+          "oeil": "#70b0d0"
+        },
+        "b": {
+          "dos": "#6a4a32",
+          "ventre": "#9a7454",
+          "oreille": "#e09a98",
+          "museau": "#a88466",
+          "nez": "#c06070",
+          "oeil": "#d8b040"
+        }
+      },
+      "aide": {
+        "type": "aboie",
+        "cri": "Miaou !",
+        "toutes_les": [
+          7,
+          11
+        ],
+        "duree": 0.4,
+        "degats": 2
+      }
+    },
+    {
       "code": "AA",
       "type": "arme",
       "nom": "Labrys",
