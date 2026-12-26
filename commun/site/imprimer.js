@@ -1,13 +1,13 @@
 // Tout ce qui s'imprime, au même endroit : un aperçu par-dessus la page Ressources, avec la clé si elle est utile, le PDF et l'impression.
-import { D, el, typo, identifie, croixFermer } from './commun.js?v=417';
-import { serrure, codesPublies, aCoffre, lit } from './coffre.js?v=417';
-import { boutonPdf } from './pdf.js?v=417';
-import { objetDe } from './tresors.js?v=417';
-import { carteTresor, dosTresor } from './carte-tresor.js?v=417';
-import { planche9 } from './cartes-personnages.js?v=417';
-import * as F from './feuilles.js?v=417';
-import { dessin as clavierDj, dispositionLue } from './clavier.js?v=417';
-import { suis, heure } from './planning.js?v=417';
+import { D, el, typo, identifie, croixFermer } from './commun.js?v=418';
+import { serrure, codesPublies, aCoffre, lit } from './coffre.js?v=418';
+import { boutonPdf } from './pdf.js?v=418';
+import { objetDe } from './tresors.js?v=418';
+import { carteTresor, dosTresor } from './carte-tresor.js?v=418';
+import { planche9 } from './cartes-personnages.js?v=418';
+import * as F from './feuilles.js?v=418';
+import { dessin as clavierDj, dispositionLue } from './clavier.js?v=418';
+import { suis, heure } from './planning.js?v=418';
 const doc = (k, c) => { const n = el('section', { class: `doc doc-${k}` }); n.append(...c); return n; }, neuf = l => Array.from({ length: Math.ceil(l.length / 9) }, (_, i) => l.slice(i * 9, i * 9 + 9)), bt = (t, f, c = '') => el('button', { type: 'button', class: `bouton ${c}`, onclick: f }, t);
 let plan = [], codes = null, cle = null, clairs = {}, choisis = null, vue = null; suis({ maj(l) { plan = l; if (['programme', 'inscriptions'].includes(vue?.k)) vue.dessine(); }, change() { }, bientot() { } });
 const prepares = () => { try { return JSON.parse(localStorage.getItem(`${D.config.jeu.id}.atelier`)) || []; } catch { return []; } };
@@ -19,6 +19,8 @@ export const DOCS = {
   personnages: { nom: 'Cartes des personnages', fichier: 'cartes_personnages', recto: true, pages: () => neuf(persos()).map(l => () => planche9(l, codes || {})), ferme: () => !codes, note: () => `${pl(persos().length, 'carte')}, neuf par feuille.`, ouvre: async () => { const o = await codesPublies(); codes = Object.fromEntries(D.personnages.filter(p => o[p.empreinte]).map(p => [p.id, o[p.empreinte]])); }, options: choix },
   tresors: { nom: 'Cartes des trésors', fichier: 'cartes_tresors', recto: true, pages: () => neuf(tresors()).map(l => () => [el('section', { class: 'tr-feuille' }, l.map(carteTresor)), el('section', { class: 'tr-feuille verso' }, l.map(dosTresor))]), ferme: () => tresors().some(t => !t.secret), note: () => tresors().length ? `${pl(tresors().length, 'carte')}, à cacher ou à donner.` : 'Aucun trésor pour le moment. Ils se créent dans « Trésors et sondage ».', ouvre: () => Promise.all(tresors().filter(t => t.coffre && !t.secret).map(async t => { try { const [secret, lieu] = JSON.parse(await lit(t.coffre)); clairs[t.empreinte] = { secret, lieu }; } catch { } })) },
   commandes: { nom: 'Affiche des commandes', fichier: 'affiche_des_commandes', pages: () => [() => [doc('commandes', F.commandes())]], note: () => "À poser près de l'arène." },
+  // toutes les affiches d'un coup, dans l'ordre de la fenêtre Affiches : un seul PDF, une affiche par page
+  affiches: { nom: 'Toutes les affiches', fichier: 'toutes_les_affiches', pages: () => ['prive', 'emploi', 'file', 'inscriptions', 'commandes', 'soin', 'platines'].flatMap(k => DOCS[k].pages()), note: () => 'Sept affiches, une par page A4.' },
   prive: { nom: 'Affiche « Événement privé »', fichier: 'affiche_evenement_prive', pages: () => [() => [doc('affiche doc-soin', F.prive())]], note: () => "À l'entrée de la salle, bien en vue." },
   soin: { nom: 'Affiche du soin du matériel', fichier: 'affiche_prendre_soin_des_manettes', pages: () => [() => [doc('affiche doc-soin', F.soin())]], note: () => 'Une à côté de chaque manette et de chaque clavier.' },
   emploi: { nom: "Affiche du mode d'emploi", fichier: 'affiche_du_mode_d_emploi', pages: () => [() => [doc('emploi', F.emploi())]], note: () => "À l'entrée, ou à côté des cartes." },
