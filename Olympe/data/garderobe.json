@@ -51,9 +51,9 @@
       "texte": "Une tortue de jardin, disparue un jour de pluie. Elle a retrouvé le chemin de l'arène : de temps en temps, elle t'apporte une feuille de trèfle qui redonne des forces.",
       "espece": "tortue",
       "robe": {
-        "carapace": "#7a5a2a",
-        "peau": "#8f9a4e",
-        "ecaille": "#c9a24e"
+        "carapace": "#a4693a",
+        "peau": "#6aa648",
+        "ecaille": "#5a3a20"
       },
       "aide": {
         "type": "leche",
@@ -98,10 +98,11 @@
       "robe": {
         "dos": "#7a4a2a",
         "ventre": "#a26a40",
-        "oreille": "#8a5634",
-        "museau": "#e8a8a0",
+        "oreille": "#f0a8a0",
+        "museau": "#f2b89a",
         "nez": "#6a3030",
-        "touffe": "#3a2414"
+        "touffe": "#3a2414",
+        "taches": "#4a2c18"
       },
       "aide": {
         "type": "aboie",
@@ -148,7 +149,7 @@
       "espece": "chat",
       "robe": {
         "dos": "#7d838c",
-        "ventre": "#b4b9c0",
+        "ventre": "#f2f0ec",
         "oreille": "#e8a0a8",
         "museau": "#c4c8cc",
         "nez": "#d07080",
@@ -173,7 +174,7 @@
       "espece": "chat",
       "robe": {
         "dos": "#d4782e",
-        "ventre": "#f0c08a",
+        "ventre": "#f8ecd8",
         "oreille": "#f0a0a0",
         "museau": "#f4d0a0",
         "nez": "#d07080",
@@ -197,7 +198,7 @@
       "robe": {
         "a": {
           "dos": "#8a9098",
-          "ventre": "#c0c4ca",
+          "ventre": "#f2f0ec",
           "oreille": "#e8a0a8",
           "museau": "#cdd0d4",
           "nez": "#d07080",
@@ -205,7 +206,7 @@
         },
         "b": {
           "dos": "#6a4a32",
-          "ventre": "#9a7454",
+          "ventre": "#e8d8c4",
           "oreille": "#e09a98",
           "museau": "#a88466",
           "nez": "#c06070",

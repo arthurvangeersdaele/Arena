@@ -1,7 +1,7 @@
 // Cet univers, branché sur le moteur commun. La liste de tout ce qu'on peut fournir est dans commun/combat/univers.js.
-import { branche } from '../../commun/combat/univers.js?v=401';
-import { PJ } from './teintes.js?v=401';
-import { DECORS } from './decors.js?v=401';
+import { branche } from '../../commun/combat/univers.js?v=403';
+import { PJ } from './teintes.js?v=403';
+import { DECORS } from './decors.js?v=403';
 branche({
   PJ, DECORS,
   // TETES, CORPS, ARMES, COIFFES : pièces de dessin en plus. Exemples : Olympe/univers/monstres.js et panoplie.js.
