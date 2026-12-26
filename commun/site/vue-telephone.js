@@ -1,16 +1,16 @@
 // Téléphone : un portail, puis la fiche du joueur. Rien ne défile et rien ne mène ailleurs.
-import { relis, mot, qr, D, $, el, etat, niveau, cadre, stats, STATS, titre, TITRES, aSucces, nbSpeciaux, prenom, prenoms, teinte, nettoie, identifie, emballe, session, surChangement } from './commun.js?v=408';
-import { icone as pic } from './icones.js?v=408';
-import { TYPES, tresorDe, objetDe, possedes, porte, equipe, ajoute, juste, propre, trouves, note, donnable, pourDon, recoitDon, retireObjet, donAffiche, appliqueDons, ANE, aObjet, obtientObjet, enVente } from './tresors.js?v=408';
-import { montreObjet, dessineObjet, dessineComplet } from '../combat/parure.js?v=408';
-import { boucle } from '../combat/boucle.js?v=408';
-import { recoit, lienFiche, plusRecent } from './sceau.js?v=408';
-import { ciel } from './ciel.js?v=408';
-import { scene } from '../combat/scene.js?v=408';
-import { speciaux } from '../combat/speciaux.js?v=408';
-import * as son from '../combat/son.js?v=408';
-import * as X from './scanner.js?v=408';
-import * as P from './planning.js?v=408';
+import { relis, mot, qr, D, $, el, etat, niveau, cadre, stats, STATS, titre, TITRES, aSucces, nbSpeciaux, prenom, prenoms, teinte, nettoie, identifie, emballe, session, surChangement } from './commun.js?v=410';
+import { icone as pic } from './icones.js?v=410';
+import { TYPES, tresorDe, objetDe, possedes, porte, equipe, ajoute, juste, propre, trouves, note, donnable, pourDon, recoitDon, retireObjet, donAffiche, appliqueDons, ANE, aObjet, obtientObjet, enVente } from './tresors.js?v=410';
+import { montreObjet, dessineObjet, dessineComplet } from '../combat/parure.js?v=410';
+import { boucle } from '../combat/boucle.js?v=410';
+import { recoit, lienFiche, plusRecent } from './sceau.js?v=410';
+import { ciel } from './ciel.js?v=410';
+import { scene } from '../combat/scene.js?v=410';
+import { speciaux } from '../combat/speciaux.js?v=410';
+import * as son from '../combat/son.js?v=410';
+import * as X from './scanner.js?v=410';
+import * as P from './planning.js?v=410';
 const icone = s => { const n = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); n.setAttribute('viewBox', '0 0 8 8'); n.setAttribute('shape-rendering', 'crispEdges'); n.setAttribute('aria-hidden', 'true'); n.innerHTML = `<path d="${s.icone.flatMap((l, y) => [...l].map((c, x) => c === '#' ? `M${x} ${y}h1v1h-1z` : '')).join('')}"/>`; return n; };
 // six cases par page ; au-delà, deux flèches et « 1 sur 2 »
   const FLECHE = ['...#....', '..##....', '.#######', '########', '.#######', '..##....', '...#....', '........'], pages = (n, k, va) => n <= 6 ? el('div', { class: 't-pages vide' }) : el('div', { class: 't-pages' }, el('button', { type: 'button', 'aria-label': 'Page précédente', onclick: () => { son.joue('tic'); va((k + Math.ceil(n / 6) - 1) % Math.ceil(n / 6)); } }, icone({ icone: FLECHE })), el('span', {}, `${k + 1} sur ${Math.ceil(n / 6)}`), el('button', { type: 'button', class: 'd', 'aria-label': 'Page suivante', onclick: () => { son.joue('tic'); va((k + 1) % Math.ceil(n / 6)); } }, icone({ icone: FLECHE })));
@@ -29,7 +29,7 @@ async function toutEffacer() {
   try { sessionStorage.clear(); } catch { }
   try { await new Promise(r => { const q = indexedDB.deleteDatabase('arena'); q.onsuccess = q.onerror = q.onblocked = r; }); } catch { }
   try { for (const k of await caches.keys()) if (/^arena-/.test(k)) await caches.delete(k); } catch { }
-  try { const sw = new URL('../sw.js?v=408', location.href).href; for (const r of await navigator.serviceWorker?.getRegistrations?.() || []) if ([r.active, r.waiting, r.installing].some(w => w?.scriptURL.split('?')[0] === sw)) await r.unregister(); } catch { }
+  try { const sw = new URL('../sw.js?v=410', location.href).href; for (const r of await navigator.serviceWorker?.getRegistrations?.() || []) if ([r.active, r.waiting, r.installing].some(w => w?.scriptURL.split('?')[0] === sw)) await r.unregister(); } catch { }
 }
 export async function ouvre() {
   document.documentElement.classList.add('tel'); pleinEcran(); const A = $('#app'), q = new URLSearchParams(location.search), code = nettoie(q.get('c') || '');
@@ -144,7 +144,7 @@ export async function ouvre() {
       el('section', { class: 't-lauriers', 'aria-label': 'Accomplissements' }, D.succes.map(u => { const o = aSucces(e, u.id); return el('button', { class: o ? 'oui' : 'non', 'aria-label': `${u.nom}, ${o ? 'obtenu' : 'à obtenir'}`, onclick: () => feuille(u.nom, el('div', { class: 'grosse ' + (o ? 'oui' : 'non') }, icone(u)), el('p', {}, u.texte), el('p', { class: 'note' }, o ? `Obtenu. Donne le titre « ${u.titre} ».` : 'Pas encore obtenu.')) }, icone(u)); })),
       el('div', { class: 't-actions' }, [['rond t-info', 'Informations', menu, INFO], ['rond t-carre', 'Scanner un QR code', scanne, SCAN], ['rond t-carre', 'Mon QR code', monCode, CARTE], ['rond t-carre', mot('garderobe'), () => garderobe(), CINTRE]].map(([c, t, f, i]) => el('button', { class: c, 'aria-label': t, title: t, onclick: f }, icone({ icone: i })))));
     heros = scene(cad, p); if (p.dits) setTimeout(() => cad.isConnected && parle(true), 700); majSuite(); if (!ecoute) { ecoute = true; P.suis({ maj(l, lu, perdu) { Object.assign(plan, { l, lu, perdu: !!perdu }); majSuite(); if (page !== null && $('.t-planning')) planning(page); }, change: c => annonce('Planning mis à jour', c.map(P.phrase)), bientot: e => annonce('Dans cinq minutes', [e.nom], true) }); surChangement(() => session.lit() ? (fiche()) : location.reload()); }
-    if (corne) { const c = corne; corne = null; import('./corne.js?v=408').then(async K => { const [{ demandeCle }, { signeGage }] = await Promise.all([import('./cle.js?v=408'), import('./sceau.js?v=408')]); K.joueCorne({ s, t: c.t, secret: c.secret, p, feuille, son, demandeCle, signeGage, habille: () => { habits = true; } }); }); }
+    if (corne) { const c = corne; corne = null; import('./corne.js?v=410').then(async K => { const [{ demandeCle }, { signeGage }] = await Promise.all([import('./cle.js?v=410'), import('./sceau.js?v=410')]); K.joueCorne({ s, t: c.t, secret: c.secret, p, feuille, son, demandeCle, signeGage, habille: () => { habits = true; } }); }); }
     else if (boutique) { const b = boutique; boutique = null; magasin(b); }
     else if (cadeauMag) { const o = cadeauMag; cadeauMag = null; const c = el('canvas', { class: 't-objet' }); feuille('Cadeau reçu', el('div', { class: 't-rayons' }, c), el('h3', {}, o.nom), el('p', { class: 't-genre' }, TYPES[o.type][0]), el('p', {}, o.texte || '')); montreObjet(c, o, D.parId[s.id]); son.joueDes('tresor'); navigator.vibrate?.([40, 40, 120]); }
     else if (trouve) { const t = trouve; trouve = null; revele(t); } else if (avant) recompense(avant, e, p); else if (message) feuille(message[0], el('p', {}, message[1])); avant = message = null;
@@ -199,7 +199,7 @@ export async function ouvre() {
   }
   async function monCode() { if (!prenoms.de(s.id)) return monPrenom(); // déconnexion cachée : garder le doigt sur le code deux secondes
     let m; const sortie = el('button', { class: 'bouton discret cache', onclick() { session.garde(s); session.ecrit(null); location.reload(); } }, 'Se déconnecter'), remet = el('button', { class: 'bouton discret cache', async onclick() { // tout effacer de cette fiche sur ce téléphone, avec la clé de l'arène pour qu'on ne rejoue pas la Corne à volonté
-      const [{ demandeCle }, T] = await Promise.all([import('./cle.js?v=408'), import('./tresors.js?v=408')]); const k = await demandeCle({ titre: 'Réinitialiser le téléphone', texte: "Efface tout ce que le jeu garde ici : fiches, trésors, progression, réglages, copie hors ligne. La clé de l'arène confirme.", action: 'Effacer', danger: true, toujours: true }); if (!k) return;
+      const [{ demandeCle }, T] = await Promise.all([import('./cle.js?v=410'), import('./tresors.js?v=410')]); const k = await demandeCle({ titre: 'Réinitialiser le téléphone', texte: "Efface tout ce que le jeu garde ici : fiches, trésors, progression, réglages, copie hors ligne. La clé de l'arène confirme.", action: 'Effacer', danger: true, toujours: true }); if (!k) return;
       T.efface(s.id); await toutEffacer(); location.replace(location.pathname); } }, 'Réinitialiser le téléphone'), c = el('button', { class: 't-code', 'aria-label': `Ton code : ${s.code.split('').join(' ')}`, onpointerdown() { m = setTimeout(() => { sortie.classList.remove('cache'); remet.classList.remove('cache'); }, 2000); }, oncontextmenu: e => e.preventDefault() }, s.code); for (const n of ['pointerup', 'pointerleave', 'pointercancel']) c.addEventListener(n, () => clearTimeout(m));
     feuille('Mon QR code', el('div', { class: 't-monqr' }, qr(await lienFiche(s), 'Ton QR code', 'L')), el('button', { type: 'button', class: 't-moi', 'aria-label': `${prenoms.de(s.id)}, changer de prénom`, onclick: monPrenom }, prenoms.de(s.id), icone({ icone: ['.....##.', '....####', '...###.#', '..###.#.', '.###.#..', '##.##...', '#..#....', '###.....'] })), c, el('p', {}, "Montre ce QR code aux portes ou à la caméra de l'arène. Il contient toute ta progression et ta garde-robe. Garde-le pour toi."), el('div', { class: 'cr-actions' }, sortie, remet));
   }

@@ -1,9 +1,10 @@
 // Les autres espèces de familiers, dessinées exactement comme Lilou et Lola (le cavalier de familiers.js) : de profil vers la droite,
 // avec les pièces ombrées et cernées de noir de la Toile des personnages, même grain, même échelle, mêmes poses.
 // o : q queue, t tête [x, y], p quatre pattes, s assis, c couché, g gueule, l langue, o oreille, d dos, clos yeux fermés
-import { Toile, rampe, hex } from './sprites.js?v=408';
+import { Toile, rampe, hex } from './sprites.js?v=410';
 const X = x => 50 + x, Y = y => 90 - y, NOIR = [24, 18, 20], BLANC = [255, 252, 244], ROSE = [232, 120, 136], GUEULE = [196, 74, 84];
 const fin = T => { const k = document.createElement('canvas'); k.width = T.W; k.height = T.H; k.getContext('2d').putImageData(new ImageData(T.d, T.W, T.H), 0, 0); const r = document.createElement('canvas'); r.width = 56; r.height = 44; r.getContext('2d').drawImage(k, -(50 - 27), -(90 - 40)); return r; };
+const raccord = (T, formes, pal) => T.piece(formes, pal, { contour: false });
 const pts = (T, l, c) => T.pts(l.map(([a, b]) => [X(a), Y(b)]), c), poly = l => ['p', l.map(([a, b]) => [X(a), Y(b)])];
 // l'œil du cavalier : quatre pixels sombres, un reflet ; fermé, un trait
 const oeil = (T, x, y, clos, iris) => { if (clos) return pts(T, [[x, y + 1], [x + 1, y], [x + 2, y + 1]], NOIR); pts(T, [[x, y], [x + 1, y], [x + 2, y], [x, y + 1], [x + 1, y + 1], [x + 2, y + 1], [x + 1, y + 2], [x, y + 2]], [30, 18, 14]); if (iris) pts(T, [[x + 2, y], [x + 2, y + 1]], iris); pts(T, [[x + 1, y + 2]], BLANC); };
@@ -17,17 +18,19 @@ function dessineChat(T, R, o, dx = 0) {
   { const b = s || c ? [x(-8), 2.5] : [x(-9), 12.5 + d], a = (c ? 85 : s ? 70 : 20) - q * 22, r = a * Math.PI / 180, m = [b[0] - Math.sin(r) * 6, b[1] + Math.cos(r) * 6], u = [m[0] - (c || s ? 5 : 1.5), m[1] + (c || s ? -.5 : 5.5)];
     T.piece([['k', X(b[0]), Y(b[1]), 1.6, X(m[0]), Y(m[1]), 1.5], ['k', X(m[0]), Y(m[1]), 1.5, X(u[0]), Y(u[1]), 1.3]], N, { plis: raies }); }
   if (c) { T.piece([['e', X(x(-1)), Y(4.5), 11, 4.6]], N, { metal: 1, plis: raies }); T.piece([['k', X(x(5)), Y(1.8), 1.7, X(x(12)), Y(1.4), 1.5]], N, {}); if (R.ventre) T.piece([['e', X(x(12)), Y(1.2), 2, 1.1]], B, { contour: false }); }
-  else if (s) { patte(4, .05, 9, 1); T.piece([['k', X(x(-5)), Y(6), 5.2, X(x(4)), Y(12 + d), 4.4]], N, { metal: 1, plis: raies }); T.piece([['e', X(x(-5)), Y(4), 4.8, 4]], N, { plis: raies }); if (R.ventre) T.piece([['e', X(x(6)), Y(10 + d), 2.2, 3.4]], B, { contour: false }); patte(6.5, .02, 8, 0); }
+  else if (s) { patte(4, .05, 9, 1); T.piece([['k', X(x(-5)), Y(6), 5.2, X(x(4)), Y(12 + d), 4.4]], N, { metal: 1, plis: raies }); T.piece([['e', X(x(-5)), Y(4), 4.8, 4]], N, { plis: raies }); if (R.ventre) T.piece([['e', X(x(6)), Y(10 + d), 2.2, 3.4]], B, { contour: false }); patte(6.5, .02, 8, 0); raccord(T, [['k', X(x(6.5)), Y(9.6), 2.1, X(x(6.6)), Y(6.8), 1.8]], N); }
   else {
     patte(-7, p[2], 8, 1); patte(5, p[0], 8, 1);
     T.piece([['k', X(x(-6)), Y(11 + d), 4.8, X(x(5)), Y(12 + d), 4.9]], N, { metal: 1, plis: raies }); if (R.ventre) T.piece([['e', X(x(4)), Y(9 + d), 3.6, 2.4]], B, { contour: false });
     patte(-5, p[3], 8, 0); patte(7, p[1], 8, 0);
+    for (const [a0, a] of [[-5, p[3]], [7, p[1]]]) raccord(T, [['k', X(x(a0)), Y(9.8 + d), 2.2, X(x(a0 + Math.sin(a) * 1.4)), Y(6.6), 1.8]], N);
   }
   // la tête : ronde, museau court, oreilles pointues
   T.piece([poly([[hx - 4.6, hy + 2.4], [hx - 3.8 - or, hy + 8.6], [hx - .6, hy + 4.6]])], N, { sombre: 1 });
   if (g) T.piece([['e', X(hx + 5), Y(hy - 3.6), 2.4, 1.5]], N, {});
   T.piece([['c', X(hx), Y(hy), 5.4], ['e', X(hx + 4), Y(hy - 1.6 + g * .5), 3, 2.4]], N, { metal: 1, plis: raies });
   if (R.ventre) T.piece([['e', X(hx + 4.6), Y(hy - 2.4 + g * .5), 2.4, 1.6], ['e', X(hx + 2.5), Y(hy - 3.6), 2.2, 1.3]], B, { contour: false });
+  raccord(T, [['k', X(hx - 3.2), Y(hy - 3), 2.4, X(c ? x(5) : s ? x(3) : x(3.5)), Y(c ? 6 : 11 + d), 2.8]], N);
   T.piece([poly([[hx - 1.4, hy + 4.6], [hx + 1.6 - or * .5, hy + 9.6], [hx + 3.8, hy + 3.8]])], N, {}); pts(T, [[hx + 1.2, hy + 6.2], [hx + 1.4, hy + 7.2], [hx + 2, hy + 5.6]], oreille);
   pts(T, [[hx + 7, hy - 1 + g * .5]], hex(R.nez || '#d07080')); if (g) pts(T, [[hx + 4, hy - 4], [hx + 5, hy - 4], [hx + 6, hy - 4]], GUEULE); if (l) pts(T, [[hx + 5, hy - 5], [hx + 6, hy - 5]], ROSE);
   oeil(T, hx + 1, hy, clos, iris);
@@ -45,12 +48,13 @@ export function chihuahua(R, o = {}) {
     T.piece([['k', X(b[0]), Y(b[1]), 1, X(m[0]), Y(m[1]), .9], ['k', X(m[0]), Y(m[1]), .9, X(u[0]), Y(u[1]), .7]], N, {}); }
   if (c) T.piece([['e', X(0), Y(3.8), 8, 3.6]], N, { metal: 1 });
   else if (s) { patte(3.5, .04, 8, 1); T.piece([['k', X(-3.5), Y(5), 3.8, X(3), Y(10 + d), 3.4]], N, { metal: 1 }); T.piece([['e', X(-3.5), Y(3.4), 3.6, 3]], N, {}); T.piece([['e', X(4.6), Y(8.5 + d), 1.6, 2.6]], B, { contour: false }); patte(5.5, .02, 7, 0); }
-  else { patte(-5, p[2], 7.5, 1); patte(4, p[0], 7.5, 1); T.piece([['k', X(-4.5), Y(10 + d), 3.6, X(4), Y(10.6 + d), 3.6]], N, { metal: 1 }); T.piece([['e', X(3), Y(8.2 + d), 2.6, 1.6]], B, { contour: false }); patte(-3.5, p[3], 7.5, 0); patte(5.5, p[1], 7.5, 0); }
+  else { patte(-5, p[2], 7.5, 1); patte(4, p[0], 7.5, 1); T.piece([['k', X(-4.5), Y(10 + d), 3.6, X(4), Y(10.6 + d), 3.6]], N, { metal: 1 }); T.piece([['e', X(3), Y(8.2 + d), 2.6, 1.6]], B, { contour: false }); patte(-3.5, p[3], 7.5, 0); patte(5.5, p[1], 7.5, 0); for (const [a0, a] of [[-3.5, p[3]], [5.5, p[1]]]) raccord(T, [['k', X(a0), Y(9 + d), 1.6, X(a0 + Math.sin(a)), Y(6.4), 1.3]], N); }
   // oreilles en ailes de chauve-souris, tête ronde, museau court et clair
   T.piece([poly([[hx - 3.8, hy + 2.2], [hx - 7 - or, hy + 10.5], [hx - .4, hy + 4.4]])], N, { sombre: 1 });
   if (g) T.piece([['e', X(hx + 4.6), Y(hy - 3.2), 2, 1.3]], N, {});
   T.piece([['c', X(hx), Y(hy), 4.9], ['e', X(hx + 3.8), Y(hy - 1.6 + g * .5), 2.4, 1.9]], N, { metal: 1 });
   T.piece([['e', X(hx + 4.2), Y(hy - 2 + g * .5), 2, 1.4]], rampe(R.museau || R.ventre || R.dos), { contour: false });
+  raccord(T, [['k', X(hx - 2.8), Y(hy - 2.8), 2.2, X(c ? 4 : s ? 2.5 : 3), Y(c ? 5 : 10 + d), 2.6]], N);
   T.piece([poly([[hx - 1.2, hy + 4.2], [hx + 1 - or * .5, hy + 12.4], [hx + 3.8, hy + 3.4]])], N, {}); pts(T, [[hx + 1, hy + 6], [hx + 1.2, hy + 7], [hx + 1.4, hy + 8], [hx + 1.8, hy + 5.4], [hx + 1, hy + 9]], oreille);
   pts(T, [[hx + 6, hy - 1.2 + g * .5], [hx + 6, hy - 2 + g * .5]], NOIR); if (g) pts(T, [[hx + 3.5, hy - 3.6], [hx + 4.5, hy - 3.6], [hx + 5.5, hy - 3.6]], GUEULE); if (l) pts(T, [[hx + 4.5, hy - 4.6], [hx + 5.5, hy - 4.6]], ROSE);
   // de gros yeux ronds et brillants
@@ -71,11 +75,13 @@ export function vache(R, o = {}) {
     patte(-9, p[2], 1); patte(5, p[0], 1);
     T.piece([['k', X(-8), Y(11.5 + d), 6, X(5), Y(12 + d), 6]], N, { metal: 1 }); taches(10 + d); T.piece([['e', X(-2), Y(5.8 + d), 1.8, 1.1]], rampe('#f2a8b8'), {});
     patte(-7, p[3], 0); patte(7, p[1], 0);
+    for (const [a0, a] of [[-7, p[3]], [7, p[1]]]) raccord(T, [['k', X(a0), Y(8.4 + d), 2.6, X(a0 + Math.sin(a) * 1.5), Y(5.6), 2.2]], N);
   }
   // oreille du fond, cornes, tête, museau, oreille de devant
   T.piece([['k', X(hx - 3), Y(hy + 3), 1.2, X(hx - 7.5 - or), Y(hy + 2), 1.6]], N, { sombre: 1 });
   T.piece([['k', X(hx - 2.2), Y(hy + 4.6), 1.1, X(hx - 2.8), Y(hy + 7.6), .8], ['k', X(hx + 1.6), Y(hy + 4.6), 1.1, X(hx + 2.2), Y(hy + 7.6), .8]], CORNE, {});
   T.piece([['e', X(hx), Y(hy), 4.8, 5.2], ['k', X(hx), Y(hy - 2), 3.8, X(hx + 3), Y(hy - 3.4), 3.4]], N, { metal: 1 });
+  raccord(T, [['k', X(hx - 2.6), Y(hy - 3.2), 3, X(c ? 6 : s ? 3 : 4), Y(c ? 6 : 11 + d), 3.4]], N);
   if (g) T.piece([['e', X(hx + 4), Y(hy - 7), 2.2, 1.2]], M, {});
   T.piece([['e', X(hx + 3.6), Y(hy - 4.2 + g * .4), 3.6, 2.7]], M, { metal: 1 }); pts(T, [[hx + 3, hy - 3.6], [hx + 6, hy - 3.6]], [110, 56, 56]); if (l) pts(T, [[hx + 4, hy - 7.2], [hx + 5, hy - 7.2]], ROSE);
   T.piece([['k', X(hx - 2.4), Y(hy + 2.2), 1.2, X(hx - 6.5 - or), Y(hy + .6), 1.7]], N, {}); pts(T, [[hx - 5, hy + 1], [hx - 4, hy + 1.2]], oreille);
@@ -98,6 +104,7 @@ export function souris(R, o = {}) {
   // oreille du fond, tête et museau pointu, oreille de devant
   T.piece([['c', X(hx - 2.6), Y(hy + 3.6), 2.8]], N, { sombre: 1 }); T.piece([['c', X(hx - 2.6), Y(hy + 3.6), 1.6]], Ro, { contour: false, sombre: 1 });
   T.piece([['c', X(hx), Y(hy), 3.6], ['k', X(hx + 1), Y(hy - .4), 2.6, X(hx + 5.2), Y(hy - 1.6), 1]], N, { metal: 1 });
+  raccord(T, [['k', X(hx - 1.6), Y(hy - 2), 2, X(2), Y(c ? 4 : s ? 7 : 6), 2.4]], N);
   T.piece([['e', X(hx + 2.4), Y(hy - 1.8), 2.2, 1.1]], B, { contour: false });
   T.piece([['c', X(hx - .2), Y(hy + 4.2), 3.1]], N, {}); T.piece([['c', X(hx), Y(hy + 4), 1.8]], Ro, { contour: false });
   pts(T, [[hx + 6, hy - 1.6]], hex(R.nez || '#e07888')); if (g) pts(T, [[hx + 3.5, hy - 2.8], [hx + 4.5, hy - 2.8]], GUEULE);
@@ -115,7 +122,7 @@ export function tortue(R, o = {}) {
   // la tête au bout du cou, ou rentrée
   const sort = c ? 0 : 1, hx = (sort ? 13.5 + t[0] * .6 : 9.5) + (s ? -1 : 0), hy = by + (sort ? 4.2 + t[1] * .4 : 2.4);
   if (sort) T.piece([['k', X(7), Y(by + 2), 2, X(hx - 1.5), Y(hy - .2), 1.9]], K, { metal: 1 });
-  T.piece([['e', X(hx), Y(hy), 3.4, 2.8]], K, { metal: 1 });
+  T.piece([['e', X(hx), Y(hy), 3.4, 2.8]], K, { metal: 1 }); if (sort) raccord(T, [['k', X(hx - 2.4), Y(hy - .4), 1.6, X(hx - 3.6), Y(hy - .8), 1.6]], K);
   if (!(c && clos)) { if (clos || c) pts(T, [[hx, hy + .6], [hx + 1, hy + .2], [hx + 2, hy + .6]], NOIR); else { pts(T, [[hx + 1, hy + 1], [hx + 2, hy + 1], [hx + 1, hy], [hx + 2, hy]], [30, 18, 14]); pts(T, [[hx + 1, hy + 1]], BLANC); } }
   if (g) pts(T, [[hx + 1.6, hy - 1.4], [hx + 2.6, hy - 1.4]], GUEULE); if (l) pts(T, [[hx + 3, hy - 1.6]], [140, 210, 100]);
   // la carapace : un dôme, puis des plaques cernées de brun sombre, puis la bordure
