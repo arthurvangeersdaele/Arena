@@ -4590,9 +4590,9 @@
         },
         "stats": {
             "force": 7,
-            "defense": 4,
+            "defense": 5,
             "vitesse": 8,
-            "vie": 5,
+            "vie": 6,
             "faveur": 4
         },
         "croissance": [
@@ -4610,11 +4610,11 @@
         "special": {
             "nom": "Trempé dans le Styx",
             "type": "renfort",
-            "duree": 3,
+            "duree": 4,
             "degats": 0,
-            "multiplicateur": 1.35,
+            "multiplicateur": 1.5,
             "visuel": "styx",
-            "texte": "Pendant trois secondes, il est invulnérable et frappe plus fort."
+            "texte": "Pendant quatre secondes, il est invulnérable et frappe bien plus fort."
         },
         "speciaux_suivants": [
             {

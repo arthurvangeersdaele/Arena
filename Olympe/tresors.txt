@@ -40,3 +40,4 @@
 {"gage":"Mime un héros qui affronte l'Hydre, sans un mot."}
 {"gage":"Fais trois tours sur toi-même comme Éole qui souffle."}
 {"gage":"Invente un compliment digne d'Aphrodite pour quelqu'un de la salle."}
+{"magasin":"Clé du magasin","empreinte":"6d3274e98f89556167963d440f764589","coffre":"BO0rmBqlrG6BSgEwqOOv1bL9de5tKag4HDPzG0RMKHAwJAH8dLr_4dpzmPeRlseD1OV0DqKePZHm5lVGkaiChtQ8urusuZx1NsA9MU04Bp7Z8xijS4jF30jSqUVU9tZRyW8pnGYQ2McuXpRjntKKlA"}

@@ -3,14 +3,14 @@
 // - data/garderobe.json : les objets possibles. tresors.txt : un trésor par ligne (objet, question, réponses, empreinte du secret). Le secret n'est que dans le QR code.
 // - Le téléphone garde { s: secret, i: numéro, r: réponse } (trouves). « Mon QR code » porte à l'arène ceux qu'elle ne connaît pas encore, les réponses, et ce que le personnage a choisi de mettre.
 // - L'arène vérifie, retient, et ajoute les trésors au sceau de la progression : le téléphone n'a plus besoin de les redire.
-import { habit } from '../combat/habit.js?v=394';
-import { D, empreinte } from './commun.js?v=394';
+import { habit } from '../combat/habit.js?v=396';
+import { D, empreinte } from './commun.js?v=396';
 export const TYPES = { tenue: ['Tenue', 'Tenues'], arme: ['Arme', 'Armes'], effet: ['Effet', 'Effets'], familier: ['Familier', 'Familiers'], potion: ['Potion', 'Potions'], dialogue: ['Dialogue', 'Dialogues'], artefact: ['Artéfact', 'Artéfacts'] };
 const lis = k => { try { return JSON.parse(localStorage.getItem(`${D.config.jeu.id}.${k}`)) || {}; } catch { return {}; } }, ecris = (k, o) => { try { localStorage.setItem(`${D.config.jeu.id}.${k}`, JSON.stringify(o)); } catch { } };
 export const propre = s => String(s).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
 export const numero = e => parseInt(e.slice(0, 5), 16); // court nom d'un trésor, tiré de son empreinte
 // une ligne de tresors.txt ; null si elle est illisible
-export function ligne(l) { let o; try { o = JSON.parse(l.trim().replace(/,$/, '')); } catch { return null; } if (o.corne) return /^[0-9a-f]{32}$/.test(o.empreinte || '') && Array.isArray(o.lots) && o.lots.some(c => objetDe(c)?.type === 'artefact') ? { ...o, corne: String(o.corne).slice(0, 40), lots: o.lots.filter(c => objetDe(c)?.type === 'artefact').slice(0, 5), i: numero(o.empreinte) } : null; const b = objetDe(o.objet); return b && /^[0-9a-f]{32}$/.test(o.empreinte || '') && Array.isArray(o.reponses) && o.reponses.length > 1 && o.question ? { ...o, reponses: o.reponses.slice(0, 4), bonnes: o.bonnes || [], i: numero(o.empreinte) } : null; }
+export function ligne(l) { let o; try { o = JSON.parse(l.trim().replace(/,$/, '')); } catch { return null; } if (o.magasin) return /^[0-9a-f]{32}$/.test(o.empreinte || '') ? { ...o, magasin: String(o.magasin).slice(0, 40), i: numero(o.empreinte) } : null; if (o.corne) return /^[0-9a-f]{32}$/.test(o.empreinte || '') && Array.isArray(o.lots) && o.lots.some(c => objetDe(c)?.type === 'artefact') ? { ...o, corne: String(o.corne).slice(0, 40), lots: o.lots.filter(c => objetDe(c)?.type === 'artefact').slice(0, 5), i: numero(o.empreinte) } : null; const b = objetDe(o.objet); return b && /^[0-9a-f]{32}$/.test(o.empreinte || '') && Array.isArray(o.reponses) && o.reponses.length > 1 && o.question ? { ...o, reponses: o.reponses.slice(0, 4), bonnes: o.bonnes || [], i: numero(o.empreinte) } : null; }
 export const objetDe = c => D.garderobe.find(o => o.code === c);
 export const gage = l => { try { const o = JSON.parse(l.trim().replace(/,$/, '')); return typeof o.gage === 'string' && o.gage.trim() ? o.gage.trim().slice(0, 160) : null; } catch { return null; } };
 
@@ -19,6 +19,12 @@ export const gage = l => { try { const o = JSON.parse(l.trim().replace(/,$/, '')
 export const CHANCE = { bronze: 1 / 3, argent: 1 / 8, or: 1 / 20, platine: 1 / 45, legende: 1 / 100 }, GAGE = .22;
 const ORDRE = ['legende', 'platine', 'or', 'argent', 'bronze'], rang = c => ORDRE.indexOf(objetDe(c)?.niveau);
 export const lotNumero = (t, k) => 2000000 + t.i * 6 + k; // chaque lot d'une carte a son numéro de trésor
+// la clé du magasin : une carte qui donne d'un coup tous les objets de la garde-robe (sauf le bonnet d'âne) ; chaque objet a son numéro, tiré de son code
+export const MAGASIN = 7000000, numMagasin = c => MAGASIN + c.charCodeAt(0) * 128 + c.charCodeAt(1);
+export const lotsMagasin = t => D.garderobe.filter(o => o.code !== ANE).map(o => ({ objet: o.code, i: numMagasin(o.code), de: t, question: '', reponses: [], bonnes: [] }));
+const duMagasin = (id, t) => lotsMagasin(t).filter(x => !condamne(id)?.o.includes(x.objet)).map(x => x.i);
+export function obtientMagasin(id, secret, t) { note(id, [...trouves(id).filter(a => a.s !== secret), { s: secret, i: t.i, r: 'M' }]); return ajoute(id, duMagasin(id, t)); }
+export const aMagasin = (id, secret) => trouves(id).some(a => a.s === secret && a.r === 'M');
 export const lotsDe = t => t.lots.map((c, k) => ({ objet: c, i: lotNumero(t, k), de: t, question: '', reponses: [], bonnes: [] }));
 export async function tirage(secret, id, t) {
   const h = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${D.config.jeu.id}|corne|${id}|${propre(secret)}`))), u = (h[0] * 16777216 + h[1] * 65536 + h[2] * 256 + h[3]) / 4294967296, v = (h[4] * 256 + h[5]) / 65536;
@@ -35,7 +41,7 @@ export async function tresorDe(secret) { const s = propre(secret); if (s.length 
 // ---------- ce que chacun possède et porte ----------
 export const possedes = id => (lis('tresors')[id] || []).map(parNumero).filter(Boolean), numeros = id => lis('tresors')[id] || [];
 export const aObjet = (id, code) => possedes(id).some(t => t.objet === code);
-export function ajoute(id, l) { const o = lis('tresors'), a = o[id] || [], neuf = l.filter(i => Number.isInteger(i) && !a.includes(i)); if (neuf.length) { o[id] = [...a, ...neuf].slice(-60); ecris('tresors', o); } return neuf.map(parNumero).filter(Boolean); }
+export function ajoute(id, l) { const o = lis('tresors'), a = o[id] || [], neuf = l.filter(i => Number.isInteger(i) && !a.includes(i)); if (neuf.length) { o[id] = [...a, ...neuf].slice(-120); ecris('tresors', o); } return neuf.map(parNumero).filter(Boolean); }
 export const porte = id => { const p = { ...lis('porte')[id] }; if (aObjet(id, ANE)) p.artefact = ANE; return Object.keys(TYPES).map(t => objetDe(p[t])).filter(o => o && aObjet(id, o.code)); };
 export function equipe(id, type, code) { if (type === 'artefact' && aObjet(id, ANE)) code = ANE; const o = lis('porte'), p = { ...o[id] }; if (code) p[type] = code; else delete p[type]; o[id] = p; ecris('porte', o); habille(id); }
 // le personnage p avec les objets l : c'est la seule fonction qui change son apparence
@@ -63,8 +69,8 @@ export const juste = (t, r) => !t.bonnes.length || t.bonnes.slice().sort().join(
 // ---------- du téléphone à l'arène ----------
 // « SECRET-02.SECRET-1 » : renvoie les objets qui n'étaient pas encore connus ici
 // un lot de la Corne est-il vraiment gagné ? r : 'W' (gagné), 'G' + signature (gage validé), ou 'D' + qui l'a donné + '~' + sa preuve à lui (un don, éventuellement de main en main)
-async function lotDe(s, id, r, t, n = 0) { if (r?.[0] === 'D' && n < 8) { const k = r.indexOf('~'), de = r.slice(1, k); return k > 1 && D.parId[de] ? lotDe(s, de, r.slice(k + 1), t, n + 1) : null; } const x = await tirage(s, id, t); return x.issue === 'gagne' && r === 'W' || x.issue === 'gage' && r?.[0] === 'G' && await (await import('./sceau.js?v=394')).gageValide(id, s, r.slice(1)) ? x.lot : null; }
-export async function recoitTresors(id, texte) { const l = []; for (const m of String(texte).split('.').slice(0, 20)) { const k = m.indexOf('-'), s = k < 0 ? m : m.slice(0, k), r = k < 0 ? '' : m.slice(k + 1), t = s && await tresorDe(s); if (!t) continue; if (t.corne) { const lot = await lotDe(s, id, r, t); if (lot == null || condamne(id)?.o.includes(t.lots[lot])) continue; l.push(lotNumero(t, lot)); if (r[0] === 'D' && await centrale()) vuDon(id, `${s}-${r}`, t.lots[lot], r.slice(1, r.indexOf('~'))); continue; } if (r) repond(id, t.i, r); l.push(t.i); } return ajoute(id, l).map(t => ({ ...objetDe(t.objet) })); }
+async function lotDe(s, id, r, t, n = 0) { if (r?.[0] === 'D' && n < 8) { const k = r.indexOf('~'), de = r.slice(1, k); return k > 1 && D.parId[de] ? lotDe(s, de, r.slice(k + 1), t, n + 1) : null; } const x = await tirage(s, id, t); return x.issue === 'gagne' && r === 'W' || x.issue === 'gage' && r?.[0] === 'G' && await (await import('./sceau.js?v=396')).gageValide(id, s, r.slice(1)) ? x.lot : null; }
+export async function recoitTresors(id, texte) { const l = []; for (const m of String(texte).split('.').slice(0, 20)) { const k = m.indexOf('-'), s = k < 0 ? m : m.slice(0, k), r = k < 0 ? '' : m.slice(k + 1), t = s && await tresorDe(s); if (!t) continue; if (t.magasin) { if (r === 'M') l.push(...duMagasin(id, t)); continue; } if (t.corne) { const lot = await lotDe(s, id, r, t); if (lot == null || condamne(id)?.o.includes(t.lots[lot])) continue; l.push(lotNumero(t, lot)); if (r[0] === 'D' && await centrale()) vuDon(id, `${s}-${r}`, t.lots[lot], r.slice(1, r.indexOf('~'))); continue; } if (r) repond(id, t.i, r); l.push(t.i); } return ajoute(id, l).map(t => ({ ...objetDe(t.objet) })); }
 // ---------- le don d'un objet : un QR code « secret-preuve », comme dans la fiche ; qui donne le perd une fois le don confirmé ----------
 const entreeDe = (id, o) => trouves(id).find(x => x.r && !['X', '?'].includes(x.r) && parNumero(x.i)?.objet === o.code && possedes(id).some(t => t.i === x.i));
 export const donnable = (id, o) => !!entreeDe(id, o);
@@ -91,7 +97,7 @@ export function reprend(o) { let n = 0; for (const [id, l] of Object.entries(o?.
 
 // ---------- le double don : un QR de don scanné par deux personnes ----------
 // L'arène centrale retient chaque don présenté (dons-vus) ; dès qu'un même don arrive par deux fiches, tous ceux qui l'ont présenté, et qui l'a donné, sont condamnés (tricheurs)
-const centrale = async () => (await import('./sceau.js?v=394')).officielle();
+const centrale = async () => (await import('./sceau.js?v=396')).officielle();
 export const condamnes = () => lis('tricheurs'), condamne = id => lis('tricheurs')[id];
 function vuDon(id, jeton, code, donneur) {
   const V = lis('dons-vus'), e = V[jeton] ||= { o: code, d: donneur, a: [] }; if (e.a.includes(id)) return; e.a.push(id); ecris('dons-vus', V); if (e.a.length < 2) return;
