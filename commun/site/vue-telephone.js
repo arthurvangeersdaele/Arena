@@ -1,16 +1,17 @@
 // Téléphone : un portail, puis la fiche du joueur. Rien ne défile et rien ne mène ailleurs.
-import { relis, mot, qr, D, $, el, etat, niveau, cadre, stats, STATS, titre, TITRES, aSucces, nbSpeciaux, prenom, prenoms, teinte, nettoie, identifie, emballe, session, surChangement } from './commun.js?v=426';
-import { icone as pic } from './icones.js?v=426';
-import { TYPES, tresorDe, objetDe, possedes, porte, equipe, ajoute, juste, propre, trouves, note, donnable, pourDon, recoitDon, retireObjet, donAffiche, appliqueDons, ANE, aObjet, obtientObjet, enVente } from './tresors.js?v=426';
-import { montreObjet, dessineObjet, dessineComplet } from '../combat/parure.js?v=426';
-import { boucle } from '../combat/boucle.js?v=426';
-import { recoit, lienFiche, plusRecent } from './sceau.js?v=426';
-import { ciel } from './ciel.js?v=426';
-import { scene } from '../combat/scene.js?v=426';
-import { speciaux } from '../combat/speciaux.js?v=426';
-import * as son from '../combat/son.js?v=426';
-import * as X from './scanner.js?v=426';
-import * as P from './planning.js?v=426';
+import { relis, mot, qr, D, $, el, etat, niveau, cadre, stats, STATS, titre, TITRES, aSucces, nbSpeciaux, prenom, prenoms, teinte, nettoie, identifie, emballe, session, surChangement } from './commun.js?v=428';
+import { icone as pic } from './icones.js?v=428';
+import { TYPES, tresorDe, objetDe, possedes, porte, equipe, ajoute, juste, propre, trouves, note, donnable, pourDon, recoitDon, retireObjet, donAffiche, appliqueDons, ANE, aObjet, obtientObjet, enVente } from './tresors.js?v=428';
+import { montreObjet, dessineObjet, dessineComplet } from '../combat/parure.js?v=428';
+import { boucle } from '../combat/boucle.js?v=428';
+import { recoit, lienFiche, plusRecent } from './sceau.js?v=428';
+import { ciel } from './ciel.js?v=428';
+import { scene } from '../combat/scene.js?v=428';
+import { speciaux } from '../combat/speciaux.js?v=428';
+import * as son from '../combat/son.js?v=428';
+import * as X from './scanner.js?v=428';
+import { litEpc, groupes, euros } from './paiements.js?v=428';
+import * as P from './planning.js?v=428';
 const icone = s => { const n = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); n.setAttribute('viewBox', '0 0 8 8'); n.setAttribute('shape-rendering', 'crispEdges'); n.setAttribute('aria-hidden', 'true'); n.innerHTML = `<path d="${s.icone.flatMap((l, y) => [...l].map((c, x) => c === '#' ? `M${x} ${y}h1v1h-1z` : '')).join('')}"/>`; return n; };
 // six cases par page ; au-delà, deux flèches et « 1 sur 2 »
   const FLECHE = ['...#....', '..##....', '.#######', '########', '.#######', '..##....', '...#....', '........'];
@@ -32,7 +33,7 @@ async function toutEffacer() {
   try { sessionStorage.clear(); } catch { }
   try { await new Promise(r => { const q = indexedDB.deleteDatabase('arena'); q.onsuccess = q.onerror = q.onblocked = r; }); } catch { }
   try { for (const k of await caches.keys()) if (/^arena-/.test(k)) await caches.delete(k); } catch { }
-  try { const sw = new URL('../sw.js?v=426', location.href).href; for (const r of await navigator.serviceWorker?.getRegistrations?.() || []) if ([r.active, r.waiting, r.installing].some(w => w?.scriptURL.split('?')[0] === sw)) await r.unregister(); } catch { }
+  try { const sw = new URL('../sw.js?v=428', location.href).href; for (const r of await navigator.serviceWorker?.getRegistrations?.() || []) if ([r.active, r.waiting, r.installing].some(w => w?.scriptURL.split('?')[0] === sw)) await r.unregister(); } catch { }
 }
 export async function ouvre() {
   document.documentElement.classList.add('tel'); pleinEcran(); const A = $('#app'), q = new URLSearchParams(location.search), code = nettoie(q.get('c') || '');
@@ -148,7 +149,7 @@ export async function ouvre() {
       el('section', { class: 't-lauriers', 'aria-label': 'Accomplissements' }, D.succes.map(u => { const o = aSucces(e, u.id); return el('button', { class: o ? 'oui' : 'non', 'aria-label': `${u.nom}, ${o ? 'obtenu' : 'à obtenir'}`, onclick: () => feuille(u.nom, el('div', { class: 'grosse ' + (o ? 'oui' : 'non') }, icone(u)), el('p', {}, u.texte), el('p', { class: 'note' }, o ? `Obtenu. Donne le titre « ${u.titre} ».` : 'Pas encore obtenu.')) }, icone(u)); })),
       el('div', { class: 't-actions' }, [['rond t-info', 'Informations', menu, INFO], ['rond t-carre', 'Scanner un QR code', scanne, SCAN], ['rond t-carre', 'Mon QR code', monCode, CARTE], ['rond t-carre', mot('garderobe'), () => garderobe(), CINTRE]].map(([c, t, f, i]) => el('button', { class: c, 'aria-label': t, title: t, onclick: f }, icone({ icone: i })))));
     heros = scene(cad, p); if (p.dits) setTimeout(() => cad.isConnected && parle(true), 700); majSuite(); if (!ecoute) { ecoute = true; P.suis({ maj(l, lu, perdu) { Object.assign(plan, { l, lu, perdu: !!perdu }); majSuite(); if (page !== null && $('.t-planning')) planning(page); }, change: c => annonce('Planning mis à jour', c.map(P.phrase)), bientot: e => annonce('Dans cinq minutes', [e.nom], true) }); surChangement(() => session.lit() ? (fiche()) : location.reload()); }
-    if (corne) { const c = corne; corne = null; import('./corne.js?v=426').then(async K => { const [{ demandeCle }, { signeGage }] = await Promise.all([import('./cle.js?v=426'), import('./sceau.js?v=426')]); K.joueCorne({ s, t: c.t, secret: c.secret, p, feuille, son, demandeCle, signeGage, habille: () => { habits = true; } }); }); }
+    if (corne) { const c = corne; corne = null; import('./corne.js?v=428').then(async K => { const [{ demandeCle }, { signeGage }] = await Promise.all([import('./cle.js?v=428'), import('./sceau.js?v=428')]); K.joueCorne({ s, t: c.t, secret: c.secret, p, feuille, son, demandeCle, signeGage, habille: () => { habits = true; } }); }); }
     else if (boutique) { const b = boutique; boutique = null; magasin(b); }
     else if (cadeauMag) { const o = cadeauMag; cadeauMag = null; const c = el('canvas', { class: 't-objet' }); feuille('Cadeau reçu', el('div', { class: 't-rayons' }, c), el('h3', {}, o.nom), el('p', { class: 't-genre' }, TYPES[o.type][0]), el('p', {}, o.texte || '')); montreObjet(c, o, D.parId[s.id]); son.joueDes('tresor'); navigator.vibrate?.([40, 40, 120]); }
     else if (trouve) { const t = trouve; trouve = null; revele(t); } else if (avant) recompense(avant, e, p); else if (message) feuille(message[0], el('p', {}, message[1])); avant = message = null;
@@ -178,11 +179,17 @@ export async function ouvre() {
     const etatScan = el('p', { role: 'status' }, 'Autorise la caméra pour scanner.'), video = el('video', { class: 't-video', playsinline: '', muted: '', disablepictureinpicture: '', disableremoteplayback: '', tabindex: -1, 'aria-hidden': 'true' }), vue = el('canvas', { class: 't-vue', width: 8, height: 8, role: 'img', 'aria-label': 'Image de la caméra' }); video.muted = true; video.controls = false;
     feuille('Scanner', el('div', { class: 't-viseur' }, video, vue), etatScan); if (!X.possible()) { etatScan.textContent = "Ce navigateur ne donne pas accès à la caméra. Ouvre le site dans Safari ou Chrome."; return; }
     const moi = cam = X.camera(video, vue, async t => {
-      const l = X.lien(t); if (!l) { etatScan.textContent = "Ce QR code ne vient pas du jeu."; return; } if (cam !== moi) return; navigator.vibrate?.(60); ferme(); son.demarre();
+      const l = X.lien(t); if (!l) { const v = litEpc(t); if (v && cam === moi) { navigator.vibrate?.(60); return paiement(v); } etatScan.textContent = "Ce QR code ne vient pas du jeu."; return; } if (cam !== moi) return; navigator.vibrate?.(60); ferme(); son.demarre();
       if (l.c) { await carte(nettoie(l.c)); if (!s) return portail('Cette carte ne correspond à aucun personnage.'); if (gain) await applique(gain); if (don) await tresor(don); const k = await recoitCadeau(); fiche(); return k?.(); }
       if (!s) { gain = l.g; don = l.x; cadeau = l.d; return portail(''); } if (l.d) { cadeau = l.d; const k = await recoitCadeau(); fiche(); return k?.(); } if (l.x) await tresor(l.x); else await applique(l.g); fiche();
     });
     moi.pret.then(() => { if (cam === moi) etatScan.textContent = s ? 'Vise un QR code du jeu : sur un écran ou sur une carte.' : 'Vise le QR code au dos de ta carte.'; }, e => { if (cam !== moi) return; moi.stop(); $('.t-viseur')?.remove(); etatScan.textContent = e.name === 'NotAllowedError' ? "La caméra est bloquée pour ce site. Autorise-la dans les réglages du navigateur, puis recharge la page." : e.name === 'NotFoundError' ? "Aucune caméra n'a été trouvée." : "La caméra ne répond pas. Ferme les autres applications qui l'utilisent, puis réessaie."; });
+  }
+  // un QR code de virement (le don) scanné avec la fiche : la fiche ne paie pas, elle dit d'ouvrir l'appli de sa banque et rappelle le virement
+  function paiement(v) {
+    const r = (t, x) => x ? el('div', {}, el('dt', {}, t), el('dd', {}, x)) : '', copie = el('button', { type: 'button', class: 'bouton', async onclick() { try { await navigator.clipboard.writeText(v.iban); copie.textContent = 'IBAN copié'; } catch { copie.textContent = groupes(v.iban); } } }, "Copier l'IBAN");
+    feuille('Paiement', el('div', { class: 't-paie' }, el('p', {}, "C'est un QR code de paiement : ta fiche ne paie pas. Ouvre l'appli de ta banque et scanne ce même QR code avec elle, le virement se remplit tout seul."),
+      el('dl', {}, r('IBAN', groupes(v.iban)), r('Bénéficiaire', v.nom), r('Montant', v.montant ? euros(v.montant) : 'Au choix'), r('Communication', v.libelle)), copie));
   }
   function menu() {
     ferme(); const p = D.parId[s.id], e = etat(p.id), item = (t, f) => el('button', { class: 'bouton discret', onclick: f }, t);
@@ -203,7 +210,7 @@ export async function ouvre() {
   }
   async function monCode() { if (!prenoms.de(s.id)) return monPrenom(); // déconnexion cachée : garder le doigt sur le code deux secondes
     let m; const sortie = el('button', { class: 'bouton discret cache', onclick() { session.garde(s); session.ecrit(null); location.reload(); } }, 'Se déconnecter'), remet = el('button', { class: 'bouton discret cache', async onclick() { // tout effacer de cette fiche sur ce téléphone, avec la clé de l'arène pour qu'on ne rejoue pas la Corne à volonté
-      const [{ demandeCle }, T] = await Promise.all([import('./cle.js?v=426'), import('./tresors.js?v=426')]); const k = await demandeCle({ titre: 'Réinitialiser le téléphone', texte: "Efface tout ce que le jeu garde ici : fiches, trésors, progression, réglages, copie hors ligne. La clé de l'arène confirme.", action: 'Effacer', danger: true, toujours: true }); if (!k) return;
+      const [{ demandeCle }, T] = await Promise.all([import('./cle.js?v=428'), import('./tresors.js?v=428')]); const k = await demandeCle({ titre: 'Réinitialiser le téléphone', texte: "Efface tout ce que le jeu garde ici : fiches, trésors, progression, réglages, copie hors ligne. La clé de l'arène confirme.", action: 'Effacer', danger: true, toujours: true }); if (!k) return;
       T.efface(s.id); await toutEffacer(); location.replace(location.pathname); } }, 'Réinitialiser le téléphone'), c = el('button', { class: 't-code', 'aria-label': `Ton code : ${s.code.split('').join(' ')}`, onpointerdown() { m = setTimeout(() => { sortie.classList.remove('cache'); remet.classList.remove('cache'); }, 2000); }, oncontextmenu: e => e.preventDefault() }, s.code); for (const n of ['pointerup', 'pointerleave', 'pointercancel']) c.addEventListener(n, () => clearTimeout(m));
     feuille('Mon QR code', el('div', { class: 't-monqr' }, qr(await lienFiche(s), 'Ton QR code', 'L')), el('button', { type: 'button', class: 't-moi', 'aria-label': `${prenoms.de(s.id)}, changer de prénom`, onclick: monPrenom }, prenoms.de(s.id), icone({ icone: ['.....##.', '....####', '...###.#', '..###.#.', '.###.#..', '##.##...', '#..#....', '###.....'] })), c, el('p', {}, "Montre ce QR code aux portes ou à la caméra de l'arène. Il contient toute ta progression et ta garde-robe. Garde-le pour toi."), el('div', { class: 'cr-actions' }, sortie, remet));
   }

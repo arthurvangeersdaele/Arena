@@ -1,6 +1,6 @@
 // Les QR codes de paiement : des virements SEPA au format EPC069-12, que les applis bancaires lisent pour pré-remplir un virement.
 // Ils restent sur cet ordinateur (localStorage), jamais sur GitHub : un IBAN et un nom n'ont rien à faire dans le dépôt public.
-import { D, el, qr, croixFermer } from './commun.js?v=426';
+import { D, el, qr, croixFermer } from './commun.js?v=428';
 
 const CLE = () => `${D.config.jeu.id}.paiements`;
 export const liste = () => { try { return JSON.parse(localStorage.getItem(CLE())) || []; } catch { return []; } };
@@ -22,7 +22,9 @@ export const epc = p => { const l = ['BCD', '002', '1', 'SCT', '', ligne(p.nom, 
 // la bibliothèque des QR codes prend un octet par caractère : on lui donne l'UTF-8 octet par octet (les accents des noms passent)
 const octets = s => String.fromCharCode(...new TextEncoder().encode(s));
 export const qrPaiement = p => qr(octets(epc(p)), `QR code de paiement : ${p.titre}`, 'M');
-const euros = m => m ? `${m.replace('.', ',').replace(',00', '')} €` : '';
+// l'inverse : ce que dit un QR de virement scanné par une fiche (null si ce n'en est pas un)
+export const litEpc = t => { const l = String(t || '').split(/\r?\n/); if (l[0] !== 'BCD' || !/^SCT$/.test(l[3] || '') || !ibanOk(l[6])) return null; const m = /^EUR(\d+(?:\.\d{1,2})?)$/.exec(l[7] || ''); return { nom: l[5] || '', iban: propre(l[6]), montant: m ? (+m[1]).toFixed(2) : '', libelle: l[10] || l[9] || '' }; };
+export const euros = m => m ? `${m.replace('.', ',').replace(',00', '')} €` : '';
 
 // ---------- la page A4 ----------
 export function pagePaiement(p) {
