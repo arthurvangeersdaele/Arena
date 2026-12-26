@@ -1,17 +1,18 @@
 // Tout ce qui s'imprime, au même endroit : un aperçu par-dessus la page Ressources, avec la clé si elle est utile, le PDF et l'impression.
-import { D, el, typo, identifie, croixFermer } from './commun.js?v=415';
-import { serrure, codesPublies, aCoffre, lit } from './coffre.js?v=415';
-import { boutonPdf } from './pdf.js?v=415';
-import { objetDe } from './tresors.js?v=415';
-import { carteTresor, dosTresor } from './carte-tresor.js?v=415';
-import { planche9 } from './cartes-personnages.js?v=415';
-import * as F from './feuilles.js?v=415';
-import { dessin as clavierDj, dispositionLue } from './clavier.js?v=415';
-import { suis, heure } from './planning.js?v=415';
+import { D, el, typo, identifie, croixFermer } from './commun.js?v=416';
+import { serrure, codesPublies, aCoffre, lit } from './coffre.js?v=416';
+import { boutonPdf } from './pdf.js?v=416';
+import { objetDe } from './tresors.js?v=416';
+import { carteTresor, dosTresor } from './carte-tresor.js?v=416';
+import { planche9 } from './cartes-personnages.js?v=416';
+import * as F from './feuilles.js?v=416';
+import { dessin as clavierDj, dispositionLue } from './clavier.js?v=416';
+import { suis, heure } from './planning.js?v=416';
 const doc = (k, c) => { const n = el('section', { class: `doc doc-${k}` }); n.append(...c); return n; }, neuf = l => Array.from({ length: Math.ceil(l.length / 9) }, (_, i) => l.slice(i * 9, i * 9 + 9)), bt = (t, f, c = '') => el('button', { type: 'button', class: `bouton ${c}`, onclick: f }, t);
 let plan = [], codes = null, cle = null, clairs = {}, choisis = null, vue = null; suis({ maj(l) { plan = l; if (['programme', 'inscriptions'].includes(vue?.k)) vue.dessine(); }, change() { }, bientot() { } });
 const prepares = () => { try { return JSON.parse(localStorage.getItem(`${D.config.jeu.id}.atelier`)) || []; } catch { return []; } };
-const tresors = () => { const lot = prepares(); return [...lot, ...D.tresors.filter(t => !lot.some(x => x.empreinte === t.empreinte))].filter(t => !t.de && (t.corne || t.magasin || objetDe(t.objet))).map(t => t.secret || !clairs[t.empreinte] ? t : { ...t, ...clairs[t.empreinte], lieu: t.lieu || clairs[t.empreinte].lieu }); };
+const magasin = () => { const t = D.tresors.find(t => t.magasin); if (!t) return null; const c = clairs[t.empreinte]; return c ? { ...t, secret: c.secret } : t; };
+const tresors = () => { const lot = prepares(); return [...lot, ...D.tresors.filter(t => !lot.some(x => x.empreinte === t.empreinte))].filter(t => !t.de && (t.corne || objetDe(t.objet))).map(t => t.secret || !clairs[t.empreinte] ? t : { ...t, ...clairs[t.empreinte], lieu: t.lieu || clairs[t.empreinte].lieu }); };
 const persos = () => D.personnages.filter(p => !choisis || choisis.has(p.id)), pl = (n, t) => `${n} ${t}${n > 1 ? 's' : ''}`;
 // pages : une fonction par vue de l'aperçu, qui rend une feuille, ou le recto et le verso. ferme : il faut encore la clé.
 export const DOCS = {
@@ -25,7 +26,8 @@ export const DOCS = {
   inscriptions: { nom: 'Affiche des inscriptions au tournoi', fichier: 'affiche_des_inscriptions_au_tournoi', pages: () => [() => [doc('affiche', F.inscriptions(plan))]], note: () => { const e = F.debutTournoi(plan); return e ? `À poser à côté de la caméra. Heure lue dans planning.txt : ${heure(e.t)}, « ${e.nom} ».` : plan.some(x => /tournoi/i.test(x.nom) && /exemple/i.test(x.nom)) ? "À poser à côté de la caméra. La ligne du tournoi dans planning.txt est encore l'exemple : retire « (exemple) » de cette ligne pour que son heure s'imprime. Sinon, l'heure reste à remplir à la main." : "À poser à côté de la caméra. Pas encore d'heure pour le tournoi dans planning.txt : la ligne reste à remplir à la main."; } },
   programme: { nom: 'Programme', fichier: 'programme', pages: () => [() => [doc('programme', F.programme(plan))]], note: () => 'Les horaires viennent de planning.txt.' },
   platines: { nom: 'Touches des platines', fichier: 'touches_des_platines', pages: () => [() => [doc('platines', [el('h1', {}, 'Touches des platines'), ...clavierDj(), el('p', { class: 'kb-note' }, 'Le pavé numérique marche aussi pour les chiffres.')])]], note: () => dispositionLue ? 'Disposition du clavier de cet ordinateur. À poser à côté des platines.' : 'Disposition AZERTY : ce navigateur ne dit pas celle du clavier. À poser à côté des platines.' },
-  cle: { nom: "Clé de l'arène", fichier: 'cle_de_l_arene', recto: true, pages: () => [() => F.cle(cle).map(c => doc('cle', c))], ferme: () => !cle, note: () => 'Montrée à la caméra, elle ouvre tout ce qui est protégé.', ouvre: k => { cle = k.toUpperCase().replace(/[^A-Z0-9]/g, '').match(/.{4}/g).join('-'); } }
+  // la clé de l'arène et la clé du magasin, dans le même document : recto les deux QR codes, verso les deux dos, l'une sous l'autre (le recto verso reste aligné)
+  cle: { nom: "Clés de l'arène et du magasin", fichier: 'cles_de_l_arene_et_du_magasin', recto: true, pages: () => [() => { const [r, v] = F.cle(cle), m = magasin(); const cale = r[1].cloneNode(true); cale.style.visibility = 'hidden'; cale.setAttribute('aria-hidden', 'true'); return [doc('cle', m ? [...r, carteTresor(m)] : r), doc('cle', m ? [...v, cale, dosTresor(m)] : v)]; }], ferme: () => !cle, note: () => "La clé de l'arène, montrée à la caméra, ouvre tout ce qui est protégé. La clé du magasin, scannée avec une fiche, ouvre le magasin de tous les objets.", ouvre: async k => { cle = k.toUpperCase().replace(/[^A-Z0-9]/g, '').match(/.{4}/g).join('-'); const t = D.tresors.find(t => t.magasin); if (t?.coffre && !clairs[t.empreinte]) try { const [secret, lieu] = JSON.parse(await lit(t.coffre)); clairs[t.empreinte] = { secret, lieu }; } catch { } } }
 };
 // ---------- cartes des personnages : lesquelles ----------
 function choix(redessine) {
