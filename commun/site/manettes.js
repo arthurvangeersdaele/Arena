@@ -45,9 +45,9 @@ export function noms(liste) { const m = liste.map(modele), n = {}; m.forEach(x =
 
 // ---------- les lumières des DualSense ----------
 // Seule la DualSense (PS5) est allumée. La couleur suit l'ordre d'arrivée des manettes sur le site, pas le côté :
-// la première DualSense détectée est toujours rouge, la deuxième verte, puis or, puis bleue ; ses voyants de joueur montrent 1, 2, 3 ou 4.
+// la première DualSense détectée est toujours rouge sang, la deuxième vert émeraude, puis or, puis bleue ; ses voyants de joueur montrent 1, 2, 3 ou 4.
 // Le menu des manettes dit la couleur, et l'anneau sous le personnage la prend.
-export const COULEURS = [['rouge', [235, 40, 52]], ['vert', [40, 200, 90]], ['or', [255, 168, 24]], ['bleu', [40, 120, 255]]];
+export const COULEURS = [['rouge', [150, 10, 24]], ['vert', [18, 150, 96]], ['or', [255, 168, 24]], ['bleu', [40, 120, 255]]];
 const VOYANTS = [0x04, 0x0a, 0x15, 0x1b];
 const SENSE = ['0ce6', '0df2'], hex4 = n => n.toString(16).padStart(4, '0');
 export const estDualSense = pad => { const m = modele(pad); return m.v === '054c' && SENSE.includes(m.p) || /dualsense/i.test(pad?.id || ''); };
