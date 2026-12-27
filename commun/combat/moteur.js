@@ -1,15 +1,15 @@
 // Règles du combat. Ne touche jamais à la page : il reçoit des commandes et prévient par ev(type, données).
-import { dessineArtefact } from './artefacts.js?v=439';
-import { planche, prechauffe } from './sprites.js?v=439';
-import { creeFamilier, majFamilier, dessineFamilier } from './familiers.js?v=439';
-import { parure, majPotion, grosPlanPotion } from './parure.js?v=439';
-import * as FX from './effets.js?v=439';
-import * as DV from './speciaux.js?v=439';
-import * as FT from './fatal.js?v=439';
-import * as LG from './dessins/legendes.js?v=439';
-import * as MS from './dessins/mises.js?v=439';
-import * as LB from './dessins/labyrinthe.js?v=439';
-import * as MT from './matiere.js?v=439';
+import { dessineArtefact } from './artefacts.js?v=440';
+import { planche, prechauffe } from './sprites.js?v=440';
+import { creeFamilier, majFamilier, dessineFamilier } from './familiers.js?v=440';
+import { parure, majPotion, grosPlanPotion } from './parure.js?v=440';
+import * as FX from './effets.js?v=440';
+import * as DV from './speciaux.js?v=440';
+import * as FT from './fatal.js?v=440';
+import * as LG from './dessins/legendes.js?v=440';
+import * as MS from './dessins/mises.js?v=440';
+import * as LB from './dessins/labyrinthe.js?v=440';
+import * as MT from './matiere.js?v=440';
 // chaque jeu fournit son decor.js ; la page le transmet ici avant de créer un combat
 let D, CENTRE, RAYONS, COLONNES, ARBRES, fond, colonne, arbre, L, H;
 export const regleDecor = d => { D = d; ({ CENTRE, RAYONS, COLONNES, ARBRES, fond, colonne, arbre, L, H } = d); };
@@ -285,13 +285,16 @@ export class Combat {
     D.lointain(g, A * T, O, calme ? 0 : this.ciel, this.cam); g.drawImage(I.fond, 0, 0); g.drawImage(I.traces, 0, 0); D.anime?.(g, A * T, O);
     if (O > .02) { g.fillStyle = sombre ? `rgba(16,19,26,${.5 * O})` : `rgba(16,22,66,${.46 * O})`; g.fillRect(0, 88, L, H); if (this.ciel > .3 && !calme) { g.fillStyle = `rgba(150,190,255,${.16 * this.ciel})`; g.fillRect(0, 88, L, H); } }
     
-    if (this.divin) DV.fondDivin(g, this.divin, T);
+    // la scène divine (le géant et sa mise en scène) se tient au milieu de l'arène : le décor du fond passe derrière elle, le reste devant
+    const fond = this.divin ? DV.horizon(this.divin) : -Infinity, derriere = [];
+    const dCol = c => { ombre(g, c.x - 8, c.y + 2, 18); g.drawImage(c.dore > 0 ? FX.dore(I.col[3 - c.pv]) : I.col[3 - c.pv], Math.round(c.x - 23 + (c.t ? Math.sin(T * 90) * 2 : 0)), Math.round(c.y - 86)); if (O > .02) { g.globalAlpha = O; g.drawImage(FX.teinte(I.col[3 - c.pv], NUIT, .42), Math.round(c.x - 23 + (c.t ? Math.sin(T * 90) * 2 : 0)), Math.round(c.y - 86)); g.globalAlpha = 1; }}, dArb = a => { balance(g, a, A * T, O); if (O > .02) { g.globalAlpha = O; balance(g, { ...a, c: FX.teinte(a.c, NUIT, .5) }, A * T, O); g.globalAlpha = 1; }};
+    if (this.divin) { for (const o of [...this.colonnes, ...I.arb]) if (o.y < fond) derriere.push(o); derriere.sort((a, b) => a.y - b.y).forEach(o => this.colonnes.includes(o) ? dCol(o) : dArb(o)); DV.fondDivin(g, this.divin, T); }
     for (const e of this.ent) if (e.type === 'cible') { cible(g, e, T); if (e.danger || e.j?.spe.visuel === 'foudre') FX.arcs(g, e.x, e.y, e.r * .9, T, e.t / e.fin, 5); }
     for (const f of this.fant) { const p = planche(f.j.p), m = p[f.n || 'repos'].images[f.i]; if (!m) continue; g.save(); g.globalAlpha = .55 * f.t / f.fin; g.translate(Math.round(f.x), Math.round(f.y - f.z)); g.scale(f.dir, 1); g.drawImage(FX.teinte(m, f.c), -p.ox, -p.oy); g.restore(); }
     // 2. tout ce qui a un volume, du plus loin au plus proche
     const z = []; if (this.murs) LB.dessine(this.murs, z, g, T);
-    for (const c of this.colonnes) z.push([c.y, () => { ombre(g, c.x - 8, c.y + 2, 18); g.drawImage(c.dore > 0 ? FX.dore(I.col[3 - c.pv]) : I.col[3 - c.pv], Math.round(c.x - 23 + (c.t ? Math.sin(T * 90) * 2 : 0)), Math.round(c.y - 86)); if (O > .02) { g.globalAlpha = O; g.drawImage(FX.teinte(I.col[3 - c.pv], NUIT, .42), Math.round(c.x - 23 + (c.t ? Math.sin(T * 90) * 2 : 0)), Math.round(c.y - 86)); g.globalAlpha = 1; } }]);
-    for (const a of I.arb) z.push([a.y, () => { balance(g, a, A * T, O); if (O > .02) { g.globalAlpha = O; balance(g, { ...a, c: FX.teinte(a.c, NUIT, .5) }, A * T, O); g.globalAlpha = 1; } }]);
+    for (const c of this.colonnes) if (!derriere.includes(c)) z.push([c.y, () => dCol(c)]);
+    for (const a of I.arb) if (!derriere.includes(a)) z.push([a.y, () => dArb(a)]);
     for (const j of this.j) if (j) { z.push([j.y, () => this.dessineJ(g, j, T)]); if (j.fam) z.push([Math.max(j.fam.y, j.y + .5), () => { const F = j.fam; ombre(g, F.x, F.y - 1, 10); dessineFamilier(g, F.f, F.n, F.t, F.x, F.y - F.z, F.dir, 1, F.dore > 0 ? FX.dore : null); if (F.dore > 0) FX.reflets(g, F.x, F.y - F.z, 30, T); }]); }
     if (this.ambro) z.push([this.ambro.y, () => ambroisie(g, this.ambro, T)]);
     for (const e of this.ent) if (e.type === 'divin') z.push([DV.profondeur(e), () => DV.dessine(g, e, T)]); else if (e.type !== 'cible') z.push([e.type === 'boum' ? e.y + 1 : e.type === 'choc' || e.type === 'lame' ? e.y + 8 : e.type === 'rayon' ? e.y + 2 : e.y, () => EFFETS[e.type](g, e, T)]);

@@ -1,12 +1,12 @@
 // Mouvements spéciaux de niveau 2 et 3, et duel de puissance. Données : "speciaux_suivants" dans personnages.json et monstres.json.
-import { planche } from './sprites.js?v=439';
-import * as FX from './effets.js?v=439';
-import * as LG from './dessins/legendes.js?v=439';
-import * as MT from './matiere.js?v=439';
-import * as MS from './dessins/mises.js?v=439';
-import * as LB from './dessins/labyrinthe.js?v=439';
-import { objet } from './dessins/objets.js?v=439';
-import { quand } from './univers.js?v=439';
+import { planche } from './sprites.js?v=440';
+import * as FX from './effets.js?v=440';
+import * as LG from './dessins/legendes.js?v=440';
+import * as MT from './matiere.js?v=440';
+import * as MS from './dessins/mises.js?v=440';
+import * as LB from './dessins/labyrinthe.js?v=440';
+import { objet } from './dessins/objets.js?v=440';
+import { quand } from './univers.js?v=440';
 const al = (a, b) => a + Math.random() * (b - a), APLAT = .55, TAU = 6.283;
 // façon dont chaque élément tombe pendant un cataclysme ; ses trois couleurs (sombre, moyenne, claire) viennent de sa matière
 const FORMES = { foudre: 'eclair', eau: 'vague', feu: 'meteore', lave: 'geyser', lumiere: 'pilier', soleil: 'pilier', lune: 'pilier', vent: 'cyclone', rose: 'cyclone', pierre: 'roc', ames: 'ame', etoile: 'meteore', venin: 'geyser', plume: 'plume', fleche: 'fleche', argent: 'fleche', lance: 'lance', os: 'os', enfer: 'ame', jus: 'grenade',
@@ -184,6 +184,8 @@ function evapore(g, fait, P, e, T, u) {
 // arrière-plan d'un cataclysme : le monde s'assombrit et un géant se lève derrière l'arène
 const opas = [new Map(), new Map()], NUEE = [[11, 13, 18], [21, 24, 31], [34, 38, 46], [49, 54, 62], [67, 71, 79], [90, 93, 99], [118, 119, 122], [150, 149, 147]], OPA = (q, s) => { if (!opas[s].has(q)) opas[s].set(q, q.map((c, i) => [...c.slice(0, 3).map((v, k) => s ? NUEE[i][k] * .55 + v * (.32 + i * .07) * .5 : v), 255])); return opas[s].get(q); }; // nuées d'orage grises, à peine teintées par l'élément
 const CIEL = { objet: .48, sablier: .45, brandon: .6, verre: .5, heros: .55, pan: .42, astre: .5, note: .55, duvet: .5, plume: .5, vague: .62, meteore: .6, geyser: .6, pilier: .5, cyclone: .58, roc: .4, ame: .55, eclair: .5 };
+// la ligne où se tient le géant : ce qui est plus loin dans l'arène passe derrière la scène divine
+export const horizon = e => e.forme === 'champignon' ? -Infinity : 222;
 export function fondDivin(g, e, T) {
   if (e.forme === 'champignon') { const k = Math.min(1, e.t * 5, (e.fin - e.t) * 3); g.globalAlpha = .4 * k; g.fillStyle = '#1f0d12'; g.fillRect(0, 88, 640, 272); g.globalAlpha = 1; MT.tourmente(g, OPA(MT.P.jus, 1), T, k, { k: .5 }); return; }
   const E = e.E, k = Math.min(1, e.t * 2.6, (e.fin - e.t) * 3), p = planche(e.j.p), q = MT.palette(e.el === 'foudre' ? 'etoile' : e.el), im = p.special.images[e.t < .6 ? 1 : e.t > 2.4 ? 3 : 2], Z = 3.3 / p.k ** .6, f = E[3], opaque = OPA(q, 1), plein = OPA(q, 0);
