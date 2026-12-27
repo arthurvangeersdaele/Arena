@@ -1,22 +1,22 @@
 // Carte d'un trésor, recto verso : au recto la récompense posée sur le cadre du QR code ; au verso, sans rien dévoiler, le coffre (ou la corne) de l'Olympe.
-import { corne, coffreDe } from './corne.js?v=536';
-import { D, el, qr, racine } from './commun.js?v=536';
-import { icone } from './icones.js?v=536';
-import { encadre } from './tableau.js?v=536';
-import { qrPaiement, groupes, euros, POLICE_IBAN } from './paiements.js?v=536';
-import { TYPES, objetDe, avec } from './tresors.js?v=536';
-import { planche, imageArme } from '../combat/sprites.js?v=536';
-import { dessineFamilier } from '../combat/familiers.js?v=536';
-import { parure, fiole, bulle } from '../combat/parure.js?v=536';
+import { corne, coffreDe } from './corne.js?v=538';
+import { D, el, qr, racine } from './commun.js?v=538';
+import { icone } from './icones.js?v=538';
+import { encadre } from './tableau.js?v=538';
+import { qrPaiement, groupes, euros, POLICE_IBAN } from './paiements.js?v=538';
+import { TYPES, objetDe, avec } from './tresors.js?v=538';
+import { planche, imageArme } from '../combat/sprites.js?v=538';
+import { dessineFamilier } from '../combat/familiers.js?v=538';
+import { parure, fiole, bulle } from '../combat/parure.js?v=538';
 const L = 108, H = 158, S = 8, SOL = 57, OR = ['#4a2c06', '#8a5a14', '#c98f26', '#f0bf45', '#fdeeb4'], BLEU = ['#1b4a94', '#2460b4', '#2f78cf', '#4d97e2', '#7fbcf2', '#b4dcfb']; // un pixel du dessin = un demi-millimètre
 const T4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-let fond; const decor = () => { if (fond) return fond; fond = el('canvas', { width: L, height: H }); const g = fond.getContext('2d'), px = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+const fonds = {}; const decor = (sol = SOL, tablette = true) => { const cle = `${sol}${tablette}`; if (fonds[cle]) return fonds[cle]; const fond = fonds[cle] = el('canvas', { width: L, height: H }); const g = fond.getContext('2d'), px = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
   for (let y = 0; y < H; y++) for (let x = 0; x < L; x++) { const X = x - L / 2 + .5, Y = y - 34, r = Math.floor(Math.atan2(Y, X) / Math.PI * 12 + 24) % 2, v = (r ? 2.1 : 1.1) + Math.max(0, 1 - Math.hypot(X, Y) / 46) * 2.9 - Math.max(0, y - 80) * .012 + T4[(x & 3) + (y & 3) * 4] / 16 - .5; px(x, y, 1, 1, BLEU[Math.max(0, Math.min(5, Math.round(v)))]); }
   for (let i = 1; i < 23; i++) { const x = i * 47 % L, y = i * 31 % 52; px(x, y, 1, 1, '#ffffff'); if (i % 4 === 0) { px(x - 1, y, 3, 1, '#ffffff'); px(x, y - 1, 1, 3, '#ffffff'); } }
   // cadre d'or, avec une tablette en haut pour poser la récompense
-  const boite = (x, y, w, h) => [0, 4, 3, 2, 1, 0].forEach((c, i) => px(x + i, y + i, w - 2 * i, h - 2 * i, OR[c])); boite(15, SOL + 2, 78, 78); px(21, SOL + 8, 66, 66, '#ffffff');
-  for (const [x, y] of [[13, SOL + 73], [86, SOL + 73]]) { px(x, y, 9, 9, OR[0]); px(x + 1, y + 1, 7, 7, OR[3]); px(x + 1, y + 1, 7, 1, OR[4]); px(x + 1, y + 7, 7, 1, OR[1]); px(x + 3, y + 3, 3, 3, '#c22f3a'); px(x + 3, y + 3, 1, 1, '#ffc2b8'); }
-  px(8, SOL - 2, 92, 10, OR[0]); px(9, SOL - 1, 90, 3, OR[4]); px(9, SOL + 2, 90, 5, OR[2]); px(9, SOL + 6, 90, 1, OR[1]); for (let x = 12; x < 96; x += 4) px(x, SOL + 3, 2, 2, OR[0]); return fond; };
+  const boite = (x, y, w, h) => [0, 4, 3, 2, 1, 0].forEach((c, i) => px(x + i, y + i, w - 2 * i, h - 2 * i, OR[c])); boite(15, sol + 2, 78, 78); px(21, sol + 8, 66, 66, '#ffffff');
+  for (const [x, y] of [[13, sol + 73], [86, sol + 73]]) { px(x, y, 9, 9, OR[0]); px(x + 1, y + 1, 7, 7, OR[3]); px(x + 1, y + 1, 7, 1, OR[4]); px(x + 1, y + 7, 7, 1, OR[1]); px(x + 3, y + 3, 3, 3, '#c22f3a'); px(x + 3, y + 3, 1, 1, '#ffc2b8'); }
+  if (tablette) { px(8, sol - 2, 92, 10, OR[0]); px(9, sol - 1, 90, 3, OR[4]); px(9, sol + 2, 90, 5, OR[2]); px(9, sol + 6, 90, 1, OR[1]); for (let x = 12; x < 96; x += 4) px(x, sol + 3, 2, 2, OR[0]); } return fond; };
 function pose(g, o) { // y : le dessus de la tablette
   const x = L / 2 * S, y = SOL * S, ombre = w => { g.fillStyle = 'rgba(74,44,6,.45)'; g.fillRect(x - w * S / 2, y - S, w * S, 2 * S); }, modele = D.parId.athena || D.modeles.find(p => !p.legende);
   if (o.type === 'familier') { ombre(44); return dessineFamilier(g, o, 'repos', 0, x - 3 * S, y, 1, S * 1.625); }
@@ -85,10 +85,10 @@ function dessineCB(g, cx, cy, k) {
 const textes = (g, l) => { const P = D.theme.polices, police = q => `"${P[q].nom}", ${P[q].repli}`, corps = police(Object.keys(P).find(q => q !== 'titre') || 'titre'), mil = L * S / 2; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
   for (const [t, y, n, titre, coul] of l) { const f = titre === 2 ? POLICE_IBAN : titre ? police('titre') : corps, gras = titre === 2 ? '700 ' : ''; g.font = `${gras}${n * S}px ${f}`; const w = g.measureText(t).width, max = (L - 9) * S; if (w > max) g.font = `${gras}${Math.floor(n * S * max / w)}px ${f}`; g.lineJoin = 'round'; g.lineWidth = n * S * .22; g.strokeStyle = '#10203c'; g.strokeText(t, mil, y * S); g.fillStyle = coul; g.fillText(t, mil, y * S); } };
 export function carteDon(p) {
-  const c = el('canvas', { width: L * S, height: H * S }), g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(decor(), 0, 0, L * S, H * S);
-  g.fillStyle = 'rgba(74,44,6,.45)'; g.fillRect(L / 2 * S - 30 * S, (SOL - 1) * S, 60 * S, 2 * S); dessineCB(g, L / 2 * S, (SOL - 26) * S, 3 * S); etincelles(g, S, [[18, 24, 1], [90, 20, 1], [82, 46, 0], [25, 47, 0], [54, 12, 1]]);
-  textes(g, [[p.titre, 148.5, 12, 1, '#ffd65a'], [`${p.montant ? euros(p.montant) : 'Don libre'}. Scanne-moi avec ton appli bancaire !`, 155.5, 5.4, 0, '#ffffff']]);
-  const a = el('article', { class: 'tr-carte', 'aria-label': `Carte de don, ${p.titre}` }, c, qrPaiement(p)); encadre(a, 'or'); return el('div', { class: 'tr-place' }, a, el('small', {}, ' '));
+  // sans dessin : le QR code monte, et la consigne s'écrit en grand dessous
+  const H0 = 31, c = el('canvas', { width: L * S, height: H * S }), g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(decor(H0, false), 0, 0, L * S, H * S); etincelles(g, S, [[16, 14, 1], [92, 12, 1], [54, 7, 0]]);
+  textes(g, [[p.titre, 21, 12, 1, '#ffd65a'], [p.montant ? euros(p.montant) : 'Don libre', 128, 8.6, 0, '#ffd65a'], ['À scanner avec ton', 140, 7.4, 0, '#ffffff'], ['appli bancaire préférée', 150, 7.4, 0, '#ffffff']]);
+  const q = qrPaiement(p); q.style.top = `${(H0 + 8) / 2}mm`; const a = el('article', { class: 'tr-carte', 'aria-label': `Carte de don, ${p.titre}` }, c, q); encadre(a, 'or'); return el('div', { class: 'tr-place' }, a, el('small', {}, ' '));
 }
 export function dosDon(p) {
   const c = el('canvas', { width: L * S, height: H * S }), g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(fondDos(), 0, 0, L * S, H * S); dessineCB(g, L * S / 2, 72 * S, 4 * S); etincelles(g, S, [[22, 46, 1], [86, 42, 1], [80, 98, 0], [30, 96, 0]]);
