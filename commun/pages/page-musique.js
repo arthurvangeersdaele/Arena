@@ -1,15 +1,15 @@
 // Les platines : un décor de l'Olympe qui danse sur ce que le micro entend. D'abord l'aperçu et les réglages, puis le spectacle en plein écran.
-import { init, D, $, el, entete, telephone, prenoms } from '../site/commun.js?v=491';
-import { ciel } from '../site/ciel.js?v=491';
-import { guichet } from '../site/identite.js?v=491';
-import { prepare, image, frappe, shader, AMBIANCES, EFFETS, LARGEUR, HAUTEUR } from '../site/musique-decor.js?v=491';
-import { ecoute, micros } from '../site/oreille.js?v=491';
-import { dessin as clavierDj } from '../site/clavier.js?v=491';
-import { deuxEcrans } from '../site/commun.js?v=491';
-import { ecrans, sur } from '../site/portes.js?v=491';
+import { init, D, $, el, entete, telephone, prenoms } from '../site/commun.js?v=496';
+import { ciel } from '../site/ciel.js?v=496';
+import { guichet } from '../site/identite.js?v=496';
+import { prepare, image, frappe, shader, AMBIANCES, EFFETS, LARGEUR, HAUTEUR, nouvelleScene } from '../site/musique-decor.js?v=496';
+import { ecoute, micros } from '../site/oreille.js?v=496';
+import { dessin as clavierDj } from '../site/clavier.js?v=496';
+import { deuxEcrans } from '../site/commun.js?v=496';
+import { ecrans, sur } from '../site/portes.js?v=496';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); }
 // ?grand : cette fenêtre est le grand écran (deuxième écran) ; elle attend sur l'écran de chargement, puis recopie l'image des platines
-if (new URLSearchParams(location.search).has('grand')) { (await import('../site/grand-ecran.js?v=491')).grandEcran(); await new Promise(() => { }); }
+if (new URLSearchParams(location.search).has('grand')) { (await import('../site/grand-ecran.js?v=496')).grandEcran(); await new Promise(() => { }); }
 await entete('musique'); ciel();
 const R = $('#p'), bt = (t, f, c = '') => el('button', { type: 'button', class: `bouton ${c}`, onclick(e) { this.blur(); f(e); } }, t);
 const vue = el('canvas', { width: LARGEUR, height: HAUTEUR, class: 'mu-image' }), GL = (() => { try { return shader(); } catch { return null; } })(); if (GL) GL.c.className = 'mu-image cache';
@@ -68,6 +68,11 @@ const PRETS = {}, pret = c => PRETS[c] ||= new Promise(r => setTimeout(r, 30)).t
 async function change(c, doux) { if (c === k && S) return; k = c; choix.forEach((b, i) => b.setAttribute('aria-pressed', String(Object.keys(AMBIANCES)[i] === c))); const deja = !!S; if (!PRETS[c]) peint.classList.toggle('cache', deja && doux);
   const n = await pret(c); peint.classList.add('cache'); if (k !== c) return; if (deja && doux) fondu = { S: n, a: 0 }; else { S = n; fondu = null; } }
 // au clavier, pendant le spectacle comme dans l'aperçu : 1, 2, 3 passent en fondu à une autre ambiance ; 5 à 9 montent la force d'un effet, 0 les éteint ; 4 coupe ou rallume les refrains et drops automatiques
+// la scène : on part d'un liquide vide. Flèche du haut : le parvis émerge, puis les danseurs apparaissent (immobiles), puis ils dansent ; flèche du bas : l'inverse, un pas à la fois.
+// En mode automatique (refrains et drops automatiques), la scène monte d'elle-même quand la musique commence et redescend quand elle s'arrête.
+const SC = nouvelleScene(); let pasAuto = 0, sensAuto = 0, musiquePrec = false;
+const niveau = n => { SC.niveau = Math.max(0, Math.min(3, n)); };
+addEventListener('keydown', e => { if (e.code === 'ArrowUp' || e.code === 'ArrowDown') { if (e.target.closest?.('input,select,textarea')) return; e.preventDefault(); if (e.repeat) return; sensAuto = 0; niveau(SC.niveau + (e.code === 'ArrowUp' ? 1 : -1)); } });
 addEventListener('keydown', e => { const n = { Digit1: 0, Numpad1: 0, Digit2: 1, Numpad2: 1, Digit3: 2, Numpad3: 2 }[e.code]; if (n !== undefined) { e.preventDefault(); change(Object.keys(AMBIANCES)[n], true); } else if ((e.code === 'Enter' || e.code === 'NumpadEnter') && !e.target.closest?.('button, a, input, select, textarea')) { e.preventDefault(); eteins(); } else if (e.code === 'Digit0' || e.code === 'Numpad0') { e.preventDefault(); if (!e.repeat) BS.veut = !BS.veut; }
   else if (/^(Digit|Numpad)[5-9]$/.test(e.code)) { e.preventDefault(); if (e.repeat) return; const x = FX.find(y => y.touche === +e.code.slice(-1)); if (GL || x.plan) presse(x, e.code); }
   else if (e.code === 'Digit4' || e.code === 'Numpad4') { e.preventDefault(); if (e.repeat) return; basculeShow(); clearTimeout(appuis[e.code]); appuis[e.code] = setTimeout(() => regleShow(false), 550); } // un appui long sur 4 coupe les refrains et drops automatiques, quel que soit leur état
@@ -119,11 +124,13 @@ function boucle(m) { const dt = Math.min(.1, (m - av) / 1000); av = m; t += dt; 
   const vis = force !== null ? force : show ? cible : false; X.refrain += ((vis ? 1 : 0) - X.refrain) * Math.min(1, dt / (vis ? .5 : u.vivant === false ? .5 : 2)); X.montee += ((show ? sec.montee || 0 : 0) - X.montee) * Math.min(1, dt / .8); X.drop *= Math.pow(.05, dt); X.flash *= Math.pow(.02, dt);
   etatShow.textContent = show ? `Refrain ${force === null ? (cible ? 'détecté' : 'automatique') : force ? 'forcé (R)' : 'coupé (R)'}.` : '';
   // le silence (refrains et drops activés) fait le même fondu au noir, et la musique qui revient le défait
+  { const musique = !!(oreille && u.vivant !== false && !u.silence); if (show && musique !== musiquePrec) { sensAuto = musique ? 1 : -1; pasAuto = musique ? .2 : 1.2; } musiquePrec = musique;
+    if (sensAuto) { pasAuto -= dt; if (pasAuto <= 0) { const n = SC.niveau + sensAuto; if (n < 0 || n > 3) sensAuto = 0; else { niveau(n); pasAuto = sensAuto > 0 ? [0, 2.6, 1.8, 0][SC.niveau] || 1.5 : [0, 2.4, 1.2, .9][SC.niveau] || 1; } } } }
   const sil = !!(oreille && show && u.silence); if (sil !== etaitSilence) { etaitSilence = sil; if (!attendDj) noirVoulu = sil; }
   noir += ((noirVoulu ? 1 : 0) - noir) * Math.min(1, dt / .9); if (Math.abs(noir - (noirVoulu ? 1 : 0)) < .002) noir = noirVoulu ? 1 : 0;
   const barre = barreSon(dt, u), djNom = dj ? prenoms.de(dj.id) || '' : '';
-  image(S, g, { ...u, t, dt, sec: X, noir, barre }, { duo, dj, djNom }); X.dropNeuf = false;
-  if (fondu) { fondu.a = Math.min(1, fondu.a + dt / 1.6); const c2 = fondu.c ||= Object.assign(document.createElement('canvas'), { width: LARGEUR, height: HAUTEUR }); image(fondu.S, c2.getContext('2d'), { ...u, t, dt: 0, sec: X, noir, barre }, { duo, dj, djNom }); g.globalAlpha = fondu.a * fondu.a * (3 - 2 * fondu.a); g.drawImage(c2, 0, 0); g.globalAlpha = 1; if (fondu.a >= 1) { S = fondu.S; fondu = null; } }
+  image(S, g, { ...u, t, dt, sec: X, noir, barre }, { duo, dj, djNom, scene: SC }); X.dropNeuf = false;
+  if (fondu) { fondu.a = Math.min(1, fondu.a + dt / 1.6); const c2 = fondu.c ||= Object.assign(document.createElement('canvas'), { width: LARGEUR, height: HAUTEUR }); image(fondu.S, c2.getContext('2d'), { ...u, t, dt: 0, sec: X, noir, barre }, { duo, dj, djNom, scene: SC }); g.globalAlpha = fondu.a * fondu.a * (3 - 2 * fondu.a); g.drawImage(c2, 0, 0); g.globalAlpha = 1; if (fondu.a >= 1) { S = fondu.S; fondu = null; } }
   // l'harmonie pour les effets : la teinte glisse vers celle du nouvel accord, un éclat à chaque changement
   const H = boucle.h ||= { hu: 0, hc: 0, sd: 0 }, ha = u.harmonie; if (ha?.nouveau) { H.hc = 1; H.sd++; } H.hc *= Math.pow(.08, dt); if (ha) { let d = ha.teinte - H.hu; d -= Math.round(d); H.hu = (H.hu + d * Math.min(1, dt / .6) + 1) % 1; }
   // les effets montent et descendent en fondu vers leur force ; chacun repasse sur l'image laissée par le précédent

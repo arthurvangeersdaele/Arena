@@ -1,7 +1,7 @@
 // Les platines : les trois décors peints (ciel, nuages, montagnes, temple, liquide qui reflète), le parvis de pierre, le DJ, le 2027 d'or et les shaders.
 // Le décor fixe se peint une fois, pixel par pixel ; à chaque image ne bougent que le liquide, les reflets, les personnages, les lumières et le 2027.
-import { D } from './commun.js?v=491';
-import { planche } from '../combat/sprites.js?v=491';
+import { D } from './commun.js?v=496';
+import { planche } from '../combat/sprites.js?v=496';
 export const LARGEUR = 640, HAUTEUR = 360;
 const W = 640, H = 360, WL = 262; // WL : la ligne d'eau, au pied du temple
 const hash = (x, y, s) => { let h = (x * 374761393 + y * 668265263 + s * 982451653) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
@@ -293,19 +293,20 @@ export function image(S, gFin, u, sc) { const M = S.M, X = u.sec || SEC0, buf = 
     O[q] = r; O[q + 1] = v; O[q + 2] = b; O[q + 3] = 255; } }
   g.putImageData(out, 0, WL);
   // le parvis, les combattants qui frappent et esquivent en rythme, leur ombre et leur reflet
-  const q = S.tmp ||= Object.assign(document.createElement('canvas'), { width: W, height: H }), h = q.getContext('2d'); h.imageSmoothingEnabled = false; h.clearRect(0, 0, W, H); h.drawImage(S.sol, 0, 0);
-  h.fillStyle = 'rgba(8,10,24,.38)'; for (const x of [254, 388]) { h.beginPath(); h.ellipse(x - M.L[0] * 10, 302, 24, 5, 0, 0, 7); h.fill(); }
+  const q = S.tmp ||= Object.assign(document.createElement('canvas'), { width: W, height: H }), h = q.getContext('2d'); h.imageSmoothingEnabled = false; h.clearRect(0, 0, W, H); const SC = sc.scene || SCENE_PLEINE; if (u.dt) avance(SC, u, S); ondesParvis(g, S, SC, u); emerge(h, S, SC, u);
+  const ap = SC.a; if (ap > .01) { h.globalAlpha = ap; h.fillStyle = 'rgba(8,10,24,.38)'; for (const x of [254, 388]) { h.beginPath(); h.ellipse(x - M.L[0] * 10, 302 + SC.s, 24, 5, 0, 0, 7); h.fill(); } h.globalAlpha = 1; }
   const tour = (u.temps || 0) % 2, lourd = X.refrain > .5, filtre = { enfers: FB, nuit: FN }[S.k];
   // ils dansent sur le temps : chacun change de pas toutes les huit mesures (dandinement, saut sur place, toprock, vague) ; sans musique, ils attendent
   const vit = (u.phase ?? .99) < .98, bp = ((u.temps || 0) % 2) + Math.min(1, u.phase || 0), PAS = ['dandine', 'bond', 'toprock', 'vague'];
-  sc.duo.forEach((p, i) => { if (!p) return; const P = planche(p), x0 = i ? 388 : 254, y0 = i ? 302 : 300; let nom = 'repos', f = Math.floor(t * (P.repos.fps || 6)) % P.repos.images.length, dx = 0, dy = 0, sens = i ? -1 : 1;
-    if (vit) { nom = lourd && i === tour ? 'bond' : PAS[(Math.floor((u.temps || 0) / 16) + i * 2) % 4]; const a = P[nom], ph = u.phase || 0;
+  if (ap > .01) sc.duo.forEach((p, i) => { if (!p) return; const P = planche(p), x0 = i ? 388 : 254, y0 = (i ? 302 : 300) + SC.s; let nom = 'repos', f = Math.floor(t * (P.repos.fps || 6)) % P.repos.images.length, dx = 0, dy = 0, sens = i ? -1 : 1;
+    if (vit && SC.niveau >= 3) { nom = lourd && i === tour ? 'bond' : PAS[(Math.floor((u.temps || 0) / 16) + i * 2) % 4]; const a = P[nom], ph = u.phase || 0;
       if (nom === 'bond') { f = Math.min(3, Math.floor(ph * 4)); dy = -Math.round(16 * Math.sin(Math.min(1, ph / .8) * Math.PI)); }
       else { f = Math.floor(bp / 2 * a.images.length) % a.images.length; if (nom === 'dandine') dx = Math.round(4 * Math.sin(bp * Math.PI)); if (nom === 'toprock') { dx = Math.round(7 * Math.sin(bp * Math.PI)); if ((u.temps || 0) % 8 >= 6) sens = -sens; } if (nom === 'vague') dy = (bp % 1) < .3 ? 2 : 0; } }
-    perso(h, p, x0 + dx * (i ? -1 : 1), y0 + dy, 1.35, nom, sens, f, filtre); });
+    h.globalAlpha = ap; perso(h, p, x0 + dx * (i ? -1 : 1), y0 + dy, 1.35, nom, sens, f, filtre); h.globalAlpha = 1; if (ap < .99) materialise(h, x0, y0, ap, t, i); });
   const bas = 300 + 28 + 16; for (let y = bas; y < H; y++) { const d = y - bas, o = Math.sin(y * .6 + ph) * (1 + d / 12) * amp; g.globalAlpha = M.lave ? .18 : .42 * (1 - d / 80); g.drawImage(q, 0, bas - d * 1.6 - 1, W, 1, o, y, W, 1); } g.globalAlpha = 1;
   g.drawImage(q, 0, 0);
   devant(S, g, u, X);
+  if (S.onde != null) choc(g, S, u);
   // la caméra : dérive lente entre les plans, petit coup de zoom sur la grosse caisse au refrain, secousse au drop ; la montée resserre et refroidit l'image
   const z = 1.03 + v * (.012 * Math.sin(t * .23) + X.montee * .05 + X.refrain * .02 * u.k + X.drop * .04), sx = v * (Math.random() - .5) * 10 * X.drop, sy = v * (Math.random() - .5) * 8 * X.drop, dx = v * Math.sin(t * .17) * 8 * (1 - X.refrain * .5);
   gFin.save(); gFin.imageSmoothingEnabled = false; gFin.fillStyle = '#000'; gFin.fillRect(0, 0, W, H); gFin.translate(W / 2 + dx + sx, H / 2 + sy); gFin.scale(z, z); gFin.drawImage(buf, -W / 2, -H / 2); gFin.restore();
@@ -334,10 +335,80 @@ function devant(S, g, u, X) { const R = X.refrain;
   // gerbes de lave aux Enfers, poussière d'or qui monte pendant la montée, éclats du drop
   if (S.k === 'enfers' && R > .3 && u.nouveau) for (const x of [70 + Math.random() * 120, 450 + Math.random() * 120]) for (let i = 0; i < 26; i++) part(S, { x, y: 300 + Math.random() * 20, vx: (Math.random() - .5) * 1.2, vy: -3 - Math.random() * 3 * (.5 + u.b), g: .09, c: ['#fff0a0', '#ffb23a', '#f0651a'][i % 3], t: 3, vie: 1.4 });
   if (X.montee > .1 && Math.random() < X.montee * .8) part(S, { x: Math.random() * W, y: 360, vx: 0, vy: -.6 - Math.random() * 1.2 * X.montee, c: S.k === 'enfers' ? '#ffb23a' : S.k === 'nuit' ? '#cfe0ff' : '#ffe9a0', t: 2, vie: 2.5 });
-  if (X.dropNeuf) { for (let i = 0; i < 160; i++) { const a = Math.random() * 6.283, v = 2 + Math.random() * 5; part(S, { x: 320, y: 300, vx: Math.cos(a) * v * 1.6, vy: Math.sin(a) * v * .6 - 1.5, g: .06, c: ['#ffffff', '#ffd65a', '#f0bf45'][i % 3], t: 2 + (i % 3 === 0), vie: 1.3 }); } S.onde = 0; }
-  if (S.onde !== undefined && S.onde !== null) { S.onde += (u.dt || .016) * 1.2; const r = S.onde; if (r > 1) S.onde = null; else { g.strokeStyle = `rgba(255,255,255,${.7 * (1 - r)})`; g.lineWidth = 3; g.beginPath(); g.ellipse(320, 330, 40 + r * 420, 8 + r * 70, 0, 0, 7); g.stroke(); } }
+  if (X.dropNeuf) { for (let i = 0; i < 160; i++) { const a = Math.random() * 6.283, v = 2 + Math.random() * 5; part(S, { x: 320, y: 300, vx: Math.cos(a) * v * 1.6, vy: Math.sin(a) * v * .6 - 1.5, g: .06, c: ['#ffffff', '#ffd65a', '#f0bf45'][i % 3], t: 2 + (i % 3 === 0), vie: 1.3 }); } S.onde = 0; gerbeChoc(S); }
+  if (S.onde !== undefined && S.onde !== null) { S.onde += (u.dt || .016) / .9; if (S.onde > 1) S.onde = null; }
   dessineParts(S, g, u, 0);
 }
 function dessineParts(S, g, u, ciel) { const dt = Math.min(.05, u.dt || .016) * 60; for (const p of S.parts || []) { if (!!p.ciel !== !!ciel) continue; p.vx *= .985; p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vie -= .016 * dt * (p.filante ? 1.4 : 1); if (p.vie <= 0) continue; g.globalAlpha = Math.min(1, p.vie * 1.5); g.fillStyle = p.c; if (p.filante) { g.fillRect(Math.round(p.x), Math.round(p.y), 3, 1); g.globalAlpha *= .5; g.fillRect(Math.round(p.x + 3), Math.round(p.y - 1), 14, 1); } else g.fillRect(Math.round(p.x), Math.round(p.y), p.t, p.t); } g.globalAlpha = 1; if (S.parts) S.parts = S.parts.filter(p => p.vie > 0); }
 // au temps fort, les confettis du Panthéon
 export function frappe(S) { if (S.k !== 'fete') return; const C = ['#ffd65a', '#ffffff', '#f0bf45', '#e2452f', '#4d97e2']; for (let i = 0; i < 24; i++) S.confettis.push({ x: Math.random() * W, y: -10 - Math.random() * 60, v: 1 + Math.random() * 1.5, s: Math.random() * 6, c: C[i % 5], vie: 1 }); }
+
+// ---------- la scène des platines : le parvis émerge du liquide, puis les danseurs apparaissent, puis ils dansent ----------
+// niveau 0 : rien ; 1 : le parvis ; 2 : les danseurs, immobiles ; 3 : ils dansent. Flèche du haut : un niveau de plus ; flèche du bas : un de moins.
+export const SCENE_PLEINE = { niveau: 3, e: 1, v: 0, s: 0, a: 1, mouille: 0, ondes: [], perce: true };
+export const nouvelleScene = () => ({ niveau: 0, e: 0, v: 0, s: 90, a: 0, mouille: 0, ondes: [], perce: false });
+const PROF = 90; // de combien de pixels le parvis plonge sous la surface quand il est caché
+// la flottaison : un ressort amorti (la poussée d'Archimède ramène vers l'équilibre, l'eau freine) ; le parvis dépasse un peu puis se pose
+function avance(SC, u, S) {
+  const dt = Math.min(.05, u.dt), cible = SC.niveau >= 1 ? 1 : 0, k = cible ? 14 : 9, c = cible ? 5.2 : 6;
+  SC.v += (k * (cible - SC.e) - c * SC.v) * dt; SC.e += SC.v * dt; if (!cible && SC.e < -.02) { SC.e = -.02; SC.v = 0; }
+  SC.s = Math.round((1 - SC.e) * PROF);
+  // le dessus perce la surface : l'eau qui le couvrait ruisselle, une gerbe part du pourtour, des ondes s'en vont ; même chose à l'envers quand il replonge
+  const dehors = SC.s < 40; if (dehors !== SC.perce) { SC.perce = dehors; SC.mouille = 1; SC.ondes.push({ t: 0, f: Math.min(1.4, .5 + Math.abs(SC.v) * .9) }); gerbeParvis(S, Math.abs(SC.v), dehors); }
+  if (Math.abs(SC.v) > .25 && SC.s < 60 && Math.random() < dt * 6) SC.ondes.push({ t: 0, f: .35 }); // le roulis de la flottaison fait encore quelques ronds
+  SC.mouille = Math.max(0, SC.mouille - dt / 3.2);
+  for (const o of SC.ondes) o.t += dt; SC.ondes = SC.ondes.filter(o => o.t < 2.6);
+  SC.a += ((SC.niveau >= 2 && SC.e > .9 ? 1 : 0) - SC.a) * Math.min(1, dt / .45); if (SC.a < .005) SC.a = 0;
+}
+// le parvis, décalé vers le bas ; ce qui passe sous la ligne d'eau (fixe, au pied du flanc) est vu à travers le liquide : teinté, ondulant, de plus en plus pâle
+function emerge(h, S, SC, u) {
+  if (SC.e >= .999 && SC.mouille <= 0 && SC.s === 0) { h.drawImage(S.sol, 0, 0); return; }
+  if (SC.s >= PROF) return;
+  const B = S.solB ||= (() => { const d = S.sol.getContext('2d').getImageData(0, 0, W, H).data, b = new Int16Array(W).fill(-1), top = new Int16Array(W).fill(-1); for (let x = 0; x < W; x++) for (let y = 0; y < H; y++) if (d[(y * W + x) * 4 + 3] > 200) { if (top[x] < 0) top[x] = y; b[x] = y; } return { d, b, top }; })();
+  const s = SC.s, eau = S.M.lave ? [255, 120, 40] : S.M.eau, t = u.t || 0, x0 = 110, x1 = 532, y0 = 262, img = h.getImageData(x0, y0, x1 - x0, H - y0), O = img.data, w = x1 - x0;
+  for (let y = y0; y < H; y++) for (let x = x0; x < x1; x++) {
+    const ys = y - s; if (ys < 0) continue; const j = (ys * W + x) * 4; if (B.d[j + 3] < 128) continue; const bas = B.b[x]; let r = B.d[j], v = B.d[j + 1], b = B.d[j + 2], a = 255;
+    if (y > bas + 1) { // sous l'eau : vu à travers le liquide
+      const p = (y - bas) / 34; if (p > 1) continue; const xo = Math.round(Math.sin(y * .7 + t * 3) * 1.5), jj = (ys * W + Math.max(0, Math.min(W - 1, x + xo))) * 4; r = B.d[jj]; v = B.d[jj + 1]; b = B.d[jj + 2];
+      const m = .55 + p * .4; r += (eau[0] - r) * m; v += (eau[1] - v) * m; b += (eau[2] - b) * m; a = 255 * (1 - p) * .8;
+    } else if (SC.mouille > 0 && y < bas - 1) { // mouillé : la pierre fonce, l'eau brille en filets qui coulent vers les bords
+      const m = SC.mouille, k = 1 - .32 * m; r *= k; v *= k; b *= k * 1.04;
+      const dx = (x - 320) / 182, rad = Math.hypot(dx, (ys - 300) / 28); if (((x * 13 + ys * 7) % 23 === 0) || hash(x, Math.floor(ys - t * 22 * (1 + rad)), 5) > 1 - .06 * m) { r += (255 - r) * .55 * m; v += (255 - v) * .55 * m; b += (255 - b) * .6 * m; }
+    }
+    const o = ((y - y0) * w + x - x0) * 4; O[o] = r; O[o + 1] = v; O[o + 2] = b; O[o + 3] = Math.max(O[o + 3], a);
+  }
+  h.putImageData(img, x0, y0);
+  // l'eau qui retombe du bord en filets, plus fins et plus rares à mesure que le dessus s'égoutte
+  if (SC.mouille > .02 && s < 40) for (let x = x0; x < x1; x++) { const tp = B.top[x], bas = B.b[x]; if (tp < 0 || hash(x, 3, 9) > .22 * SC.mouille + .04) continue; const ya = Math.max(tp + s, 0), yb = bas + 2; const fl = (t * 60 + hash(x, 4, 9) * 40) % 8; h.fillStyle = `rgba(${eau.map(c => Math.round(c + (255 - c) * .6)).join(',')},${.55 * SC.mouille})`; h.fillRect(x, Math.round(ya + (bas - ya) * .55), 1, Math.max(1, Math.round(yb - (ya + (bas - ya) * .55)))); if (fl < 2) h.fillRect(x, yb, 1, 1); }
+}
+// les ronds dans l'eau autour du parvis : des anneaux à plat sur la surface, qui s'élargissent en ralentissant et s'effacent
+function ondesParvis(g, S, SC, u) {
+  if (!SC.ondes.length) return; const eau = S.M.lave ? [255, 200, 120] : [235, 245, 255];
+  for (const o of SC.ondes) { const r = 1 + Math.sqrt(o.t) * .55, al = o.f * .45 * (1 - o.t / 2.6) ** 1.5; if (al < .02) continue; for (let k = 0; k < 2; k++) { const rr = r + k * .06; g.strokeStyle = `rgba(${eau},${al * (k ? .5 : 1)})`; g.lineWidth = 1; g.beginPath(); g.ellipse(320, 304 + 8, 186 * rr, 30 * rr * (1 + o.t * .15), 0, 0, 7); g.stroke(); } }
+  // le dôme d'eau soulevé juste avant que le dessus perce
+  if (SC.s > 40 && SC.s < PROF - 4 && SC.v > .1) { const al = Math.min(.22, SC.v * .12) * (1 - Math.abs(SC.s - 62) / 30); if (al > 0) { const q = g.createRadialGradient(320, 300, 10, 320, 300, 170); q.addColorStop(0, `rgba(${eau},${al})`); q.addColorStop(1, `rgba(${eau},0)`); g.save(); g.translate(320, 300); g.scale(1, .17); g.translate(-320, -300); g.fillStyle = q; g.fillRect(140, 130, 360, 340); g.restore(); } }
+}
+// la gerbe : des gouttes lancées du pourtour, en cloche, qui retombent dans le liquide
+function gerbeParvis(S, v, monte) { const n = Math.round(70 + v * 60), col = S.M.lave ? ['#fff0a0', '#ffb23a', '#f0651a'] : ['#ffffff', '#dff2ff', '#a8d8ff'];
+  for (let i = 0; i < n; i++) { const th = Math.random() * 6.283, x = 320 + Math.cos(th) * 184 * (.92 + Math.random() * .12), y = 300 + Math.sin(th) * 30 + 6, sp = (.6 + Math.random()) * (monte ? 1.6 : 1) * (.6 + v * .5); part(S, { x, y, vx: Math.cos(th) * sp * .9, vy: -sp * (1.4 + Math.random()), g: .11, c: col[i % 3], t: i % 4 ? 1 : 2, vie: 1 }); } }
+// l'apparition d'un danseur : une colonne de lumière dorée qui se resserre sur lui, et des étincelles qui tombent
+function materialise(h, x, y, a, t, i) { const k = Math.sin(a * Math.PI), w = 26 * (1 - a) + 6; if (k < .02) return; h.save(); h.globalCompositeOperation = 'screen'; const q = h.createLinearGradient(x - w, 0, x + w, 0); q.addColorStop(0, 'rgba(255,214,120,0)'); q.addColorStop(.5, `rgba(255,236,170,${.75 * k})`); q.addColorStop(1, 'rgba(255,214,120,0)'); h.fillStyle = q; h.fillRect(x - w, y - 150, w * 2, 152);
+  for (let n = 0; n < 14; n++) { const u = (t * .9 + n / 14 + i * .37) % 1, xx = x + (hash(n, i, 21) - .5) * 30, yy = y - 110 + u * 112; h.fillStyle = `rgba(255,246,210,${k * (1 - u)})`; h.fillRect(Math.round(xx), Math.round(yy), 1 + (n % 3 === 0), 1 + (n % 3 === 0)); } h.restore(); }
+// ---------- l'onde de choc du drop ----------
+// une vraie onde de pression : une coquille d'air comprimé qui part du parvis à grande vitesse et ralentit ; elle ne se voit pas en tant que trait,
+// mais par ce qu'elle tord : l'image derrière est réfractée (poussée vers l'extérieur juste devant le front, tirée vers l'intérieur juste derrière),
+// avec un liseré lumineux à peine visible et une poussière d'eau soulevée au ras du liquide.
+function choc(g, S, u) {
+  const p = S.onde, R = 30 + 620 * (1 - (1 - p) ** 2.2), L = 26 + 30 * p, A = 9 * (1 - p) ** 1.4, cx = 320, cy = 292; if (A < .3) return;
+  const src = g.getImageData(0, 0, W, H), d = src.data, out = g.createImageData(W, H), o = out.data; o.set(d);
+  const y0 = Math.max(0, Math.floor(cy - R - L)), y1 = Math.min(H, Math.ceil(cy + R + L));
+  for (let y = y0; y < y1; y++) for (let x = Math.max(0, Math.floor(cx - R - L)); x < Math.min(W, Math.ceil(cx + R + L)); x++) {
+    const dx = x - cx, dy = (y - cy) * 1.15, r = Math.hypot(dx, dy), q = (r - R) / L; if (q < -1 || q > 1) continue;
+    const prof = Math.sin(q * Math.PI) * (1 - q * q), off = A * prof, sx = Math.round(x - dx / (r || 1) * off), sy = Math.round(y - dy / (r || 1) * off / 1.15);
+    if (sx < 0 || sy < 0 || sx >= W || sy >= H) continue; const j = (sy * W + sx) * 4, i = (y * W + x) * 4, li = Math.max(0, -prof) * .1 * (1 - p) + (Math.abs(q) < .08 ? .06 * (1 - p) : 0);
+    o[i] = d[j] + (255 - d[j]) * li; o[i + 1] = d[j + 1] + (255 - d[j + 1]) * li; o[i + 2] = d[j + 2] + (255 - d[j + 2]) * li;
+  }
+  g.putImageData(out, 0, 0);
+}
+// au ras du liquide, le souffle soulève un anneau de poussière d'eau qui file vers l'extérieur
+function gerbeChoc(S) { const col = S.M.lave ? ['#ffd080', '#ff9a3a'] : ['#ffffff', '#cfeaff']; for (let i = 0; i < 120; i++) { const th = Math.random() * 6.283, sp = 3 + Math.random() * 3; part(S, { x: 320 + Math.cos(th) * 190, y: 306 + Math.sin(th) * 32, vx: Math.cos(th) * sp, vy: Math.sin(th) * sp * .16 - .6 - Math.random() * .8, g: .03, c: col[i % 2], t: 1, vie: .8 }); } }

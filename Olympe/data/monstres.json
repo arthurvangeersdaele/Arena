@@ -604,6 +604,7 @@
       "frappe": "morsure",
       "aura": "#ff5a2e",
       "forme": "cerbere",
+      "chute": false,
       "arme": "griffes",
       "echelle": 1.35
     },

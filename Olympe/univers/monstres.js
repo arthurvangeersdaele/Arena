@@ -1,7 +1,8 @@
 // Têtes et corps des monstres. Même technique que sprites.js : des formes ombrées et cernées de noir.
-import { rampe, hex, rad, bout, NOIR, PX, PY } from '../../commun/combat/sprites.js?v=491';
-import * as MT from '../../commun/combat/matiere.js?v=491';
-import * as HY from './hydre-images.js?v=491';
+import { rampe, hex, rad, bout, NOIR, PX, PY } from '../../commun/combat/sprites.js?v=496';
+import * as MT from '../../commun/combat/matiere.js?v=496';
+import * as HY from './hydre-images.js?v=496';
+import * as CB from './cerbere-images.js?v=496';
 const BLANC = [250, 246, 230], ROUGE = [178, 44, 40];
 const oeilMal = (T, l) => T.pts(l, NOIR);
 
@@ -100,7 +101,8 @@ export const CORPS = {
     aile(ep, 0); if (usure) coups(T, [[x + 2, y - 4], ...(usure > 1 ? [[x - 7, y - 2], [x - 1, y + 4], [tx - 2, ty + 1]] : [])]);
   },
   // chien à trois têtes
-  cerbere(T, ap, P, usure) {
+  cerbere(T, ap, P, usure) { cerbereStyle(T, P, usure); },
+  cerbereAncien(T, ap, P, usure) {
     const c = rampe(ap.peau), f = rampe(ap.cheveux), x = PX - 4 + P.av, b = P.y - P.pen * .12, y = PY - 25 + b, oeil = hex(P.lueur > .5 ? '#ffffff' : ap.aura), mal = P.mal > .5, o = { oeil, mal, oreille: 1 };
     const patte = (px, py, a, n) => { const g = bout([px, py], 11, a), q = bout(g, PY - 3 - g[1], a * -.25); T.piece([['k', px, py, 5, ...g, 3.4], ['k', ...g, 3.2, q[0], PY - 3, 2.6]], c, { sombre: n }); T.piece([['e', q[0] + 2, PY - 1, 5, 2.6]], c, { sombre: n }); T.pts([[q[0] + 5, PY], [q[0] + 2, PY]], NOIR); };
     const q = []; for (let i = 0; i <= 8; i++) q.push([x - 17 - i * 2.2, y - 2 - Math.sin(i * .5 + P.t * 6.28) * 4 - i * 1.3, 2.6 - i * .16]); T.piece(q.slice(0, -1).map((v, i) => ['k', ...v, ...q[i + 1]]), c, {});
@@ -158,13 +160,13 @@ function tete(q, h, a, z, ouvre, mal, lueur) {
 }
 // rend une couche en grand, la réduit (couverture > 50 %), classe chaque pixel dans la palette du style
 const SS = 3;
-function couche(T, P, dessin) {
+function couche(T, P, dessin, o = { FS, MIL, SOL, classe }) {
   const W = T.W * SS, H = T.H * SS, c = couche.c ||= document.createElement('canvas'); if (c.width !== W || c.height !== H) { c.width = W; c.height = H; } const q = c.getContext('2d', { willReadFrequently: true }); q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(0, 0, W, H);
-  q.scale(SS, SS); q.translate(T.ox, T.oy + Math.min(1, P.y || 0) * T.k); q.rotate(rad((P.pen || 0) * .08)); q.scale(FS * T.k / 1.45, FS * T.k / 1.45); q.translate(-MIL, -SOL); dessin(q);
+  q.scale(SS, SS); q.translate(T.ox, T.oy + Math.min(1, P.y || 0) * T.k); q.rotate(rad((P.pen || 0) * .08)); q.scale(o.FS * T.k / 1.45, o.FS * T.k / 1.45); q.translate(-o.MIL, -o.SOL); dessin(q);
   const d = q.getImageData(0, 0, W, H).data, out = new Array(T.W * T.H).fill(null);
   for (let y = 0; y < T.H; y++) for (let x = 0; x < T.W; x++) {
     let r = 0, g = 0, b = 0, a = 0; for (let j = 0; j < SS; j++) for (let i = 0; i < SS; i++) { const o = ((y * SS + j) * W + x * SS + i) * 4, al = d[o + 3]; if (al > 100) { r += d[o]; g += d[o + 1]; b += d[o + 2]; a++; } }
-    if (a * 2 <= SS * SS) continue; r /= a; g /= a; b /= a; out[y * T.W + x] = classe(r, g, b);
+    if (a * 2 <= SS * SS) continue; r /= a; g /= a; b /= a; out[y * T.W + x] = o.classe(r, g, b);
   }
   return out;
 }
@@ -188,9 +190,14 @@ function hydreStyle(T, P, usure) {
   for (const t of H.filter(t => t.loin)) couches.push(...tc(t));
   couches.push(q => { pose(q, 'JAMBEA', jA, JAMBE); pose(q, 'JAMBED', jR, JAMBE); q.save(); q.translate(0, BAISSE); pose(q, 'CORPS'); q.restore(); pose(q, 'JAMBEB', -jA, JAMBE); }); // corps et pattes : une seule couche, sans trait à la hanche
   for (const t of H.filter(t => !t.loin)) couches.push(...tc(t));
+  rendStyle(T, P, usure, couches, { FS, MIL, SOL, classe }, PAL);
+}
+
+// le rendu commun aux créatures de style planche : chaque couche est contournée de noir, le dos reçoit sa bande d'écailles claires, les bords tournés vers la lumière montent d'un ton
+function rendStyle(T, P, usure, couches, o, PAL) {
   const fond = new Array(T.W * T.H).fill(null), W = T.W, Hh = T.H, dans = (L, x, y) => x >= 0 && y >= 0 && x < W && y < Hh && L[y * W + x];
   for (const f of couches) {
-    const L = couche(T, P, f);
+    const L = couche(T, P, f, o);
     // contour noir autour de la couche, posé par-dessus ce qui est derrière
     for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) if (!L[y * W + x] && (dans(L, x - 1, y) || dans(L, x + 1, y) || dans(L, x, y - 1) || dans(L, x, y + 1))) fond[y * W + x] = PAL.noir;
     // le dos : une bande claire de deux pixels sous l'arête haute, coupée en écailles irrégulières (comme les plaques claires de la planche)
@@ -202,4 +209,25 @@ function hydreStyle(T, P, usure) {
   for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) { const c = fond[y * W + x]; if (c && c !== PAL.noir && !dans(fond, x - 1, y) && !dans(fond, x + 1, y) && !dans(fond, x, y - 1) && !dans(fond, x, y + 1)) fond[y * W + x] = null; }
   if (usure) for (const [x0, y0] of [[-8, -30], ...(usure > 1 ? [[2, -24], [-18, -20], [10, -36]] : [])]) for (let i = 0; i < 4; i++) { const x = T.ox + Math.round(x0 * T.k / 1.45) + i, y = T.oy + Math.round(y0 * T.k / 1.45) + i; if (dans(fond, x, y)) fond[y * W + x] = PAL.rouge[1]; if (dans(fond, x + 1, y)) fond[y * W + x + 1] = PAL.rouge[0]; }
   for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) { const c = fond[y * W + x]; if (c) T.pose(x, y, c); }
+}
+
+// ---------- Cerbère ----------
+// D'après une gravure au trait (voir cerbere-images.js) : le chien de l'Hadès accroupi, prêt à bondir, la queue de serpent dressée.
+// Même style que l'Hydre : contour noir, aplats, bande claire sur le dos ; pelage gris-violet charbonneux, gueules rouges, yeux de braise.
+const IMC = {}; await Promise.all(['CORPS', 'JAMBE', 'TETE1', 'TETE2'].map(n => { const i = new Image(); i.src = CB[n].src; IMC[n] = i; return i.decode().catch(() => { }); }));
+const PALC = { noir: [12, 9, 14], v: [[24, 17, 30], [44, 32, 54], [72, 56, 88], [108, 88, 126], [160, 138, 178]], f: [], rouge: [[110, 14, 24], [214, 44, 52]], oeil: [255, 128, 40], blanc: [255, 246, 232], lueur: [255, 232, 120] };
+const poseC = (q, n, a = 0) => { const p = CB[n], i = IMC[n]; q.save(); if (p.pivot && a) { q.translate(...p.pivot); q.rotate(a); q.translate(-p.pivot[0], -p.pivot[1]); } q.drawImage(i, p.coin[0], p.coin[1], i.width / .5, i.height / .5); q.restore(); };
+function classeC(r, g, b) {
+  if (r > 235 && g > 225 && b > 205) return PALC.blanc;
+  if (r > 240 && g > 235 && b > 120) return PALC.lueur;
+  if (r > 150 && g < 90 && b < 110) return PALC.rouge[1];
+  if (r > 200 && g > 150 && b < 110) return PALC.oeil;
+  const l = (r + g + b) / 765; return l < .3 ? PALC.v[0] : l < .48 ? PALC.v[1] : l < .68 ? PALC.v[2] : PALC.v[3];
+}
+function cerbereStyle(T, P, usure) {
+  const av = P.av || 0, td = P.tete || [0, 0], m = P.mord || 0, w = (P.t || 0) * 6.283, jA = rad((P.jA?.[0] || 0) * .25), ko = (P.pen || 0) < -12 && !P.av;
+  // trois têtes : la troisième (derrière, plus haute) est une copie de celle du haut ; chacune respire à son rythme, mord en décalé
+  const tete = (n, i, dx, dy) => q => { const ph = w + i * 2.1, l = av * (2.2 + i * .6), b = Math.sin(ph) * 6, d = ko ? .5 + i * .1 : -m * .12 + Math.sin(ph * .8) * .03 + td[1] * .01; q.save(); q.translate(dx + l + td[0] * 5 - (ko ? 40 : 0), dy + b + td[1] * 5 + (ko ? 120 - i * 20 : 0)); const p = CB[n].pivot; q.translate(...p); q.rotate(d); q.scale(1.18, 1.18); q.translate(-p[0], -p[1]); poseC(q, n); const [ex, ey, mx, my] = n === 'TETE1' ? [1040 - 140, 124, 1040 - 92, 168] : [1040 - 172, 330, 1040 - 118, 420]; q.fillStyle = P.mal > .5 ? '#181018' : P.lueur > .5 ? '#fffa90' : '#ffc030'; q.beginPath(); q.ellipse(ex, ey, 13, 9, 0, 0, 6.283); q.fill(); q.fillStyle = '#fff6e8'; for (const k of [-1, 1]) { q.beginPath(); q.moveTo(mx + k * 10 - 4, my - 14); q.lineTo(mx + k * 10 + 4, my - 14); q.lineTo(mx + k * 10, my + 6); q.closePath(); q.fill(); } q.restore(); };
+  const couches = [tete('TETE1', 2, -120, -78), q => { poseC(q, 'CORPS'); poseC(q, 'JAMBE', -jA); }, tete('TETE1', 0, 0, 0), tete('TETE2', 1, 0, 0)];
+  rendStyle(T, P, usure, couches, { FS: .1, MIL: 545, SOL: 712, classe: P.lueur > .5 ? (r, g, b) => { const c = classeC(r, g, b); return c === PALC.oeil ? PALC.lueur : c; } : classeC }, PALC);
 }

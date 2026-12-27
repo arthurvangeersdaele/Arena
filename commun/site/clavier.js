@@ -1,6 +1,6 @@
 // Le clavier du DJ : la disposition de ce clavier-ci (lue par le navigateur quand il le permet), avec les touches des platines en couleur.
-import { el, croixFermer } from './commun.js?v=491';
-import { EFFETS, AMBIANCES } from './musique-decor.js?v=491';
+import { el, croixFermer } from './commun.js?v=496';
+import { EFFETS, AMBIANCES } from './musique-decor.js?v=496';
 
 // codes physiques des touches, rangée par rangée ; le nombre après « : » est la largeur de la touche
 const RANGEES = [
@@ -11,7 +11,7 @@ const RANGEES = [
   'ShiftLeft:1.25 IntlBackslash KeyZ KeyX KeyC KeyV KeyB KeyN KeyM Comma Period Slash ShiftRight:2.75',
   'ControlLeft:1.5 MetaLeft:1.25 AltLeft:1.25 Space:6.25 AltRight:1.25 ControlRight:1.5'
 ].map(r => r.split(' ').map(k => { const [c, l] = k.split(':'); return [c, +l || 1]; }));
-const NOMS = { Escape: 'Échap', Backspace: 'Retour', Tab: 'Tab', Enter: 'Entrée', CapsLock: 'Verr. maj', ShiftLeft: 'Maj', ShiftRight: 'Maj', ControlLeft: 'Ctrl', ControlRight: 'Ctrl', MetaLeft: '', AltLeft: 'Alt', AltRight: 'Alt Gr', Space: 'Espace' };
+const NOMS = { ArrowUp: '↑', ArrowDown: '↓', Escape: 'Échap', Backspace: 'Retour', Tab: 'Tab', Enter: 'Entrée', CapsLock: 'Verr. maj', ShiftLeft: 'Maj', ShiftRight: 'Maj', ControlLeft: 'Ctrl', ControlRight: 'Ctrl', MetaLeft: '', AltLeft: 'Alt', AltRight: 'Alt Gr', Space: 'Espace' };
 // sans lecture possible, un AZERTY belge
 const AZERTY = { Backquote: '²', Digit1: '&', Digit2: 'é', Digit3: '"', Digit4: "'", Digit5: '(', Digit6: '§', Digit7: 'è', Digit8: '!', Digit9: 'ç', Digit0: 'à', Minus: ')', Equal: '-', KeyQ: 'a', KeyW: 'z', BracketLeft: '^', BracketRight: '$', KeyA: 'q', Semicolon: 'm', Quote: 'ù', Backslash: 'µ', IntlBackslash: '<', KeyZ: 'w', KeyM: ',', Comma: ';', Period: ':', Slash: '=' };
 
@@ -26,9 +26,10 @@ const ROLES = {
   Digit0: ['effet', 'Barre de son', 'L’allume ou l’éteint, en fondu'],
   Enter: ['sortie', 'Tout éteindre', 'Éteint tous les effets d’un coup'],
   Space: ['noir', 'Fondu au noir', 'Seul reste le 2027. Le spectacle commence ainsi : le DJ le lance avec Espace'],
+  ArrowUp: ['show', 'Scène : un cran de plus', 'Le parvis émerge du liquide, puis les danseurs apparaissent, puis ils dansent'], ArrowDown: ['show', 'Scène : un cran de moins', 'L’inverse, un pas à la fois'],
   Escape: ['sortie', 'Quitter le spectacle', 'Retour à l’aperçu (double-clic sur l’aperçu pour y revenir)']
 };
-const ORDRE = ['Digit1', 'Digit2', 'Digit3', 'Digit5', 'Digit6', 'Digit7', 'Digit8', 'Digit9', 'Digit0', 'Digit4', 'KeyR', 'KeyD', 'Space', 'Escape'];
+const ORDRE = ['Digit1', 'Digit2', 'Digit3', 'Digit5', 'Digit6', 'Digit7', 'Digit8', 'Digit9', 'Digit0', 'Digit4', 'KeyR', 'KeyD', 'ArrowUp', 'ArrowDown', 'Space', 'Escape'];
 
 async function disposition() {
   try { const m = await navigator.keyboard?.getLayoutMap?.(); if (m && m.size) return { lu: true, de: c => m.get(c) }; } catch { }
@@ -56,7 +57,7 @@ export function dessin() {
   const legende = el('div', { class: 'kb-legende' },
     bloc('Ambiances', 'Passe en fondu à l’ambiance.', ...['Digit1', 'Digit2', 'Digit3'].map(c => ligne(c))),
     bloc('Effets visuels', 'Appui : un cran de plus (faible, moyen, fort, puis éteint). Appui long : éteint.', ...[5, 6, 7, 8, 9].map(n => ligne(`Digit${n}`, effet(n).titre)), ligne('Digit0', 'Barre de son'), ligne('Enter', 'Tout éteindre')),
-    bloc('Spectacle', '', ligne('Digit4', 'Refrains et drops auto : appui pour basculer, appui long pour couper'), ligne('KeyR', 'Forcer ou couper le refrain ; encore : automatique'), ligne('KeyD', 'Lancer un drop'), ligne('Space', 'Fondu au noir, le 2027 seul ; le spectacle s’ouvre ainsi'), ligne('Escape', 'Quitter le spectacle (double-clic sur l’aperçu pour l’ouvrir)')));
+    bloc('Spectacle', '', ligne('Digit4', 'Refrains et drops auto : appui pour basculer, appui long pour couper'), ligne('KeyR', 'Forcer ou couper le refrain ; encore : automatique'), ligne('KeyD', 'Lancer un drop'), ligne('ArrowUp', 'Scène : parvis, puis danseurs, puis danse (automatique quand la musique commence)'), ligne('ArrowDown', 'Scène : un cran de moins (automatique quand la musique s’arrête)'), ligne('Space', 'Fondu au noir, le 2027 seul ; le spectacle s’ouvre ainsi'), ligne('Escape', 'Quitter le spectacle (double-clic sur l’aperçu pour l’ouvrir)')));
   return [clavier, legende];
 }
 export const dispositionLue = L.lu;
