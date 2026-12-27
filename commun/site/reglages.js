@@ -1,21 +1,22 @@
 // Les réglages, en icônes : son, musique, manettes, effets, écran d'attente, verrouillage. Les mêmes en haut des pages et dans la pause du combat.
-import { mot, D, el } from './commun.js?v=515';
-import { centrale } from './sceau.js?v=515';
-import { statut } from './officielle.js?v=515';
-import { icone } from './icones.js?v=515';
-import * as MN from './manettes.js?v=515';
-import { estMuet, coupe, demarre, volume, regleVolume } from '../combat/son.js?v=515';
-import { verrouille, demande } from './verrou.js?v=515';
-import { saisieCode, regleSaisie, cameras, cameraChoisie, regleCamera } from './identite.js?v=515';
-import { ouvrePortes, portesOuvertes, guette } from './portes.js?v=515';
-import { deuxEcrans, surEcrans } from './commun.js?v=515';
+import { mot, D, el } from './commun.js?v=517';
+import { centrale } from './sceau.js?v=517';
+import { statut } from './officielle.js?v=517';
+import { icone } from './icones.js?v=517';
+import * as MN from './manettes.js?v=517';
+import { estMuet, coupe, demarre, volume, regleVolume } from '../combat/son.js?v=517';
+import { verrouille, demande } from './verrou.js?v=517';
+import { saisieCode, regleSaisie, cameras, cameraChoisie, regleCamera } from './identite.js?v=517';
+import { ouvrePortes, portesOuvertes, guette } from './portes.js?v=517';
+import { deuxEcrans, surEcrans } from './commun.js?v=517';
 export const effetsDoux = () => { try { return (localStorage.getItem('arena.effets') ?? (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'doux' : 'complets')) === 'doux'; } catch { return false; } };
 // une touche ; les boutons PlayStation sont dessinés par leur symbole (croix, rond, carré, triangle)
 const SYMBOLES = { Croix: 'psCroix', Rond: 'psRond', Carré: 'psCarre', Triangle: 'psTriangle' };
-const kbd = k => SYMBOLES[k] ? el('kbd', { class: 'sym', title: k, 'aria-label': k }, icone(SYMBOLES[k])) : el('kbd', {}, k);
-const touches = t => t.split(' ou ').flatMap((x, i) => [...(i ? [el('span', { class: 'ou' }, 'ou')] : []), ...x.split(' ').map(kbd)]);
+// un bouton de façade de manette est rond, son signe ou sa lettre a la couleur de la manette
+const kbd = (k, fam) => { const c = MN.FACES[fam]?.[k]; return c ? el('kbd', { class: 'pastille', style: `--bt:${c}`, title: k, 'aria-label': k }, SYMBOLES[k] ? icone(SYMBOLES[k]) : k) : SYMBOLES[k] ? el('kbd', { class: 'sym', title: k, 'aria-label': k }, icone(SYMBOLES[k])) : el('kbd', {}, k); };
+const touches = (t, fam) => t.split(' ou ').flatMap((x, i) => [...(i ? [el('span', { class: 'ou' }, 'ou')] : []), ...x.split(' ').map(k => kbd(k, fam))]);
 // rappel compact des commandes, pour les panneaux des joueurs
-export const commandes = l => el('span', { class: 'cmd', role: 'img', 'aria-label': `Bouger : ${l[0]}. Attaque : ${l[1]}. Spécial : ${l[2]}. Esquive : ${l[3]}.` }, ['bouger', 'attaque', 'special', 'esquive'].map((n, i) => el('span', { title: ['Bouger', 'Attaque', 'Spécial', 'Esquive'][i] }, icone(n), touches(l[i]))));
+export const commandes = l => el('span', { class: 'cmd', role: 'img', 'aria-label': `Bouger : ${l[0]}. Attaque : ${l[1]}. Spécial : ${l[2]}. Esquive : ${l[3]}.` }, ['bouger', 'attaque', 'special', 'esquive'].map((n, i) => el('span', { title: ['Bouger', 'Attaque', 'Spécial', 'Esquive'][i] }, icone(n), touches(l[i], l.fam))));
 let ouvert = null; const garde = { musique: .5, effets: .75 }, ferme = rend => { if (!ouvert) return; const { b, p } = ouvert; ouvert = null; p.remove(); b.setAttribute('aria-expanded', 'false'); if (rend) b.focus(); };
 addEventListener('pointerdown', e => { if (ouvert && !ouvert.p.contains(e.target) && !ouvert.b.contains(e.target)) ferme(); }, true);
 addEventListener('keydown', e => { if (ouvert && e.key === 'Escape') { e.stopImmediatePropagation(); e.preventDefault(); ferme(true); } }, true);
@@ -35,7 +36,7 @@ const PANNEAUX = {
     pads.forEach((p, i) => { const m = MN.modele(p); if (!vus.has(m.fam + m.nom)) vus.set(m.fam + m.nom, { p, nom: noms[i].replace(/ \d+$/, '') }); });
     const cols = vus.size ? [...vus.values()] : [{ p: null, nom: 'Manette' }], lib = p => { const b = p ? MN.boutons(p) : { bas: 'A', haut: 'Y', droite: 'B', pause: 'Menu' }; return ['Stick', b.bas, b.haut, b.droite, b.pause]; };
     const L = [['bouger', 'Bouger'], ['attaque', 'Attaque'], ['special', 'Spécial'], ['esquive', 'Esquive'], ['pause', 'Pause']];
-    const tab = el('table', { class: 'cmds' }, el('thead', {}, el('tr', {}, ['', 'Clavier, gauche', 'Clavier, droite', ...cols.map(c => c.nom)].map(t => el('th', { scope: 'col' }, t)))), el('tbody', {}, L.map(([ic, t], i) => el('tr', {}, el('th', { scope: 'row' }, icone(ic), t), ['gauche', 'droite'].map(c => el('td', {}, i < 4 ? touches(T[c].libelle[i]) : [el('kbd', {}, 'Échap')])), cols.map(c => el('td', {}, touches(lib(c.p)[i])))))));
+    const tab = el('table', { class: 'cmds' }, el('thead', {}, el('tr', {}, ['', 'Clavier, gauche', 'Clavier, droite', ...cols.map(c => c.nom)].map(t => el('th', { scope: 'col' }, t)))), el('tbody', {}, L.map(([ic, t], i) => el('tr', {}, el('th', { scope: 'row' }, icone(ic), t), ['gauche', 'droite'].map(c => el('td', {}, i < 4 ? touches(T[c].libelle[i]) : [el('kbd', {}, 'Échap')])), cols.map(c => el('td', {}, touches(lib(c.p)[i], c.p ? MN.modele(c.p).fam : 'xbox')))))));
     const liste = el('p', { class: 'pads' }, icone('manette', !pads.length), pads.length ? noms.join(', ') : 'Aucune manette. Branche-la, puis appuie sur un bouton : elle rejoint le jeu toute seule.');
     // la bascule des couleurs : seulement si une DualSense est branchée ; activée par défaut
     const sense = MN.lumieresPossibles() && pads.some(MN.estDualSense), aide = el('p', { class: 'reg-note' }), bt = el('button', { type: 'button', class: 'reg-choix', async onclick() { const v = !MN.lumieresActives(); MN.regleLumieres(v); if (v && !(await MN.autoriseLumieres())) aide.textContent = 'Le navigateur n\'a pas autorisé la manette.'; maj(); } }, el('b', {}, 'Allumer les couleurs'), el('span', {}, 'Or pour la 1re DualSense branchée, bleu pour la 2e, puis rouge et vert')), maj = () => { bt.setAttribute('aria-pressed', String(MN.lumieresActives())); if (!aide.textContent.startsWith('Le navigateur')) aide.textContent = MN.lumieresActives() ? 'Activé.' : 'Désactivé.'; }, lum = sense ? (maj(), [bt, aide]) : [];
@@ -53,7 +54,7 @@ export function reglages(quoi, page) {
   for (const q of quoi) {
     const P = PANNEAUX[q], b = el('button', { type: 'button', class: `ico ico-${q}`, ...(P ? { 'aria-expanded': 'false', 'aria-haspopup': 'true' } : {}) }), place = el('span', { class: 'reg-place' }, b); g.append(place);
     b.onclick = async () => {
-      if (q === 'cadenas') { b.blur(); ferme(); demande(); return; } if (q === 'portes') { b.blur(); ferme(); if (await ouvrePortes(page === 'arene' ? '1v1' : 'tournoi') && page === 'arene' && !document.body.classList.contains('ecran') && !/tournoi=/.test(location.search)) location.assign('arene.html?portes=1'); return; } if (q === 'veille') { b.blur(); ferme(); demarre(); (await import('./attente.js?v=515')).attente(); return; }
+      if (q === 'cadenas') { b.blur(); ferme(); demande(); return; } if (q === 'portes') { b.blur(); ferme(); if (await ouvrePortes(page === 'arene' ? '1v1' : 'tournoi') && page === 'arene' && !document.body.classList.contains('ecran') && !/tournoi=/.test(location.search)) location.assign('arene.html?portes=1'); return; } if (q === 'veille') { b.blur(); ferme(); demarre(); (await import('./attente.js?v=517')).attente(); return; }
       const deja = ouvert?.b === b; ferme(); if (deja) return; const p = el('section', { class: 'reg-panneau', 'aria-label': P[0] }, el('h3', {}, P[0]), P[1]()); place.append(p); ouvert = { b, p }; b.setAttribute('aria-expanded', 'true');
     };
     const maj = () => { if (!b.isConnected && b.childNodes.length) { removeEventListener('reglages', maj); removeEventListener('verrou', maj); return; } const v = verrouille(), nom = q === 'cadenas' ? v ? 'Déverrouiller' : "Verrouiller l'écran" : q === 'portes' ? mot('portes_ouvrir') : NOMS[q], non = q === 'son' ? estMuet() || !volume('effets') : q === 'musique' ? estMuet() || !volume('musique') : q === 'effets' && effetsDoux(); b.replaceChildren(icone(q, non)); b.setAttribute('aria-label', nom + (non ? q === 'effets' ? ', doux' : ', coupé' : '')); b.dataset.t = nom; };

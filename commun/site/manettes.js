@@ -31,7 +31,14 @@ export function modele(pad) {
 }
 export const boutons = pad => BOUTONS[modele(pad).fam];
 // les libellés des quatre commandes du jeu (bouger, attaquer, spécial, esquiver) et de la pause, pour cette manette
-export const libelles = pad => { const b = boutons(pad); return ['Stick', b.bas, b.haut, b.droite]; };
+// les boutons de façade, ronds, avec la couleur de leur signe sur la manette (Xbox et PlayStation colorés, Nintendo blanc)
+export const FACES = {
+  xbox: { A: '#6cc644', B: '#ff5148', X: '#4aa3ff', Y: '#ffc531' },
+  ps: { Croix: '#8fb4ff', Rond: '#ff6b6b', Carré: '#f29ad8', Triangle: '#4fd1b0' },
+  switch: { A: '#ffffff', B: '#ffffff', X: '#ffffff', Y: '#ffffff' },
+  generique: { 1: '#ffffff', 2: '#ffffff', 3: '#ffffff', 4: '#ffffff' }
+};
+export const libelles = pad => { const b = boutons(pad), l = ['Stick', b.bas, b.haut, b.droite]; l.fam = modele(pad).fam; return l; };
 export const pause = pad => boutons(pad).pause;
 // les noms du menu : deux manettes du même modèle sont numérotées
 export function noms(liste) { const m = liste.map(modele), n = {}; m.forEach(x => n[x.nom] = (n[x.nom] || 0) + 1); const k = {}; return m.map(x => n[x.nom] > 1 ? `${x.nom} ${k[x.nom] = (k[x.nom] || 0) + 1}` : x.nom); }
