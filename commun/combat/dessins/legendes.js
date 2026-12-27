@@ -1,6 +1,6 @@
 // Objets signature des personnages, dessinés en grand. Règles : même palette et même trait que les autres attaques du personnage (voir CHARTE_ATTAQUES.md).
-import { planche } from '../sprites.js?v=443';
-import * as MT from '../matiere.js?v=443';
+import { planche } from '../sprites.js?v=450';
+import * as MT from '../matiere.js?v=450';
 const { P, nappe, film, corps, lueur, disqueP, br, h1, css, pt } = MT, TAU = 6.283, APLAT = .55, lis = (a, b, v) => { v = Math.max(0, Math.min(1, (v - a) / (b - a))); return v * v * (3 - 2 * v); };
 const toile = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h }), im = (u, n) => ((u * n | 0) % n + n) % n, OR = P.or, plein = MT.FXplein;
 const opaque = p => p.map(c => [...c.slice(0, 3), 255]);
@@ -44,7 +44,8 @@ function gorgone(q, z, t, M) {
   const E = (l, p) => corps(q, 0, 0, 1, l.map(v => [v[0] * z, v[1] * z, v[2] * z, v[3] * z, v[4] * z, v[5] * z, v[6] || 0]), p), D = (x, y, r, k, e = 1) => disqueP(q, x * z, y * z, r * z, k, e); for (const [x, y] of c.fin) D(x, y, 6, css(M, 0)); E(c, M); for (const [x, y] of c.fin) { D(x - 1.6, y - .6, 1.2, '#f7dc86'); D(x + 1.6, y - .6, 1.2, '#f7dc86'); }
   D(0, 4, 27.5, css(M, 0), 1.12); E([[0, -6, 25, 0, 14, 21, .18]], M); for (const s of [-1, 1]) { E([[s * 4, -7, 2.6, s * 18, -12, 3.2, -.34]], M); D(s * 10.5, -1, 7, css(M, 0), .74); D(s * 10.5, -1, 5.6, '#fdfdf6', .74); D(s * 10.5, -1, 3, '#e6b23c'); D(s * 10.5, -1, 1.4, '#131f38'); E([[s * 16, 10, 4.5, s * 13, 15, 3, .1]], M); } E([[0, 0, 2.6, 0, 8, 4, .12]], M); D(0, 20, 12.5, css(M, 0), .5); D(0, 20, 11, '#5a2030', .42); for (let i = -4; i <= 4; i++) pt(q, '#fdfdf6', (i * 2.3 - 1) * z, 16 * z, Math.ceil(2 * z), Math.ceil((Math.abs(i) === 3 ? 6 : 2.4) * z)); D(0, 24, 4.6, '#b4565a', .8);
 }
-export function ailes(g, x, y, dir, T, k = 1) { const i = im(T * 4, 6), b = Math.sin(i / 6 * TAU); cerne(g, 'ail' + dir, i, [-34, -24, 34, 12], x, y, q => { for (const s of [-1, 1]) { const l = []; for (let j = 0; j < 4; j++) { const a = -.95 + j * .42 - b * .4, L = 20 - j * 3.6; l.push([s * 9, 1, 2.6, s * (9 + Math.cos(a) * L), 1 + Math.sin(a) * L, 2, j % 2 ? -.12 : .1]); } corps(q, 0, 0, 1, l, P.miroir); corps(q, 0, 0, 1, [[s * 6 - 4, 5, 2.8, s * 6 + 4, 5.5, 2.6]], OR); } }, k, '#0d1830'); }
+export function ailes(g, x, y, dir, T, k = 1) { const i = im(T * 4, 6), b = Math.sin(i / 6 * TAU); cerne(g, 'ailp' + dir, i, [-48, -40, 48, 18], x, y, q => { for (const s of [-1, 1]) MT.ailePlumes(q, s * 5, 2, s, PLUME_BLANCHE, { L: 34, leve: -.55 - b * .35, doigts: .2 }); }, k, '#0d1830'); }
+const PLUME_BLANCHE = MT.pal(['#3b3a48', '#6b6c7c', '#9a9eae', '#c3c8d4', '#dde2ea', '#eef1f5', '#f8fafc', '#ffffff']);
 
 // ---------- Héraclès : la massue, le lion de Némée, la voûte du ciel ----------
 export function massue(g, x, y, a, L) { const n = Math.round(a * 8), A = n / 8, c = Math.cos(A), s = Math.sin(A), b = L * .95 + 20; cerne(g, 'mas' + L + '|' + n, 0, [-b, -b, b, b], x, y, q => { corps(q, 0, 0, 1, [[0, 0, L * .055 + 1, c * L * .45, s * L * .45, L * .09], [c * L * .42, s * L * .42, L * .09, c * L * .86, s * L * .86, L * .19]], P.nemee); for (let i = 0; i < 9; i++) { const t = .5 + i * .045, k = (h1(i) - .5) * L * .22; disqueP(q, c * L * t - s * k, s * L * t + c * k, L * .032 + 1, css(P.nemee, 1)); disqueP(q, c * L * t - s * k - 1, s * L * t + c * k - 1, L * .02 + .6, css(P.nemee, 6)); } corps(q, 0, 0, 1, [[-c * 2, -s * 2, L * .075 + 1, c * 2, s * 2, L * .07 + 1]], OR); }, 1, '#241408'); }

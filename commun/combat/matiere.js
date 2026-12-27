@@ -1,5 +1,5 @@
 // Matières des attaques : eau, feu, lave, lumière, vent, pierre, âmes… calculées pixel par pixel, puis tramées comme du pixel art.
-import { quand } from './univers.js?v=443';
+import { quand } from './univers.js?v=450';
 const hx = r => '#' + r.match(/\d+/g).map(v => (+v).toString(16).padStart(2, '0')).join('');
 const APLAT = .55, TAU = 6.283, N = 128;
 export const h1 = n => { const v = Math.sin(n * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); };
@@ -153,9 +153,9 @@ export function oeil(g, x, y, r, u) { const o = Math.sin(Math.min(1, u * 1.1) * 
 // ---------- corps taillé dans un élément ----------
 const lums = new WeakMap(); function lum(img) { let l = lums.get(img); if (l) return l; const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0); const d = g.getImageData(0, 0, c.width, c.height).data, v = new Float32Array(c.width * c.height); let x0 = 1e4, x1 = 0, y0 = 1e4, y1 = 0; for (let i = 0; i < v.length; i++) { if (d[i * 4 + 3] < 90) { v[i] = -1; continue; } v[i] = (d[i * 4] * .35 + d[i * 4 + 1] * .5 + d[i * 4 + 2] * .15) / 255; const x = i % c.width, y = i / c.width | 0; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } lums.set(img, l = { v, w: c.width, h: c.height, x0, x1, y0, y1 }); return l; }
 // (x, y) = pieds ; ox, oy = pieds dans l'image
-function statue0(g, img, ox, oy, x, y, z, dir, p, T, { a = 1, coule = 55, dur = .45, bas = 0 } = {}) {
+function statue0(g, img, ox, oy, x, y, z, dir, p, T, { a = 1, coule = 55, dur = .45, bas = 0, contraste = 1, eclat = 0 } = {}) {
   const l = lum(img), w = (l.x1 - l.x0 + 3) * z, h = (l.y1 - l.y0 + 3) * z, X0 = dir > 0 ? x - (ox - l.x0 + 1) * z : x + (ox - l.x1 - 2) * z, q = (a, b) => a < 0 || b < 0 || a >= l.w || b >= l.h ? -1 : l.v[b * l.w + a];
-  nappe(g, X0, y - (oy - l.y0 + 1) * z, w, h, p, (i, j) => { const on = (br(i * .9 + T * 30, j * 1.1 - T * coule) - .5) * (bas && j > h * (1 - bas) ? 10 * z * (j / h - 1 + bas) : 1.4), s = Math.floor((dir > 0 ? i + on : w - 1 - i - on) / z) + l.x0 - 1, t = Math.floor(j / z) + l.y0 - 1, v = q(s, t); if (v < 0) return -1; const bord = q(s - 1, t - 1) < 0 || q(s, t - 1) < 0, n = br(i * 1.4 + 9, j * 1.4 - T * coule); if (bord) return .74; return .12 + v * (1 - dur) + (n - .4) * dur * 1.5 + (q(s + 1, t + 1) < 0 ? -.12 : 0); }, { a });
+  nappe(g, X0, y - (oy - l.y0 + 1) * z, w, h, p, (i, j) => { const on = (br(i * .9 + T * 30, j * 1.1 - T * coule) - .5) * (bas && j > h * (1 - bas) ? 10 * z * (j / h - 1 + bas) : 1.4), s = Math.floor((dir > 0 ? i + on : w - 1 - i - on) / z) + l.x0 - 1, t = Math.floor(j / z) + l.y0 - 1, v = q(s, t); if (v < 0) return -1; const bord = q(s - 1, t - 1) < 0 || q(s, t - 1) < 0, n = br(i * 1.4 + 9, j * 1.4 - T * coule); if (bord) return Math.min(.99, .74 + eclat); const r = .12 + v * (1 - dur) + (n - .4) * dur * 1.5 + (q(s + 1, t + 1) < 0 ? -.12 : 0); return Math.max(0, Math.min(.99, .5 + (r - .5) * contraste + eclat)); }, { a });
 }
 // ciel tourmenté derrière un cataclysme
 function tourmente0(g, p, T, a, o = {}) { nappe(g, 0, 0, 214, 120, p, (i, j) => { const X = i - 107, Y = (j - 42) * 1.5, d = Math.hypot(X, Y) + 8, an = Math.atan2(Y, X), n = br(an * 20.4 + d * .5 - T * 16, 900 / d * 3 + T * 26) * .55 + br(i * 1.1 + T * 22, j * 1.7 - T * 8) * .45, v = n * 1.25 - .34 + 12 / d; return v < .04 ? 0 : v * (o.k || .62); }, { a, z: 3 }); const m = g.createLinearGradient(0, 92, 0, 205); m.addColorStop(0, 'rgba(0,0,0,0)'); m.addColorStop(1, 'rgba(0,0,0,1)'); g.globalCompositeOperation = 'destination-out'; g.fillStyle = m; g.fillRect(0, 92, 642, 268); g.globalCompositeOperation = 'source-over'; }
@@ -257,7 +257,45 @@ export function vague(g, x, y, sens, H, larg, T, a = 1, n) { const h = H > 80 ? 
 export function eclatGrenade(g, x, y, r, u, T, s, k = 1) { const R = pas(r, 4), K = pas(k, .35), S = g3(s), i = im_(u, 18), m = R * 2.6; film(g, `gr${R}|${K}|${S}`, i, [-m, -m - 50, m, m * .8], x, y, c => eclatGrenade0(c, 0, 0, R, (i + .5) / 18, i * .04, S * 9 + 2, K)); }
 export function pics(g, x, y, r, u, T, s, k = 1, p = P.pierre) { const R = pas(r, 6), K = pas(k, .4), S = g3(s), i = im_(u, 18), m = R * 1.9; film(g, `pc${R}|${K}|${S}|${idP(p)}`, i, [-m, -R - 62 * K, m, R], x, y, c => pics0(c, 0, 0, R, (i + .5) / 18, i * .05, S * 8 + 1, K, p)); }
 const numI = new WeakMap(); let nI = 0;
-export function statue(g, img, ox, oy, x, y, z, dir, p, T, o = {}) { if (!numI.has(img)) numI.set(img, ++nI); const i = bo(T, 8, 14), w = img.width * z * 1.1, h = img.height * z, ga = g.globalAlpha, cp = p.length && p[0].cle; g.globalAlpha = ga * (o.a ?? 1); film(g, `st${numI.get(img)}|${z}|${dir}|${cp || idP(p)}|${o.bas || 0}`, i, [-w, -oy * z - 4, w, h - oy * z + 4], x, y, c => statue0(c, img, ox, oy, 0, 0, z, dir, p, i / 14 + 1, { ...o, a: 1 })); g.globalAlpha = ga; }
+export function statue(g, img, ox, oy, x, y, z, dir, p, T, o = {}) { if (!numI.has(img)) numI.set(img, ++nI); const i = bo(T, 8, 14), w = img.width * z * 1.1, h = img.height * z, ga = g.globalAlpha, cp = p.length && p[0].cle; g.globalAlpha = ga * (o.a ?? 1); film(g, `st${numI.get(img)}|${z}|${dir}|${cp || idP(p)}|${o.bas || 0}|${o.contraste || 1}|${o.eclat || 0}`, i, [-w, -oy * z - 4, w, h - oy * z + 4], x, y, c => statue0(c, img, ox, oy, 0, 0, z, dir, p, i / 14 + 1, { ...o, a: 1 })); g.globalAlpha = ga; }
 export function tourmente(g, p, T, a, o = {}) { const i = bo(T, 24, 12), ga = g.globalAlpha; g.globalAlpha = ga * a; film(g, `to${idP(p)}|${o.k || 0}`, i, [0, 0, 642, 360], 0, 0, c => tourmente0(c, p, i / 12 + 1, 1, o)); g.globalAlpha = ga; }
 // calcule à l'avance, quelques images à la fois, ce dont un mouvement va avoir besoin ; ms = temps accordé
 export function avance(liste, ms) { const t = performance.now(); sec = true; try { while (liste.length && performance.now() - t < ms) liste.shift()(); } finally { sec = false; } }
+
+// ---------- une aile de vraies plumes ----------
+// Modèle : photos d'aigles (pygargue à tête blanche, pygargue à queue blanche, Unsplash) et l'anatomie d'une aile d'oiseau :
+// dix rémiges primaires en éventail au bout de la main, aux pointes échancrées qui s'écartent comme des doigts ; douze secondaires le long de l'avant-bras,
+// au bord de fuite festonné ; puis, par-dessus, les couvertures en rangs de tuiles de plus en plus petites vers le bord d'attaque.
+// Chaque plume est pleine : un contour dans la teinte la plus sombre, un rachis clair, le côté du bord d'attaque plus éclairé, la base dans l'ombre du rang au-dessus.
+// s = 1 : l'aile part vers la droite ; L = envergure de l'aile en pixels ; ouvre = 0 (repliée) à 1 (déployée) ; leve = angle de l'aile (négatif : vers le haut).
+export function ailePlumes(q, x0, y0, s, p, { L = 120, ouvre = 1, leve = -.35, doigts = .6 } = {}) {
+  const c = Math.cos(leve), si = Math.sin(leve), T = (x, y) => [x0 + s * (x * c - y * si), y0 + (x * si + y * c)], D = (a) => { const dx = Math.cos(a), dy = Math.sin(a); return [s * (dx * c - dy * si), dx * si + dy * c]; };
+  const pl = [], o = .35 + .65 * ouvre, lerp = (a, b, t) => a + (b - a) * t;
+  const os = t => t < .5 ? [lerp(0, .22, t / .5) * L, lerp(0, -.05, t / .5) * L] : [lerp(.22, .47, (t - .5) / .5) * L, lerp(-.05, -.03, (t - .5) / .5) * L]; // épaule, coude, poignet
+  // rémiges primaires (de l'intérieur vers le bout) : longues, étroites, échancrées, couchées vers l'arrière quand l'aile se replie
+  for (let k = 0; k <= 7; k++) { const t = k / 7, b = [lerp(.42, .6, t) * L, lerp(-.03, -.015, t) * L], a = lerp(lerp(.72, 1.3, 1 - o), lerp(-.2, 1.05, 1 - o), t), len = L * (.42 + .16 * Math.sin(t * 2 + .6)) * (k === 7 ? .86 : 1); pl.push({ b, a, len, w: L * .05, ech: doigts * (t > .5 ? 1 : 0), r: 0, t0: .4, c: .22 }); }
+  // rémiges secondaires et tertiaires : le long de l'avant-bras, bout arrondi, de plus en plus inclinées vers la main
+  for (let k = 0; k <= 8; k++) { const t = k / 8, [bx, by] = os(lerp(.05, .98, t)); pl.push({ b: [bx, by], a: lerp(1.5, 1.08, t), len: L * lerp(.26, .34, t) * (k < 1 ? .82 : 1), w: L * .07, ech: 0, r: 0, t0: .42, c: .12 }); }
+  // couvertures : grandes, moyennes, petites ; en tuiles, plus claires, qui suivent l'inclinaison des rémiges en dessous
+  for (const [n, f, len, w, d, t0] of [[11, 0, .16, .058, 1, .52], [13, .03, .1, .044, 2, .58], [17, .055, .06, .032, 3, .63]]) for (let k = 0; k < n; k++) { const t = k / (n - 1), [bx, by] = t > .5 ? [lerp(.47, .6, (t - .5) / .5) * L, lerp(-.03, -.015, (t - .5) / .5) * L] : os(lerp(.03, .99, t / .5)), a = t > .5 ? lerp(1.1, lerp(.0, 1.05, 1 - o), (t - .5) / .5) : lerp(1.5, 1.12, t / .5); pl.push({ b: [bx, by - f * L], a, len: L * len * (t > .5 ? 1.35 : 1), w: L * w, ech: 0, r: d, t0, c: .08 }); }
+  // le contour de l'aile : de quoi dimensionner le dessin
+  const pts = pl.flatMap(f => { const [X, Y] = T(...f.b), [dx, dy] = D(f.a); return [[X, Y], [X + dx * f.len, Y + dy * f.len]]; }), m = 6, xa = Math.floor(Math.min(...pts.map(v => v[0])) - m), ya = Math.floor(Math.min(...pts.map(v => v[1])) - m), W = Math.ceil(Math.max(...pts.map(v => v[0])) + m) - xa, H = Math.ceil(Math.max(...pts.map(v => v[1])) + m) - ya;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'), im = g.createImageData(W, H), d = im.data;
+  const met = (X, Y, i) => { if (X < 0 || Y < 0 || X >= W || Y >= H) return; const k = (Y * W + X) * 4, v = p[Math.max(0, Math.min(7, i))]; d[k] = v[0]; d[k + 1] = v[1]; d[k + 2] = v[2]; d[k + 3] = 255; };
+  for (const f of pl) {
+    const [BX, BY] = T(...f.b), [dx, dy] = D(f.a), nx = -dy, ny = dx, Lf = f.len, w = Math.max(1.6, f.w), R = Lf + w + 2;
+    for (let Y = Math.floor(BY - R - ya); Y <= BY + R - ya; Y++) for (let X = Math.floor(BX - R - xa); X <= BX + R - xa; X++) {
+      const px = X + xa + .5 - BX, py = Y + ya + .5 - BY, u = (px * dx + py * dy) / Lf; if (u < -.02 || u > 1) continue; const v = px * nx + py * ny - s * (f.c || 0) * Lf * u * u;
+      // profil de la plume : s'élargit vite, garde sa largeur, puis s'arrondit ; une rémige primaire s'amincit au bout (l'échancrure)
+      let lw = w * Math.min(1, Math.sqrt(Math.max(0, u + .02) / .18)); if (u > .72) lw *= Math.sqrt(Math.max(0, 1 - ((u - .72) / .28) ** 2)); if (f.ech && u > .5) lw *= 1 - .48 * f.ech * Math.min(1, (u - .5) / .2);
+      const av = v * s; if (v < -lw || v > lw * (f.ech && u > .5 ? .7 : 1)) continue;
+      const bordP = f.r ? (u > 1 - 1.4 / Lf || (av > lw - 1.1 && u > .55)) : (av > lw - 1.1 || u > 1 - 1.3 / Lf), rach = !f.r && Math.abs(v) < .55 && u < .9;
+      let t = f.t0 + (av < 0 ? .14 : -.05) - (u < .28 ? (.28 - u) * .8 : 0) + (u > .8 ? .08 : 0); if (rach) t += .16; if (bordP) t -= .2;
+      met(X, Y, Math.round(t * 7));
+    }
+  }
+  // le contour extérieur de l'aile, dans la teinte la plus sombre
+  const a0 = new Uint8Array(W * H); for (let k = 0; k < W * H; k++) a0[k] = d[k * 4 + 3];
+  for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) if (!a0[Y * W + X] && ((X > 0 && a0[Y * W + X - 1]) || (X < W - 1 && a0[Y * W + X + 1]) || (Y > 0 && a0[(Y - 1) * W + X]) || (Y < H - 1 && a0[(Y + 1) * W + X]))) met(X, Y, 0);
+  g.putImageData(im, 0, 0); q.drawImage(cv, xa, ya);
+}

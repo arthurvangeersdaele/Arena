@@ -1,12 +1,12 @@
 // Mouvements spéciaux de niveau 2 et 3, et duel de puissance. Données : "speciaux_suivants" dans personnages.json et monstres.json.
-import { planche } from './sprites.js?v=443';
-import * as FX from './effets.js?v=443';
-import * as LG from './dessins/legendes.js?v=443';
-import * as MT from './matiere.js?v=443';
-import * as MS from './dessins/mises.js?v=443';
-import * as LB from './dessins/labyrinthe.js?v=443';
-import { objet } from './dessins/objets.js?v=443';
-import { quand } from './univers.js?v=443';
+import { planche } from './sprites.js?v=450';
+import * as FX from './effets.js?v=450';
+import * as LG from './dessins/legendes.js?v=450';
+import * as MT from './matiere.js?v=450';
+import * as MS from './dessins/mises.js?v=450';
+import * as LB from './dessins/labyrinthe.js?v=450';
+import { objet } from './dessins/objets.js?v=450';
+import { quand } from './univers.js?v=450';
 const al = (a, b) => a + Math.random() * (b - a), APLAT = .55, TAU = 6.283;
 // façon dont chaque élément tombe pendant un cataclysme ; ses trois couleurs (sombre, moyenne, claire) viennent de sa matière
 const FORMES = { foudre: 'eclair', eau: 'vague', feu: 'meteore', lave: 'geyser', lumiere: 'pilier', soleil: 'pilier', lune: 'pilier', vent: 'cyclone', rose: 'cyclone', pierre: 'roc', ames: 'ame', etoile: 'meteore', venin: 'geyser', plume: 'plume', fleche: 'fleche', argent: 'fleche', lance: 'lance', os: 'os', enfer: 'ame', jus: 'grenade',
@@ -215,7 +215,7 @@ lumiere(g, q, k, 320 - e.j.dir * (e.el === 'enfer' ? 150 : 34));
   if (['soleil', 'lune', 'lumiere', 'etoile'].includes(e.el)) { g.globalAlpha = k; const r = 58 + e.t * 12; MT.lueur(g, 320, 84, r * 3, `rgb(${q[4].slice(0, 3)})`, 1); if (e.el === 'soleil') for (let i = 0; i < 14; i++) { const a = i / 14 * TAU + T * .3; g.fillStyle = E[i % 2 + 1]; FX.plein(g, [[320 + Math.cos(a - .1) * r, 84 + Math.sin(a - .1) * r], [320 + Math.cos(a) * r * (1.35 + .15 * Math.sin(T * 8 + i)), 84 + Math.sin(a) * r * (1.35 + .15 * Math.sin(T * 8 + i))], [320 + Math.cos(a + .1) * r, 84 + Math.sin(a + .1) * r]]); } MT.nappe(g, 320 - r, 84 - r, r * 2, r * 2, plein, (i, j) => { const X = (i - r) / r, Y = (j - r) / r, d = X * X + Y * Y; if (d > 1) return -1; const z = Math.sqrt(1 - d), n = MT.br(Math.asin(X) * 34 + T * 5, Math.asin(Y) * 34), m = MT.br(i * 1.1 + 30, j * 1.1); return e.el === 'lune' ? .3 + z * .45 - (m < .42 ? .16 : 0) + (n - .5) * .25 - X * .12 : .55 + z * .25 + (n - .5) * .5; }); g.globalAlpha = 1; }
   if (e.el === 'enfer') portes(g, e, T, k, q);
   const L = LG.FONDS[cle(e.j.p)]; L?.dessine?.(g, e, T, k);
-  if (!L?.seul) { const y = 222 + (1 - k) * 130, x = 320 - e.j.dir * (e.el === 'enfer' ? 150 : 34), G = geant(e.j.p, Z), ig = G.special.images[e.t < .6 ? 1 : e.t > 2.4 ? 3 : 2]; g.globalAlpha = .45 * k; g.fillStyle = `rgb(${q[0].slice(0, 3)})`; for (let r = 0; r < 4; r++) g.fillRect(Math.round(x - 52 + r * 8), Math.round(y - 2 + r % 2), 104 - r * 16, 5 - r); g.globalAlpha = 1; MT.statue(g, ig, G.ox, G.oy, x, y, 1, e.j.dir, plein, T, { a: k, dur: .16, coule: f === 'roc' ? 3 : f === 'vague' ? -60 : 30 }); }
+  if (!L?.seul) { const y = 222 + (1 - k) * 130, x = 320 - e.j.dir * (e.el === 'enfer' ? 150 : 34), G = geant(e.j.p, Z), ig = G.special.images[e.t < .6 ? 1 : e.t > 2.4 ? 3 : 2]; g.globalAlpha = .45 * k; g.fillStyle = `rgb(${q[0].slice(0, 3)})`; for (let r = 0; r < 4; r++) g.fillRect(Math.round(x - 52 + r * 8), Math.round(y - 2 + r % 2), 104 - r * 16, 5 - r); g.globalAlpha = 1; const lu = `rgb(${q[6].slice(0, 3)})`; g.globalCompositeOperation = 'lighter'; MT.lueur(g, x, y - ig.height * .45, ig.height * .9, lu, .42 * k); g.globalCompositeOperation = 'source-over'; MT.statue(g, ig, G.ox, G.oy, x, y, 1, e.j.dir, plein, T, { a: k, dur: .16, coule: f === 'roc' ? 3 : f === 'vague' ? -60 : 30, contraste: 1.45, eclat: .06 }); g.globalCompositeOperation = 'lighter'; MT.lueur(g, x, y - ig.height * .5, ig.height * .55, lu, .18 * k); g.globalCompositeOperation = 'source-over'; }
   if (f === 'vague') for (let i = 0; i < 5; i++) MT.jaillit(g, 60 + i * 130, 236, 34, (T * .8 + i * .23) % 1, T, i + (T * .8 + i * .23 | 0), 1.5); if (f === 'geyser' && e.el === 'lave' || f === 'meteore' && e.el === 'feu' || f === 'brandon') for (let i = 0; i < 9; i++) MT.flamme(g, 20 + i * 75, 226, 30, 74 + i % 3 * 26, T + i, f === 'brandon' ? P.sang : MT.P.feu, i, { a: .8 * k });
   g.globalAlpha = k; for (let i = 0; i < 46; i++) { const u = (T * .7 + i * .137) % 1; g.fillStyle = E[1 + i % 2]; g.fillRect((i * 97 % 640) + Math.sin(T * 2 + i) * 8 | 0, 250 - u * 250 | 0, 2, 5); } g.globalAlpha = 1;
 }
