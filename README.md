@@ -137,6 +137,10 @@ Un trésor est un QR code caché ou donné pendant la soirée (`…/Olympe/?x=SE
 - Les réponses se lisent seulement sur l'arène officielle : Ressources, ou le bouton « Réponses du sondage » de l'écran des portes (sans dire lesquelles sont justes). Ce bouton s'actionne au survol, sans clic, pour que le clavier reste à la fenêtre de jeu ; si on clique quand même, les portes renvoient les touches à l'arène, y compris celles tenues enfoncées (`commun/site/reponses.js`).
 - Dessins : `commun/combat/familiers.js` (Lilou et Lola), `commun/combat/parure.js` (effets, potions), `Olympe/univers/armes.js`. Logique : `commun/site/tresors.js`.
 
+## Créer avec une IA (personnages et trésors)
+Ressources, « Nouveau personnage » et « Trésors et sondage », onglet « Avec une IA » : quelques champs deviennent un prompt, à donner à une IA avec le skill du jeu (bouton « Télécharger le skill »). On recolle sa réponse dans la page, qui la vérifie (valeurs connues, budget de stats, fourchettes de dégâts, codes libres) et montre le personnage. Le personnage part en une ligne dans `nouveaux.txt` (son code secret est préparé par la page) ; les trésors, Cornes et gages rejoignent la liste de l'onglet Créer ; les objets nouveaux se collent dans `data/garderobe.json`.
+Les skills sont dans `Olympe/skills/` (`olympe-personnage.skill`, `olympe-tresor.skill`). `outils/skills.py` les refait depuis les données et le code, à chaque `python3 outils/version.py` : modèles dans `outils/skills/<nom>/SKILL.md`, listes et chiffres recalculés dans `references/`.
+
 ## Planning de la soirée
 Modifier `Olympe/planning.txt` directement sur GitHub (crayon, puis « Commit changes »). Une ligne par événement : `21:00 - Tournoi`. Les téléphones relisent le fichier toutes les 20 secondes ; GitHub met en général une à deux minutes à le publier.
 
