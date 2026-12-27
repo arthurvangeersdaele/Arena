@@ -5045,5 +5045,525 @@
             "00f1c9f193111f8e3da3d70bc88d8de4",
             "34a8164640bc9fd7101acac9f437563e"
         ]
+    },
+    {
+        "id": "pilier",
+        "nom": "Pilier de comptoir",
+        "nom_reel": "",
+        "famille": "Fêtards",
+        "type": "mortel",
+        "titre": "Toujours là, jamais pressé",
+        "domaine": "Le vin et le comptoir",
+        "palette": {
+            "fond": "#3a1418",
+            "principal": "#8e2c3a",
+            "eclat": "#f2d6c4",
+            "metal": "#c9913e"
+        },
+        "stats": {
+            "force": 8,
+            "defense": 8,
+            "vitesse": 5,
+            "vie": 8,
+            "faveur": 5
+        },
+        "croissance": [
+            "force",
+            "vie",
+            "defense",
+            "faveur",
+            "vitesse"
+        ],
+        "hitbox": {
+            "largeur": 20,
+            "hauteur": 50,
+            "profondeur": 10
+        },
+        "special": {
+            "nom": "Tournée générale",
+            "type": "projectile",
+            "nombre": 1,
+            "eventail": 0,
+            "vitesse": 220,
+            "degats": 20,
+            "taille": 11,
+            "visuel": "objet",
+            "objet": "coupe",
+            "guide": true,
+            "effet": "saoul",
+            "duree": 2.5,
+            "grand": 1.3,
+            "texte": "Il offre sa coupe. L'adversaire repart saoul : ses commandes s'inversent."
+        },
+        "speciaux_suivants": [
+            {
+                "nom": "Coup d'amphore",
+                "type": "pluie",
+                "objet": "amphore",
+                "nombre": 6,
+                "degats": 10,
+                "rayon": 25,
+                "texte": "Les amphores du comptoir lui tombent dessus.",
+                "element": "pilier"
+            },
+            {
+                "nom": "Tsunami de vin",
+                "type": "cataclysme",
+                "degats": 9,
+                "final": 30,
+                "debris": "coupe",
+                "element": "pilier",
+                "texte": "Le tonneau a cédé : une vague de vin balaie toute l'arène."
+            }
+        ],
+        "son": "pilier",
+        "apparence": {
+            "peau": "#e2b08e",
+            "cheveux": "#3b2a20",
+            "coiffure": "courte",
+            "barbe": "courte",
+            "silhouette": "fort",
+            "arme": "coupe",
+            "frappe": "taille",
+            "tissu": "#8e2c3a",
+            "second": "#5e1c26",
+            "metal": "#c9913e",
+            "cuir": "#6b4526",
+            "coiffe": "laurier",
+            "aura": "#f2d6c4",
+            "tenue": "drape",
+            "jambes": "nues"
+        },
+        "variantes": [
+            {
+                "tenue": "chiton",
+                "tissu": "#f2efe7",
+                "second": "#8e2c3a",
+                "cuir": "#e9e3d4",
+                "dessous": null,
+                "cape": true,
+                "jambes": null,
+                "coiffe": null
+            }
+        ],
+        "decor": "pantheon",
+        "cadrage": 300,
+        "matiere": "pilier",
+        "empreinte": "cf806632cf0e3afee97702c059c8d1f0",
+        "empreintes_bis": [
+            "9df14a4f4a972f06bf5653fcb0f2da05"
+        ]
+    },
+    {
+        "id": "comique",
+        "nom": "Comique de soirée",
+        "nom_reel": "",
+        "famille": "Fêtards",
+        "type": "mortel",
+        "titre": "Il rit de ses propres blagues",
+        "domaine": "Les blagues et les farces",
+        "palette": {
+            "fond": "#5a3a0a",
+            "principal": "#d89a1e",
+            "eclat": "#fff0c4",
+            "metal": "#c8602a"
+        },
+        "stats": {
+            "force": 7,
+            "defense": 6,
+            "vitesse": 9,
+            "vie": 7,
+            "faveur": 7
+        },
+        "croissance": [
+            "vitesse",
+            "faveur",
+            "force",
+            "vie",
+            "defense"
+        ],
+        "hitbox": {
+            "largeur": 18,
+            "hauteur": 50,
+            "profondeur": 10
+        },
+        "special": {
+            "nom": "Blague nulle",
+            "type": "projectile",
+            "nombre": 1,
+            "eventail": 0,
+            "vitesse": 250,
+            "degats": 25,
+            "taille": 11,
+            "visuel": "objet",
+            "objet": "masque",
+            "effet": "etourdi",
+            "duree": 0.9,
+            "grand": 1.3,
+            "texte": "Une blague si nulle que l'adversaire reste figé, consterné."
+        },
+        "speciaux_suivants": [
+            {
+                "nom": "Fou rire",
+                "type": "invocation",
+                "creature": "soi",
+                "nombre": 3,
+                "degats": 31,
+                "teinte": "#fff0c4",
+                "texte": "Trois rieurs à son image harcèlent l'adversaire.",
+                "element": "comiqueS"
+            },
+            {
+                "nom": "Le spectacle",
+                "type": "cataclysme",
+                "degats": 9,
+                "final": 30,
+                "debris": "tomate",
+                "element": "comique",
+                "texte": "Un masque géant salue le public. Les tomates pleuvent."
+            }
+        ],
+        "son": "comique",
+        "apparence": {
+            "peau": "#eab896",
+            "cheveux": "#c0662a",
+            "coiffure": "epis",
+            "silhouette": "m",
+            "arme": "aucune",
+            "frappe": "taille",
+            "tissu": "#d89a1e",
+            "second": "#a8561c",
+            "metal": "#c8602a",
+            "cuir": "#6b4526",
+            "aura": "#fff0c4",
+            "tenue": "drape",
+            "jambes": "nues"
+        },
+        "variantes": [
+            {
+                "tenue": "chiton",
+                "tissu": "#f2efe7",
+                "second": "#d89a1e",
+                "cuir": "#e9e3d4",
+                "dessous": null,
+                "cape": true,
+                "jambes": null,
+                "coiffe": "laurier"
+            }
+        ],
+        "decor": "foret",
+        "cadrage": 300,
+        "matiere": "comique",
+        "empreinte": "cf29dad3a6b30a93872d8f55d8af26dc",
+        "empreintes_bis": [
+            "93112133a6576cba7883d3f6f381855b"
+        ]
+    },
+    {
+        "id": "penseur",
+        "nom": "Philosophe de soirée",
+        "nom_reel": "",
+        "famille": "Fêtards",
+        "type": "mortel",
+        "titre": "Il refait le monde à trois heures du matin",
+        "domaine": "Les grandes questions",
+        "palette": {
+            "fond": "#1e2a44",
+            "principal": "#4d6a9c",
+            "eclat": "#e6ecf4",
+            "metal": "#c9a24a"
+        },
+        "stats": {
+            "force": 5,
+            "defense": 6,
+            "vitesse": 5,
+            "vie": 7,
+            "faveur": 8
+        },
+        "croissance": [
+            "faveur",
+            "defense",
+            "vie",
+            "force",
+            "vitesse"
+        ],
+        "hitbox": {
+            "largeur": 18,
+            "hauteur": 50,
+            "profondeur": 10
+        },
+        "special": {
+            "nom": "Tunnel de conversation",
+            "type": "onde",
+            "degats": 12,
+            "element": "penseur",
+            "effet": "endormi",
+            "duree": 1.4,
+            "texte": "Trois vagues de paroles sans fin. L'adversaire finit par s'endormir."
+        },
+        "speciaux_suivants": [
+            {
+                "nom": "Et si on était dans une simulation ?",
+                "type": "tourbillon",
+                "degats": 7.5,
+                "rayon": 36,
+                "element": "penseur",
+                "effet": "etourdi",
+                "duree": 0.9,
+                "texte": "Une question vertigineuse : l'adversaire tourne sur lui-même."
+            },
+            {
+                "nom": "Débat jusqu'à l'aube",
+                "type": "cataclysme",
+                "degats": 9,
+                "final": 30,
+                "debris": "rouleau",
+                "element": "penseur",
+                "texte": "Un parchemin géant déroule tous ses arguments. Personne n'en sort."
+            }
+        ],
+        "son": "penseur",
+        "apparence": {
+            "peau": "#d9a27e",
+            "cheveux": "#9a9488",
+            "coiffure": "longue",
+            "barbe": "longue",
+            "silhouette": "m",
+            "arme": "rouleau",
+            "frappe": "taille",
+            "tissu": "#4d6a9c",
+            "second": "#2e4470",
+            "metal": "#c9a24a",
+            "cuir": "#6b4526",
+            "coiffe": "laurier",
+            "aura": "#e6ecf4",
+            "tenue": "drape",
+            "jambes": "nues"
+        },
+        "variantes": [
+            {
+                "tenue": "chiton",
+                "tissu": "#f2efe7",
+                "second": "#4d6a9c",
+                "cuir": "#e9e3d4",
+                "dessous": null,
+                "cape": true,
+                "jambes": null,
+                "coiffe": null
+            }
+        ],
+        "decor": "pantheon",
+        "cadrage": 300,
+        "matiere": "penseur",
+        "empreinte": "16cb24a1ce7c00f41b6734f9983820dc",
+        "empreintes_bis": [
+            "884e354fdba2b11b73add99e6971c56b"
+        ]
+    },
+    {
+        "id": "bourre",
+        "nom": "Fêtard bourré",
+        "nom_reel": "",
+        "famille": "Fêtards",
+        "type": "mortel",
+        "titre": "La fête n'est jamais finie",
+        "domaine": "Les danses et les cris",
+        "palette": {
+            "fond": "#2a1d40",
+            "principal": "#7a4fb0",
+            "eclat": "#eadcf6",
+            "metal": "#86b04a"
+        },
+        "stats": {
+            "force": 8,
+            "defense": 6,
+            "vitesse": 8,
+            "vie": 8,
+            "faveur": 5
+        },
+        "croissance": [
+            "vitesse",
+            "force",
+            "vie",
+            "faveur",
+            "defense"
+        ],
+        "hitbox": {
+            "largeur": 18,
+            "hauteur": 50,
+            "profondeur": 10
+        },
+        "special": {
+            "nom": "Cri de bourré",
+            "type": "onde",
+            "degats": 15,
+            "element": "bourre",
+            "texte": "Un cri si fort qu'il repousse l'adversaire en trois ondes."
+        },
+        "speciaux_suivants": [
+            {
+                "nom": "Danse de la toge",
+                "type": "tourbillon",
+                "degats": 8,
+                "rayon": 36,
+                "element": "bourre",
+                "effet": "saoul",
+                "duree": 2,
+                "texte": "Il tourbillonne, toge au vent. L'adversaire en ressort saoul."
+            },
+            {
+                "nom": "Lendemain de cuite",
+                "type": "cataclysme",
+                "degats": 9,
+                "final": 30,
+                "debris": "amphore",
+                "element": "bourre",
+                "effet": "saoul",
+                "duree_effet": 3,
+                "texte": "L'arène tangue. L'adversaire se réveille saoul et sonné."
+            }
+        ],
+        "son": "bourre",
+        "apparence": {
+            "peau": "#e8b896",
+            "cheveux": "#2e2418",
+            "coiffure": "epis",
+            "silhouette": "m",
+            "arme": "aiguiere",
+            "frappe": "taille",
+            "tissu": "#7a4fb0",
+            "second": "#4e2f7a",
+            "metal": "#86b04a",
+            "cuir": "#6b4526",
+            "aura": "#eadcf6",
+            "tenue": "drape",
+            "jambes": "nues"
+        },
+        "variantes": [
+            {
+                "tenue": "chiton",
+                "tissu": "#f2efe7",
+                "second": "#7a4fb0",
+                "cuir": "#e9e3d4",
+                "dessous": null,
+                "cape": true,
+                "jambes": null,
+                "coiffe": "laurier"
+            }
+        ],
+        "decor": "foret",
+        "cadrage": 300,
+        "matiere": "bourre",
+        "empreinte": "2f749fd7dd18752c02a1d0a4aa3a5968",
+        "empreintes_bis": [
+            "bd9c4f03f3cb0ad7764e15ae72004026"
+        ]
+    },
+    {
+        "id": "dragueur",
+        "nom": "Dragueur de banquet",
+        "nom_reel": "",
+        "famille": "Fêtards",
+        "type": "mortel",
+        "titre": "Tu viens souvent ici ?",
+        "domaine": "Les regards et les sérénades",
+        "palette": {
+            "fond": "#4a1830",
+            "principal": "#c04a78",
+            "eclat": "#fbe0ea",
+            "metal": "#e0b050"
+        },
+        "stats": {
+            "force": 8,
+            "defense": 7,
+            "vitesse": 8,
+            "vie": 7,
+            "faveur": 7
+        },
+        "croissance": [
+            "faveur",
+            "vitesse",
+            "force",
+            "vie",
+            "defense"
+        ],
+        "hitbox": {
+            "largeur": 18,
+            "hauteur": 50,
+            "profondeur": 10
+        },
+        "special": {
+            "nom": "Clin d'œil",
+            "type": "projectile",
+            "nombre": 1,
+            "eventail": 0,
+            "vitesse": 210,
+            "degats": 24,
+            "taille": 11,
+            "visuel": "objet",
+            "objet": "coeur",
+            "guide": true,
+            "effet": "charme",
+            "duree": 2.2,
+            "texte": "Un clin d'œil qui suit sa cible. Charmé, l'adversaire marche vers lui."
+        },
+        "speciaux_suivants": [
+            {
+                "nom": "Tu viens souvent ici ?",
+                "type": "teleport",
+                "degats": 30,
+                "effet": "charme",
+                "duree": 1.2,
+                "visuel": "coeur",
+                "texte": "Il disparaît et réapparaît dans le dos de l'adversaire, tout sourire."
+            },
+            {
+                "nom": "Sérénade à la lyre",
+                "type": "cataclysme",
+                "degats": 9,
+                "final": 30,
+                "debris": "rose",
+                "element": "dragueur",
+                "effet": "charme",
+                "duree_effet": 2,
+                "texte": "Il chante. Des roses poussent partout et l'adversaire fond."
+            }
+        ],
+        "son": "dragueur",
+        "apparence": {
+            "peau": "#dcae8c",
+            "cheveux": "#24180f",
+            "coiffure": "bouclee",
+            "silhouette": "m",
+            "arme": "rose",
+            "frappe": "taille",
+            "tissu": "#c04a78",
+            "second": "#8a2c52",
+            "metal": "#e0b050",
+            "cuir": "#6b4526",
+            "coiffe": "laurier",
+            "aura": "#fbe0ea",
+            "tenue": "drape",
+            "jambes": "nues"
+        },
+        "variantes": [
+            {
+                "tenue": "chiton",
+                "tissu": "#f2efe7",
+                "second": "#c04a78",
+                "cuir": "#e9e3d4",
+                "dessous": null,
+                "cape": true,
+                "jambes": null,
+                "coiffe": null
+            }
+        ],
+        "decor": "ocean",
+        "cadrage": 300,
+        "matiere": "dragueur",
+        "empreinte": "61ea41596135aeadf9ab2b615f172543",
+        "empreintes_bis": [
+            "797a199b47a97fd993bc27b6dd20d346"
+        ]
     }
 ]

@@ -1,15 +1,15 @@
 // Règles du combat. Ne touche jamais à la page : il reçoit des commandes et prévient par ev(type, données).
-import { dessineArtefact } from './artefacts.js?v=435';
-import { planche, prechauffe } from './sprites.js?v=435';
-import { creeFamilier, majFamilier, dessineFamilier } from './familiers.js?v=435';
-import { parure, majPotion, grosPlanPotion } from './parure.js?v=435';
-import * as FX from './effets.js?v=435';
-import * as DV from './speciaux.js?v=435';
-import * as FT from './fatal.js?v=435';
-import * as LG from './dessins/legendes.js?v=435';
-import * as MS from './dessins/mises.js?v=435';
-import * as LB from './dessins/labyrinthe.js?v=435';
-import * as MT from './matiere.js?v=435';
+import { dessineArtefact } from './artefacts.js?v=439';
+import { planche, prechauffe } from './sprites.js?v=439';
+import { creeFamilier, majFamilier, dessineFamilier } from './familiers.js?v=439';
+import { parure, majPotion, grosPlanPotion } from './parure.js?v=439';
+import * as FX from './effets.js?v=439';
+import * as DV from './speciaux.js?v=439';
+import * as FT from './fatal.js?v=439';
+import * as LG from './dessins/legendes.js?v=439';
+import * as MS from './dessins/mises.js?v=439';
+import * as LB from './dessins/labyrinthe.js?v=439';
+import * as MT from './matiere.js?v=439';
 // chaque jeu fournit son decor.js ; la page le transmet ici avant de créer un combat
 let D, CENTRE, RAYONS, COLONNES, ARBRES, fond, colonne, arbre, L, H;
 export const regleDecor = d => { D = d; ({ CENTRE, RAYONS, COLONNES, ARBRES, fond, colonne, arbre, L, H } = d); };
@@ -29,7 +29,7 @@ export class Combat {
     const X = perso.artefact?.bonus || {}, B = { ...this.bonus[perso.id], degats: (this.bonus[perso.id]?.degats || 1) * (X.degats || 1) }; // les bonus de l'artéfact porté
     this.j[i] = {
       i, p: perso, st, B, sp: DV.speciaux(perso), nSpe: perso.tshirt ? 1 : Math.min(nSpe, DV.speciaux(perso).length), blocs: perso.tshirt ? 1 : 0, spe: perso.special, tampon: 0, x: i ? 420 : 220, y: CENTRE[1], z: 0, dir: i ? -1 : 1, pvMax: Math.round((90 + st.vie * 7) * (X.vie || 1)), pv: Math.round((90 + st.vie * 7) * (X.vie || 1)), vit: (74 + st.vitesse * 5) * (B.vitesse || 1),
-      etat: 'libre', te: 0, anim: 'repos', ta: 0, kx: 0, ky: 0, invul: 0, bouclier: 0, renfort: 0, brule: 0, charme: 0, entrave: null, immunise: 0, reload: 0, reEsq: 0, faveur: 0,
+      etat: 'libre', te: 0, anim: 'repos', ta: 0, kx: 0, ky: 0, invul: 0, bouclier: 0, renfort: 0, brule: 0, charme: 0, saoul: 0, entrave: null, immunise: 0, reload: 0, reEsq: 0, faveur: 0,
       flash: 0, touche: 0, souffle: 100, combo: 0, tCombo: 0, suite: 0, tSuite: 0, bilan: { colonnes: 0, ambroisie: false, foudroye: false, final: false, parfait: false }, avant: {}
     };
     if (perso.familier) this.j[i].fam = creeFamilier(perso.familier, this.j[i]); if (this.scene) prechauffe(perso); this.ev('entree', this.j[i]); this.gerbe(this.j[i], perso.palette.eclat, 40);
@@ -37,7 +37,7 @@ export class Combat {
   retire(i) { this.j[i] = null; }
   nouvelleManche() {
     this.tm = 0; // secondes de combat de la manche : passé 25 s, les coups pèsent de plus en plus (×2 à 65 s), pour finir au K.O. plutôt qu'au compteur
-    for (const j of this.j) Object.assign(j, { x: j.i ? 420 : 220, y: CENTRE[1], z: 0, dir: j.i ? -1 : 1, pv: j.pvMax, etat: 'libre', anim: 'repos', ta: 0, kx: 0, ky: 0, invul: 0, bouclier: 0, renfort: 0, brule: 0, charme: 0, entrave: null, immunise: 0, reload: 0, reEsq: 0, touche: 0, flash: 0, souffle: 100, combo: 0, tCombo: 0, suite: 0, tSuite: 0, elan: null });
+    for (const j of this.j) Object.assign(j, { x: j.i ? 420 : 220, y: CENTRE[1], z: 0, dir: j.i ? -1 : 1, pv: j.pvMax, etat: 'libre', anim: 'repos', ta: 0, kx: 0, ky: 0, invul: 0, bouclier: 0, renfort: 0, brule: 0, charme: 0, saoul: 0, entrave: null, immunise: 0, reload: 0, reEsq: 0, touche: 0, flash: 0, souffle: 100, combo: 0, tCombo: 0, suite: 0, tSuite: 0, elan: null });
     for (const j of this.j) { j.tampon = 0; if (j.fam) j.fam = creeFamilier(j.p.familier, j); } this.fatal = null; this.murs = null; this.duel = this.divin = null; this.specFin = 0;
     this.ent = []; this.fant = []; this.mots = []; this.bande = null; this.ambro = null; this.orageCible = 0; this.mode = 'attente'; this.prochF = hasard(...this.cfg.arene.foudre.toutes_les); this.prochA = hasard(...this.cfg.arene.ambroisie.toutes_les);
   }
@@ -77,13 +77,15 @@ export class Combat {
     }
     if (o.effet === 'brulure') { c.brule = 2.5; c.feu = o.puissance / 2.5; }
     if (o.effet === 'charme') c.charme = o.duree;
+    // saoul : les commandes s'inversent comme sous le charme, mais avec des bulles de vin au lieu des cœurs
+    if (o.effet === 'saoul') { c.charme = o.duree; c.saoul = o.duree; }
     if (ENTRAVES.includes(o.effet) && !c.immunise) { c.entrave = { nom: o.effet, t: o.duree }; c.immunise = o.duree + 1.2; if (o.effet === 'dore') this.dorer(c.x, c.y, 0, 0, c); }
     if (src?.toucher > 0 && !o.special && c.pv > 0) { src.toucher = 0; c.entrave = { nom: 'dore', t: src.p.special.duree_effet || 3 }; c.immunise = c.entrave.t + 1.2; this.dorer(c.x, c.y, 0, 0, c); } // le toucher d'or : le coup qui suit change en or
     if (c.pv <= 0) this.ko(c, src, o.special);
     return true;
   }
   ko(c, src, special) {
-    c.pv = 0; c.etat = 'ko'; c.entrave = null; c.charme = c.brule = 0; this.anime(c, 'ko'); this.mode = 'fini'; this.gel = 0; this.focus = c;
+    c.pv = 0; c.etat = 'ko'; c.entrave = null; c.charme = c.saoul = c.brule = 0; this.anime(c, 'ko'); this.mode = 'fini'; this.gel = 0; this.focus = c;
     const g = this.autre(c); g.bilan.final = !!(special && src === g); this.fatal = FT.cree(this, g, c, src, special); this.conclut(g, c);
   }
   conclut(g, c) { this.bande = this.duel = null; if (g) { if (!g.touche) g.bilan.parfait = true; g.etat = 'libre'; g.entrave = null; } this.ent = this.ent.filter(e => e.deco || e.type === 'divin'); this.ev('finManche', { gagnant: g, perdant: c }); }
@@ -185,7 +187,7 @@ export class Combat {
   }
   majJ(j, dt, k) {
     const a = this.autre(j); j.ta += dt;
-    for (const n of ['invul', 'bouclier', 'renfort', 'toucher', 'invis', 'charme', 'immunise', 'reload', 'reEsq', 'flash', 'tCombo', 'tSuite', 'tampon']) j[n] = Math.max(0, j[n] - dt);
+    for (const n of ['invul', 'bouclier', 'renfort', 'toucher', 'invis', 'charme', 'saoul', 'immunise', 'reload', 'reEsq', 'flash', 'tCombo', 'tSuite', 'tampon']) j[n] = Math.max(0, j[n] - dt);
     j.x += j.kx * dt; j.y += j.ky * dt; const f = Math.exp(-7 * dt); j.kx *= f; j.ky *= f;
     const pr = n => k[n] && !j.avant[n], A = pr('attaque'), S = pr('special'), Q = pr('esquive'); j.avant = { attaque: k.attaque, special: k.special, esquive: k.esquive };
     if (!j.tCombo && j.combo) { j.combo = 0; this.ev('combo', j); }
@@ -332,7 +334,8 @@ export class Combat {
     const ty = j.y - j.z - 66 * ec;
     if (j.bouclier > 0) MT.egide(g, j.x, j.y - 27, 34, T, Math.min(1, j.bouclier * 3));
     if (j.entrave) { const e = j.entrave.nom; if (e === 'etourdi') for (let k = 0; k < 4; k++) { const b = T * 5 + k * 1.57; etoile(g, j.x + Math.cos(b) * 13, ty + Math.sin(b) * 4, '#ffd24a'); } if (e === 'endormi') for (let k = 0; k < 3; k++) { const u = (T * .7 + k * .33) % 1; zed(g, j.x + 6 + u * 12, ty + 4 - u * 16, '#f3e6ff'); } }
-    if (j.charme > 0) for (let k = 0; k < 2; k++) coeur(g, j.x + Math.cos(T * 4 + k * 3.1) * 12, ty + Math.sin(T * 8 + k) * 2, 3, '#ff7faa');
+    if (j.saoul > 0) for (let k = 0; k < 4; k++) { const u = (T * .9 + k * .25) % 1, x = j.x + Math.sin(T * 3 + k * 1.7) * 9 + (k - 1.5) * 4, y = ty + 6 - u * 18, r = 1 + (k % 2); g.globalAlpha = 1 - u * .7; g.fillStyle = '#7d1f3a'; g.fillRect(x - r - 1 | 0, y - r | 0, r * 2 + 2, r * 2); g.fillRect(x - r | 0, y - r - 1 | 0, r * 2, r * 2 + 2); g.fillStyle = '#e88aa8'; g.fillRect(x - r | 0, y - r | 0, r * 2, r * 2); g.fillStyle = '#fff2f6'; g.fillRect(x - r | 0, y - r | 0, 1, 1); g.globalAlpha = 1; }
+    else if (j.charme > 0) for (let k = 0; k < 2; k++) coeur(g, j.x + Math.cos(T * 4 + k * 3.1) * 12, ty + Math.sin(T * 8 + k) * 2, 3, '#ff7faa');
   }
 }
 // le vent : chaque tranche de feuillage se décale un peu

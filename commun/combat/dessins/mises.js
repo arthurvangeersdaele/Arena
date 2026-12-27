@@ -1,15 +1,15 @@
 // Mises en scène de niveau 3 et matières d'impact des nouveaux personnages. e.t va de 0 à 3,1 s ; le coup final tombe à 2,5 s.
-import * as MT from '../matiere.js?v=435';
-import * as LG from './legendes.js?v=435';
-import { objet, images } from './objets.js?v=435';
-import { planche } from '../sprites.js?v=435';
-import { U } from '../univers.js?v=435';
+import * as MT from '../matiere.js?v=439';
+import * as LG from './legendes.js?v=439';
+import { objet, images } from './objets.js?v=439';
+import { planche } from '../sprites.js?v=439';
+import { U } from '../univers.js?v=439';
 const { P, lueur, pt, css, h1, film, corps } = MT, plein = MT.FXplein, TAU = 6.2832, APLAT = .55, lis = (a, b, v) => { v = Math.max(0, Math.min(1, (v - a) / (b - a))); return v * v * (3 - 2 * v); }, ray = (p, i) => `rgb(${p[i].slice(0, 3)})`;
 export const TAILLE = { fleche: .34, coeur: .36, atre: .36, ble: .34, etagere: .4, battant: .36, pic: .4, colonne: .42, jarre: .34, goutte: .26, atome: .3, boulon: .28, colis: .32, pepite: .3 };
 export const TOURNE = new Set(['pepite', 'faucille', 'faux', 'roue', 'laurier', 'solide', 'cube', 'pyramide', 'octaedre', 'icosaedre', 'caillou', 'croissant', 'equerre', 'compas', 'cle', 'levier', 'molette', 'boulon', 'colis', 'atome', 'rouleau', 'pain', 'baguette', 'jarre', 'point', 'ciseau']);
 export const PIQUE = new Map([['fleche', 1.35], ['coeur', 1.35], ['torpille', .9], ['epine', 1.45], ['epee', 3.14]]);
 // matière de l'impact, bruit
-export const STYLES = { hestia: ['feu', 'feu'], demeter: ['feuille', 'sol'], dionysos: ['eau', 'jus'], eros: ['etoile', 'rose'], hecate: ['feu', 'ames'], nyx: ['etoile', 'etoile'], hypnos: ['poudre', 'vent'], thanatos: ['feuille', 'ames'], nemesis: ['poudre', 'pierre'], nike: ['etoile', 'lumiere'], iris: ['etoile', 'lumiere'], pan: ['feuille', 'vent'], asclepios: ['feuille', 'venin'], gaia: ['poudre', 'pierre'], cronos: ['poudre', 'pierre'], promethee: ['feu', 'feu'], atlas: ['poudre', 'pierre'], socrate: ['etoile', 'foudre'], platon: ['poudre', 'argent'], aristote: ['feuille', 'sol'], diogene: ['poudre', 'sol'], pythagore: ['etoile', 'argent'], epicure: ['feuille', 'sol'], heraclite: ['eau', 'eau'], archimede: ['eau', 'argent'], hypatie: ['etoile', 'etoile'], daidalos: ['poudre', 'pierre'], icare: ['feu', 'feu'], cypris: ['feuille', 'rose'], orhestia: ['feu', 'feu'], janus: ['pierre', 'lumiere'], midas: ['etoile', 'argent'], sirene: ['eau', 'eau'], chiron: ['poudre', 'lance'], typhon: ['feu', 'lave'], nino: ['poudre', 'sol'], salome: ['etoile', 'argent'], gaspard: ['poudre', 'sol'] };
+export const STYLES = { pilier: ['eau', 'jus'], comique: ['etoile', 'lumiere'], penseur: ['poudre', 'vent'], bourre: ['eau', 'jus'], dragueur: ['etoile', 'rose'], hestia: ['feu', 'feu'], demeter: ['feuille', 'sol'], dionysos: ['eau', 'jus'], eros: ['etoile', 'rose'], hecate: ['feu', 'ames'], nyx: ['etoile', 'etoile'], hypnos: ['poudre', 'vent'], thanatos: ['feuille', 'ames'], nemesis: ['poudre', 'pierre'], nike: ['etoile', 'lumiere'], iris: ['etoile', 'lumiere'], pan: ['feuille', 'vent'], asclepios: ['feuille', 'venin'], gaia: ['poudre', 'pierre'], cronos: ['poudre', 'pierre'], promethee: ['feu', 'feu'], atlas: ['poudre', 'pierre'], socrate: ['etoile', 'foudre'], platon: ['poudre', 'argent'], aristote: ['feuille', 'sol'], diogene: ['poudre', 'sol'], pythagore: ['etoile', 'argent'], epicure: ['feuille', 'sol'], heraclite: ['eau', 'eau'], archimede: ['eau', 'argent'], hypatie: ['etoile', 'etoile'], daidalos: ['poudre', 'pierre'], icare: ['feu', 'feu'], cypris: ['feuille', 'rose'], orhestia: ['feu', 'feu'], janus: ['pierre', 'lumiere'], midas: ['etoile', 'argent'], sirene: ['eau', 'eau'], chiron: ['poudre', 'lance'], typhon: ['feu', 'lave'], nino: ['poudre', 'sol'], salome: ['etoile', 'argent'], gaspard: ['poudre', 'sol'] };
 const ENC = '#171320';
 export function eclate(g, e, x, y, r, u, T, p, k) {
   const v = 1 - u, st = STYLES[e.el]?.[0] || 'poudre', n = e.s?.debris || e.s?.objet, O = P[e.el + 'M'] || P.or; lueur(g, x, y - 6, r * 2.1 * v, css(p, 5), v * .9, .85);
@@ -81,6 +81,7 @@ export const SCENES = {
   socrate: ['chute', { objet: 'point', z: 1.35 }], platon: ['tourne', { varie: ['cube', 'pyramide', 'octaedre', 'solide', 'icosaedre'], z: .7 }], aristote: ['ferme', { objet: 'etagere', z: 1.5 }], diogene: ['roule', { objet: 'jarre' }], pythagore: ['leve', { objet: 'triangle', balance: 1, fin: 'rayon', z: 1.2 }], epicure: ['pousse', { objet: 'fleur', n: 15, z: 1 }], heraclite: ['fleuve', { objet: 'hydrie' }], archimede: ['miroirs', { objet: 'miroir' }], hypatie: ['leve', { objet: 'astrolabe', fin: 'pluie', jet: 'planete', z: 1.35 }],
   daidalos: ['chute', { objet: 'labyrinthe', z: 1.45, tourne: 1, pied: 30 }], icare: ['chute', { objet: 'voilure', z: 1.5, pied: 50 }],
   or_aphrodite: ['leve', { objet: 'rose', fin: 'ondes', spirale: 1, z: 1.25, y: 124 }], janus: ['ferme', { objet: 'battant', z: 1.62 }], midas: ['chute', { objet: 'pepite', z: 1.5, tourne: 1, pied: 30 }],
+  pilier: ['fleuve', { objet: 'coupe' }], comique: ['leve', { objet: 'masque', fin: 'pluie', jet: 'tomate', z: 1.3 }], penseur: ['chute', { objet: 'rouleau', z: 1.5, tourne: 1, pied: 30 }], bourre: ['tourne', { objet: 'amphore', n: 3, z: 0.95, pivot: 1 }], dragueur: ['pousse', { objet: 'rose', n: 15, z: 1 }],
   sirene: ['pousse', { objet: 'ecueil', raide: 1, n: 7, z: 1.15, navire: 1 }], chiron: ['horde', {}], typhon: ['leve', { objet: 'volcan', calme: 1, z: 1.55, y: 120, monte: 'feu', fin: 'pluie', jet: 'braise', dy: -60 }], nino: ['chute', { objet: 'colis', z: 1.5 }], salome: ['chute', { objet: 'enclume', z: 1.5 }], gaspard: ['balaye', { objet: 'baguette', z: 1.6 }]
 };
 // Hadès en légende : les portes s'ouvrent et Cerbère en bondit

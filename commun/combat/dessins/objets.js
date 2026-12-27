@@ -1,5 +1,5 @@
 // Objets signature des dieux, Titans, philosophes et créatures : un seul dessin, employé petit au niveau 1, moyen au niveau 2, géant au niveau 3 (voir CHARTE_ATTAQUES.md).
-import * as MT from '../matiere.js?v=435';
+import * as MT from '../matiere.js?v=439';
 const { P, corps, disqueP, css, pt, nappe, h1, br, film } = MT, plein = MT.FXplein, TAU = 6.2832;
 const op = p => p.map(c => [...c.slice(0, 3), 255]), VERT = MT.pal(['#16210f', '#26381a', '#3b5526', '#567536', '#78964c', '#a0b673', '#cbd8a4', '#f0f4da']), BOIS = MT.pal(['#1d120a', '#352112', '#53361e', '#75502e', '#976c42', '#b98f62', '#d9b78e', '#f3e0c4']), ROC = op(P.pierre), FEU = op(P.feu);
 const toile = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
@@ -142,7 +142,11 @@ export const OBJ = {
   },
 
 
-  rame(q, M, O) { C(q, [[0, -84, 5, 0, 30, 5], [0, 34, 14, 0, 76, 12]], BOIS); }
+  rame(q, M, O) { C(q, [[0, -84, 5, 0, 30, 5], [0, 34, 14, 0, 76, 12]], BOIS); },
+  // les fêtards : la coupe de vin du pilier de comptoir, le masque du comique, la tomate du public
+  coupe(q, M, O) { for (const s of [-1, 1]) C(q, courbe(t => [s * (56 + Math.sin(t * 3.1) * 22), -30 + t * 22], 8, 4.5, 4.5), O); nappe(q, -66, -40, 132, 50, O, (a, b) => { const X = (a - 66) / 66, Y = b / 50; if (Math.abs(X) > 1 - Y * Y * .55 || Y > .96) return -1; return Y < .16 ? .82 : .58 - X * .22 - Y * .18; }); nappe(q, -60, -42, 120, 12, M, (a, b) => { const X = (a - 60) / 60, Y = (b - 6) / 6; return X * X + Y * Y > 1 ? -1 : .42 - X * .12; }); pt(q, css(M, 7), -22, -40, 8, 2); C(q, [[0, 10, 8, 0, 44, 5]], O); C(q, [[-32, 50, 6, 32, 50, 6]], O); pt(q, css(O, 7), -18, 46, 12, 2); },
+  masque(q, M, O) { const IV = MT.pal(['#2a2018', '#5e4c38', '#9a8466', '#c9b591', '#e4d4b2', '#f2e7cc', '#faf3e2', '#fffaf0']); for (const s of [-1, 1]) C(q, courbe(t => [s * (52 + t * 26), -10 + Math.sin(t * 6) * 12 + t * 44], 8, 6, 3), M); nappe(q, -60, -74, 120, 148, IV, (a, b) => { const X = (a - 60) / 58, Y = (b - 74) / 72; if (X * X + Y * Y * 1.08 > 1) return -1; for (const s of [-1, 1]) { const ex = (X - s * .36) / .17, ey = (Y + .2) / .085; if (ex * ex + ey * ey < 1) return .02; } const bo = Math.hypot(X / .62, (Y - .05) / .5); if (bo < 1 && bo > .62 && Y > .2) return .02; return .66 - X * .18 - Y * .14; }); for (const s of [-1, 1]) C(q, [[s * 22, -44, 3, s * 48, -40, 2.4]], IV); pt(q, '#fffaf0', -24, -58, 10, 4); },
+  tomate(q, M, O) { const R = MT.pal(['#2a0806', '#5e110c', '#8f1d14', '#bb2c1c', '#d9472c', '#ec7150', '#f7a685', '#ffe0cc']); nappe(q, -64, -56, 128, 116, R, (a, b) => { const X = (a - 64) / 62, Y = (b - 58) / 56; return X * X + Y * Y > 1 ? -1 : .6 - X * .2 - Y * .2 + Math.cos(X * 9) * .03; }); for (let i = 0; i < 5; i++) { const b = i / 5 * TAU - 1.57; F(q, [[Math.cos(b - .35) * 9, -52 + Math.sin(b - .35) * 6], [Math.cos(b) * 34, -52 + Math.sin(b) * 14], [Math.cos(b + .35) * 9, -52 + Math.sin(b + .35) * 6]], css(VERT, 1)); F(q, [[Math.cos(b - .2) * 8, -53 + Math.sin(b - .2) * 5], [Math.cos(b) * 28, -53 + Math.sin(b) * 11], [Math.cos(b + .2) * 8, -53 + Math.sin(b + .2) * 5]], css(VERT, 4)); } C(q, [[0, -54, 4, 6, -78, 3]], VERT); pt(q, '#ffe0cc', -30, -26, 12, 7); pt(q, '#fff4ea', -28, -24, 5, 3); }
 };
 const numM = new WeakMap(); let nm = 0;
 const ANIMES = { coffre: 2, atre: 4, braise: 4, torche: 4, char: 4, papillon: 4, balance: 4, baton: 2, aigle: 4, fenouil: 4, torpille: 4, hydrie: 4, miroir: 4, astrolabe: 4, volcan: 4, voilure: 4 };
