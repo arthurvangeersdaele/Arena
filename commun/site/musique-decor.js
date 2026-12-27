@@ -1,7 +1,7 @@
 // Les platines : les trois décors peints (ciel, nuages, montagnes, temple, liquide qui reflète), le parvis de pierre, le DJ, le 2027 d'or et les shaders.
 // Le décor fixe se peint une fois, pixel par pixel ; à chaque image ne bougent que le liquide, les reflets, les personnages, les lumières et le 2027.
-import { D } from './commun.js?v=509';
-import { planche } from '../combat/sprites.js?v=509';
+import { D } from './commun.js?v=512';
+import { planche } from '../combat/sprites.js?v=512';
 export const LARGEUR = 640, HAUTEUR = 360;
 const W = 640, H = 360, WL = 262; // WL : la ligne d'eau, au pied du temple
 const hash = (x, y, s) => { let h = (x * 374761393 + y * 668265263 + s * 982451653) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
@@ -305,6 +305,7 @@ export function image(S, gFin, u, sc) { const M = S.M, X = u.sec || SEC0, buf = 
       else { f = Math.floor(bp / 2 * a.images.length) % a.images.length; if (nom === 'dandine') dx = Math.round(4 * Math.sin(bp * Math.PI)); if (nom === 'toprock') { dx = Math.round(7 * Math.sin(bp * Math.PI)); if ((u.temps || 0) % 8 >= 6) sens = -sens; } if (nom === 'vague') dy = (bp % 1) < .3 ? 2 : 0; } }
     h.globalAlpha = ap; perso(h, p, x0 + dx * (i ? -1 : 1), y0 + dy, 1.35, nom, sens, f, filtre); h.globalAlpha = 1; if (ap < .99) materialise(h, x0, y0, ap, t, i); });
   const bas = 300 + 28 + 16; for (let y = bas; y < H; y++) { const d = y - bas, o = Math.sin(y * .6 + ph) * (1 + d / 12) * amp; g.globalAlpha = M.lave ? .18 : .42 * (1 - d / 80); g.drawImage(q, 0, bas - d * 1.6 - 1, W, 1, o, y, W, 1); } g.globalAlpha = 1;
+  if (S.onde != null) tremble(g, S.onde);
   g.drawImage(q, 0, 0);
   devant(S, g, u, X);
   if (S.onde != null) choc(g, S, u);
@@ -396,20 +397,21 @@ function gerbeParvis(S, v, monte) { const n = Math.round(70 + v * 60), col = S.M
 function materialise(h, x, y, a, t, i) { const k = Math.sin(a * Math.PI), w = 26 * (1 - a) + 6; if (k < .02) return; h.save(); h.globalCompositeOperation = 'screen'; const q = h.createLinearGradient(x - w, 0, x + w, 0); q.addColorStop(0, 'rgba(255,214,120,0)'); q.addColorStop(.5, `rgba(255,236,170,${.75 * k})`); q.addColorStop(1, 'rgba(255,214,120,0)'); h.fillStyle = q; h.fillRect(x - w, 0, w * 2, y + 2); const v = h.createLinearGradient(0, 0, 0, y); v.addColorStop(0, `rgba(255,250,225,${.35 * k})`); v.addColorStop(1, 'rgba(255,250,225,0)'); h.fillStyle = v; h.fillRect(x - w * .35, 0, w * .7, y); // la colonne de lumière descend du haut de l'écran jusqu'au danseur
   for (let n = 0; n < 26; n++) { const u = (t * .9 + n / 26 + i * .37) % 1, xx = x + (hash(n, i, 21) - .5) * 30, yy = u * y; h.fillStyle = `rgba(255,246,210,${k * (1 - u)})`; h.fillRect(Math.round(xx), Math.round(yy), 1 + (n % 3 === 0), 1 + (n % 3 === 0)); } h.restore(); }
 // ---------- l'onde de choc du drop ----------
-// une vraie onde de pression : une coquille d'air comprimé qui part du parvis à grande vitesse et ralentit ; elle ne se voit pas en tant que trait,
-// mais par ce qu'elle tord : l'image derrière est réfractée (poussée vers l'extérieur juste devant le front, tirée vers l'intérieur juste derrière),
-// avec un liseré lumineux à peine visible et une poussière d'eau soulevée au ras du liquide.
+// elle part du pourtour de l'îlot et court sur le liquide : un anneau à plat sur la surface (vu en perspective, très écrasé),
+// rapide puis ralenti ; on la voit à ce qu'elle tord (le reflet est poussé vers l'extérieur devant la crête, tiré derrière) et à sa crête claire.
+// La façade du temple ne la reçoit pas : elle tremble seulement un peu, quelques pixels, le temps que le choc passe.
 function choc(g, S, u) {
-  const p = S.onde, R = 30 + 620 * (1 - (1 - p) ** 2.2), L = 26 + 30 * p, A = 9 * (1 - p) ** 1.4, cx = 320, cy = 292; if (A < .3) return;
+  const p = S.onde, cx = 320, cy = 306, E = 186 / 30, R = 190 + 560 * (1 - (1 - p) ** 2.2), L = 22 + 34 * p, A = 7 * (1 - p) ** 1.3; if (A < .3) return;
   const src = g.getImageData(0, 0, W, H), d = src.data, out = g.createImageData(W, H), o = out.data; o.set(d);
-  const y0 = Math.max(0, Math.floor(cy - R - L)), y1 = Math.min(H, Math.ceil(cy + R + L));
-  for (let y = y0; y < y1; y++) for (let x = Math.max(0, Math.floor(cx - R - L)); x < Math.min(W, Math.ceil(cx + R + L)); x++) {
-    const dx = x - cx, dy = (y - cy) * 1.15, r = Math.hypot(dx, dy), q = (r - R) / L; if (q < -1 || q > 1) continue;
-    const prof = Math.sin(q * Math.PI) * (1 - q * q), off = A * prof, sx = Math.round(x - dx / (r || 1) * off), sy = Math.round(y - dy / (r || 1) * off / 1.15);
-    if (sx < 0 || sy < 0 || sx >= W || sy >= H) continue; const j = (sy * W + sx) * 4, i = (y * W + x) * 4, li = Math.max(0, -prof) * .1 * (1 - p) + (Math.abs(q) < .08 ? .06 * (1 - p) : 0);
+  for (let y = WL; y < H; y++) { const dy = (y - cy) * E; for (let x = 0; x < W; x++) {
+    const dx = x - cx, r = Math.hypot(dx, dy), q = (r - R) / L; if (q < -1 || q > 1) continue;
+    const prof = Math.sin(q * Math.PI) * (1 - q * q), off = A * prof, ux = dx / (r || 1), uy = dy / (r || 1) / E, sx = Math.round(x - ux * off), sy = Math.round(y - uy * off);
+    if (sx < 0 || sy < WL || sx >= W || sy >= H) continue; const j = (sy * W + sx) * 4, i = (y * W + x) * 4, li = (Math.abs(q + .15) < .12 ? .22 : Math.max(0, -prof) * .08) * (1 - p);
     o[i] = d[j] + (255 - d[j]) * li; o[i + 1] = d[j + 1] + (255 - d[j + 1]) * li; o[i + 2] = d[j + 2] + (255 - d[j + 2]) * li;
-  }
+  } }
   g.putImageData(out, 0, 0);
 }
 // au ras du liquide, le souffle soulève un anneau de poussière d'eau qui file vers l'extérieur
 function gerbeChoc(S) { const col = S.M.lave ? ['#ffd080', '#ff9a3a'] : ['#ffffff', '#cfeaff']; for (let i = 0; i < 120; i++) { const th = Math.random() * 6.283, sp = 3 + Math.random() * 3; part(S, { x: 320 + Math.cos(th) * 190, y: 306 + Math.sin(th) * 32, vx: Math.cos(th) * sp, vy: Math.sin(th) * sp * .16 - .6 - Math.random() * .8, g: .03, c: col[i % 2], t: 1, vie: .8 }); } }
+// le tremblement de la façade, avant que l'îlot et les danseurs soient posés par-dessus : le décor au-dessus de l'eau se décale d'un ou deux pixels, au hasard, de moins en moins
+function tremble(g, p) { const tr = (1 - p) ** 2 * 2.2, tx = Math.round((Math.random() * 2 - 1) * tr), ty = Math.round((Math.random() * 2 - 1) * tr * .5); if (!tx && !ty) return; const im = g.getImageData(0, 0, W, WL); g.putImageData(im, tx, ty, Math.max(0, -tx), Math.max(0, -ty), W - Math.abs(tx), WL - Math.abs(ty)); }
