@@ -782,3 +782,5 @@ kbd.stick svg,.cmd kbd.stick svg,.cmds kbd.stick svg{width:1.5em;height:1.5em;ma
 .doc-platines .kb-bloc ul{gap:1.8mm}
 .doc-platines .kb-bloc li .kb-t{height:7.5mm}
 .doc-platines .kb-bloc p{margin-top:1.5mm}
+.re-items.unique{grid-template-rows:none;grid-auto-flow:row;grid-auto-columns:auto;flex:1 1 auto;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--c-encre) transparent;padding-right:.3rem}
+.page.ressources .re-items.unique .res small{max-width:12em}
