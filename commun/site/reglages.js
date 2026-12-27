@@ -1,15 +1,19 @@
 // Les réglages, en icônes : son, musique, manettes, effets, écran d'attente, verrouillage. Les mêmes en haut des pages et dans la pause du combat.
-import { mot, D, el } from './commun.js?v=512';
-import { centrale } from './sceau.js?v=512';
-import { statut } from './officielle.js?v=512';
-import { icone } from './icones.js?v=512';
-import { estMuet, coupe, demarre, volume, regleVolume } from '../combat/son.js?v=512';
-import { verrouille, demande } from './verrou.js?v=512';
-import { saisieCode, regleSaisie, cameras, cameraChoisie, regleCamera } from './identite.js?v=512';
-import { ouvrePortes, portesOuvertes, guette } from './portes.js?v=512';
-import { deuxEcrans, surEcrans } from './commun.js?v=512';
+import { mot, D, el } from './commun.js?v=514';
+import { centrale } from './sceau.js?v=514';
+import { statut } from './officielle.js?v=514';
+import { icone } from './icones.js?v=514';
+import * as MN from './manettes.js?v=514';
+import { estMuet, coupe, demarre, volume, regleVolume } from '../combat/son.js?v=514';
+import { verrouille, demande } from './verrou.js?v=514';
+import { saisieCode, regleSaisie, cameras, cameraChoisie, regleCamera } from './identite.js?v=514';
+import { ouvrePortes, portesOuvertes, guette } from './portes.js?v=514';
+import { deuxEcrans, surEcrans } from './commun.js?v=514';
 export const effetsDoux = () => { try { return (localStorage.getItem('arena.effets') ?? (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'doux' : 'complets')) === 'doux'; } catch { return false; } };
-const touches = t => t.split(' ou ').flatMap((x, i) => [...(i ? [el('span', { class: 'ou' }, 'ou')] : []), ...x.split(' ').map(k => el('kbd', {}, k))]);
+// une touche ; les boutons PlayStation sont dessinés par leur symbole (croix, rond, carré, triangle)
+const SYMBOLES = { Croix: 'psCroix', Rond: 'psRond', Carré: 'psCarre', Triangle: 'psTriangle' };
+const kbd = k => SYMBOLES[k] ? el('kbd', { class: 'sym', title: k, 'aria-label': k }, icone(SYMBOLES[k])) : el('kbd', {}, k);
+const touches = t => t.split(' ou ').flatMap((x, i) => [...(i ? [el('span', { class: 'ou' }, 'ou')] : []), ...x.split(' ').map(kbd)]);
 // rappel compact des commandes, pour les panneaux des joueurs
 export const commandes = l => el('span', { class: 'cmd', role: 'img', 'aria-label': `Bouger : ${l[0]}. Attaque : ${l[1]}. Spécial : ${l[2]}. Esquive : ${l[3]}.` }, ['bouger', 'attaque', 'special', 'esquive'].map((n, i) => el('span', { title: ['Bouger', 'Attaque', 'Spécial', 'Esquive'][i] }, icone(n), touches(l[i]))));
 let ouvert = null; const garde = { musique: .5, effets: .75 }, ferme = rend => { if (!ouvert) return; const { b, p } = ouvert; ouvert = null; p.remove(); b.setAttribute('aria-expanded', 'false'); if (rend) b.focus(); };
@@ -26,8 +30,15 @@ const PANNEAUX = {
   son: ['Sons de combat', () => volumes('effets', 'Volume des sons de combat', { lit: estMuet, bascule: () => coupe(!estMuet()), coupe: 'Couper tout le son', remet: 'Remettre le son' })],
   musique: ['Musique', () => volumes('musique', 'Volume de la musique', { lit: () => estMuet() || volume('musique') === 0, bascule() { if (estMuet()) { coupe(false); if (!volume('musique')) regleVolume('musique', garde.musique); } else if (volume('musique')) { garde.musique = volume('musique'); regleVolume('musique', 0); } else regleVolume('musique', garde.musique); }, coupe: 'Couper la musique', remet: 'Remettre la musique' })],
   manette: ['Commandes', () => {
-    const T = D.config.touches, L = [['bouger', 'Bouger', 'Stick'], ['attaque', 'Attaque', 'A'], ['special', 'Spécial', 'Y'], ['esquive', 'Esquive', 'B'], ['pause', 'Pause', 'Start']], pads = [...(navigator.getGamepads?.() || [])].filter(Boolean);
-    return [el('table', { class: 'cmds' }, el('thead', {}, el('tr', {}, ['', 'Clavier, gauche', 'Clavier, droite', 'Manette'].map(t => el('th', { scope: 'col' }, t)))), el('tbody', {}, L.map(([ic, t, m], i) => el('tr', {}, el('th', { scope: 'row' }, icone(ic), t), ['gauche', 'droite'].map(c => el('td', {}, i < 4 ? touches(T[c].libelle[i]) : [el('kbd', {}, 'Échap')])), el('td', {}, el('kbd', {}, m)))))), el('p', { class: 'pads' }, icone('manette', !pads.length), pads.length ? `${pads.length} manette${pads.length > 1 ? 's' : ''} branchée${pads.length > 1 ? 's' : ''}` : 'Aucune manette. Branche-la, puis appuie sur un bouton.')];
+    // une colonne par modèle de manette branché, avec les boutons nommés comme sur la manette ; sans manette, les lettres Xbox, les plus courantes
+    const T = D.config.touches, pads = [...(navigator.getGamepads?.() || [])].filter(Boolean), noms = MN.noms(pads), vus = new Map();
+    pads.forEach((p, i) => { const m = MN.modele(p); if (!vus.has(m.fam + m.nom)) vus.set(m.fam + m.nom, { p, nom: noms[i].replace(/ \d+$/, '') }); });
+    const cols = vus.size ? [...vus.values()] : [{ p: null, nom: 'Manette' }], lib = p => { const b = p ? MN.boutons(p) : { bas: 'A', haut: 'Y', droite: 'B', pause: 'Menu' }; return ['Stick', b.bas, b.haut, b.droite, b.pause]; };
+    const L = [['bouger', 'Bouger'], ['attaque', 'Attaque'], ['special', 'Spécial'], ['esquive', 'Esquive'], ['pause', 'Pause']];
+    const tab = el('table', { class: 'cmds' }, el('thead', {}, el('tr', {}, ['', 'Clavier, gauche', 'Clavier, droite', ...cols.map(c => c.nom)].map(t => el('th', { scope: 'col' }, t)))), el('tbody', {}, L.map(([ic, t], i) => el('tr', {}, el('th', { scope: 'row' }, icone(ic), t), ['gauche', 'droite'].map(c => el('td', {}, i < 4 ? touches(T[c].libelle[i]) : [el('kbd', {}, 'Échap')])), cols.map(c => el('td', {}, touches(lib(c.p)[i])))))));
+    const liste = el('p', { class: 'pads' }, icone('manette', !pads.length), pads.length ? noms.join(', ') : 'Aucune manette. Branche-la, puis appuie sur un bouton : elle rejoint le jeu toute seule.');
+    const ps = pads.some(p => MN.modele(p).fam === 'ps'), aide = el('p', { class: 'reg-note' }), lum = MN.lumieresPossibles() && ps ? [el('button', { type: 'button', class: 'reg-choix', async onclick() { const n = await MN.autoriseLumieres(); aide.textContent = n ? 'Lumières allumées : or pour la joueureuse 1, bleu pour la joueureuse 2. Le navigateur s\'en souviendra.' : 'Aucune manette PlayStation autorisée.'; dispatchEvent(new Event('manettes')); } }, el('b', {}, 'Allumer les couleurs'), el('span', {}, 'La barre lumineuse des manettes PlayStation prend la couleur du côté')), aide] : [];
+    return [tab, liste, ...lum];
   }],
   effets: ['Effets', () => { const l = [['complets', 'Complets', 'Secousses et éclairs'], ['doux', 'Doux', 'Sans secousse ni flash']], bs = l.map(([v, t, d]) => el('button', { type: 'button', class: 'reg-choix', onclick() { try { localStorage.setItem('arena.effets', v); } catch { } maj(); change(); } }, el('b', {}, t), el('span', {}, d))), maj = () => bs.forEach((b, i) => b.setAttribute('aria-pressed', String((l[i][0] === 'doux') === effetsDoux()))); maj(); return bs; }]
 };
@@ -41,7 +52,7 @@ export function reglages(quoi, page) {
   for (const q of quoi) {
     const P = PANNEAUX[q], b = el('button', { type: 'button', class: `ico ico-${q}`, ...(P ? { 'aria-expanded': 'false', 'aria-haspopup': 'true' } : {}) }), place = el('span', { class: 'reg-place' }, b); g.append(place);
     b.onclick = async () => {
-      if (q === 'cadenas') { b.blur(); ferme(); demande(); return; } if (q === 'portes') { b.blur(); ferme(); if (await ouvrePortes(page === 'arene' ? '1v1' : 'tournoi') && page === 'arene' && !document.body.classList.contains('ecran') && !/tournoi=/.test(location.search)) location.assign('arene.html?portes=1'); return; } if (q === 'veille') { b.blur(); ferme(); demarre(); (await import('./attente.js?v=512')).attente(); return; }
+      if (q === 'cadenas') { b.blur(); ferme(); demande(); return; } if (q === 'portes') { b.blur(); ferme(); if (await ouvrePortes(page === 'arene' ? '1v1' : 'tournoi') && page === 'arene' && !document.body.classList.contains('ecran') && !/tournoi=/.test(location.search)) location.assign('arene.html?portes=1'); return; } if (q === 'veille') { b.blur(); ferme(); demarre(); (await import('./attente.js?v=514')).attente(); return; }
       const deja = ouvert?.b === b; ferme(); if (deja) return; const p = el('section', { class: 'reg-panneau', 'aria-label': P[0] }, el('h3', {}, P[0]), P[1]()); place.append(p); ouvert = { b, p }; b.setAttribute('aria-expanded', 'true');
     };
     const maj = () => { if (!b.isConnected && b.childNodes.length) { removeEventListener('reglages', maj); removeEventListener('verrou', maj); return; } const v = verrouille(), nom = q === 'cadenas' ? v ? 'Déverrouiller' : "Verrouiller l'écran" : q === 'portes' ? mot('portes_ouvrir') : NOMS[q], non = q === 'son' ? estMuet() || !volume('effets') : q === 'musique' ? estMuet() || !volume('musique') : q === 'effets' && effetsDoux(); b.replaceChildren(icone(q, non)); b.setAttribute('aria-label', nom + (non ? q === 'effets' ? ', doux' : ', coupé' : '')); b.dataset.t = nom; };
