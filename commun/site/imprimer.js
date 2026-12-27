@@ -1,14 +1,14 @@
 // Tout ce qui s'imprime, au même endroit : un aperçu par-dessus la page Ressources, avec la clé si elle est utile, le PDF et l'impression.
-import { D, el, typo, identifie, croixFermer } from './commun.js?v=528';
-import { serrure, codesPublies, aCoffre, lit } from './coffre.js?v=528';
-import { boutonPdf } from './pdf.js?v=528';
-import { objetDe } from './tresors.js?v=528';
-import { carteTresor, dosTresor, carteDon, dosDon } from './carte-tresor.js?v=528';
-import { planche9 } from './cartes-personnages.js?v=528';
-import * as F from './feuilles.js?v=528';
-import { dessin as clavierDj, dispositionLue } from './clavier.js?v=528';
-import { suis, heure } from './planning.js?v=528';
-import { liste as paiements, pagePaiement } from './paiements.js?v=528';
+import { D, el, typo, identifie, croixFermer } from './commun.js?v=530';
+import { serrure, codesPublies, aCoffre, lit } from './coffre.js?v=530';
+import { boutonPdf } from './pdf.js?v=530';
+import { objetDe } from './tresors.js?v=530';
+import { carteTresor, dosTresor, carteDon, dosDon } from './carte-tresor.js?v=530';
+import { planche9 } from './cartes-personnages.js?v=530';
+import * as F from './feuilles.js?v=530';
+import { dessin as clavierDj, dispositionLue } from './clavier.js?v=530';
+import { suis, heure } from './planning.js?v=530';
+import { liste as paiements, pagePaiement } from './paiements.js?v=530';
 const doc = (k, c) => { const n = el('section', { class: `doc doc-${k}` }); n.append(...c); return n; }, neuf = l => Array.from({ length: Math.ceil(l.length / 9) }, (_, i) => l.slice(i * 9, i * 9 + 9)), bt = (t, f, c = '') => el('button', { type: 'button', class: `bouton ${c}`, onclick: f }, t);
 let plan = [], codes = null, cle = null, clairs = {}, choisis = null, vue = null; suis({ maj(l) { plan = l; if (['programme', 'inscriptions'].includes(vue?.k)) vue.dessine(); }, change() { }, bientot() { } });
 const prepares = () => { try { return JSON.parse(localStorage.getItem(`${D.config.jeu.id}.atelier`)) || []; } catch { return []; } };

@@ -28,7 +28,7 @@ Un seul bloc de code JSON, exactement de cette forme (laisse vide ce qui n'est p
 }
 ```
 
-La page « Trésors et sondage » lit ce bloc : elle prépare les QR codes des trésors et des Cornes, ajoute les gages, et montre les objets nouveaux à coller dans `{{UNIVERS}}/data/garderobe.json` sur GitHub. Après le bloc, une ligne par objet nouveau pour dire pourquoi il est équilibré.
+La page « Trésors et sondage » lit ce bloc : elle prépare les QR codes des trésors et des Cornes, met les gages dans la page « Gages » (ils vont dans `{{UNIVERS}}/gages.txt`, un par ligne, et peuvent servir à d'autres jeux que la Corne), et montre les objets nouveaux à coller dans `{{UNIVERS}}/data/garderobe.json` sur GitHub. Après le bloc, une ligne par objet nouveau pour dire pourquoi il est équilibré.
 
 ## Règles
 

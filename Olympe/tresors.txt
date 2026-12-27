@@ -32,12 +32,4 @@
 {"corne":"Corne de Tyché","lots":["XA","XB","XC","XD","XE"],"empreinte":"a120b46a158d861ce525b6e6476ef7f7","coffre":"BGxSlMR1ZHJRgos3g_w3RQCkg0EjlimQwuskmBdWqynlGMMngzO9TP_-IF6V9daoOIY3ykEO_sC4AGrEfW3bRr3qjaXmFWLrELptAPn2jQyKYZNZG4_UioCvl8HNOVOMij9frgxphReDwlB0"}
 {"corne":"Corne d'Hestia","lots":["XA","XB","XC","XD","XE"],"empreinte":"abd5b695d341342c4863af58e7bb157b","coffre":"BNYnAh70q_9o2_VNfPAXb8GwwspNzEWKWEwnaROabnA7-dmBb_zPCAAxXRf_n_kyK5zTWOQqkRODBg94DJAi5TnEmOtW2MMP-lZU_EimkPxN8clJ3P-HClqXPlEs5UDMJJMS5z6y3MDjDsLv"}
 {"corne":"Corne de Dionysos","lots":["XA","XB","XC","XD","XE"],"empreinte":"1d358c0dca950ff4e450a3dee2213cee","coffre":"BCDgYu7TnOd4-RXczXitZIDmpn1uaZgyWdL-ku2GF7FfxkGh5BxRpEF5G8miFF09jdb-Kz1O3n5BD2TiXQyNxeeMoeIutqSKdrci-8kTCE7u9Zlf_bwVpLgMoJ83_YukFfu9d5wxM3KS_Rhk"}
-{"gage":"Imite le cri de Cerbère, les trois têtes à la suite."}
-{"gage":"Prends la pose d'une statue grecque pendant dix secondes."}
-{"gage":"Danse comme Dionysos un soir de fête."}
-{"gage":"Déclame une prophétie de la Pythie à la personne la plus proche."}
-{"gage":"Fais une révérence à Zeus en l'appelant « Ô Maître de l'Olympe »."}
-{"gage":"Mime un héros qui affronte l'Hydre, sans un mot."}
-{"gage":"Fais trois tours sur toi-même comme Éole qui souffle."}
-{"gage":"Invente un compliment digne d'Aphrodite pour quelqu'un de la salle."}
 {"magasin":"Clé du magasin","empreinte":"6d3274e98f89556167963d440f764589","coffre":"BO0rmBqlrG6BSgEwqOOv1bL9de5tKag4HDPzG0RMKHAwJAH8dLr_4dpzmPeRlseD1OV0DqKePZHm5lVGkaiChtQ8urusuZx1NsA9MU04Bp7Z8xijS4jF30jSqUVU9tZRyW8pnGYQ2McuXpRjntKKlA"}

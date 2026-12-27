@@ -99,14 +99,15 @@ def tresor(U):
                 if k not in ('code', 'nom', 'texte', 'type'): champs[k].add(json.dumps(x, ensure_ascii=False)[:80])
         for k, s in champs.items(): w(f'- `{k}` : ' + ' ; '.join(sorted(s)[:8]))
         w('\nExemples :'); [w(f'```json\n{json.dumps(o, ensure_ascii=False)}\n```') for o in l[:3]]; w('')
-    lignes = [l for l in T if l.strip() and not l.startswith('#')]
+    lignes = [l for l in T if l.strip() and not l.startswith('#')]; GG = [l for l in ((U / 'gages.txt').read_text().splitlines() if (U / 'gages.txt').exists() else []) if l.strip() and not l.startswith('#')]
     sans = lambda l: re.sub(r',"(empreinte|coffre)":"[^"]*"', '', l)
-    w('## Lignes de tresors.txt (sans empreinte ni coffre)\n'); w('Trésors à question : ' + str(sum('"objet"' in l for l in lignes)) + ', Cornes : ' + str(sum('"corne"' in l for l in lignes)) + ', gages : ' + str(sum('"gage"' in l for l in lignes)) + '.\n')
+    w('## Lignes de tresors.txt (sans empreinte ni coffre)\n'); w('Trésors à question : ' + str(sum('"objet"' in l for l in lignes)) + ', Cornes : ' + str(sum('"corne"' in l for l in lignes)) + '.\n')
     vus = set()
     for l in lignes:
         k = next((x for x in ('"corne"', '"gage"', '"magasin"', '"bonnes":[]', '"objet"') if x in l), '')
         if k in vus: continue
         vus.add(k); w(f'```json\n{sans(l)}\n```')
+    w(f'\n## Gages (gages.txt, {len(GG)})\n'); [w(f'- {x}') for x in GG]
     w('\n## Armes de trésor déjà dessinées (Olympe/univers/armes.js)\n'); w(', '.join(f'`{x}`' for x in cles(f'{U.name}/univers/armes.js', 'ARMES_TRESORS')))
     w('\n## Effets et potions déjà dessinés (commun/combat/parure.js)\n'); w(', '.join(f'`{x}`' for x in cles('commun/combat/parure.js', 'EFFETS')))
     w('\n## Espèces de familiers (commun/combat/especes.js, familiers.js)\n'); w(', '.join(sorted({o.get('espece', '') for o in G if o['type'] == 'familier'})))

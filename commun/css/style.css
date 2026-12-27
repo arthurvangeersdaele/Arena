@@ -757,3 +757,9 @@ kbd.stick svg,.cmd kbd.stick svg,.cmds kbd.stick svg{width:1.5em;height:1.5em;ma
 .ia-constats li{padding:.1rem .5rem .2rem;border-left:5px solid #6fae4a;background:#eef7e8}
 .ia-constats li.ia-attention{border-color:#e0a52e;background:#fdf3dc}
 .ia-constats li.ia-erreur{border-color:#d63a44;background:#fde4e4}
+.pc .gages{grid-template-rows:auto minmax(0,1fr)}
+.ga-panneau{display:flex;flex-direction:column;gap:var(--esp-3);width:100%;max-width:52rem;margin:0 auto;min-height:0;max-height:100%;box-sizing:border-box;padding:.4rem .9rem .7rem}
+.ga-aide{margin:0}
+.ga-zone{flex:1 1 12rem;min-height:8rem;font:inherit;font-size:1rem;line-height:1.5;border:3px solid var(--c-encre);background:#fff;color:var(--c-encre);padding:.3rem .6rem;border-radius:0;resize:none;overflow:auto;scrollbar-width:none}
+.ga-etat{margin:0}
+.ga-panneau .rangee{display:flex;flex-wrap:wrap;gap:var(--esp-3)}
