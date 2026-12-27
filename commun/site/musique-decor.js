@@ -1,7 +1,7 @@
 // Les platines : les trois décors peints (ciel, nuages, montagnes, temple, liquide qui reflète), le parvis de pierre, le DJ, le 2027 d'or et les shaders.
 // Le décor fixe se peint une fois, pixel par pixel ; à chaque image ne bougent que le liquide, les reflets, les personnages, les lumières et le 2027.
-import { D } from './commun.js?v=496';
-import { planche } from '../combat/sprites.js?v=496';
+import { D } from './commun.js?v=508';
+import { planche } from '../combat/sprites.js?v=508';
 export const LARGEUR = 640, HAUTEUR = 360;
 const W = 640, H = 360, WL = 262; // WL : la ligne d'eau, au pied du temple
 const hash = (x, y, s) => { let h = (x * 374761393 + y * 668265263 + s * 982451653) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
@@ -293,7 +293,8 @@ export function image(S, gFin, u, sc) { const M = S.M, X = u.sec || SEC0, buf = 
     O[q] = r; O[q + 1] = v; O[q + 2] = b; O[q + 3] = 255; } }
   g.putImageData(out, 0, WL);
   // le parvis, les combattants qui frappent et esquivent en rythme, leur ombre et leur reflet
-  const q = S.tmp ||= Object.assign(document.createElement('canvas'), { width: W, height: H }), h = q.getContext('2d'); h.imageSmoothingEnabled = false; h.clearRect(0, 0, W, H); const SC = sc.scene || SCENE_PLEINE; if (u.dt) avance(SC, u, S); ondesParvis(g, S, SC, u); emerge(h, S, SC, u);
+  // le drop : de grands ronds partent du parvis sur tout le liquide
+  const q = S.tmp ||= Object.assign(document.createElement('canvas'), { width: W, height: H }), h = q.getContext('2d'); h.imageSmoothingEnabled = false; h.clearRect(0, 0, W, H); const SC = sc.scene || SCENE_PLEINE; if (u.dt) avance(SC, u, S); if (X.dropNeuf && u.dt) SC.ondes.push({ t: 0, f: 1.6, choc: 1 }, { t: -.18, f: 1.2, choc: 1 }, { t: -.4, f: .8, choc: 1 }); ondesParvis(g, S, SC, u); emerge(h, S, SC, u);
   const ap = SC.a; if (ap > .01) { h.globalAlpha = ap; h.fillStyle = 'rgba(8,10,24,.38)'; for (const x of [254, 388]) { h.beginPath(); h.ellipse(x - M.L[0] * 10, 302 + SC.s, 24, 5, 0, 0, 7); h.fill(); } h.globalAlpha = 1; }
   const tour = (u.temps || 0) % 2, lourd = X.refrain > .5, filtre = { enfers: FB, nuit: FN }[S.k];
   // ils dansent sur le temps : chacun change de pas toutes les huit mesures (dandinement, saut sur place, toprock, vague) ; sans musique, ils attendent
@@ -384,7 +385,7 @@ function emerge(h, S, SC, u) {
 // les ronds dans l'eau autour du parvis : des anneaux à plat sur la surface, qui s'élargissent en ralentissant et s'effacent
 function ondesParvis(g, S, SC, u) {
   if (!SC.ondes.length) return; const eau = S.M.lave ? [255, 200, 120] : [235, 245, 255];
-  for (const o of SC.ondes) { const r = 1 + Math.sqrt(o.t) * .55, al = o.f * .45 * (1 - o.t / 2.6) ** 1.5; if (al < .02) continue; for (let k = 0; k < 2; k++) { const rr = r + k * .06; g.strokeStyle = `rgba(${eau},${al * (k ? .5 : 1)})`; g.lineWidth = 1; g.beginPath(); g.ellipse(320, 304 + 8, 186 * rr, 30 * rr * (1 + o.t * .15), 0, 0, 7); g.stroke(); } }
+  for (const o of SC.ondes) { if (o.t < 0) continue; const r = 1 + Math.sqrt(o.t) * (o.choc ? 1.5 : .55), al = o.f * .45 * (1 - o.t / 2.6) ** 1.5; if (al < .02) continue; for (let k = 0; k < (o.choc ? 3 : 2); k++) { const rr = r + k * .06; g.strokeStyle = `rgba(${eau},${al * (k ? .5 : 1)})`; g.lineWidth = o.choc && !k ? 2 : 1; g.beginPath(); g.ellipse(320, 304 + 8, 186 * rr, 30 * rr * (1 + o.t * .15), 0, 0, 7); g.stroke(); } }
   // le dôme d'eau soulevé juste avant que le dessus perce
   if (SC.s > 40 && SC.s < PROF - 4 && SC.v > .1) { const al = Math.min(.22, SC.v * .12) * (1 - Math.abs(SC.s - 62) / 30); if (al > 0) { const q = g.createRadialGradient(320, 300, 10, 320, 300, 170); q.addColorStop(0, `rgba(${eau},${al})`); q.addColorStop(1, `rgba(${eau},0)`); g.save(); g.translate(320, 300); g.scale(1, .17); g.translate(-320, -300); g.fillStyle = q; g.fillRect(140, 130, 360, 340); g.restore(); } }
 }
@@ -392,8 +393,8 @@ function ondesParvis(g, S, SC, u) {
 function gerbeParvis(S, v, monte) { const n = Math.round(70 + v * 60), col = S.M.lave ? ['#fff0a0', '#ffb23a', '#f0651a'] : ['#ffffff', '#dff2ff', '#a8d8ff'];
   for (let i = 0; i < n; i++) { const th = Math.random() * 6.283, x = 320 + Math.cos(th) * 184 * (.92 + Math.random() * .12), y = 300 + Math.sin(th) * 30 + 6, sp = (.6 + Math.random()) * (monte ? 1.6 : 1) * (.6 + v * .5); part(S, { x, y, vx: Math.cos(th) * sp * .9, vy: -sp * (1.4 + Math.random()), g: .11, c: col[i % 3], t: i % 4 ? 1 : 2, vie: 1 }); } }
 // l'apparition d'un danseur : une colonne de lumière dorée qui se resserre sur lui, et des étincelles qui tombent
-function materialise(h, x, y, a, t, i) { const k = Math.sin(a * Math.PI), w = 26 * (1 - a) + 6; if (k < .02) return; h.save(); h.globalCompositeOperation = 'screen'; const q = h.createLinearGradient(x - w, 0, x + w, 0); q.addColorStop(0, 'rgba(255,214,120,0)'); q.addColorStop(.5, `rgba(255,236,170,${.75 * k})`); q.addColorStop(1, 'rgba(255,214,120,0)'); h.fillStyle = q; h.fillRect(x - w, y - 150, w * 2, 152);
-  for (let n = 0; n < 14; n++) { const u = (t * .9 + n / 14 + i * .37) % 1, xx = x + (hash(n, i, 21) - .5) * 30, yy = y - 110 + u * 112; h.fillStyle = `rgba(255,246,210,${k * (1 - u)})`; h.fillRect(Math.round(xx), Math.round(yy), 1 + (n % 3 === 0), 1 + (n % 3 === 0)); } h.restore(); }
+function materialise(h, x, y, a, t, i) { const k = Math.sin(a * Math.PI), w = 26 * (1 - a) + 6; if (k < .02) return; h.save(); h.globalCompositeOperation = 'screen'; const q = h.createLinearGradient(x - w, 0, x + w, 0); q.addColorStop(0, 'rgba(255,214,120,0)'); q.addColorStop(.5, `rgba(255,236,170,${.75 * k})`); q.addColorStop(1, 'rgba(255,214,120,0)'); h.fillStyle = q; h.fillRect(x - w, 0, w * 2, y + 2); const v = h.createLinearGradient(0, 0, 0, y); v.addColorStop(0, `rgba(255,250,225,${.35 * k})`); v.addColorStop(1, 'rgba(255,250,225,0)'); h.fillStyle = v; h.fillRect(x - w * .35, 0, w * .7, y); // la colonne de lumière descend du haut de l'écran jusqu'au danseur
+  for (let n = 0; n < 26; n++) { const u = (t * .9 + n / 26 + i * .37) % 1, xx = x + (hash(n, i, 21) - .5) * 30, yy = u * y; h.fillStyle = `rgba(255,246,210,${k * (1 - u)})`; h.fillRect(Math.round(xx), Math.round(yy), 1 + (n % 3 === 0), 1 + (n % 3 === 0)); } h.restore(); }
 // ---------- l'onde de choc du drop ----------
 // une vraie onde de pression : une coquille d'air comprimé qui part du parvis à grande vitesse et ralentit ; elle ne se voit pas en tant que trait,
 // mais par ce qu'elle tord : l'image derrière est réfractée (poussée vers l'extérieur juste devant le front, tirée vers l'intérieur juste derrière),

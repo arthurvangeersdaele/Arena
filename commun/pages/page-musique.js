@@ -1,15 +1,15 @@
 // Les platines : un décor de l'Olympe qui danse sur ce que le micro entend. D'abord l'aperçu et les réglages, puis le spectacle en plein écran.
-import { init, D, $, el, entete, telephone, prenoms } from '../site/commun.js?v=496';
-import { ciel } from '../site/ciel.js?v=496';
-import { guichet } from '../site/identite.js?v=496';
-import { prepare, image, frappe, shader, AMBIANCES, EFFETS, LARGEUR, HAUTEUR, nouvelleScene } from '../site/musique-decor.js?v=496';
-import { ecoute, micros } from '../site/oreille.js?v=496';
-import { dessin as clavierDj } from '../site/clavier.js?v=496';
-import { deuxEcrans } from '../site/commun.js?v=496';
-import { ecrans, sur } from '../site/portes.js?v=496';
+import { init, D, $, el, entete, telephone, prenoms } from '../site/commun.js?v=508';
+import { ciel } from '../site/ciel.js?v=508';
+import { guichet } from '../site/identite.js?v=508';
+import { prepare, image, frappe, shader, AMBIANCES, EFFETS, LARGEUR, HAUTEUR, nouvelleScene } from '../site/musique-decor.js?v=508';
+import { ecoute, micros } from '../site/oreille.js?v=508';
+import { dessin as clavierDj } from '../site/clavier.js?v=508';
+import { deuxEcrans } from '../site/commun.js?v=508';
+import { ecrans, sur } from '../site/portes.js?v=508';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); }
 // ?grand : cette fenêtre est le grand écran (deuxième écran) ; elle attend sur l'écran de chargement, puis recopie l'image des platines
-if (new URLSearchParams(location.search).has('grand')) { (await import('../site/grand-ecran.js?v=496')).grandEcran(); await new Promise(() => { }); }
+if (new URLSearchParams(location.search).has('grand')) { (await import('../site/grand-ecran.js?v=508')).grandEcran(); await new Promise(() => { }); }
 await entete('musique'); ciel();
 const R = $('#p'), bt = (t, f, c = '') => el('button', { type: 'button', class: `bouton ${c}`, onclick(e) { this.blur(); f(e); } }, t);
 const vue = el('canvas', { width: LARGEUR, height: HAUTEUR, class: 'mu-image' }), GL = (() => { try { return shader(); } catch { return null; } })(); if (GL) GL.c.className = 'mu-image cache';
@@ -28,17 +28,19 @@ const majEffets = () => PAR_TOUCHE.forEach((x, i) => { const b = btsEffet[i]; b.
 let attendDj = false, noir = 0, noirVoulu = false, etaitSilence = false, show = true, force = null, cible = false, X = { refrain: 0, montee: 0, drop: 0, flash: 0, dropNeuf: false }, dernierDrop = -9;
 const etatShow = el('small', { class: 'mu-etat' }), btShow = el('button', { type: 'button', role: 'switch', class: 'mu-switch', onclick() { this.blur(); basculeShow(); } }, el('span', {}, 'Refrains et drops'), el('i', { 'aria-hidden': 'true' })), basculeShow = () => regleShow(!show), regleShow = v => { show = v; btShow.setAttribute('aria-checked', String(show)); }; btShow.setAttribute('aria-checked', 'true');
 const liste = el('select', { 'aria-label': 'Micro', class: 'cache', async onchange() { liste.blur(); await branche(liste.value); } }), btMicro = bt('Écouter', () => branche());
-async function branche(id) { try { oreille?.stop(); oreille = await ecoute(id); etat.textContent = 'Le son arrive.'; btMicro.classList.add('cache'); const l = await micros(); liste.replaceChildren(...l.map((d, i) => el('option', { value: d.deviceId }, d.label || `Micro ${i + 1}`))); if (id) liste.value = id; liste.classList.toggle('cache', l.length < 2); } catch { etat.textContent = "Le micro est refusé ou absent. Autorise-le dans le navigateur, puis réessaie."; } }
+async function branche(id) { try { oreille?.stop(); oreille = await ecoute(id); majLance(); etat.textContent = 'Le son arrive.'; btMicro.classList.add('cache'); const l = await micros(); liste.replaceChildren(...l.map((d, i) => el('option', { value: d.deviceId }, d.label || `Micro ${i + 1}`))); if (id) liste.value = id; liste.classList.toggle('cache', l.length < 2); } catch { etat.textContent = "Le micro est refusé ou absent. Autorise-le dans le navigateur, puis réessaie."; } }
 const nomDj = el('p', { class: 'mu-dj' }, 'Platines libres.'), libere = bt('Libérer les platines', () => { dj = null; majDj(); }, 'discret cache'), majDj = () => { nomDj.textContent = dj ? `Aux platines : ${prenoms.de(dj.id) || dj.nom}` : 'Platines libres.'; libere.classList.toggle('cache', !dj); nomDj.closest('.mu-cam')?.classList.toggle('pris', !!dj); };
 const G = guichet({ lu(r) { if (r?.p) { dj = r.p; majDj(); } } });
-const lance = bt('Lancer le spectacle', () => scene(true), 'mu-lance');
+// tant que le son n'est pas écouté, le bouton propose d'abord d'écouter l'ambiance ; un deuxième clic lance le spectacle
+const lance = bt('Écouter l’ambiance', async () => { if (!oreille) { await branche(); majLance(); return; } scene(true); }, 'mu-lance');
+function majLance() { majGrand(); }
 // ---------- le grand écran (deuxième écran) ----------
 let deux = false, vuGrand = 0; const grandLa = () => Date.now() - vuGrand < 3000;
 new BroadcastChannel(`${D.config.jeu.id}.platines`).onmessage = ({ data: m }) => { if (m?.de === 'grand') vuGrand = m.t === 'parti' ? 0 : Date.now(); };
 window.__platines = { get scene() { return deux && enScene; }, image: vue }; // ce que le grand écran recopie
 setInterval(() => { try { if (window.opener && window.opener !== window && !window.opener.closed) window.opener.__source = window; } catch { } }, 1000); // si c'est le grand écran qui nous a ouverts
 const ouvreGrand = bt('Ouvrir le grand écran', async () => { const E = await ecrans(); open('musique.html?grand=1', `${D.config.jeu.id}-grand`, `popup,${sur(E ? (E.ici === E.grand ? E.petit : E.grand) : null)}`); }, 'discret'), etatGrand = el('p', { class: 'mu-etat' });
-const majGrand = () => { const la = grandLa(); ouvreGrand.classList.toggle('cache', la || !deuxEcrans()); etatGrand.textContent = la ? 'Grand écran prêt : le spectacle s’y lancera.' : deuxEcrans() ? 'Deuxième écran branché : ouvre le grand écran pour y lancer le spectacle.' : ''; lance.textContent = la ? 'Lancer sur le grand écran' : 'Lancer le spectacle'; if (deux && !la) scene(false); };
+const majGrand = () => { const la = grandLa(); ouvreGrand.classList.toggle('cache', la || !deuxEcrans()); etatGrand.textContent = la ? 'Grand écran prêt : le spectacle s’y lancera.' : deuxEcrans() ? 'Deuxième écran branché : ouvre le grand écran pour y lancer le spectacle.' : ''; lance.textContent = !oreille ? 'Écouter l’ambiance' : la ? 'Lancer sur le grand écran' : 'Lancer le spectacle'; if (deux && !la) scene(false); };
 setInterval(majGrand, 1000);
 // le tableau de bord du petit écran, pendant le spectacle : les raccourcis du clavier, et ce qui est allumé
 const voyants = el('ul', { class: 'mu-voyants' }), arrete = bt('Arrêter le spectacle', () => scene(false), 'discret');
@@ -78,11 +80,11 @@ addEventListener('keydown', e => { const n = { Digit1: 0, Numpad1: 0, Digit2: 1,
   else if (e.code === 'Digit4' || e.code === 'Numpad4') { e.preventDefault(); if (e.repeat) return; basculeShow(); clearTimeout(appuis[e.code]); appuis[e.code] = setTimeout(() => regleShow(false), 550); } // un appui long sur 4 coupe les refrains et drops automatiques, quel que soit leur état
   else if (e.code === 'KeyR') { e.preventDefault(); force = force === null ? !(X.refrain > .5) : null; } // R : forcer le refrain (ou le couper) ; R encore : retour à l'automatique
   else if (e.code === 'Space') { e.preventDefault(); noirVoulu = !noirVoulu; attendDj = false; } // espace : fondu au noir, seul reste le 2027 ; encore : retour
-  else if (e.code === 'KeyD') { e.preventDefault(); lanceDrop(); } });
+  else if (e.code === 'KeyD') { e.preventDefault(); if (!e.repeat) lanceDrop(true); } }); // D : le drop part tout de suite, sans attendre
 // un petit contrôleur MIDI branché en USB (pads ou clavier) : ses notes successives font R, D, espace, 1, 2, 3, comme le clavier
 let midiPret = false; const midi = () => { if (midiPret || !navigator.requestMIDIAccess) return; midiPret = true; navigator.requestMIDIAccess().then(m => { const lu = e => { const [st, n, v] = e.data; if ((st & 0xf0) === 0x90 && v > 0) dispatchEvent(new KeyboardEvent('keydown', { code: ['KeyR', 'KeyD', 'Space', 'Digit1', 'Digit2', 'Digit3'][n % 6] })); }, relie = () => m.inputs.forEach(i => { i.onmidimessage = lu; }); relie(); m.onstatechange = relie; }).catch(() => { }); };
 const Z = { lx: .5, la: 9, ls: 0, quand: -9, veut: false };
-const lanceDrop = () => { if (t - dernierDrop < 4) return; dernierDrop = t; Z.veut = true; X.drop = 1; X.flash = 1; X.dropNeuf = true; };
+const lanceDrop = (main = false) => { if (!main && t - dernierDrop < 4) return; dernierDrop = t; Z.veut = true; X.drop = 1; X.flash = 1; X.dropNeuf = true; };
 function scene(oui) { if (oui && !enScene) { attendDj = true; noirVoulu = true; noir = 1; midi(); } enScene = oui; // le spectacle s'ouvre sur le 2027 dans le noir : le DJ lance avec espace
   // un grand écran ouvert : le spectacle part là-bas, cet écran devient le tableau de bord (raccourcis et état des fonctions)
   if (oui && grandLa()) { deux = true; document.body.classList.add('mu-deux'); majTableau(); requestAnimationFrame(ajuste); return; }

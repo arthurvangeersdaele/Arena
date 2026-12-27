@@ -1,8 +1,8 @@
 // Têtes et corps des monstres. Même technique que sprites.js : des formes ombrées et cernées de noir.
-import { rampe, hex, rad, bout, NOIR, PX, PY } from '../../commun/combat/sprites.js?v=496';
-import * as MT from '../../commun/combat/matiere.js?v=496';
-import * as HY from './hydre-images.js?v=496';
-import * as CB from './cerbere-images.js?v=496';
+import { rampe, hex, rad, bout, NOIR, PX, PY } from '../../commun/combat/sprites.js?v=508';
+import * as MT from '../../commun/combat/matiere.js?v=508';
+import * as HY from './hydre-images.js?v=508';
+import * as CB from './cerbere-images.js?v=508';
 const BLANC = [250, 246, 230], ROUGE = [178, 44, 40];
 const oeilMal = (T, l) => T.pts(l, NOIR);
 
@@ -142,8 +142,9 @@ const TETES5 = [
 ];
 const bez = (p0, p1, p2, p3, t) => { const u = 1 - t; return [u * u * u * p0[0] + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t * t * t * p3[0], u * u * u * p0[1] + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t * t * t * p3[1]]; };
 // un cou : dos brun très sombre, flanc brun, plaques ventrales fauves séparées par un trait (couleurs proches de la référence, que le classement convertit)
-function cou(q, b, c1, c2, h) {
-  const N = 48, P = Array.from({ length: N + 1 }, (_, i) => bez(b, c1, c2, h, i / N)), r = t => 38 - t * 17; q.lineCap = 'round'; q.lineJoin = 'round';
+function cou(q, b, c1, c2, h, A = 0, ph = 0) {
+  // l'ondulation du serpent : une vague qui court du poitrail vers la tête, nulle aux deux bouts (le cou est tenu au corps et la tête vise)
+  const N = 48, P0 = Array.from({ length: N + 1 }, (_, i) => bez(b, c1, c2, h, i / N)), P = P0.map(([x, y], i) => { const t = i / N, [xa, ya] = P0[Math.max(0, i - 1)], [xb, yb] = P0[Math.min(N, i + 1)], a = Math.atan2(yb - ya, xb - xa), o = A * Math.sin(Math.PI * t) ** 1.2 * Math.sin(6.283 * 1.25 * t - ph); return [x - Math.sin(a) * o, y + Math.cos(a) * o]; }), r = t => 38 - t * 17; q.lineCap = 'round'; q.lineJoin = 'round';
   for (let i = 0; i < N; i++) { const t = i / N, [x, y] = P[i], [x2, y2] = P[i + 1], R = r(t); q.strokeStyle = '#4a3020'; q.lineWidth = R * 2; q.beginPath(); q.moveTo(x, y); q.lineTo(x2, y2); q.stroke(); }
   for (let i = 0; i < N; i++) { const t = i / N, [x, y] = P[i], [x2, y2] = P[i + 1], R = r(t), a = Math.atan2(y2 - y, x2 - x), nx = -Math.sin(a), ny = Math.cos(a), s = ny >= 0 ? 1 : -1; q.strokeStyle = '#22150f'; q.lineWidth = R * .9; q.beginPath(); q.moveTo(x - nx * s * R * .5, y - ny * s * R * .5); q.lineTo(x2 - nx * s * R * .5, y2 - ny * s * R * .5); q.stroke(); }
   // plaques du ventre, sur le côté tourné vers le bas
@@ -183,10 +184,18 @@ function classe(r, g, b) {
 }
 function hydreStyle(T, P, usure) {
   const av = P.av || 0, td = P.tete || [0, 0], m = P.mord || 0, w = (P.t || 0) * 6.283, jA = rad((P.jA?.[0] || 0) * .3), jR = rad((P.jR?.[0] || 0) * .3), ko = (P.pen || 0) < -12 && !P.av;
-  const H = TETES5.map((t, i) => { const ph = w + i * 1.7, lunge = av * (2.4 + i * .7) * (1 + (i % 2) * .2); const k = ko ? 1 : 0; return { ...t, H: [t.h[0] + Math.sin(ph) * 9 + lunge + td[0] * 6 - k * 60, t.h[1] + BAISSE + Math.cos(ph * 1.3) * 7 + td[1] * 6 - (m > .5 && !ko ? (i - 2) * 6 * m : 0) + k * (300 - t.h[1] * .45)], D: ko ? 1.1 + i * .08 : t.d + Math.sin(ph) * .05 + av * .012 - m * .15, O: Math.max(0, Math.min(1, m * (.75 + (i * 37 % 5) * .08))), b: [t.b[0], t.b[1] + BAISSE] }; });
+  // l'attaque : une ou deux têtes seulement frappent (la 4e, puis la 3e un peu après) ; elles s'arment (cou replié en S, tête reculée et levée, gueule béante),
+  // puis se détendent d'un coup, cou tendu, mâchoire grande ouverte ; les autres reculent et sifflent. Au repos, chacune ondule et siffle à son heure.
+  const fr = av > 0 ? av / 13 : 0, arme = av < 0 ? -av / 8 : 0, frappeur = { 3: [1, 66], 2: [.7, 160] };
+  const H = TETES5.map((t, i) => { const ph = w + i * 1.7, k = ko ? 1 : 0, F = frappeur[i], f = F ? F[0] : 0, fA = Math.min(1, fr * f / (i === 2 ? .7 : 1)), aA = arme * f, siffle = Math.max(0, Math.sin(w * 2 + i * 2.3)) > .9 ? .35 : 0;
+    const x = t.h[0] + Math.sin(ph) * 16 + Math.sin(ph * 2) * 5 + (F ? fA * F[1] - aA * 70 : -18 * (fr + arme)) + td[0] * 6 - k * 60;
+    const y = t.h[1] + BAISSE + Math.cos(ph * 1.3) * 12 + (F ? fA * 40 - aA * 50 : 0) + td[1] * 6 + k * (300 - t.h[1] * .45);
+    const D = ko ? 1.1 + i * .08 : t.d + Math.sin(ph + .6) * .1 + (F ? fA * .1 - aA * .55 : 0);
+    const O = ko ? .6 : Math.max(siffle, F ? Math.max(aA * .75, fA, m * .6) : .2 * (fr + arme) + m * .2);
+    return { ...t, H: [x, y], D, O: Math.min(1, O), A: ko ? 6 : F ? 30 * (1 - fA) + 34 * aA : 24, ph: w * 1 + i * 1.9, b: [t.b[0], t.b[1] + BAISSE] }; });
   const haut = f => q => { q.translate(0, BAISSE); f(q); };
   const couches = [];
-  const tc = t => [q => cou(q, t.b, [t.b[0] + t.c1[0], t.b[1] + t.c1[1] * (ko ? .3 : 1)], [t.H[0] - Math.cos(t.D) * 150, t.H[1] - Math.sin(t.D) * 150], [t.H[0] + Math.cos(t.D) * 12, t.H[1] + Math.sin(t.D) * 12]), q => tete(q, t.H, t.D - AXE, t.z, t.O, P.mal > .5, P.lueur > .5)];
+  const tc = t => [q => cou(q, t.b, [t.b[0] + t.c1[0], t.b[1] + t.c1[1] * (ko ? .3 : 1)], [t.H[0] - Math.cos(t.D) * 150, t.H[1] - Math.sin(t.D) * 150], [t.H[0] + Math.cos(t.D) * 12, t.H[1] + Math.sin(t.D) * 12], t.A, t.ph), q => tete(q, t.H, t.D - AXE, t.z, t.O, P.mal > .5, P.lueur > .5)];
   for (const t of H.filter(t => t.loin)) couches.push(...tc(t));
   couches.push(q => { pose(q, 'JAMBEA', jA, JAMBE); pose(q, 'JAMBED', jR, JAMBE); q.save(); q.translate(0, BAISSE); pose(q, 'CORPS'); q.restore(); pose(q, 'JAMBEB', -jA, JAMBE); }); // corps et pattes : une seule couche, sans trait à la hanche
   for (const t of H.filter(t => !t.loin)) couches.push(...tc(t));
@@ -225,9 +234,27 @@ function classeC(r, g, b) {
   const l = (r + g + b) / 765; return l < .3 ? PALC.v[0] : l < .48 ? PALC.v[1] : l < .68 ? PALC.v[2] : PALC.v[3];
 }
 function cerbereStyle(T, P, usure) {
-  const av = P.av || 0, td = P.tete || [0, 0], m = P.mord || 0, w = (P.t || 0) * 6.283, jA = rad((P.jA?.[0] || 0) * .25), ko = (P.pen || 0) < -12 && !P.av;
-  // trois têtes : la troisième (derrière, plus haute) est une copie de celle du haut ; chacune respire à son rythme, mord en décalé
-  const tete = (n, i, dx, dy) => q => { const ph = w + i * 2.1, l = av * (2.2 + i * .6), b = Math.sin(ph) * 6, d = ko ? .5 + i * .1 : -m * .12 + Math.sin(ph * .8) * .03 + td[1] * .01; q.save(); q.translate(dx + l + td[0] * 5 - (ko ? 40 : 0), dy + b + td[1] * 5 + (ko ? 120 - i * 20 : 0)); const p = CB[n].pivot; q.translate(...p); q.rotate(d); q.scale(1.18, 1.18); q.translate(-p[0], -p[1]); poseC(q, n); const [ex, ey, mx, my] = n === 'TETE1' ? [1040 - 140, 124, 1040 - 92, 168] : [1040 - 172, 330, 1040 - 118, 420]; q.fillStyle = P.mal > .5 ? '#181018' : P.lueur > .5 ? '#fffa90' : '#ffc030'; q.beginPath(); q.ellipse(ex, ey, 13, 9, 0, 0, 6.283); q.fill(); q.fillStyle = '#fff6e8'; for (const k of [-1, 1]) { q.beginPath(); q.moveTo(mx + k * 10 - 4, my - 14); q.lineTo(mx + k * 10 + 4, my - 14); q.lineTo(mx + k * 10, my + 6); q.closePath(); q.fill(); } q.restore(); };
-  const couches = [tete('TETE1', 2, -120, -78), q => { poseC(q, 'CORPS'); poseC(q, 'JAMBE', -jA); }, tete('TETE1', 0, 0, 0), tete('TETE2', 1, 0, 0)];
-  rendStyle(T, P, usure, couches, { FS: .1, MIL: 545, SOL: 712, classe: P.lueur > .5 ? (r, g, b) => { const c = classeC(r, g, b); return c === PALC.oeil ? PALC.lueur : c; } : classeC }, PALC);
+  // Cerbère debout sur ses quatre pattes : la gravure le montre assis, on relève l'arrière-train (le corps pivote autour de l'épaule),
+  // la patte avant se redresse sous l'épaule, deux pattes arrière (tirées de la patte avant) portent la hanche ; l'arrière de chaque paire est plus sombre et passe derrière.
+  const av = P.av || 0, td = P.tete || [0, 0], m = P.mord || 0, w = (P.t || 0) * 6.283, ko = (P.pen || 0) < -12 && !P.av, jA = rad((P.jA?.[0] || 0) * .35), jR = rad((P.jR?.[0] || 0) * .35);
+  const EP = [619, 452], HA = [352, 520], LEVE = ko ? .02 : .11, MONTE = ko ? 20 : 62;
+  const corps = f => q => { q.save(); q.translate(0, -MONTE + (P.y || 0) * 4); q.translate(...EP); q.rotate(LEVE); q.translate(-EP[0], -EP[1]); f(q); q.restore(); };
+  const jambe = (ou, a) => q => { const p = CB.JAMBE.pivot; q.save(); q.translate(ou[0] - p[0], ou[1] - p[1]); q.translate(...p); q.rotate(a); q.translate(-p[0], -p[1]); poseC(q, 'JAMBE'); q.restore(); };
+  // les têtes : celle du bas mord la première, celle du haut ensuite ; armé (tête qui recule et se lève, gueule béante), détente (projetée en avant, crocs plantés), retour
+  const fr = av > 0 ? av / 13 : 0, arme = av < 0 ? -av / 8 : 0, FRAP = { 1: [1, 135], 0: [.75, 110] };
+  const tete = (n, i, dx, dy) => q => { const ph = w + i * 2.1, F = FRAP[i], f = F ? F[0] : 0, fA = Math.min(1, fr * f / (i === 0 ? .75 : 1)), aA = arme * f, aboie = Math.max(0, Math.sin(w * 2 + i * 2.6)) > .88 ? .5 : 0;
+    const O = ko ? .3 : Math.min(1, Math.max(aboie, F ? Math.max(aA * .9, fA, m * .7) : .3 * (fr + arme) + m * .3)), gro = F ? 0 : (fr + arme) * Math.sin(w * 9 + i) * 4;
+    const x = dx + (F ? fA * F[1] - aA * 55 : -14 * (fr + arme)) + td[0] * 5 + Math.sin(ph) * 4 + gro - (ko ? 40 : 0), y = dy + Math.sin(ph * 1.3) * 7 + (F ? fA * 30 - aA * 40 : 0) + td[1] * 5 + (ko ? 150 - i * 20 : 0);
+    const d = ko ? .55 + i * .1 : (F ? fA * .18 - aA * .32 : 0) + Math.sin(ph * .8) * .05 - O * .06;
+    q.save(); q.translate(x, y); const p = CB[n].pivot; q.translate(...p); q.rotate(d); q.scale(1.18, 1.18); q.translate(-p[0], -p[1]);
+    const [ex, ey, mx, my] = n === 'TETE1' ? [1040 - 140, 124, 1040 - 92, 168] : [1040 - 172, 330, 1040 - 118, 420];
+    // la gueule : l'intérieur rouge s'ouvre sous la tête, crocs du haut et du bas
+    poseC(q, n);
+    if (O > .05) { q.fillStyle = '#d02c34'; q.beginPath(); q.moveTo(mx - 46, my - 18); q.lineTo(mx + 46, my - 14); q.lineTo(mx + 30, my - 18 + 96 * O); q.closePath(); q.fill(); q.fillStyle = '#5a0c14'; q.beginPath(); q.moveTo(mx - 30, my - 20); q.lineTo(mx + 30, my - 18); q.lineTo(mx + 18, my - 14 + 70 * O); q.closePath(); q.fill();
+      q.fillStyle = '#fff6e8'; for (const [fx, fy, l] of [[mx + 34, my - 14, 22], [mx + 10, my - 22, 16]]) { q.beginPath(); q.moveTo(fx - 6, fy); q.lineTo(fx + 6, fy); q.lineTo(fx, fy + l); q.closePath(); q.fill(); } for (const fx of [mx + 26, mx + 4]) { const fy = my - 18 + 88 * O; q.beginPath(); q.moveTo(fx - 5, fy); q.lineTo(fx + 5, fy); q.lineTo(fx, fy - 16); q.closePath(); q.fill(); } }
+    q.fillStyle = P.mal > .5 ? '#181018' : P.lueur > .5 ? '#fffa90' : '#ffc030'; q.beginPath(); q.ellipse(ex, ey, 13, 9, 0, 0, 6.283); q.fill(); q.restore(); };
+  const couches = [corps(tete('TETE1', 2, -120, -78)), jambe([HA[0] + 30, 712 - 282], .78 - jR), corps(jambe([EP[0] + 24, EP[1] + 8], .52 - jA)),
+    q => { corps(q2 => poseC(q2, 'CORPS'))(q); jambe([HA[0] - 10, 712 - 272], .9 + jR)(q); corps(jambe(EP, .42 + jA))(q); },
+    corps(tete('TETE1', 0, 0, 0)), corps(tete('TETE2', 1, 0, 0))];
+  rendStyle(T, P, usure, couches, { FS: .1, MIL: 545, SOL: 724, classe: P.lueur > .5 ? (r, g, b) => { const c = classeC(r, g, b); return c === PALC.oeil ? PALC.lueur : c; } : classeC }, PALC);
 }
