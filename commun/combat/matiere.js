@@ -1,5 +1,5 @@
 // Matières des attaques : eau, feu, lave, lumière, vent, pierre, âmes… calculées pixel par pixel, puis tramées comme du pixel art.
-import { quand } from './univers.js?v=450';
+import { quand } from './univers.js?v=459';
 const hx = r => '#' + r.match(/\d+/g).map(v => (+v).toString(16).padStart(2, '0')).join('');
 const APLAT = .55, TAU = 6.283, N = 128;
 export const h1 = n => { const v = Math.sin(n * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); };
@@ -268,7 +268,9 @@ export function avance(liste, ms) { const t = performance.now(); sec = true; try
 // au bord de fuite festonné ; puis, par-dessus, les couvertures en rangs de tuiles de plus en plus petites vers le bord d'attaque.
 // Chaque plume est pleine : un contour dans la teinte la plus sombre, un rachis clair, le côté du bord d'attaque plus éclairé, la base dans l'ombre du rang au-dessus.
 // s = 1 : l'aile part vers la droite ; L = envergure de l'aile en pixels ; ouvre = 0 (repliée) à 1 (déployée) ; leve = angle de l'aile (négatif : vers le haut).
-export function ailePlumes(q, x0, y0, s, p, { L = 120, ouvre = 1, leve = -.35, doigts = .6 } = {}) {
+export function ailePlumes(q, x0, y0, s, p, o = {}) { const { xa, ya, W, H, d } = aileTampon(x0, y0, s, p, o), cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'), im = g.createImageData(W, H); im.data.set(d); g.putImageData(im, 0, 0); q.drawImage(cv, xa, ya); }
+// le même dessin, rendu dans un tableau de pixels (pour les sprites des personnages)
+export function aileTampon(x0, y0, s, p, { L = 120, ouvre = 1, leve = -.35, doigts = .6 } = {}) {
   const c = Math.cos(leve), si = Math.sin(leve), T = (x, y) => [x0 + s * (x * c - y * si), y0 + (x * si + y * c)], D = (a) => { const dx = Math.cos(a), dy = Math.sin(a); return [s * (dx * c - dy * si), dx * si + dy * c]; };
   const pl = [], o = .35 + .65 * ouvre, lerp = (a, b, t) => a + (b - a) * t;
   const os = t => t < .5 ? [lerp(0, .22, t / .5) * L, lerp(0, -.05, t / .5) * L] : [lerp(.22, .47, (t - .5) / .5) * L, lerp(-.05, -.03, (t - .5) / .5) * L]; // épaule, coude, poignet
@@ -280,7 +282,7 @@ export function ailePlumes(q, x0, y0, s, p, { L = 120, ouvre = 1, leve = -.35, d
   for (const [n, f, len, w, d, t0] of [[11, 0, .16, .058, 1, .52], [13, .03, .1, .044, 2, .58], [17, .055, .06, .032, 3, .63]]) for (let k = 0; k < n; k++) { const t = k / (n - 1), [bx, by] = t > .5 ? [lerp(.47, .6, (t - .5) / .5) * L, lerp(-.03, -.015, (t - .5) / .5) * L] : os(lerp(.03, .99, t / .5)), a = t > .5 ? lerp(1.1, lerp(.0, 1.05, 1 - o), (t - .5) / .5) : lerp(1.5, 1.12, t / .5); pl.push({ b: [bx, by - f * L], a, len: L * len * (t > .5 ? 1.35 : 1), w: L * w, ech: 0, r: d, t0, c: .08 }); }
   // le contour de l'aile : de quoi dimensionner le dessin
   const pts = pl.flatMap(f => { const [X, Y] = T(...f.b), [dx, dy] = D(f.a); return [[X, Y], [X + dx * f.len, Y + dy * f.len]]; }), m = 6, xa = Math.floor(Math.min(...pts.map(v => v[0])) - m), ya = Math.floor(Math.min(...pts.map(v => v[1])) - m), W = Math.ceil(Math.max(...pts.map(v => v[0])) + m) - xa, H = Math.ceil(Math.max(...pts.map(v => v[1])) + m) - ya;
-  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'), im = g.createImageData(W, H), d = im.data;
+  const d = new Uint8ClampedArray(W * H * 4);
   const met = (X, Y, i) => { if (X < 0 || Y < 0 || X >= W || Y >= H) return; const k = (Y * W + X) * 4, v = p[Math.max(0, Math.min(7, i))]; d[k] = v[0]; d[k + 1] = v[1]; d[k + 2] = v[2]; d[k + 3] = 255; };
   for (const f of pl) {
     const [BX, BY] = T(...f.b), [dx, dy] = D(f.a), nx = -dy, ny = dx, Lf = f.len, w = Math.max(1.6, f.w), R = Lf + w + 2;
@@ -297,5 +299,24 @@ export function ailePlumes(q, x0, y0, s, p, { L = 120, ouvre = 1, leve = -.35, d
   // le contour extérieur de l'aile, dans la teinte la plus sombre
   const a0 = new Uint8Array(W * H); for (let k = 0; k < W * H; k++) a0[k] = d[k * 4 + 3];
   for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) if (!a0[Y * W + X] && ((X > 0 && a0[Y * W + X - 1]) || (X < W - 1 && a0[Y * W + X + 1]) || (Y > 0 && a0[(Y - 1) * W + X]) || (Y < H - 1 && a0[(Y + 1) * W + X]))) met(X, Y, 0);
-  g.putImageData(im, 0, 0); q.drawImage(cv, xa, ya);
+  return { xa, ya, W, H, d };
+}
+
+// ---------- dessiner en réaliste, puis pixeliser (la méthode BLIK) ----------
+// f dessine en coordonnées logiques, avec les outils doux du canevas (courbes, dégradés, flou) ; on le rend k fois plus grand,
+// puis chaque bloc de k x k devient un pixel : couleur moyenne, alpha tranché net, teintes ramenées à des paliers, et un contour sombre
+// tiré de la couleur voisine (jamais du noir pur). Le résultat est caché par clé.
+const PIX = new Map();
+export function pixelise(cle, x0, y0, w, h, f, { k = 4, paliers = 9, contour = .42 } = {}) {
+  let c = PIX.get(cle); if (c) return c; if (PIX.size > 600) PIX.clear();
+  const H = document.createElement('canvas'); H.width = w * k; H.height = h * k; const q = H.getContext('2d'); q.imageSmoothingEnabled = true; q.scale(k, k); q.translate(-x0, -y0); f(q);
+  const s = q.getImageData(0, 0, w * k, h * k).data; c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), im = g.createImageData(w, h), d = im.data, A = new Uint8Array(w * h);
+  for (let Y = 0; Y < h; Y++) for (let X = 0; X < w; X++) {
+    let r = 0, v = 0, b = 0, a = 0; for (let j = 0; j < k; j++) for (let i = 0; i < k; i++) { const o = ((Y * k + j) * w * k + X * k + i) * 4, al = s[o + 3]; r += s[o] * al; v += s[o + 1] * al; b += s[o + 2] * al; a += al; }
+    if (a < k * k * 255 * .45) continue; r /= a; v /= a; b /= a;
+    // paliers de lumière : on garde la teinte, on marche la luminosité par marches
+    const m = Math.max(r, v, b), l = Math.round(m / 255 * paliers) / paliers * 255 / Math.max(1, m); const p = (Y * w + X) * 4; d[p] = Math.min(255, r * l); d[p + 1] = Math.min(255, v * l); d[p + 2] = Math.min(255, b * l); d[p + 3] = 255; A[Y * w + X] = 1;
+  }
+  for (let Y = 0; Y < h; Y++) for (let X = 0; X < w; X++) { if (A[Y * w + X]) continue; let n = -1; for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const x = X + i, y = Y + j; if (x >= 0 && y >= 0 && x < w && y < h && A[y * w + x]) { n = (y * w + x) * 4; break; } } if (n < 0) continue; const p = (Y * w + X) * 4; d[p] = d[n] * contour * .6; d[p + 1] = d[n + 1] * contour * .55; d[p + 2] = d[n + 2] * contour * .7 + 8; d[p + 3] = 255; }
+  g.putImageData(im, 0, 0); PIX.set(cle, c); return c;
 }

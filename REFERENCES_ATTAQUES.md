@@ -1,5 +1,7 @@
 # Modèles réels des dessins des coups spéciaux
 
+Méthode : chaque élément est dessiné en réaliste à grande taille (courbes, dégradés, ombre portée), puis pixelisé (`matiere.pixelise`) : couleur moyenne par pixel, paliers de lumière, contour sombre tiré de la couleur voisine.
+
 Chaque objet signature se dessine d'après une vraie photo ou une vraie vidéo, jamais d'après une forme géométrique (Perséphone exceptée, déjà juste).
 Lien : une recherche de photos libres (licence Unsplash). « Étudié » : photo regardée et appliquée au dessin actuel.
 
@@ -23,12 +25,12 @@ Lien : une recherche de photos libres (licence Unsplash). « Étudié » : photo
 | `pavot` | fleur de pavot rouge | [photos](https://unsplash.com/s/photos/fleur-de-pavot-rouge) | À étudier au moment de le redessiner |
 | `oreiller` | oreiller en lin | [photos](https://unsplash.com/s/photos/oreiller-en-lin) | À étudier au moment de le redessiner |
 | `aile` | aile de grand corbeau déployée | [photos](https://unsplash.com/s/photos/aile-de-grand-corbeau-d%C3%A9ploy%C3%A9e) | Étudié : anatomie d'aile d'aigle (mêmes photos) |
-| `papillon` | papillon de nuit (sphinx) | [photos](https://unsplash.com/s/photos/papillon-de-nuit-%28sphinx%29) | À étudier au moment de le redessiner |
+| `papillon` | morio (Nymphalis antiopa), le papillon du deuil | [photos](https://unsplash.com/s/photos/papillon-de-nuit-%28sphinx%29) | Étudié : photos Unsplash de morios ailes ouvertes ; dessin réaliste pixelisé (`vivant.papillon`) |
 | `epee` | épée de bronze antique | [photos](https://unsplash.com/s/photos/%C3%A9p%C3%A9e-de-bronze-antique) | À étudier au moment de le redessiner |
 | `balance` | balance romaine en bronze | [photos](https://unsplash.com/s/photos/balance-romaine-en-bronze) | À étudier au moment de le redessiner |
 | `roue` | roue de char à rayons | [photos](https://unsplash.com/s/photos/roue-de-char-%C3%A0-rayons) | À étudier au moment de le redessiner |
 | `laurier` | couronne de laurier | [photos](https://unsplash.com/s/photos/couronne-de-laurier) | À étudier au moment de le redessiner |
-| `irisarc` | arc-en-ciel au-dessus d'une chute d'eau | [photos](https://unsplash.com/s/photos/arc-en-ciel-au-dessus-d-une-chute-d-eau) | À étudier au moment de le redessiner |
+| `irisarc` | arc-en-ciel au-dessus d'une chute d'eau | [photos](https://unsplash.com/s/photos/arc-en-ciel-au-dessus-d-une-chute-d-eau) | Étudié : arc double, rouge à l'extérieur du primaire, secondaire inversé, bande d'Alexandre (`vivant.arcEnCiel`) |
 | `syrinx` | flûte de Pan en roseau | [photos](https://unsplash.com/s/photos/fl%C3%BBte-de-Pan-en-roseau) | À étudier au moment de le redessiner |
 | `baton` | bâton de berger noueux | [photos](https://unsplash.com/s/photos/b%C3%A2ton-de-berger-noueux) | À étudier au moment de le redessiner |
 | `montagne` | montagne rocheuse enneigée | [photos](https://unsplash.com/s/photos/montagne-rocheuse-enneig%C3%A9e) | À étudier au moment de le redessiner |
@@ -81,6 +83,12 @@ Lien : une recherche de photos libres (licence Unsplash). « Étudié » : photo
 | `coupe` | kylix grec (coupe à vin) | [photos](https://unsplash.com/s/photos/kylix-grec-%28coupe-%C3%A0-vin%29) | À étudier au moment de le redessiner |
 | `masque` | masque de théâtre grec (comédie) | [photos](https://unsplash.com/s/photos/masque-de-th%C3%A9%C3%A2tre-grec-%28com%C3%A9die%29) | À étudier au moment de le redessiner |
 | `tomate` | tomate mûre | [photos](https://unsplash.com/s/photos/tomate-m%C3%BBre) | À étudier au moment de le redessiner |
+
+## Créatures
+| Élément | Modèle réel | État |
+|---|---|---|
+| Chouette d'Athéna | chevêche d'Athéna (Athene noctua) perchée ; grand-duc et effraie en vol de face (Unsplash) | Étudié : dessin réaliste pixelisé (`vivant.chouette`) |
+| Ailes des personnages | ailes d'aigle : attache aux omoplates, dressées vers l'arrière, aile du fond plus haute et plus sombre | Étudié, appliqué aux 10 personnages ailés |
 
 ## Effets
 | Effet | Modèle réel | État |

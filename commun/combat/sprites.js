@@ -1,8 +1,9 @@
 // Dessine les personnages pixel par pixel, à partir du champ "apparence" de personnages.json.
 // Aucun fichier image : corps articulé + cheveux, barbe, tenue, coiffe et arme interchangeables.
-import { boucle as anim } from './boucle.js?v=450';
-import { U } from './univers.js?v=450';
-import { NIVEAUX } from './artefacts.js?v=450';
+import { boucle as anim } from './boucle.js?v=459';
+import { U } from './univers.js?v=459';
+import { NIVEAUX } from './artefacts.js?v=459';
+import * as MT from './matiere.js?v=459';
 const RR = new Map(), rp = h => { if (!RR.has(h)) RR.set(h, rampe(h)); return RR.get(h); };
 export const LARG = 112, HAUT = 100, PX = 50, PY = 90; // taille d'une image et position des pieds
 export const NOIR = [11, 9, 7];
@@ -165,13 +166,13 @@ function dessine(ap, P, usure = 0) {
     const v = P.pen * .5 + Math.abs(P.jA[0]) * .25;
     T.piece([['p', [haut(-6, -16), haut(4, -16), haut(-1, 4), [bassin[0] - 5 - v * .5, PY - 9], [bassin[0] - 16 - v, PY - 10], haut(-11, -2)]]], sec, { plis: (x, y) => (x + (y >> 3)) % 5 === 0 ? 1 : 0 });
   }
-  if (ap.ailes === 'grandes') { // ailes immenses, trois rangs de plumes, dressées puis rabattues avec les bras
-    const pl = rampe(ap.plumage), lev = Math.max(-.3, Math.min(1, (P.bA[0] - 28) / 140)) * .5 + Math.sin(P.t * 6.28) * .04, ail = (x0, n, inc) => { const ep = haut(x0, -13), c = [ep[0] + Math.cos(-2.35 + inc + lev * .5) * 15, ep[1] + Math.sin(-2.35 + inc + lev * .5) * 15], m = [c[0] + Math.cos(-1.85 + inc + lev * .5) * 15, c[1] + Math.sin(-1.85 + inc + lev * .5) * 15], sur = t => t < .5 ? [ep[0] + (c[0] - ep[0]) * t * 2, ep[1] + (c[1] - ep[1]) * t * 2] : [c[0] + (m[0] - c[0]) * (t * 2 - 1), c[1] + (m[1] - c[1]) * (t * 2 - 1)];
-      for (const [nb, L0, L1, r, q0, p] of [[9, 20, 27, 2.5, 2.05, pl], [7, 12, 15, 2.4, 2.2, pl], [6, 6, 8, 2.2, 2.3, met]]) for (let i = nb - 1; i >= 0; i--) { const t = i / (nb - 1), [a, b] = sur(t), q = q0 + t * .62 + inc * .6 + lev * .4, L = L0 + (L1 - L0) * Math.sin(t * 2.6); T.piece([['k', a, b, r, a + Math.cos(q) * L, b + Math.sin(q) * L, r * .55]], p, { sombre: n + (p === pl && i % 2 ? 1 : 0) }); }
-      T.piece([['k', ...ep, 2.6, ...c, 2.2], ['k', ...c, 2.2, ...m, 1.4]], met, { sombre: n, metal: 1 }); };
-    ail(1, 1, .3); ail(-4, 0, 0);
-  } else if (ap.ailes) for (const [ox, n] of [[-4, 1], [0, 0]])
-    T.piece([['p', [haut(-4 + ox, -13), haut(-13 + ox, -25), haut(-24 + ox, -27), haut(-21 + ox, -20), haut(-23 + ox, -15), haut(-17 + ox, -11), haut(-18 + ox, -6), haut(-9 + ox, -5)]]], rampe(ap.plumage || '#eef3fb'), { sombre: n, plis: (x, y) => (x + y) % 5 === 0 ? 1 : 0 });
+  if (ap.ailes) { // de vraies ailes d'oiseau (matiere.aileTampon, d'après photos d'aigles) : attachées aux omoplates, dressées vers l'arrière, l'aile du fond plus haute et plus sombre
+    const g = ap.ailes === 'grandes', L = g ? 38 : 24, lev = g ? Math.max(-.3, Math.min(1, (P.bA[0] - 28) / 140)) * .5 + Math.sin(P.t * 6.28) * .04 : Math.sin(P.t * 6.28) * .05, h = hex(ap.plumage || '#eef3fb');
+    const ton = (f, b) => Array.from({ length: 8 }, (_, i) => { const u = i / 7, m = u < .5 ? .22 + u * 1.56 : 1, w = u > .5 ? (u - .5) * 1.3 : 0; return h.map(v => Math.round(Math.min(255, (v * m + (255 - v * m) * w) * f + b))); });
+    const X = v => Math.round((v - PX) * T.k) + T.ox, Y = v => Math.round((v - PY) * T.k) + T.oy;
+    for (const [x0, y0, loin] of [[2, -15, 1], [-3, -13, 0]]) { const ep = haut(x0, y0), A = MT.aileTampon(X(ep[0]), Y(ep[1]), -1, loin ? ton(.72, 0) : ton(1, 0), { L: L * T.k, leve: (loin ? -1.05 : -.72) - lev * .7, ouvre: g ? .9 : .7, doigts: .25 });
+      for (let b = 0; b < A.H; b++) for (let a = 0; a < A.W; a++) { const k = (b * A.W + a) * 4; if (A.d[k + 3]) T.pose(A.xa + a, A.ya + b, [A.d[k], A.d[k + 1], A.d[k + 2]]); } }
+  }
   if (ap.coiffure === 'longue') T.piece([['c', tx - 8, ty + 2, 5], ['c', tx - 9, ty + 8, 4.5], ['c', tx - 9, ty + 13, 4], ['c', tx - 10, ty + 18, 3]], chev, { boucles: 1, sombre: 1 });
 
   // bras arrière (et bouclier)

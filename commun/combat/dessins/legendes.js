@@ -1,6 +1,7 @@
 // Objets signature des personnages, dessinés en grand. Règles : même palette et même trait que les autres attaques du personnage (voir CHARTE_ATTAQUES.md).
-import { planche } from '../sprites.js?v=450';
-import * as MT from '../matiere.js?v=450';
+import { planche } from '../sprites.js?v=459';
+import * as MT from '../matiere.js?v=459';
+import * as V from './vivant.js?v=459';
 const { P, nappe, film, corps, lueur, disqueP, br, h1, css, pt } = MT, TAU = 6.283, APLAT = .55, lis = (a, b, v) => { v = Math.max(0, Math.min(1, (v - a) / (b - a))); return v * v * (3 - 2 * v); };
 const toile = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h }), im = (u, n) => ((u * n | 0) % n + n) % n, OR = P.or, plein = MT.FXplein;
 const opaque = p => p.map(c => [...c.slice(0, 3), 255]);
@@ -21,14 +22,8 @@ export function paon(g, x, y, T, o = 1, k = 1) {
   }, k, '#0b1a2c');
 }
 // ---------- Athéna : la chouette ----------
-export function chouette(g, x, y, T, k = 1, pique = 0) {
-  const i = im(T * 1.5, 10), b = Math.sin(i / 10 * TAU), C = P.chouette; cerne(g, 'chou' + (pique ? 1 : 0), i, [-188, -112, 188, 92], x, y, q => {
-    for (const s of [-1, 1]) { const os = u => u < .5 ? [s * (20 + u * 92), -22 - u * 2 * (16 + 24 * b)] : [s * (66 + (u - .5) * 96), -38 - 24 * b + (u - .5) * 2 * (8 - 12 * b)], l = []; for (let j = 0; j < 12; j++) { const u = j / 11, [X, Y] = os(u), a = 1.45 - u * 1.12 - b * .28, L = 46 + Math.sin(u * 2.6) * 22; l.push([X, Y, 7.5, X + s * Math.cos(a) * L, Y + Math.sin(a) * L, 4.6, j % 2 ? .1 : -.06]); } corps(q, 0, 0, 1, l, C); const m = []; for (let j = 0; j < 10; j++) { const u = j / 9, [X, Y] = os(u), a = 1.4 - u * .9 - b * .2; m.push([X, Y - 2, 7, X + s * Math.cos(a) * 24, Y + Math.sin(a) * 24, 5, j % 2 ? .2 : .1]); } corps(q, 0, 0, 1, m, C); }
-    corps(q, 0, 0, 1, [[-9, 34, 8, -14, 62, 5, -.1], [9, 34, 8, 14, 62, 5, -.1], [0, 36, 9, 0, 68, 5.5]], C); corps(q, 0, 0, 1, [[0, -14, 29, 0, 26, 23]], C); for (let r = 0; r < 5; r++) for (let j = -3; j <= 3; j++) { const X = j * 8 + (r % 2 ? 4 : 0), Y = -4 + r * 9; if (Math.abs(X) > 23 - r * 1.6) continue; for (let a = 0; a < 8; a++) pt(q, css(C, 3), X + Math.cos(a / 7 * 3.14) * 3.4 - .5, Y + Math.sin(a / 7 * 3.14) * 3, 2, 1); }
-    corps(q, 0, 0, 1, [[-17, -60, 6, -27, -76, 2], [17, -60, 6, 27, -76, 2]], C); corps(q, 0, 0, 1, [[-11, -46, 22, 11, -46, 22]], C); for (const s of [-1, 1]) { disqueP(q, s * 12, -46, 13, css(C, 6)); disqueP(q, s * 12, -46, 10, '#7a5516'); disqueP(q, s * 12, -46, 9, '#e6b23c'); disqueP(q, s * 12, -46, 6.6, '#f7d878'); disqueP(q, s * 11, -46, 4.6, '#16192a'); pt(q, '#ffffff', s * 11 - 3, -50, 3); } corps(q, 0, 0, 1, [[0, -40, 4.5, 0, -30, 1.2]], OR);
-    for (const s of [-1, 1]) for (let a = -1; a <= 1; a++) corps(q, 0, 0, 1, [[s * 11, 46 + pique * 4, 3.2, s * 11 + a * 6, 56 + pique * 14, 1.4]], OR);
-  }, k, '#141b2e');
-}
+// d'après photos de chevêches et de hiboux en vol, dessinée en réaliste puis pixelisée (dessins/vivant.js)
+export function chouette(g, x, y, T, k = 1, pique = 0) { V.chouette(g, x, y, im(T * 1.5, 10), k, pique); }
 export function duvet(g, x, y, a, L, p = P.chouette, s = 0) { const c = Math.cos(a), d = Math.sin(a); for (let i = 0; i <= L; i++) { const t = i / L, w = t < .72 ? Math.sin(t / .72 * 2.5 + .35) * L * .17 + .6 : .8; for (let k = -w - 1; k <= w + 1; k += .6) { const b = Math.abs(k) > w; pt(g, b ? (p === DUV ? '#7b6d62' : '#1f2a42') : Math.abs(k) < .6 ? css(p, 7) : css(p, (k < 0 ? 6 : 4) - ((i + s) % 5 === 0 ? 1 : 0)), x - c * i - d * k, y - d * i + c * k); } } }
 
 // ---------- Persée : le bouclier-miroir et les sandales ailées ----------
