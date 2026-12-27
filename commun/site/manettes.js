@@ -36,32 +36,51 @@ export const pause = pad => boutons(pad).pause;
 // les noms du menu : deux manettes du même modèle sont numérotées
 export function noms(liste) { const m = liste.map(modele), n = {}; m.forEach(x => n[x.nom] = (n[x.nom] || 0) + 1); const k = {}; return m.map(x => n[x.nom] > 1 ? `${x.nom} ${k[x.nom] = (k[x.nom] || 0) + 1}` : x.nom); }
 
-// ---------- les lumières des manettes PlayStation ----------
-// Couleur de chaque côté : or pour la joueureuse 1, bleu pour la joueureuse 2 (et les voyants de joueur 1 ou 2 sur la DualSense).
-export const COULEURS = [[255, 168, 24], [40, 120, 255]];
+// ---------- les lumières des DualSense ----------
+// Seule la DualSense (PS5) est allumée. La couleur suit l'ordre d'arrivée des manettes sur le site, pas le côté :
+// la première DualSense détectée est toujours or, la deuxième bleue, puis rouge, puis verte ; ses voyants de joueur montrent 1, 2, 3 ou 4.
+export const COULEURS = [[255, 168, 24], [40, 120, 255], [235, 40, 52], [40, 200, 90]];
+const VOYANTS = [0x04, 0x0a, 0x15, 0x1b];
+const SENSE = ['0ce6', '0df2'], hex4 = n => n.toString(16).padStart(4, '0');
+export const estDualSense = pad => { const m = modele(pad); return m.v === '054c' && SENSE.includes(m.p) || /dualsense/i.test(pad?.id || ''); };
 const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c; } return b => { let c = 0xffffffff; for (const x of b) c = t[(c ^ x) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }; })();
 const signe = (id, d) => { const c = CRC([0xa2, id, ...d.subarray(0, d.length - 4)]); d[d.length - 4] = c & 255; d[d.length - 3] = c >>> 8 & 255; d[d.length - 2] = c >>> 16 & 255; d[d.length - 1] = c >>> 24; };
 const sortie = (dev, id) => dev.collections.some(c => c.outputReports?.some(r => r.reportId === id));
 let seq = 0;
-async function couleur(dev, [r, g, b], joueur, premier) {
+// DualSense : rapport 0x02 en USB, 0x31 en Bluetooth (avec un en-tête et une somme de contrôle)
+async function couleur(dev, [r, g, b], k, premier) {
   if (!dev.opened) await dev.open();
-  const sense = ['0ce6', '0df2'].includes(dev.productId.toString(16).padStart(4, '0'));
-  if (sense) { // DualSense : rapport 0x02 en USB, 0x31 en Bluetooth (avec un en-tête et une somme de contrôle)
-    const commun = new Uint8Array(47); commun[1] = 0x04 | 0x10; if (premier) { commun[38] = 0x02; commun[41] = 0x02; } commun[43] = joueur ? 0x0a : 0x04; commun[44] = r; commun[45] = g; commun[46] = b;
-    if (sortie(dev, 0x02)) await dev.sendReport(0x02, commun);
-    else { const d = new Uint8Array(77); d[0] = (seq = (seq + 1) & 15) << 4; d[1] = 0x10; d.set(commun, 2); signe(0x31, d); await dev.sendReport(0x31, d); }
-  } else { // DualShock 4 : rapport 0x05 en USB, 0x11 en Bluetooth
-    if (sortie(dev, 0x05)) { const d = new Uint8Array(31); d[0] = 0x02; d[5] = r; d[6] = g; d[7] = b; await dev.sendReport(0x05, d); }
-    else { const d = new Uint8Array(77); d[0] = 0xc0; d[2] = 0x02; d[7] = r; d[8] = g; d[9] = b; signe(0x11, d); await dev.sendReport(0x11, d); }
-  }
+  const commun = new Uint8Array(47); commun[1] = 0x04 | 0x10; if (premier) { commun[38] = 0x02; commun[41] = 0x02; } commun[43] = VOYANTS[k % 4]; commun[44] = r; commun[45] = g; commun[46] = b;
+  if (sortie(dev, 0x02)) await dev.sendReport(0x02, commun);
+  else { const d = new Uint8Array(77); d[0] = (seq = (seq + 1) & 15) << 4; d[1] = 0x10; d.set(commun, 2); signe(0x31, d); await dev.sendReport(0x31, d); }
 }
+const FILTRES = SENSE.map(p => ({ vendorId: 0x054c, productId: parseInt(p, 16) }));
+const autorisees = async () => { try { return (await navigator.hid.getDevices()).filter(d => d.vendorId === 0x054c && SENSE.includes(hex4(d.productId))); } catch { return []; } };
+// le réglage « Allumer les couleurs » : activé par défaut, ne concerne que les DualSense
+const CLE = 'arena.lumieres';
+export const lumieresActives = () => { try { return localStorage.getItem(CLE) !== '0'; } catch { return true; } };
+export const regleLumieres = v => { try { localStorage.setItem(CLE, v ? '1' : '0'); } catch { } if (v) eclaire(); else eteint(); };
 export const lumieresPossibles = () => !!navigator.hid;
-// une seule fois : le navigateur demande quelles manettes PlayStation on autorise ; ensuite il s'en souvient et les couleurs s'allument seules
-export async function autoriseLumieres() { if (!navigator.hid) return 0; try { await navigator.hid.requestDevice({ filters: [{ vendorId: 0x054c }] }); } catch { } return (await navigator.hid.getDevices()).filter(d => d.vendorId === 0x054c).length; }
+export const dualSenses = () => [...(navigator.getGamepads?.() || [])].filter(p => p && estDualSense(p)).sort((a, b) => a.index - b.index);
+// la première fois, le navigateur doit montrer sa liste pour qu'on autorise la manette ; il s'en souvient ensuite
+export async function autoriseLumieres() { if (!navigator.hid) return 0; try { await navigator.hid.requestDevice({ filters: FILTRES }); } catch { } return (await autorisees()).length; }
 const deja = new WeakSet();
-// pads : la manette de chaque côté (ou null) ; chaque manette PlayStation autorisée prend la couleur du côté qui joue avec un modèle du même produit
-export async function eclaire(pads) {
-  if (!navigator.hid) return; let devs; try { devs = (await navigator.hid.getDevices()).filter(d => d.vendorId === 0x054c); } catch { return; } if (!devs.length) return;
-  const libres = [...devs];
-  for (const i of [0, 1]) { const p = pads[i], m = p && modele(p); if (!m || m.fam !== 'ps') continue; const k = libres.findIndex(d => d.productId.toString(16).padStart(4, '0') === m.p); const dev = libres.splice(k >= 0 ? k : 0, 1)[0]; if (!dev) continue; try { await couleur(dev, COULEURS[i], i, !deja.has(dev)); deja.add(dev); } catch { } }
+// chaque DualSense autorisée prend la couleur de son rang d'arrivée (l'ordre des manettes du navigateur suit l'ordre de connexion)
+export async function eclaire() {
+  if (!navigator.hid || !lumieresActives()) return; const devs = await autorisees(); if (!devs.length) return;
+  const n = Math.max(devs.length, dualSenses().length);
+  for (let k = 0; k < Math.min(n, devs.length); k++) { const dev = devs[k]; try { await couleur(dev, COULEURS[k % COULEURS.length], k, !deja.has(dev)); deja.add(dev); } catch { } }
+}
+async function eteint() { for (const dev of await autorisees()) { try { await couleur(dev, [0, 0, 0], 0, false); } catch { } } }
+// à surveiller sur les pages de jeu : dès qu'une DualSense arrive, ses couleurs s'allument ; si le navigateur ne l'a pas encore autorisée,
+// sa liste s'ouvre au premier clic ou à la première touche (une seule fois par visite ; un refus n'est pas redemandé)
+let demande = false;
+export function surveille() {
+  if (!navigator.hid) return;
+  const voit = async () => { if (!lumieresActives() || !dualSenses().length) return; if ((await autorisees()).length) return eclaire(); if (demande) return; demande = true;
+    const geste = async () => { removeEventListener('pointerdown', geste, true); removeEventListener('keydown', geste, true); if (lumieresActives() && dualSenses().length && await autoriseLumieres()) eclaire(); };
+    addEventListener('pointerdown', geste, true); addEventListener('keydown', geste, true); };
+  addEventListener('gamepadconnected', voit); navigator.hid.addEventListener?.('connect', () => eclaire()); voit();
+  // une manette déjà branchée mais pas encore vue par la page apparaît au premier bouton pressé
+  const t = setInterval(() => { if (dualSenses().length) { clearInterval(t); voit(); } }, 1500);
 }
