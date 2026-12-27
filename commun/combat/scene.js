@@ -1,10 +1,11 @@
 // Scène plein écran de la fiche : le décor du personnage sur plusieurs plans, et le personnage qui y vit.
 // Plus un plan est proche, plus il glisse quand la caméra bouge : c'est ce décalage qui donne la profondeur.
-import { U } from './univers.js?v=474';
-import { parure, petiteFiole } from './parure.js?v=474';
-import { dessineFamilier } from './familiers.js?v=474';
-import { boucle } from './boucle.js?v=474';
-import { planche } from './sprites.js?v=474';
+import { U } from './univers.js?v=476';
+import * as FL from './flamme.js?v=476';
+import { parure, petiteFiole } from './parure.js?v=476';
+import { dessineFamilier } from './familiers.js?v=476';
+import { boucle } from './boucle.js?v=476';
+import { planche } from './sprites.js?v=476';
 const toile = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }, borne = (v, a, b) => Math.max(a, Math.min(b, v)), hasard = (a, b) => a + Math.random() * (b - a);
 const HORIZON = 108, plan = y => y < 130 ? .3 : .3 + (y - 130) / 80; // vitesse de glissement d'une ligne du sol
 export function scene(zone, p) {
@@ -61,7 +62,7 @@ export function scene(zone, p) {
     for (const [k, q] of [[1, .2], [.78, .26], [.5, .3]]) { g.fillStyle = `rgba(8,10,28,${q})`; const e = Math.max(1, Math.round(3 * k)); for (let j = -e; j <= e; j++) { const w = l * k * Math.sqrt(Math.max(0, 1 - (j / (e + .5)) ** 2)); g.fillRect(Math.round((px - w) / pas) * pas, Y + j * pas - pas, Math.round(w * 2 / pas) * pas, pas); } }
     if (h.nom === 'special') { const f = Math.sin(Math.min(1, h.t / h.fin) * Math.PI); g.save(); g.globalCompositeOperation = 'lighter'; for (let k = 0; k < 9; k++) { const u = (k * 37 % 9 - 4) * S * 7, w = S * (2 + k % 3 * 2); g.globalAlpha = f * .24; g.fillStyle = aura[k % 2]; g.fillRect(px + u, 0, w, Y); } g.restore(); }
     const va = h.nom === 'marche', eff = c => p.effet && parure(g, p.effet, px, Y - haut, T, { H: 60 * P.k, z: S, dir: h.sens, couche: c, va });
-    eff(0); g.save(); g.translate(px, Y - haut); g.scale(h.sens, 1); g.drawImage(im, -P.ox * S, -P.oy * S, im.width * S, im.height * S); g.restore(); eff(1);
+    eff(0); g.save(); g.translate(px, Y - haut); g.scale(h.sens, 1); g.drawImage(im, -P.ox * S, -P.oy * S, im.width * S, im.height * S); g.restore(); if (im.feu) FL.flamme(g, px + h.sens * (im.feu[0] - P.ox) * S, Y - haut + (im.feu[1] - P.oy) * S, performance.now() / 1000, P.k * S, 3); eff(1);
     if (p.potion) { const bx = px - h.sens * 27 * S; pxx = pxx === null ? bx : pxx + (bx - pxx) * .12; g.save(); g.translate(px + Math.round((pxx - px) / S) * S, Y - Math.round(36 + (calme ? 0 : Math.sin(T * 2.2) * 2)) * S); g.scale(S, S); petiteFiole(g, p.potion.couleurs, T); g.restore(); } // la potion flotte derrière lui, prête à servir
     for (const q of part) { g.globalAlpha = Math.min(1, (1 - q.t / q.d) * 1.6); g.fillStyle = q.c; const e = q.s > 5 ? 2 * S : S; g.fillRect(px + Math.round((q.x - px) / S) * S, Y + Math.round((q.y - Y) / S) * S, e, e); } g.globalAlpha = 1;
     // le familier est devant son maître et devant le feuillage ; seule une colonne plus proche que lui peut le cacher

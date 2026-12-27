@@ -1,15 +1,16 @@
 // Règles du combat. Ne touche jamais à la page : il reçoit des commandes et prévient par ev(type, données).
-import { dessineArtefact } from './artefacts.js?v=474';
-import { planche, prechauffe } from './sprites.js?v=474';
-import { creeFamilier, majFamilier, dessineFamilier } from './familiers.js?v=474';
-import { parure, majPotion, grosPlanPotion } from './parure.js?v=474';
-import * as FX from './effets.js?v=474';
-import * as DV from './speciaux.js?v=474';
-import * as FT from './fatal.js?v=474';
-import * as LG from './dessins/legendes.js?v=474';
-import * as MS from './dessins/mises.js?v=474';
-import * as LB from './dessins/labyrinthe.js?v=474';
-import * as MT from './matiere.js?v=474';
+import { dessineArtefact } from './artefacts.js?v=476';
+import { planche, prechauffe } from './sprites.js?v=476';
+import * as FL from './flamme.js?v=476';
+import { creeFamilier, majFamilier, dessineFamilier } from './familiers.js?v=476';
+import { parure, majPotion, grosPlanPotion } from './parure.js?v=476';
+import * as FX from './effets.js?v=476';
+import * as DV from './speciaux.js?v=476';
+import * as FT from './fatal.js?v=476';
+import * as LG from './dessins/legendes.js?v=476';
+import * as MS from './dessins/mises.js?v=476';
+import * as LB from './dessins/labyrinthe.js?v=476';
+import * as MT from './matiere.js?v=476';
 // chaque jeu fournit son decor.js ; la page le transmet ici avant de créer un combat
 let D, CENTRE, RAYONS, COLONNES, ARBRES, fond, colonne, arbre, L, H;
 export const regleDecor = d => { D = d; ({ CENTRE, RAYONS, COLONNES, ARBRES, fond, colonne, arbre, L, H } = d); };
@@ -331,7 +332,7 @@ export class Combat {
     const eff = j.p.effet && !ko ? { H: 60 * ec, dir: j.dir, va: Math.hypot(j.kx, j.ky) > 20 || ['marche', 'boite', 'esquive'].includes(j.anim) } : null; if (eff) parure(g, j.p.effet, j.x, j.y - j.z, T, { ...eff, couche: 0 });
     const tr = j.flash > 0 ? hasard(-2, 2) : j.entrave?.nom === 'etourdi' ? Math.sin(T * 40) * .6 : 0; g.save(); g.translate(Math.round(j.x + tr), Math.round(j.y - j.z)); g.scale(j.dir, 1); if (j.invis > 0) g.globalAlpha = .16 + .1 * Math.sin(T * 20);
     const halo = j.faveur >= 100 && !ko ? FX.teinte(im, j.p.palette.eclat) : null; if (halo) for (const [a, b] of [[1, 0], [-1, 0], [0, -1]]) g.drawImage(halo, -p.ox + a, -p.oy + b);
-    g.drawImage(j.flash > .05 ? FX.teinte(im, '#ffffff', .92) : j.flash > 0 ? FX.teinte(im, '#e0403a', .5) : j.entrave?.nom === 'petrifie' ? FX.teinte(im, '#a9a39a', .78) : j.entrave?.nom === 'dore' ? FX.dore(im) : j.renfort > 0 ? FX.teinte(im, '#ffd24a', .32) : im, -p.ox, -p.oy); g.restore();
+    g.drawImage(j.flash > .05 ? FX.teinte(im, '#ffffff', .92) : j.flash > 0 ? FX.teinte(im, '#e0403a', .5) : j.entrave?.nom === 'petrifie' ? FX.teinte(im, '#a9a39a', .78) : j.entrave?.nom === 'dore' ? FX.dore(im) : j.renfort > 0 ? FX.teinte(im, '#ffd24a', .32) : im, -p.ox, -p.oy); g.restore(); if (im.feu && !(j.invis > 0) && j.entrave?.nom !== 'petrifie') FL.flamme(g, Math.round(j.x + tr) + j.dir * (im.feu[0] - p.ox), Math.round(j.y - j.z) + im.feu[1] - p.oy, T, ec, j.i + 1);
     if (eff) parure(g, j.p.effet, j.x, j.y - j.z, T, { ...eff, couche: 1 });
     if (j.las && !ko && this.mode === 'combat') { const u = T * 1.4 % 1; g.fillStyle = `rgba(255,255,255,${.8 - u * .8})`; const x = j.x + j.dir * (14 * ec + u * 12), y = j.y - 36 * ec - u * 5; g.fillRect(x | 0, y | 0, 4, 3); g.fillRect(x + 2 | 0, y - 2 | 0, 3, 3); } // souffle court
     const ty = j.y - j.z - 66 * ec;

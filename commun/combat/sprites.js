@@ -1,9 +1,10 @@
 // Dessine les personnages pixel par pixel, à partir du champ "apparence" de personnages.json.
 // Aucun fichier image : corps articulé + cheveux, barbe, tenue, coiffe et arme interchangeables.
-import { boucle as anim } from './boucle.js?v=474';
-import { U } from './univers.js?v=474';
-import { NIVEAUX } from './artefacts.js?v=474';
-import * as MT from './matiere.js?v=474';
+import { boucle as anim } from './boucle.js?v=476';
+import { U } from './univers.js?v=476';
+import { NIVEAUX } from './artefacts.js?v=476';
+import * as MT from './matiere.js?v=476';
+import * as FL from './flamme.js?v=476';
 const RR = new Map(), rp = h => { if (!RR.has(h)) RR.set(h, rampe(h)); return RR.get(h); };
 export const LARG = 112, HAUT = 100, PX = 50, PY = 90; // taille d'une image et position des pieds
 export const NOIR = [11, 9, 7];
@@ -452,8 +453,8 @@ function arme(T, ap, m, ang, m2) {
 }
 
 // une arme seule, posée en biais, dans une image de 64 × 64
-const rangees = new Map(); export function imageArme(nom, aura = '#ffe9a0', angle = 140) { const cle = nom + angle; if (!rangees.has(cle)) { const T = new Toile(1), c = document.createElement('canvas'); arme(T, { arme: nom, aura, metal: '#d3dce8' }, angle === 140 ? [46, 52] : [64, 64], angle); c.width = c.height = 64; const b = T.boite(), g = c.getContext('2d'), w = b[2] - b[0] + 1, h = b[3] - b[1] + 1, k = Math.min(2.4, 58 / Math.max(w, h)); g.imageSmoothingEnabled = false; g.drawImage(enCanvas(T), b[0], b[1], w, h, 32 - w * k / 2, 32 - h * k / 2, w * k, h * k); rangees.set(cle, c); } return rangees.get(cle); }
-const enCanvas = T => { const c = document.createElement('canvas'); c.width = T.W; c.height = T.H; c.getContext('2d').putImageData(new ImageData(T.d, T.W, T.H), 0, 0); const px = v => v && [(v[0] - PX) * T.k + T.ox, (v[1] - PY) * T.k + T.oy]; c.main = px(T.main); c.bouche = px(T.bouche); return c; };
+const rangees = new Map(); export function imageArme(nom, aura = '#ffe9a0', angle = 140) { const cle = nom + angle; if (!rangees.has(cle)) { const T = new Toile(1), c = document.createElement('canvas'); arme(T, { arme: nom, aura, metal: '#d3dce8' }, angle === 140 ? [46, 52] : [64, 64], angle); c.width = c.height = 64; const b = T.boite(), g = c.getContext('2d'), w = b[2] - b[0] + 1, h = b[3] - b[1] + 1, k = Math.min(2.4, 58 / Math.max(w, h)); g.imageSmoothingEnabled = false; const E = enCanvas(T); g.drawImage(E, b[0], b[1], w, h, 32 - w * k / 2, 32 - h * k / 2, w * k, h * k); if (E.feu) FL.flamme(g, 32 - w * k / 2 + (E.feu[0] - b[0]) * k, 32 - h * k / 2 + (E.feu[1] - b[1]) * k, .3, Math.min(1.6, k * .8), 2, false); rangees.set(cle, c); } return rangees.get(cle); }
+const enCanvas = T => { const c = document.createElement('canvas'); c.width = T.W; c.height = T.H; c.getContext('2d').putImageData(new ImageData(T.d, T.W, T.H), 0, 0); const px = v => v && [(v[0] - PX) * T.k + T.ox, (v[1] - PY) * T.k + T.oy]; c.main = px(T.main); c.bouche = px(T.bouche); c.feu = px(T.feu); return c; };
 const cache = new Map();
 const paresseux = fs => { const a = new Array(fs.length); fs.forEach((f, i) => { let v; Object.defineProperty(a, i, { enumerable: true, get: () => v || (v = f()) }); }); return a; };
 // renvoie { anim: { fps, images:[canvas] }, ox, oy, k } ; chaque image n'est calculée qu'à la première demande. usure : 0 indemne, 1 marqué, 2 en piteux état
@@ -482,13 +483,13 @@ export function anime(canvas, perso, nom = 'repos', usure = 0) {
   const stop = anim(t => {
     const a = p[cours]; let i = Math.max(0, Math.floor((t - t0) / 1000 * a.fps)), b = a;
     if (fini && i >= a.images.length) { cours = nom; t0 = t; fini = null; i = 0; b = p[cours]; }
-    g.clearRect(0, 0, w, h); g.drawImage(b.images[calme && !fini ? 0 : i % b.images.length], dx, dy);
+    g.clearRect(0, 0, w, h); const im = b.images[calme && !fini ? 0 : i % b.images.length]; g.drawImage(im, dx, dy); if (im.feu) FL.flamme(g, im.feu[0] + dx, im.feu[1] + dy, calme ? 0 : t / 1000, p.k, 1, false);
   });
   return { joue(n) { cours = n; t0 = performance.now(); fini = true; }, stop };
 }
 export const portrait = (perso, n = 'repos', i = 0) => {
   const p = planche(perso), c = document.createElement('canvas'); c.width = Math.ceil(84 * p.k); c.height = Math.ceil(92 * p.k);
-  c.getContext('2d').drawImage(p[n].images[i], -(p.ox - 38 * p.k | 0), -(p.oy - 88 * p.k | 0)); return c;
+  const im = p[n].images[i], X = -(p.ox - 38 * p.k | 0), Y = -(p.oy - 88 * p.k | 0); c.getContext('2d').drawImage(im, X, Y); if (im.feu) FL.flamme(c.getContext('2d'), im.feu[0] + X, im.feu[1] + Y, 0, p.k, 1, false); return c;
 };
 
 // le personnage découpé au plus juste, sans marge : il remplit la place qu'on lui donne

@@ -1,7 +1,7 @@
 // Armes, coiffes et tenues des nouveaux personnages. Même technique que sprites.js : des pièces ombrées et cernées de noir.
 const R0 = {}; export const R = (h, rampe) => R0[h] ||= rampe(h);
 // h = { T, q(l, w), manche(a, b, pal, r), poly(pts, pal, o), ampe } : l = distance le long de l'arme, w = écart
-const rond = (h, l, w, r, c, o = {}) => h.T.piece([['c', ...h.q(l, w), r]], h.r(c), o), feu = (h, l) => { h.poly([[l - 2, -4], [l + 4, -5], [l + 9, -2], [l + 15, 0], [l + 8, 3], [l + 3, 5], [l - 2, 3]], h.r('#cf5516'), {}); h.poly([[l, -2], [l + 5, -2], [l + 9, 0], [l + 4, 2], [l, 2]], h.r('#f3ab45'), { contour: false }); };
+const rond = (h, l, w, r, c, o = {}) => h.T.piece([['c', ...h.q(l, w), r]], h.r(c), o), feu = (h, l) => { h.poly([[l - 2, -2.4], [l + 2, -2], [l + 2, 2], [l - 2, 2.4]], h.r('#3a1a0c'), {}); h.poly([[l + 1, -1.6], [l + 2.6, -1], [l + 2.6, 1], [l + 1, 1.6]], h.r('#f08a2a'), { contour: false }); h.T.feu = h.q(l + 2, 0); }; // la braise au bout ; la flamme vivante est dessinée par-dessus pendant le jeu (commun/combat/flamme.js)
 const BO = '#7a5230', OR = '#d9a53a', FE = '#b9c3cf';
 export const ARMES = {
   torche(h) { h.manche(-8, 13, h.r(BO), 1.2); rond(h, 14, 0, 2.6, OR, { metal: 1 }); feu(h, 16); },
