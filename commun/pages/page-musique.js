@@ -1,15 +1,15 @@
 // Les platines : un décor de l'Olympe qui danse sur ce que le micro entend. D'abord l'aperçu et les réglages, puis le spectacle en plein écran.
-import { init, D, $, el, entete, telephone, prenoms } from '../site/commun.js?v=517';
-import { ciel } from '../site/ciel.js?v=517';
-import { guichet } from '../site/identite.js?v=517';
-import { prepare, image, frappe, shader, AMBIANCES, EFFETS, LARGEUR, HAUTEUR, nouvelleScene } from '../site/musique-decor.js?v=517';
-import { ecoute, micros } from '../site/oreille.js?v=517';
-import { dessin as clavierDj } from '../site/clavier.js?v=517';
-import { deuxEcrans } from '../site/commun.js?v=517';
-import { ecrans, sur } from '../site/portes.js?v=517';
+import { init, D, $, el, entete, telephone, prenoms } from '../site/commun.js?v=519';
+import { ciel } from '../site/ciel.js?v=519';
+import { guichet } from '../site/identite.js?v=519';
+import { prepare, image, frappe, shader, AMBIANCES, EFFETS, LARGEUR, HAUTEUR, nouvelleScene } from '../site/musique-decor.js?v=519';
+import { ecoute, micros } from '../site/oreille.js?v=519';
+import { dessin as clavierDj } from '../site/clavier.js?v=519';
+import { deuxEcrans } from '../site/commun.js?v=519';
+import { ecrans, sur } from '../site/portes.js?v=519';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); }
 // ?grand : cette fenêtre est le grand écran (deuxième écran) ; elle attend sur l'écran de chargement, puis recopie l'image des platines
-if (new URLSearchParams(location.search).has('grand')) { (await import('../site/grand-ecran.js?v=517')).grandEcran(); await new Promise(() => { }); }
+if (new URLSearchParams(location.search).has('grand')) { (await import('../site/grand-ecran.js?v=519')).grandEcran(); await new Promise(() => { }); }
 await entete('musique'); ciel();
 const R = $('#p'), bt = (t, f, c = '') => el('button', { type: 'button', class: `bouton ${c}`, onclick(e) { this.blur(); f(e); } }, t);
 const vue = el('canvas', { width: LARGEUR, height: HAUTEUR, class: 'mu-image' }), GL = (() => { try { return shader(); } catch { return null; } })(); if (GL) GL.c.className = 'mu-image cache';

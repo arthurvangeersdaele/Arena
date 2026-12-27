@@ -726,3 +726,5 @@ kbd.sym{display:inline-flex;align-items:center;justify-content:center;vertical-a
 kbd.pastille,.cmd kbd.pastille,.cmds kbd.pastille{position:static;translate:none;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;box-sizing:border-box;width:1.7em;height:1.7em;min-width:0;padding:0;border:2px solid var(--c-encre);border-radius:50%;background:var(--c-encre);color:var(--bt,#fff);font-size:.9em;line-height:1}
 kbd.pastille svg,.cmd kbd.pastille svg,.cmds kbd.pastille svg{width:.95em;height:.95em;margin:0;vertical-align:0}
 .cmd kbd svg,.cmd kbd.sym svg{margin:0}
+kbd.stick,.cmd kbd.stick,.cmds kbd.stick{border:0;background:none;padding:0;min-width:0;width:1.7em;height:1.7em;color:var(--c-encre)}
+kbd.stick svg,.cmd kbd.stick svg,.cmds kbd.stick svg{width:1.5em;height:1.5em;margin:0}

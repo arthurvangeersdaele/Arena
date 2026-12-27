@@ -1,7 +1,7 @@
 // Têtes et corps des monstres. Même technique que sprites.js : des formes ombrées et cernées de noir.
-import { rampe, hex, rad, bout, NOIR, PX, PY } from '../../commun/combat/sprites.js?v=517';
-import * as MT from '../../commun/combat/matiere.js?v=517';
-import * as HY from './hydre-images.js?v=517';
+import { rampe, hex, rad, bout, NOIR, PX, PY } from '../../commun/combat/sprites.js?v=519';
+import * as MT from '../../commun/combat/matiere.js?v=519';
+import * as HY from './hydre-images.js?v=519';
 const BLANC = [250, 246, 230], ROUGE = [178, 44, 40];
 const oeilMal = (T, l) => T.pts(l, NOIR);
 
