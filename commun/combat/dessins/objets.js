@@ -1,6 +1,6 @@
 // Objets signature des dieux, Titans, philosophes et créatures : un seul dessin, employé petit au niveau 1, moyen au niveau 2, géant au niveau 3 (voir CHARTE_ATTAQUES.md).
-import * as MT from '../matiere.js?v=463';
-import * as V from './vivant.js?v=463';
+import * as MT from '../matiere.js?v=473';
+import * as V from './vivant.js?v=473';
 const { P, corps, disqueP, css, pt, nappe, h1, br, film } = MT, plein = MT.FXplein, TAU = 6.2832;
 const op = p => p.map(c => [...c.slice(0, 3), 255]), VERT = MT.pal(['#16210f', '#26381a', '#3b5526', '#567536', '#78964c', '#a0b673', '#cbd8a4', '#f0f4da']), BOIS = MT.pal(['#1d120a', '#352112', '#53361e', '#75502e', '#976c42', '#b98f62', '#d9b78e', '#f3e0c4']), ROC = op(P.pierre), FEU = op(P.feu);
 const AIGLE = MT.pal(['#1a0f08', '#33200f', '#4f3318', '#6c4824', '#8c6236', '#ab7f4e', '#c9a273', '#ead2ab']), CIRE = MT.pal(['#5a4630', '#8a7254', '#b39d7c', '#d4c2a0', '#e8dabb', '#f4ead2', '#fbf5e6', '#fffdf6']);
@@ -48,7 +48,7 @@ export const OBJ = {
     F(q, [[-14, -14], [-4, -20], [2, -10], [-8, -5]], L[6]); F(q, [[8, -18], [14, -24], [18, -14]], L[5]); F(q, [[6, 8], [20, 4], [14, 18]], L[1]); },
   caillou(q, M, O) { const l = []; for (let a = 0; a < 7; a++) l.push([Math.cos(a * .9) * 22, Math.sin(a * .9) * 18, 34 - a * 2, 0, 0, 36, a % 2 ? .05 : -.06]); C(q, l, ROC); for (let a = 0; a < 3; a++) C(q, courbe(t => [-34 + t * 68, -24 + a * 24 + Math.sin(t * 5 + a) * 7], 8, 5, 5), M); },
   aigle(q, M, O, i) { const b = Math.sin(i * 1.57); for (const sg of [-1, 1]) MT.ailePlumes(q, sg * 10, -14, sg, AIGLE, { L: 96, leve: -.42 - b * .22, doigts: .8 }); C(q, [[0, -14, 17, 0, 24, 12], [-6, 30, 6, -12, 62, 4], [6, 30, 6, 12, 62, 4], [0, 32, 7, 0, 68, 4]], BOIS); C(q, [[0, -34, 14, 0, -30, 14]], op(P.os)); C(q, [[0, -24, 6, 2, -8, 1.6]], O); for (const s of [-1, 1]) { pt(q, '#2a1408', s * 6 - 2, -38, 4, 4); F(q, [[s * 2, -41], [s * 12, -46], [s * 12, -42], [s * 3, -38]], css(BOIS, 1)); for (const t of [-5, 0, 5]) C(q, [[s * 10, 44, 3, s * 12 + t, 60, 1.4]], O); } },
-  fenouil(q, M, O, i) { V.fleurPix(q, 'fenouil'); flammes(q, 0, -12, 52, 74, i); },
+  fenouil(q, M, O, i) { V.fleurPix(q, 'fenouil', 0, 0, 1, 1, i % 6); },
   colonne(q, M, O) { for (let X = -20; X <= 20; X++) for (let Y = -62; Y < 64; Y++) pt(q, css(M, ((X + 20) % 8 < 2 ? 2 : 0) + (X < -6 ? 5 : X < 8 ? 4 : 2) - ((X + 20) % 8 < 2 ? 3 : 0)), X, Y, 1); for (const s of [-1, 1]) for (const [w, d] of [[26, 66], [33, 75]]) C(q, [[-w, s * d, 6, w, s * d, 6]], d > 70 ? O : M); },
   point(q, M, O) { C(q, courbe(t => { const a = -3.3 + t * 4.2; return [Math.cos(a) * 34, -40 + Math.sin(a) * 34]; }, 18, 12, 13), O); C(q, [[20, -14, 13, 0, 8, 12], [0, 8, 12, 0, 28, 11]], O); C(q, [[0, 62, 14, 0, 63, 14]], O); for (let a = 0; a < 6; a++) D(q, Math.cos(-3 + a * .6) * 34 - 3, -44 + Math.sin(-3 + a * .6) * 34, 3.5, css(M, 7)); },
   torpille(q, M, O, i) { const s = Math.sin(i * 1.57) * 8; C(q, courbe(t => [-24 - t * 58, 4 + Math.sin(t * 4 + i * 1.57) * 8], 7, 11, 3), M); C(q, [[-6, 0, 34, 24, 0, 30], [10, -30, 12, 0, -42, 8], [10, 30, 12, 0, 42, 8]], M); C(q, [[-84, -14 + s, 5, -80, 10 + s, 5]], M); for (const [X, Y] of [[6, -12], [-12, 6], [14, 14], [-16, -14]]) { D(q, X, Y, 7, css(M, 1)); D(q, X, Y, 4, '#5f86a6'); } for (const Y of [-11, 11]) { D(q, 42, Y, 5, css(O, 7)); D(q, 43, Y, 2.6, '#101418'); } for (let a = 0; a < 5; a++) F(q, [[-60 + a * 30, -56], [-50 + a * 30, -44 - a % 2 * 6], [-56 + a * 30, -42], [-46 + a * 30, -30]], css(O, 7)); },
@@ -151,7 +151,7 @@ export const OBJ = {
   tomate(q, M, O) { const R = MT.pal(['#2a0806', '#5e110c', '#8f1d14', '#bb2c1c', '#d9472c', '#ec7150', '#f7a685', '#ffe0cc']); nappe(q, -64, -56, 128, 116, R, (a, b) => { const X = (a - 64) / 62, Y = (b - 58) / 56; return X * X + Y * Y > 1 ? -1 : .6 - X * .2 - Y * .2 + Math.cos(X * 9) * .03; }); for (let i = 0; i < 5; i++) { const b = i / 5 * TAU - 1.57; F(q, [[Math.cos(b - .35) * 9, -52 + Math.sin(b - .35) * 6], [Math.cos(b) * 34, -52 + Math.sin(b) * 14], [Math.cos(b + .35) * 9, -52 + Math.sin(b + .35) * 6]], css(VERT, 1)); F(q, [[Math.cos(b - .2) * 8, -53 + Math.sin(b - .2) * 5], [Math.cos(b) * 28, -53 + Math.sin(b) * 11], [Math.cos(b + .2) * 8, -53 + Math.sin(b + .2) * 5]], css(VERT, 4)); } C(q, [[0, -54, 4, 6, -78, 3]], VERT); pt(q, '#ffe0cc', -30, -26, 12, 7); pt(q, '#fff4ea', -28, -24, 5, 3); }
 };
 const numM = new WeakMap(); let nm = 0;
-const ANIMES = { coffre: 2, atre: 4, braise: 4, torche: 4, char: 4, papillon: 4, balance: 4, baton: 2, aigle: 4, fenouil: 4, torpille: 4, hydrie: 4, miroir: 4, astrolabe: 4, volcan: 4, voilure: 4 };
+const ANIMES = { coffre: 2, atre: 4, braise: 4, torche: 4, char: 4, papillon: 8, balance: 4, baton: 2, aigle: 8, fenouil: 4, torpille: 4, hydrie: 4, miroir: 4, astrolabe: 4, volcan: 4, voilure: 4 };
 const SANS_ENCRE = new Set(['pepite']); // dessinés sans contour d'encre
 export const images = n => ANIMES[n] || 1;
 // objet(g, nom, x, y, échelle, matière, métal, angle, temps, miroir)

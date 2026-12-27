@@ -1,5 +1,5 @@
 // Matières des attaques : eau, feu, lave, lumière, vent, pierre, âmes… calculées pixel par pixel, puis tramées comme du pixel art.
-import { quand } from './univers.js?v=463';
+import { quand } from './univers.js?v=473';
 const hx = r => '#' + r.match(/\d+/g).map(v => (+v).toString(16).padStart(2, '0')).join('');
 const APLAT = .55, TAU = 6.283, N = 128;
 export const h1 = n => { const v = Math.sin(n * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); };
@@ -242,7 +242,7 @@ export function film(g, cle, i, [x0, y0, x1, y1], x, y, f, kx = 1, ky = kx) {
   g.drawImage(c, Math.round(x + x0 * kx), Math.round(y + y0 * ky), Math.round(c.width * kx), Math.round(c.height * ky));
 }
 const im_ = (u, n) => Math.max(0, Math.min(n - 1, u * n | 0)), bo = (T, n, v) => ((T * v | 0) % n + n) % n, pas = (v, q) => Math.max(q, Math.round(v / q) * q), g3 = s => Math.floor(h1(s * 1.7) * 3);
-export function polyedre(g, x, y, r, ax, ay, s, p = P.pierre, kx = 1, ky = 1, pen = 0) { const R = r < 6 ? Math.max(2, Math.round(r)) : pas(r, 2), S = Math.floor(Math.abs(s) * 7) % 7, q = bo(ax, 12, 12 / TAU), n = Math.round(Math.max(-1, Math.min(1, pen)) * 4), m = Math.ceil(R * Math.max(kx, ky) * 1.2) + 2; film(g, `po${R}|${S}|${kx}|${ky}|${n}|${idP(p)}`, q, [-m, -m, m, m], x, y, c => polyedre0(c, 0, 0, R, q / 12 * TAU, q / 12 * TAU * 2 + S, S / 7 + .01, p, kx, ky, n / 4), r / R); }
+export function polyedre(g, x, y, r, ax, ay, s, p = P.pierre, kx = 1, ky = 1, pen = 0) { if (p !== P.miroir && p !== P.verre) { rocher(g, x, y, r * Math.sqrt(kx * ky), ax + ay * .5, s, p); return; } const R = r < 6 ? Math.max(2, Math.round(r)) : pas(r, 2), S = Math.floor(Math.abs(s) * 7) % 7, q = bo(ax, 12, 12 / TAU), n = Math.round(Math.max(-1, Math.min(1, pen)) * 4), m = Math.ceil(R * Math.max(kx, ky) * 1.2) + 2; film(g, `po${R}|${S}|${kx}|${ky}|${n}|${idP(p)}`, q, [-m, -m, m, m], x, y, c => polyedre0(c, 0, 0, R, q / 12 * TAU, q / 12 * TAU * 2 + S, S / 7 + .01, p, kx, ky, n / 4), r / R); }
 export function explosion(g, x, y, R, u, T, p = P.feu, s = 0, fum = P.fumee) { const r = pas(R, 5), S = g3(s), i = im_(u, 16), m = r * 2.8; film(g, `ex${r}|${S}|${idP(p)}|${fum ? 1 : 0}`, i, [-m, -m * 1.1, m, m * .9], x, y, c => explosion0(c, 0, 0, r, (i + .5) / 16, i * .05 + S * 3, p, S * 5 + 1, fum)); }
 export function nuage(g, x, y, r, u, T, p = P.terre, s = 0) { const R = pas(r, 5), S = g3(s), i = im_(u, 12), m = R * 1.5; film(g, `nu${R}|${S}|${idP(p)}`, i, [-m, -R, m, R * .7], x, y, c => nuage0(c, 0, 0, R, (i + .5) / 12, i * .06 + S, p, S * 4)); }
 export function jaillit(g, x, y, r, u, T, s, k = 1, p = P.eau) { const R = pas(r, 6), K = pas(k, .4), S = g3(s), i = im_(u, 18), m = R * 2.1; film(g, `ja${R}|${K}|${S}|${idP(p)}`, i, [-m, -78 * K - 12, m, m * .7], x, y, c => jaillit0(c, 0, 0, R, (i + .5) / 18, i * .045, S * 6 + 1, K, p)); }
@@ -307,16 +307,65 @@ export function aileTampon(x0, y0, s, p, { L = 120, ouvre = 1, leve = -.35, doig
 // puis chaque bloc de k x k devient un pixel : couleur moyenne, alpha tranché net, teintes ramenées à des paliers, et un contour sombre
 // tiré de la couleur voisine (jamais du noir pur). Le résultat est caché par clé.
 const PIX = new Map();
-export function pixelise(cle, x0, y0, w, h, f, { k = 4, paliers = 9, contour = .42 } = {}) {
+// Pixelisation d'après la méthode Codixel (github.com/mankidev/codixel, MIT) : on dessine en grand avec des formes douces, on moyenne chaque bloc,
+// puis la lumière est rangée en bandes plates ; on ne trame qu'une mince lisière là où deux bandes se touchent (Bayer 4x4).
+// Chaque bande décale sa teinte : les ombres glissent vers le bleu, les lumières vers le jaune, la saturation baisse aux deux bouts.
+// Contour sélectif : du côté de la lumière (en haut à gauche) un ton moyen de la couleur voisine, ailleurs son ton le plus sombre ;
+// les pixels de bord tournés vers la lumière montent d'une bande (liseré). Les pixels isolés sans voisin sont retirés.
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + .5) / 16);
+function versHsl(r, g, b) { r /= 255; g /= 255; b /= 255; const M = Math.max(r, g, b), m = Math.min(r, g, b), d = M - m, l = (M + m) / 2; if (!d) return [0, 0, l]; const s = d / (1 - Math.abs(2 * l - 1)), h = M === r ? ((g - b) / d) % 6 : M === g ? (b - r) / d + 2 : (r - g) / d + 4; return [(h * 60 + 360) % 360, Math.min(1, s), l]; }
+function deHsl(h, s, l) { h = ((h % 360) + 360) % 360 / 60; const c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs(h % 2 - 1)), m = l - c / 2, [r, g, b] = h < 1 ? [c, x, 0] : h < 2 ? [x, c, 0] : h < 3 ? [0, c, x] : h < 4 ? [0, x, c] : h < 5 ? [x, 0, c] : [c, 0, x]; return [(r + m) * 255, (g + m) * 255, (b + m) * 255]; }
+const versTeinte = (h, cible, amt) => { const d = ((cible - h + 540) % 360) - 180; return h + Math.sign(d) * Math.min(Math.abs(d), amt); };
+// une couleur ramenée à la bande k sur n, teinte décalée
+function bande(h, s, k, n, l0, l1) { const t = k / (n - 1), e = Math.abs(2 * t - 1), L = l0 + (l1 - l0) * t; return deHsl(s > .06 ? versTeinte(h, t < .5 ? 235 : 55, 26 * e * Math.min(1, s * 2.5)) : h, s * (1 - .3 * e), L); }
+export function pixelise(cle, x0, y0, w, h, f, { k = 4, paliers = 7, contour = .42, liseret = true } = {}) {
   let c = PIX.get(cle); if (c) return c; if (PIX.size > 600) PIX.clear();
   const H = document.createElement('canvas'); H.width = w * k; H.height = h * k; const q = H.getContext('2d'); q.imageSmoothingEnabled = true; q.scale(k, k); q.translate(-x0, -y0); f(q);
-  const s = q.getImageData(0, 0, w * k, h * k).data; c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), im = g.createImageData(w, h), d = im.data, A = new Uint8Array(w * h);
+  const s = q.getImageData(0, 0, w * k, h * k).data; c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), im = g.createImageData(w, h), d = im.data, A = new Uint8Array(w * h), HS = new Float32Array(w * h * 3);
   for (let Y = 0; Y < h; Y++) for (let X = 0; X < w; X++) {
     let r = 0, v = 0, b = 0, a = 0; for (let j = 0; j < k; j++) for (let i = 0; i < k; i++) { const o = ((Y * k + j) * w * k + X * k + i) * 4, al = s[o + 3]; r += s[o] * al; v += s[o + 1] * al; b += s[o + 2] * al; a += al; }
-    if (a < k * k * 255 * .45) continue; r /= a; v /= a; b /= a;
-    // paliers de lumière : on garde la teinte, on marche la luminosité par marches
-    const m = Math.max(r, v, b), l = Math.round(m / 255 * paliers) / paliers * 255 / Math.max(1, m); const p = (Y * w + X) * 4; d[p] = Math.min(255, r * l); d[p + 1] = Math.min(255, v * l); d[p + 2] = Math.min(255, b * l); d[p + 3] = 255; A[Y * w + X] = 1;
+    if (a < k * k * 255 * .45) continue; const o = Y * w + X; HS.set(versHsl(r / a, v / a, b / a), o * 3); A[o] = 1;
   }
-  for (let Y = 0; Y < h; Y++) for (let X = 0; X < w; X++) { if (A[Y * w + X]) continue; let n = -1; for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const x = X + i, y = Y + j; if (x >= 0 && y >= 0 && x < w && y < h && A[y * w + x]) { n = (y * w + x) * 4; break; } } if (n < 0) continue; const p = (Y * w + X) * 4; d[p] = d[n] * contour * .6; d[p + 1] = d[n + 1] * contour * .55; d[p + 2] = d[n + 2] * contour * .7 + 8; d[p + 3] = 255; }
+  const S = (x, y) => x >= 0 && y >= 0 && x < w && y < h && A[y * w + x];
+  // pixels isolés : retirés
+  for (let Y = 0; Y < h; Y++) for (let X = 0; X < w; X++) if (A[Y * w + X] && !S(X - 1, Y) && !S(X + 1, Y) && !S(X, Y - 1) && !S(X, Y + 1)) A[Y * w + X] = 0;
+  const n = paliers, l0 = .07, l1 = .93;
+  for (let Y = 0; Y < h; Y++) for (let X = 0; X < w; X++) {
+    const o = Y * w + X; if (!A[o]) continue; const hh = HS[o * 3], ss = HS[o * 3 + 1], ll = HS[o * 3 + 2];
+    const fr = Math.max(0, Math.min(1, (ll - l0) / (l1 - l0))) * (n - 1); let kk = Math.floor(fr); const r0 = fr - kk; kk = Math.min(n - 1, kk + (BAYER[(Y & 3) * 4 + (X & 3)] < Math.max(0, Math.min(1, (r0 - .5) * 3 + .5)) ? 1 : 0));
+    if (liseret && (!S(X - 1, Y) || !S(X, Y - 1)) && S(X + 1, Y) && S(X, Y + 1)) kk = Math.min(n - 1, kk + 1);
+    const [R, G, B] = bande(hh, ss, kk, n, l0, l1), p = o * 4; d[p] = R; d[p + 1] = G; d[p + 2] = B; d[p + 3] = 255;
+  }
+  for (let Y = 0; Y < h; Y++) for (let X = 0; X < w; X++) {
+    if (A[Y * w + X]) continue; const lit = S(X + 1, Y) || S(X, Y + 1), omb = S(X - 1, Y) || S(X, Y - 1); if (!lit && !omb) continue;
+    const nb = S(X + 1, Y) ? Y * w + X + 1 : S(X, Y + 1) ? (Y + 1) * w + X : S(X - 1, Y) ? Y * w + X - 1 : (Y - 1) * w + X, hh = HS[nb * 3], ss = HS[nb * 3 + 1];
+    const [R, G, B] = lit && !omb ? bande(hh, ss * .9, Math.max(0, Math.round(n * contour) - 1), n, l0, l1) : bande(hh, ss * .8, 0, n, l0 * .6, l1), p = (Y * w + X) * 4; d[p] = R; d[p + 1] = G; d[p + 2] = B; d[p + 3] = 255;
+  }
   g.putImageData(im, 0, 0); PIX.set(cle, c); return c;
+}
+
+// ---------- un vrai rocher (remplace les polyèdres de pierre) ----------
+// Modèle : photos de blocs de calcaire et de granite éboulés. Silhouette irrégulière aux arêtes émoussées, quelques grandes faces planes,
+// fissures sombres, grain moucheté, arête supérieure éclairée, dessous dans l'ombre. Quand il roule, c'est le rocher qui tourne — la lumière, elle, reste en haut à gauche.
+const ROCS = new Map();
+export function rocher(g, x, y, r, a, s, p = P.pierre) {
+  const R = Math.max(2, Math.round(r)), S = Math.abs(Math.floor(s * 7)) % 7, n = R < 5 ? 6 : 16, i = ((Math.round(a / TAU * n) % n) + n) % n, cle = `${R}|${S}|${i}|${idP(p)}`;
+  let c = ROCS.get(cle);
+  if (!c) {
+    if (ROCS.size > 900) ROCS.clear(); const m = R * 1.5 + 3, rot = i / n * TAU, col = k => `rgb(${p[Math.max(0, Math.min(7, k))].slice(0, 3)})`;
+    c = pixelise(`roc|${cle}`, -m, -m, m * 2, m * 2, q => {
+      const K = 7 + S % 4, pts = []; for (let k = 0; k < K; k++) { const t = (k + (h1(k * 5 + S) - .5) * .7) / K * TAU + rot, rr = R * (.7 + .45 * h1(k * 7 + S * 13)); pts.push([Math.cos(t) * rr * (1 + .15 * h1(S)), Math.min(R * .74, Math.sin(t) * rr * .86)]); }
+      const P0 = new Path2D(); for (let k = 0; k < K; k++) { const [x0, y0] = pts[k], [x1, y1] = pts[(k + 1) % K], mx = (x0 + x1) / 2, my = (y0 + y1) / 2; k ? P0.quadraticCurveTo(x0, y0, mx, my) : P0.moveTo(mx, my); } P0.quadraticCurveTo(...pts[0], (pts[0][0] + pts[1][0]) / 2, (pts[0][1] + pts[1][1]) / 2); P0.closePath();
+      const gr = q.createRadialGradient(-R * .35, -R * .45, R * .1, 0, 0, R * 1.2); gr.addColorStop(0, col(6)); gr.addColorStop(.45, col(4)); gr.addColorStop(1, col(1)); q.fillStyle = gr; q.fill(P0);
+      q.save(); q.clip(P0);
+      // grandes faces : trois plans qui tournent avec le rocher, éclairés selon leur orientation (normale fixe dans le rocher, lumière fixe dans le monde)
+      for (let k = 0; k < 3; k++) { const t = rot + k * 2.1 + S, nx = Math.cos(t), ny = Math.sin(t), l = -(nx * -.6 + ny * -.75); q.fillStyle = col(Math.round(3.5 + l * 2.6)); q.globalAlpha = .55; q.beginPath(); q.moveTo(nx * R * .1, ny * R * .1); q.lineTo(nx * R * 1.4 + ny * R * .7, ny * R * 1.4 - nx * R * .7); q.lineTo(nx * R * 1.4 - ny * R * .7, ny * R * 1.4 + nx * R * .7); q.closePath(); q.fill(); }
+      q.globalAlpha = 1; q.strokeStyle = col(0); q.lineWidth = Math.max(.5, R * .055); for (let k = 0; k < 1 + (R > 6 ? 1 : 0) + (R > 12 ? 1 : 0); k++) { const t = rot + h1(k * 11 + S * 3) * TAU, L = R * (.4 + .5 * h1(k + S * 7)); let x0 = Math.cos(t) * R, y0 = Math.sin(t) * R * .86, a0 = t + Math.PI + (h1(k * 3 + S) - .5) * 1.4; q.beginPath(); q.moveTo(x0, y0); for (let j = 0; j < 4; j++) { a0 += (h1(j * 13 + k + S) - .5) * 1.1; x0 += Math.cos(a0) * L / 4; y0 += Math.sin(a0) * L / 4; q.lineTo(x0, y0); } q.stroke(); }
+      for (let k = 0; k < R * 4; k++) { const t = h1(k * 3 + S) * TAU, d = Math.sqrt(h1(k * 5 + S)) * R, X = Math.cos(t + rot) * d, Y = Math.sin(t + rot) * d * .86; q.fillStyle = k % 3 ? col(7) : col(0); q.globalAlpha = .35; q.fillRect(X, Y, .6, .6); } q.globalAlpha = 1; // grain
+      const ombre = q.createLinearGradient(0, -R, 0, R); ombre.addColorStop(.55, 'rgba(0,0,0,0)'); ombre.addColorStop(1, 'rgba(0,0,0,.35)'); q.fillStyle = ombre; q.fill(P0); q.restore();
+      // le liseré de lumière vient de la pixelisation
+    }, { k: 4 });
+    ROCS.set(cle, c);
+  }
+  g.drawImage(c, Math.round(x - c.width / 2), Math.round(y - c.height / 2));
 }
