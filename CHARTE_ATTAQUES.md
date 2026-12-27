@@ -22,3 +22,13 @@ Remplir la fiche : mythe, objets signature (un ou plusieurs, réellement attribu
 
 ## Contrôle avant publication
 Planche des trois niveaux approuvée, lisible dans les cinq arènes, combats fluides et équilibrés, aucune ressemblance avec un autre personnage.
+
+## Méthode de lumière (d'après le style des vidéos BLIK)
+Ce qui rend ces images belles, et la règle qu'on en tire pour chaque coup spécial :
+1. **Un seul grain de pixel.** Tout est dessiné à la taille où il s'affiche. On n'agrandit jamais un petit sprite : un géant se redessine à grande échelle (`echelle`), il garde le même grain que l'arène.
+2. **Une lumière qui vient de quelque part.** La scène est sombre, mais une source (le feu, la statue, l'objet signature) éclaire le sol autour d'elle. Pas de nuit grise plaquée : l'ombre prend la teinte la plus sombre de l'élément (`nuit`), et une flaque de lumière de l'élément s'étale au sol (`lumiere`).
+3. **Des paliers, pas des dégradés.** Lumière et ombre avancent par 3 ou 4 paliers tramés (matrice de Bayer 2 x 2), comme un pixel artiste les peindrait.
+4. **Des volumes pleins.** Objets et géants sont opaques, avec un contour dans la teinte la plus sombre de leur matière (jamais noir pur) et un liseré clair du côté de la lumière. Les transparences sont réservées à la fumée et aux fantômes.
+5. **Posé sur le sol.** Chaque volume a son ombre de contact, aplatie selon la perspective de l'arène (`APLAT`).
+6. **Une seule chose à regarder.** Une forme principale grande et lisible, peu de particules autour, des onomatopées qui ne mangent pas l'image.
+7. **Le geste avant l'effet.** Anticipation, impact, retombée : l'objet a un poids, une trajectoire, une ombre (modèles : les grenades de Perséphone, la vague de Poséidon).

@@ -1,5 +1,5 @@
 // Matières des attaques : eau, feu, lave, lumière, vent, pierre, âmes… calculées pixel par pixel, puis tramées comme du pixel art.
-import { quand } from './univers.js?v=440';
+import { quand } from './univers.js?v=443';
 const hx = r => '#' + r.match(/\d+/g).map(v => (+v).toString(16).padStart(2, '0')).join('');
 const APLAT = .55, TAU = 6.283, N = 128;
 export const h1 = n => { const v = Math.sin(n * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); };
@@ -118,7 +118,7 @@ function cyclone0(g, x, y, r, H, ph, el) { // ph = avancée de la boucle, 0..1
         else { const c = el === 'feuilles' ? '#e8f7f6' : B[3]; pt(g, c, X - 1, Y, 3, 1); pt(g, c, X, Y - 1, 1, 3); } } } g.globalAlpha = 1; };
   { const D = el === 'rose' || el === 'feu' ? [C[0], C[2], C[3]] : ['#7d715c', '#d3c7af', '#f1e9d8'], B = []; for (const [a, k, q] of [[3.35, 1.05, 4.6], [3.0, .72, 5.6], [3.9, .42, 5], [1.4, .25, 6.4], [.5, .5, 5.4], [6.1, .8, 5.4], [.25, 1.12, 4.2]]) { const b = 1 + .14 * Math.sin(tour + a * 3), X = x + Math.cos(a) * r * k, Y = y - 1 + Math.sin(a) * 4, R = q * b * (.5 + r / 62); B.push([X, Y, R], [X - R * .9, Y + R * .3, R * .62], [X + R * .95, Y + R * .25, R * .7]); } for (const [o, c, d] of [[1, D[0], 0], [0, D[1], 0], [-1.7, D[2], -1]]) { g.fillStyle = c; for (const [X, Y, R0] of B) { const R = R0 + o; if (R < 1) continue; for (let j = -R; j <= R * .5; j++) { const w = Math.sqrt(Math.max(0, R * R - j * j)); g.fillRect(Math.round(X - w + d), Math.round(Y + j + d), Math.round(w * 2), 1); } } } } // petits nuages de poussière au pied
   vol(false); const L = Array.from({ length: n }, (_, i) => (i + .35) / (n - .3)); for (const [i, z] of L.entries()) if (i < n - 1) trait(z, tour + i * 2.2, 5.1, 2 + z * 3, false);
-  const M = Math.ceil(r * 1.75) + 6, K = C.map((h, i) => [...[1, 3, 5].map(q => parseInt(h.slice(q, q + 2), 16)), [120, 110, 125, 190][i]]);
+  const M = Math.ceil(r * 1.75) + 6, K = C.map((h, i) => [...[1, 3, 5].map(q => parseInt(h.slice(q, q + 2), 16)), [175, 165, 180, 220][i]]);
   nappe(g, x - M, y - H - 4, M * 2, H + 4, K, (i, j) => { const z = (H - 1 - j) / (H - 8); if (z < 0) return -1; const X0 = i - M - axe(Math.min(1, z)), zz = z + X0 * pen(z) / H; if (zz < 0 || zz > 1) return -1; const q = X0 / ray(zz); if (q < -1 || q > 1) return -1; const a = Math.asin(q), f = br(a * 20.4 - ph * 128 + zz * 50, zz * 90 - a * 7); return Math.max(0, Math.min(.99, .52 - q * .22 - q * q * .22 + (f > .58 ? .3 : f < .36 ? -.14 : 0))); });
   for (const [i, z] of L.entries()) if (i < n - 1) trait(z, tour + i * 2.2, 5.1, 2.4 + z * 3.4, true);
   // la bouche : un grand anneau ouvert, et la spirale qui plonge dedans
