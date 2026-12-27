@@ -41,12 +41,13 @@ export const FACES = {
 export const libelles = pad => { const b = boutons(pad), l = ['Stick', b.bas, b.haut, b.droite]; l.fam = modele(pad).fam; return l; };
 export const pause = pad => boutons(pad).pause;
 // les noms du menu : deux manettes du même modèle sont numérotées
-export function noms(liste) { const m = liste.map(modele), n = {}; m.forEach(x => n[x.nom] = (n[x.nom] || 0) + 1); const k = {}; return m.map(x => n[x.nom] > 1 ? `${x.nom} ${k[x.nom] = (k[x.nom] || 0) + 1}` : x.nom); }
+export function noms(liste) { const m = liste.map(modele), n = {}; m.forEach(x => n[x.nom] = (n[x.nom] || 0) + 1); const k = {}; return m.map((x, i) => { const c = couleurDe(liste[i]); return c ? `${x.nom.replace(/^Manette /, '').replace(/ \(PS5\)$/, '')} ${c.nom}` : n[x.nom] > 1 ? `${x.nom} ${k[x.nom] = (k[x.nom] || 0) + 1}` : x.nom; }); }
 
 // ---------- les lumières des DualSense ----------
 // Seule la DualSense (PS5) est allumée. La couleur suit l'ordre d'arrivée des manettes sur le site, pas le côté :
-// la première DualSense détectée est toujours or, la deuxième bleue, puis rouge, puis verte ; ses voyants de joueur montrent 1, 2, 3 ou 4.
-export const COULEURS = [[255, 168, 24], [40, 120, 255], [235, 40, 52], [40, 200, 90]];
+// la première DualSense détectée est toujours rouge, la deuxième verte, puis or, puis bleue ; ses voyants de joueur montrent 1, 2, 3 ou 4.
+// Le menu des manettes dit la couleur, et l'anneau sous le personnage la prend.
+export const COULEURS = [['rouge', [235, 40, 52]], ['vert', [40, 200, 90]], ['or', [255, 168, 24]], ['bleu', [40, 120, 255]]];
 const VOYANTS = [0x04, 0x0a, 0x15, 0x1b];
 const SENSE = ['0ce6', '0df2'], hex4 = n => n.toString(16).padStart(4, '0');
 export const estDualSense = pad => { const m = modele(pad); return m.v === '054c' && SENSE.includes(m.p) || /dualsense/i.test(pad?.id || ''); };
@@ -66,17 +67,19 @@ const autorisees = async () => { try { return (await navigator.hid.getDevices())
 // le réglage « Allumer les couleurs » : activé par défaut, ne concerne que les DualSense
 const CLE = 'arena.lumieres';
 export const lumieresActives = () => { try { return localStorage.getItem(CLE) !== '0'; } catch { return true; } };
-export const regleLumieres = v => { try { localStorage.setItem(CLE, v ? '1' : '0'); } catch { } if (v) eclaire(); else eteint(); };
+export const regleLumieres = v => { try { localStorage.setItem(CLE, v ? '1' : '0'); } catch { } if (v) eclaire(); else eteint(); dispatchEvent(new Event('manettes')); };
 export const lumieresPossibles = () => !!navigator.hid;
 export const dualSenses = () => [...(navigator.getGamepads?.() || [])].filter(p => p && estDualSense(p)).sort((a, b) => a.index - b.index);
 // la première fois, le navigateur doit montrer sa liste pour qu'on autorise la manette ; il s'en souvient ensuite
 export async function autoriseLumieres() { if (!navigator.hid) return 0; try { await navigator.hid.requestDevice({ filters: FILTRES }); } catch { } return (await autorisees()).length; }
-const deja = new WeakSet();
-// chaque DualSense autorisée prend la couleur de son rang d'arrivée (l'ordre des manettes du navigateur suit l'ordre de connexion)
+const deja = new WeakSet(), hexa = c => '#' + c.map(v => v.toString(16).padStart(2, '0')).join('');
+// la couleur d'une manette (null si ce n'est pas une DualSense, ou si les couleurs sont éteintes) : son rang parmi les DualSense branchées
+export function couleurDe(pad) { if (!pad || !navigator.hid || !lumieresActives() || !estDualSense(pad)) return null; const k = Math.max(0, dualSenses().findIndex(p => p.index === pad.index)), [nom, rgb] = COULEURS[k % COULEURS.length]; return { nom, rgb, hex: hexa(rgb), k }; }
+// chaque DualSense branchée envoie sa couleur à l'appareil autorisé du même modèle (dans l'ordre où le navigateur les donne)
 export async function eclaire() {
-  if (!navigator.hid || !lumieresActives()) return; const devs = await autorisees(); if (!devs.length) return;
-  const n = Math.max(devs.length, dualSenses().length);
-  for (let k = 0; k < Math.min(n, devs.length); k++) { const dev = devs[k]; try { await couleur(dev, COULEURS[k % COULEURS.length], k, !deja.has(dev)); deja.add(dev); } catch { } }
+  if (!navigator.hid || !lumieresActives()) return; const devs = await autorisees(); if (!devs.length) return; const pads = dualSenses(), libres = [...devs];
+  const cibles = pads.length ? pads.map((p, k) => { const m = modele(p).p, i = Math.max(0, libres.findIndex(d => hex4(d.productId) === m)); return [libres.splice(i, 1)[0], k]; }).filter(x => x[0]) : devs.map((d, k) => [d, k]);
+  for (const [dev, k] of cibles) { try { await couleur(dev, COULEURS[k % COULEURS.length][1], k, !deja.has(dev)); deja.add(dev); } catch { } }
 }
 async function eteint() { for (const dev of await autorisees()) { try { await couleur(dev, [0, 0, 0], 0, false); } catch { } } }
 // à surveiller sur les pages de jeu : dès qu'une DualSense arrive, ses couleurs s'allument ; si le navigateur ne l'a pas encore autorisée,

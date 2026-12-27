@@ -1,6 +1,6 @@
 // L'atelier IA : une description en quelques champs devient un prompt prêt à coller dans une IA, avec le skill du jeu à joindre
 // (outils/skills.py le régénère à chaque publication). La réponse de l'IA se colle ensuite ici : la page la vérifie et la met en place.
-import { D, el } from './commun.js?v=524';
+import { D, el } from './commun.js?v=527';
 
 const univers = () => location.pathname.split('/').at(-2) || D.config.jeu.id;
 export const lienSkill = nom => `skills/${univers().toLowerCase()}-${nom}.skill`;
@@ -41,7 +41,7 @@ export function atelier({ id, skill, titre, champs, prepare, colle, aideColle, b
   const etape = (n, t) => el('h2', { class: 'ia-etape' }, el('b', {}, String(n)), t);
   const bloc = el('div', { class: 'ia-grille' },
     el('section', { class: 'panneau ia-col ia-decris' }, etape(1, titre), el('div', { class: 'ia-champs' }, lignes), err, el('div', { class: 'rangee' }, go)),
-    el('section', { class: 'panneau ia-col' }, etape(2, 'Le donner à une IA'), avant, zonePrompt, el('p', { class: 'ia-note' }, "Dans une conversation avec Claude ou une autre IA : joins le skill (le fichier, ou ajouté une fois pour toutes à tes skills), puis colle le prompt. Le skill suit le jeu : il est refait à chaque mise à jour."), el('div', { class: 'rangee' }, cp, sk)),
+    el('section', { class: 'panneau ia-col' }, etape(2, 'Le donner à une IA'), avant, zonePrompt, el('p', { class: 'ia-note' }, "Dans une conversation avec Claude ou une autre IA : joins le skill (le fichier, ou ajouté une fois pour toutes à tes skills), puis colle le prompt. Le skill suit le jeu : il est refait à chaque mise à jour."), el('div', { class: 'rangee' }, sk, cp)),
     el('section', { class: 'panneau ia-col' }, etape(3, 'Coller sa réponse'), zoneRep, resultat));
   bloc.analyse = analyse; queueMicrotask(analyse); return bloc;
 }

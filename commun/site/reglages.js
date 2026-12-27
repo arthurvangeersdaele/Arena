@@ -1,14 +1,14 @@
 // Les réglages, en icônes : son, musique, manettes, effets, écran d'attente, verrouillage. Les mêmes en haut des pages et dans la pause du combat.
-import { mot, D, el } from './commun.js?v=524';
-import { centrale } from './sceau.js?v=524';
-import { statut } from './officielle.js?v=524';
-import { icone } from './icones.js?v=524';
-import * as MN from './manettes.js?v=524';
-import { estMuet, coupe, demarre, volume, regleVolume } from '../combat/son.js?v=524';
-import { verrouille, demande } from './verrou.js?v=524';
-import { saisieCode, regleSaisie, cameras, cameraChoisie, regleCamera } from './identite.js?v=524';
-import { ouvrePortes, portesOuvertes, guette } from './portes.js?v=524';
-import { deuxEcrans, surEcrans } from './commun.js?v=524';
+import { mot, D, el } from './commun.js?v=527';
+import { centrale } from './sceau.js?v=527';
+import { statut } from './officielle.js?v=527';
+import { icone } from './icones.js?v=527';
+import * as MN from './manettes.js?v=527';
+import { estMuet, coupe, demarre, volume, regleVolume } from '../combat/son.js?v=527';
+import { verrouille, demande } from './verrou.js?v=527';
+import { saisieCode, regleSaisie, cameras, cameraChoisie, regleCamera } from './identite.js?v=527';
+import { ouvrePortes, portesOuvertes, guette } from './portes.js?v=527';
+import { deuxEcrans, surEcrans } from './commun.js?v=527';
 export const effetsDoux = () => { try { return (localStorage.getItem('arena.effets') ?? (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'doux' : 'complets')) === 'doux'; } catch { return false; } };
 // une touche ; les boutons PlayStation sont dessinés par leur symbole (croix, rond, carré, triangle)
 const SYMBOLES = { Croix: 'psCroix', Rond: 'psRond', Carré: 'psCarre', Triangle: 'psTriangle' };
@@ -39,7 +39,7 @@ const PANNEAUX = {
     const tab = el('table', { class: 'cmds' }, el('thead', {}, el('tr', {}, ['', 'Clavier, gauche', 'Clavier, droite', ...cols.map(c => c.nom)].map(t => el('th', { scope: 'col' }, t)))), el('tbody', {}, L.map(([ic, t], i) => el('tr', {}, el('th', { scope: 'row' }, icone(ic), t), ['gauche', 'droite'].map(c => el('td', {}, i < 4 ? touches(T[c].libelle[i]) : [el('kbd', {}, 'Échap')])), cols.map(c => el('td', {}, touches(lib(c.p)[i], c.p ? MN.modele(c.p).fam : 'xbox')))))));
     const liste = el('p', { class: 'pads' }, icone('manette', !pads.length), pads.length ? noms.join(', ') : 'Aucune manette. Branche-la, puis appuie sur un bouton : elle rejoint le jeu toute seule.');
     // la bascule des couleurs : seulement si une DualSense est branchée ; activée par défaut
-    const sense = MN.lumieresPossibles() && pads.some(MN.estDualSense), aide = el('p', { class: 'reg-note' }), bt = el('button', { type: 'button', class: 'reg-choix', async onclick() { const v = !MN.lumieresActives(); MN.regleLumieres(v); if (v && !(await MN.autoriseLumieres())) aide.textContent = 'Le navigateur n\'a pas autorisé la manette.'; maj(); } }, el('b', {}, 'Allumer les couleurs'), el('span', {}, 'Or pour la 1re DualSense branchée, bleu pour la 2e, puis rouge et vert')), maj = () => { bt.setAttribute('aria-pressed', String(MN.lumieresActives())); if (!aide.textContent.startsWith('Le navigateur')) aide.textContent = MN.lumieresActives() ? 'Activé.' : 'Désactivé.'; }, lum = sense ? (maj(), [bt, aide]) : [];
+    const sense = MN.lumieresPossibles() && pads.some(MN.estDualSense), aide = el('p', { class: 'reg-note' }), bt = el('button', { type: 'button', class: 'reg-choix', async onclick() { const v = !MN.lumieresActives(); MN.regleLumieres(v); if (v && !(await MN.autoriseLumieres())) aide.textContent = 'Le navigateur n\'a pas autorisé la manette.'; maj(); } }, el('b', {}, 'Allumer les couleurs'), el('span', {}, 'Rouge pour la 1re DualSense branchée, vert pour la 2e, puis or et bleu')), maj = () => { bt.setAttribute('aria-pressed', String(MN.lumieresActives())); if (!aide.textContent.startsWith('Le navigateur')) aide.textContent = MN.lumieresActives() ? 'Activé.' : 'Désactivé.'; }, lum = sense ? (maj(), [bt, aide]) : [];
     return [tab, liste, ...lum];
   }],
   effets: ['Effets', () => { const l = [['complets', 'Complets', 'Secousses et éclairs'], ['doux', 'Doux', 'Sans secousse ni flash']], bs = l.map(([v, t, d]) => el('button', { type: 'button', class: 'reg-choix', onclick() { try { localStorage.setItem('arena.effets', v); } catch { } maj(); change(); } }, el('b', {}, t), el('span', {}, d))), maj = () => bs.forEach((b, i) => b.setAttribute('aria-pressed', String((l[i][0] === 'doux') === effetsDoux()))); maj(); return bs; }]
@@ -54,7 +54,7 @@ export function reglages(quoi, page) {
   for (const q of quoi) {
     const P = PANNEAUX[q], b = el('button', { type: 'button', class: `ico ico-${q}`, ...(P ? { 'aria-expanded': 'false', 'aria-haspopup': 'true' } : {}) }), place = el('span', { class: 'reg-place' }, b); g.append(place);
     b.onclick = async () => {
-      if (q === 'cadenas') { b.blur(); ferme(); demande(); return; } if (q === 'portes') { b.blur(); ferme(); if (await ouvrePortes(page === 'arene' ? '1v1' : 'tournoi') && page === 'arene' && !document.body.classList.contains('ecran') && !/tournoi=/.test(location.search)) location.assign('arene.html?portes=1'); return; } if (q === 'veille') { b.blur(); ferme(); demarre(); (await import('./attente.js?v=524')).attente(); return; }
+      if (q === 'cadenas') { b.blur(); ferme(); demande(); return; } if (q === 'portes') { b.blur(); ferme(); if (await ouvrePortes(page === 'arene' ? '1v1' : 'tournoi') && page === 'arene' && !document.body.classList.contains('ecran') && !/tournoi=/.test(location.search)) location.assign('arene.html?portes=1'); return; } if (q === 'veille') { b.blur(); ferme(); demarre(); (await import('./attente.js?v=527')).attente(); return; }
       const deja = ouvert?.b === b; ferme(); if (deja) return; const p = el('section', { class: 'reg-panneau', 'aria-label': P[0] }, el('h3', {}, P[0]), P[1]()); place.append(p); ouvert = { b, p }; b.setAttribute('aria-expanded', 'true');
     };
     const maj = () => { if (!b.isConnected && b.childNodes.length) { removeEventListener('reglages', maj); removeEventListener('verrou', maj); return; } const v = verrouille(), nom = q === 'cadenas' ? v ? 'Déverrouiller' : "Verrouiller l'écran" : q === 'portes' ? mot('portes_ouvrir') : NOMS[q], non = q === 'son' ? estMuet() || !volume('effets') : q === 'musique' ? estMuet() || !volume('musique') : q === 'effets' && effetsDoux(); b.replaceChildren(icone(q, non)); b.setAttribute('aria-label', nom + (non ? q === 'effets' ? ', doux' : ', coupé' : '')); b.dataset.t = nom; };

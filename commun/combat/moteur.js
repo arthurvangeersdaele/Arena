@@ -1,16 +1,16 @@
 // Règles du combat. Ne touche jamais à la page : il reçoit des commandes et prévient par ev(type, données).
-import { dessineArtefact } from './artefacts.js?v=524';
-import { planche, prechauffe } from './sprites.js?v=524';
-import * as FL from './flamme.js?v=524';
-import { creeFamilier, majFamilier, dessineFamilier } from './familiers.js?v=524';
-import { parure, majPotion, grosPlanPotion } from './parure.js?v=524';
-import * as FX from './effets.js?v=524';
-import * as DV from './speciaux.js?v=524';
-import * as FT from './fatal.js?v=524';
-import * as LG from './dessins/legendes.js?v=524';
-import * as MS from './dessins/mises.js?v=524';
-import * as LB from './dessins/labyrinthe.js?v=524';
-import * as MT from './matiere.js?v=524';
+import { dessineArtefact } from './artefacts.js?v=527';
+import { planche, prechauffe } from './sprites.js?v=527';
+import * as FL from './flamme.js?v=527';
+import { creeFamilier, majFamilier, dessineFamilier } from './familiers.js?v=527';
+import { parure, majPotion, grosPlanPotion } from './parure.js?v=527';
+import * as FX from './effets.js?v=527';
+import * as DV from './speciaux.js?v=527';
+import * as FT from './fatal.js?v=527';
+import * as LG from './dessins/legendes.js?v=527';
+import * as MS from './dessins/mises.js?v=527';
+import * as LB from './dessins/labyrinthe.js?v=527';
+import * as MT from './matiere.js?v=527';
 // chaque jeu fournit son decor.js ; la page le transmet ici avant de créer un combat
 let D, CENTRE, RAYONS, COLONNES, ARBRES, fond, colonne, arbre, L, H;
 export const regleDecor = d => { D = d; ({ CENTRE, RAYONS, COLONNES, ARBRES, fond, colonne, arbre, L, H } = d); };
@@ -319,7 +319,7 @@ export class Combat {
   dessineJ(g, j, T) {
     const r = j.pv / j.pvMax, p = planche(j.p, this.mode === 'libre' ? 0 : r < .33 ? 2 : r < .67 ? 1 : 0), im = p[j.anim || 'repos'].images[this.numero(j)], ec = p.k, ko = j.etat === 'ko';
     ombre(g, j.x, j.y, (j.p.hitbox.largeur * .75 + 1) * (1 - j.z * .004));
-    if (!ko) anneau(g, j.x, j.y, j.p.hitbox.largeur * .85 + 2, j.p.hitbox.largeur * .34 + 1, j.i ? '#ff8a4a' : '#5cc4ff');
+    if (!ko) anneau(g, j.x, j.y, j.p.hitbox.largeur * .85 + 2, j.p.hitbox.largeur * .34 + 1, this.anneaux?.[j.i] || (j.i ? '#ff8a4a' : '#5cc4ff'));
     if (j.faveur >= 100 && !ko) { // aura : flammes qui montent autour du corps
       const c = [j.p.palette.principal, j.p.palette.eclat, '#ffffff']; const nf = 12 + 14 * (j.faveur / 100 | 0); for (let k = 0; k < nf; k++) { const u = (T * 1.5 + k * .0385 * 7) % 1, b = k * 2.4, q = (13 + 5 * ec) * (1 - u * .45); g.fillStyle = c[k % 3]; g.fillRect(j.x + Math.cos(b) * q | 0, j.y + Math.sin(b) * 5 - u * 58 * ec | 0, 2, 5 * (1 - u) + 1 | 0); }
     }

@@ -1,10 +1,10 @@
 // Créer un personnage en urgence : il reprend les coups, la voix et les forces d'un autre, avec son nom et ses couleurs.
 // La page prépare une ligne à coller dans nouveaux.txt sur GitHub. Le code secret reste ici, rien n'est envoyé.
-import { nettoie, init, D, $, el, entete, qr, lienCode, empreinte, telephone } from '../site/commun.js?v=524';
-import { enferme } from '../site/coffre.js?v=524';
-import { ciel } from '../site/ciel.js?v=524';
-import { planche } from '../combat/sprites.js?v=524';
-import { atelier, jsonDe, constats, boutonCopie } from '../site/atelier-ia.js?v=524';
+import { nettoie, init, D, $, el, entete, qr, lienCode, empreinte, telephone } from '../site/commun.js?v=527';
+import { enferme } from '../site/coffre.js?v=527';
+import { ciel } from '../site/ciel.js?v=527';
+import { planche } from '../combat/sprites.js?v=527';
+import { atelier, jsonDe, constats, boutonCopie, lienSkill } from '../site/atelier-ia.js?v=527';
 await init(); if (telephone) { location.replace('./' + location.search); await new Promise(() => { }); } await entete('nouveau'); ciel();
 const simple = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, ''), modeles = () => D.modeles.filter(p => !p.legende);
 const champ = (t, n) => el('label', { class: 'no-champ' }, el('span', {}, t), n), texte = (ph, max) => el('input', { type: 'text', placeholder: ph, maxlength: max, autocomplete: 'off', spellcheck: 'false', oninput: maj }), couleur = t => { const i = el('input', { type: 'color', oninput() { i.dataset.mis = '1'; maj(); } }); return { i, n: el('label', { class: 'no-coul' }, i, t) }; };
@@ -67,7 +67,7 @@ const avecIA = atelier({
     try { const S = planche({ ...P, id: `ia${Date.now() % 1e6}` }), g = vue.getContext('2d'); g.drawImage(S.repos.images[0], 56 - S.ox, 92 - S.oy); } catch { r.push(['erreur', "Le personnage ne se dessine pas : une valeur d'apparence est inconnue du jeu."]); }
     const sp = [P.special, ...(P.speciaux_suivants || [])].filter(Boolean), grave = r.some(x => x[0] === 'erreur'), ligne = JSON.stringify(o);
     const lien = el('a', { class: 'bouton discret', target: '_blank', rel: 'noopener', href: `https://github.com/${D.config.jeu.depot}/edit/main/${location.pathname.split('/').at(-2)}/nouveaux.txt` }, 'La coller sur GitHub'), cp = boutonCopie('Copier la ligne', ligne + '\n'); cp.disabled = grave;
-    return [el('div', { class: 'ia-fiche' }, vue, el('div', {}, el('b', {}, P.nom || 'Sans nom'), el('span', {}, P.titre || ''), el('span', {}, sp.map((s, i) => `${i + 1}. ${s.nom || s.type}`).join('  ')), el('span', {}, `Stats ${Object.values(P.stats || {}).join(' ')} (somme ${somme(P.stats)})`))), constats(r.length ? r : [['ok', 'Tout est bon.']]), el('div', { class: 'rangee' }, cp, lien), el('p', { class: 'ia-note' }, grave ? "Corrige d'abord les erreurs : demande-les à l'IA, puis recolle sa réponse." : "Colle la ligne à la fin de nouveaux.txt, puis « Commit changes » : le personnage arrive sur tous les écrans en une à deux minutes.")];
+    return [el('div', { class: 'ia-fiche' }, vue, el('div', {}, el('b', {}, P.nom || 'Sans nom'), el('span', {}, P.titre || ''), el('span', {}, sp.map((s, i) => `${i + 1}. ${s.nom || s.type}`).join('  ')), el('span', {}, `Stats ${Object.values(P.stats || {}).join(' ')} (somme ${somme(P.stats)})`))), constats(r.length ? r : [['ok', 'Tout est bon.']]), el('div', { class: 'rangee' }, el('a', { class: 'bouton discret', href: lienSkill('personnage'), download: lienSkill('personnage').split('/').pop() }, 'Télécharger le skill'), cp, lien), el('p', { class: 'ia-note' }, grave ? "Corrige d'abord les erreurs : demande-les à l'IA, puis recolle sa réponse." : "Colle la ligne à la fin de nouveaux.txt, puis « Commit changes » : le personnage arrive sur tous les écrans en une à deux minutes.")];
   }
 });
 const somme = s => Object.values(s || {}).reduce((a, b) => a + (+b || 0), 0);
