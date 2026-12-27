@@ -763,3 +763,22 @@ kbd.stick svg,.cmd kbd.stick svg,.cmds kbd.stick svg{width:1.5em;height:1.5em;ma
 .ga-zone{flex:1 1 12rem;min-height:8rem;font:inherit;font-size:1rem;line-height:1.5;border:3px solid var(--c-encre);background:#fff;color:var(--c-encre);padding:.3rem .6rem;border-radius:0;resize:none;overflow:auto;scrollbar-width:none}
 .ga-etat{margin:0}
 .ga-panneau .rangee{display:flex;flex-wrap:wrap;gap:var(--esp-3)}
+.re-items{display:grid;grid-template-rows:repeat(5,auto);grid-auto-flow:column;grid-auto-columns:max-content;align-content:start;column-gap:.6rem;row-gap:var(--esp-2);min-height:0}
+.re-items.defile{grid-template-rows:none;grid-auto-flow:row;grid-template-columns:repeat(2,max-content);overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--c-encre) transparent;padding-right:.3rem}
+.page.ressources .re-trois{display:grid;grid-template-columns:auto auto minmax(13rem,1fr)}
+.page.ressources .re-trois>.re-pile{min-width:0}
+.page.ressources .re-trois>.re-groupe:nth-child(2){display:flex}
+.page.ressources .re-items .res{grid-template-columns:1.7em max-content;gap:.5em;padding-left:.25em;padding-right:.4em}
+.page.ressources .re-items .res svg{width:1.7em;height:1.7em}
+.page.ressources .re-items.deux .res b{font-size:calc(var(--taille-fort) * .86)}
+.page.ressources .res b{white-space:nowrap}
+.page.ressources .res small{max-width:10.5em}
+.page.ressources .re-pile .re-items{row-gap:0}
+.page.ressources .re-pile .res small{max-width:none}.page.ressources .re-pile .re-items{grid-auto-columns:minmax(0,1fr)}.page.ressources .re-pile .re-items .res{grid-template-columns:1.7em minmax(0,1fr)}
+.doc-platines{gap:6mm}
+.doc-platines .kb-t{height:10mm}
+.doc-platines .kb-legende{gap:5mm;font-size:12pt}
+.doc-platines .kb-bloc h3{font-size:15pt!important;margin-bottom:2mm}
+.doc-platines .kb-bloc ul{gap:1.8mm}
+.doc-platines .kb-bloc li .kb-t{height:7.5mm}
+.doc-platines .kb-bloc p{margin-top:1.5mm}

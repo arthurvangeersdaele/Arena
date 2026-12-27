@@ -1,6 +1,6 @@
 // Le clavier du DJ : la disposition de ce clavier-ci (lue par le navigateur quand il le permet), avec les touches des platines en couleur.
-import { el, croixFermer } from './commun.js?v=530';
-import { EFFETS, AMBIANCES } from './musique-decor.js?v=530';
+import { el, croixFermer } from './commun.js?v=533';
+import { EFFETS, AMBIANCES } from './musique-decor.js?v=533';
 
 // codes physiques des touches, rangée par rangée ; le nombre après « : » est la largeur de la touche
 const RANGEES = [
@@ -57,7 +57,7 @@ export function dessin() {
   const legende = el('div', { class: 'kb-legende' },
     bloc('Ambiances', 'Passe en fondu à l’ambiance.', ...['Digit1', 'Digit2', 'Digit3'].map(c => ligne(c))),
     bloc('Effets visuels', 'Appui : un cran de plus (faible, moyen, fort, puis éteint). Appui long : éteint.', ...[5, 6, 7, 8, 9].map(n => ligne(`Digit${n}`, effet(n).titre)), ligne('Digit0', 'Barre de son'), ligne('Enter', 'Tout éteindre')),
-    bloc('Spectacle', '', ligne('Digit4', 'Refrains et drops auto : appui pour basculer, appui long pour couper'), ligne('KeyR', 'Forcer ou couper le refrain ; encore : automatique'), ligne('KeyD', 'Lancer un drop'), ligne('ArrowUp', 'Scène : parvis, puis danseurs, puis danse (automatique quand la musique commence)'), ligne('ArrowDown', 'Scène : un cran de moins (automatique quand la musique s’arrête)'), ligne('Space', 'Fondu au noir, le 2027 seul ; le spectacle s’ouvre ainsi'), ligne('Escape', 'Quitter le spectacle (double-clic sur l’aperçu pour l’ouvrir)')));
+    bloc('Spectacle', '4 : appui long pour couper. La scène monte et descend seule quand la musique commence et s’arrête.', ligne('Digit4', 'Refrains et drops auto'), ligne('KeyR', 'Forcer ou couper le refrain'), ligne('KeyD', 'Lancer un drop'), ligne('ArrowUp', 'Scène : un cran de plus'), ligne('ArrowDown', 'Scène : un cran de moins'), ligne('Space', 'Fondu au noir, le 2027 seul'), ligne('Escape', 'Quitter le spectacle')));
   return [clavier, legende];
 }
 export const dispositionLue = L.lu;
