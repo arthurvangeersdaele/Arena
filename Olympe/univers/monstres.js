@@ -1,5 +1,7 @@
 // Têtes et corps des monstres. Même technique que sprites.js : des formes ombrées et cernées de noir.
-import { rampe, hex, rad, bout, NOIR, PX, PY } from '../../commun/combat/sprites.js?v=478';
+import { rampe, hex, rad, bout, NOIR, PX, PY } from '../../commun/combat/sprites.js?v=491';
+import * as MT from '../../commun/combat/matiere.js?v=491';
+import * as HY from './hydre-images.js?v=491';
 const BLANC = [250, 246, 230], ROUGE = [178, 44, 40];
 const oeilMal = (T, l) => T.pts(l, NOIR);
 
@@ -110,15 +112,94 @@ export const CORPS = {
     for (let i = 0; i < 4; i++) T.piece([['c', x + 12 + i * 3, y - 6 + i * 2.2, 1.6]], rampe('#c9d3df'), { metal: 1 });
     if (usure) coups(T, [[x - 8, y - 5], ...(usure > 1 ? [[x + 2, y - 4], [x - 14, y + 1], [x + 24, y - 21]] : [])]);
   },
-  // serpent à cinq têtes
-  hydre(T, ap, P, usure) {
-    const c = rampe(ap.peau), v = rampe(ap.cheveux), x = PX - 8 + P.av * .6, y = PY - 12 + P.y, oeil = hex(P.lueur > .5 ? '#ffffff' : ap.aura), mal = P.mal > .5;
-    const q = []; for (let i = 0; i <= 10; i++) q.push([x - 10 - i * 2.6, PY - 4 - Math.sin(i * .62) * 7, 5.4 - i * .45]); T.piece(q.slice(0, -1).map((a, i) => ['k', ...a, ...q[i + 1]]), c, { plis: (a, b) => (a + b) % 7 === 0 ? 1 : 0 });
-    const cous = [[-12, -50, 1, .75], [4, -57, 1, .8], [17, -24, 1, .75], [20, -50, 0, .9], [26, -36, 0, .95]];
-    const tete = cous.map(([a, b], i) => { const w = P.t * 6.28 + i * 1.3, k = P.av * .5; return [x + a + Math.sin(w) * 2 + k * (1 + i * .2) + P.tete[0], y + b + 8 + Math.cos(w) * 1.6 - P.pen * -.25 + P.tete[1]]; });
-    const cou = i => { const [hx, hy] = tete[i], n = cous[i][2], l = []; for (let k = 0; k <= 9; k++) { const t = k / 9, e = Math.sin(t * Math.PI) * (i < 2 ? -9 : 7) * (i === 2 ? -.6 : 1); l.push([x + 2 + i * 1.5 + (hx - 4 - x - 2 - i * 1.5) * t + e * .6, y - 4 + (hy + 2 - y + 4) * t + (t < 1 ? Math.sin(t * 3.14) * 4 : 0), 5 - t * 1.7]); } T.piece(l.slice(0, -1).map((a, k) => ['k', ...a, ...l[k + 1]]), c, { sombre: n, plis: (a, b) => (a * 2 + b * 3) % 9 === 0 ? 1 : 0 }); gueule(T, hx, hy, cous[i][3], Math.max(.12, P.mord * (.6 + i * .1)), n ? c : v, { oeil, mal }); for (const u of [-5, -2]) T.piece([['p', [[hx + u, hy - 4], [hx + u - 3, hy - 9], [hx + u + 2, hy - 5]]]], rampe('#d8432f'), { sombre: n }); };
-    cou(0); cou(1); cou(2); T.piece([['e', x, y + 1, 18, 12], ['e', x + 10, y + 3, 12, 10]], c, { plis: (a, b) => (a + b * 2) % 8 === 0 ? 1 : 0 }); T.piece([['e', x + 12, y + 5, 7, 6.6]], v, { plis: (a, b) => b % 4 === 0 ? 1 : 0 }); cou(3); cou(4);
-    for (const [a, n] of [[-9, 1], [13, 0]]) { T.piece([['e', x + a, PY - 1, 7, 3.2]], c, { sombre: n }); T.pts([[x + a + 6, PY], [x + a + 3, PY + 1], [x + a, PY + 1]], BLANC); }
-    if (usure) coups(T, [[x - 9, y - 4], ...(usure > 1 ? [[x + 1, y - 2], [x + 12, y - 1], [x - 4, y + 3]] : [])]);
-  }
+  // l'Hydre de Lerne, d'après un rendu 3D réaliste (CC0, voir hydre-images.js) : corps, pattes et têtes sont des découpes de cette image,
+  // les cinq cous sont des tubes peints aux couleurs mesurées sur ses cous (dos brun sombre à taches, flanc brun, ventre fauve).
+  // Tout est assemblé en grand puis pixelisé (méthode Codixel : bandes de lumière, teinte décalée, contour sélectif).
+  hydre(T, ap, P, usure) { hydreStyle(T, P, usure); }
+
+
 };
+
+// ---------- l'Hydre de Lerne ----------
+// Formes prises sur un rendu 3D réaliste (CC0, voir hydre-images.js), rendues dans le style d'une planche de pixel art classique :
+// contour noir d'un pixel autour de chaque partie (les cous et les têtes se détachent les uns des autres), aplats sans tramage,
+// dos vert sombre à reflets clairs sur l'arête tournée vers la lumière, ventre en plaques fauves avec un reflet blanc. Pattes raccourcies.
+const IMG = {}; await Promise.all(['CORPS', 'JAMBEA', 'JAMBEB', 'JAMBED', 'TETE', 'MACHOIRE'].map(n => { const i = new Image(); i.src = HY[n].src; IMG[n] = i; return i.decode().catch(() => { }); }));
+const ECH = .42, FS = .108, SOL = 898, MIL = 676, JAMBE = .62, BAISSE = 92; // pixels du jeu par unité R ; les pattes gardent 62 % de leur hauteur, le corps descend d'autant
+const PAL = { noir: [10, 12, 9], v: [[14, 40, 26], [24, 66, 38], [40, 98, 48], [70, 138, 62], [134, 196, 92]], f: [[110, 72, 30], [184, 134, 58], [228, 198, 140], [255, 248, 226]], rouge: [[96, 18, 30], [190, 48, 70]], oeil: [226, 178, 52], blanc: [255, 250, 236], lueur: [214, 255, 138] };
+const bas = n => HY[n].coin[1] + IMG[n].height / ECH;
+// une partie de la référence ; les pattes : rotation à la hanche, puis tassées vers le pied
+const pose = (q, n, a = 0, sy = 1) => { const p = HY[n], i = IMG[n]; q.save(); if (sy !== 1) { const pied = bas(n); q.translate(0, pied); q.scale(1, sy); q.translate(0, -pied); } if (p.pivot && a) { q.translate(...p.pivot); q.rotate(a); q.translate(-p.pivot[0], -p.pivot[1]); } q.drawImage(i, p.coin[0], p.coin[1], i.width / ECH, i.height / ECH); q.restore(); };
+const NUQUE = [905, 250], AXE = Math.atan2(372 - 245, 1049 - 905);
+const TETES5 = [
+  { h: [815, 150], d: -.25, z: 1.05, b: [640, 430], c1: [40, -200], loin: 1 },
+  { h: [965, 225], d: .02, z: 1.02, b: [650, 465], c1: [160, -70], loin: 1 },
+  { h: [875, 330], d: .12, z: 1.08, b: [645, 500], c1: [30, -150], loin: 0 },
+  { h: [1000, 425], d: .22, z: 1.1, b: [630, 535], c1: [140, 60], loin: 0 },
+  { h: [865, 545], d: .42, z: 1.04, b: [615, 565], c1: [60, 110], loin: 0 }
+];
+const bez = (p0, p1, p2, p3, t) => { const u = 1 - t; return [u * u * u * p0[0] + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t * t * t * p3[0], u * u * u * p0[1] + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t * t * t * p3[1]]; };
+// un cou : dos brun très sombre, flanc brun, plaques ventrales fauves séparées par un trait (couleurs proches de la référence, que le classement convertit)
+function cou(q, b, c1, c2, h) {
+  const N = 48, P = Array.from({ length: N + 1 }, (_, i) => bez(b, c1, c2, h, i / N)), r = t => 38 - t * 17; q.lineCap = 'round'; q.lineJoin = 'round';
+  for (let i = 0; i < N; i++) { const t = i / N, [x, y] = P[i], [x2, y2] = P[i + 1], R = r(t); q.strokeStyle = '#4a3020'; q.lineWidth = R * 2; q.beginPath(); q.moveTo(x, y); q.lineTo(x2, y2); q.stroke(); }
+  for (let i = 0; i < N; i++) { const t = i / N, [x, y] = P[i], [x2, y2] = P[i + 1], R = r(t), a = Math.atan2(y2 - y, x2 - x), nx = -Math.sin(a), ny = Math.cos(a), s = ny >= 0 ? 1 : -1; q.strokeStyle = '#22150f'; q.lineWidth = R * .9; q.beginPath(); q.moveTo(x - nx * s * R * .5, y - ny * s * R * .5); q.lineTo(x2 - nx * s * R * .5, y2 - ny * s * R * .5); q.stroke(); }
+  // plaques du ventre, sur le côté tourné vers le bas
+  for (let i = 1; i < N; i += 3) { const t = i / N, [x, y] = P[i], [x2, y2] = P[i + 1], R = r(t), a = Math.atan2(y2 - y, x2 - x), nx = -Math.sin(a), ny = Math.cos(a), s = ny >= 0 ? 1 : -1, cx = x + nx * s * R * .42, cy = y + ny * s * R * .42; q.save(); q.translate(cx, cy); q.rotate(a); q.fillStyle = '#d6a466'; q.beginPath(); q.ellipse(0, 0, R * .72, R * .56, 0, 0, 6.283); q.fill(); q.fillStyle = '#f2d8a8'; q.beginPath(); q.ellipse(-R * .2, -R * .1 * s, R * .3, R * .22, 0, 0, 6.283); q.fill(); q.strokeStyle = '#a2682e'; q.lineWidth = 5; q.beginPath(); q.moveTo(R * .62, -R * .5); q.lineTo(R * .62, R * .5); q.stroke(); q.restore(); }
+}
+function tete(q, h, a, z, ouvre, mal, lueur) {
+  q.save(); q.translate(...h); q.rotate(a); q.scale(z, z); q.translate(-NUQUE[0], -NUQUE[1]);
+  if (ouvre > .05) { const [cx, cy] = HY.TETE.pivot; q.fillStyle = '#5a1018'; q.beginPath(); q.moveTo(cx - 6, cy); q.lineTo(cx + 132, cy + 46); q.lineTo(cx + 122, cy + 46 + ouvre * 95); q.closePath(); q.fill(); q.fillStyle = '#c23450'; q.beginPath(); q.moveTo(cx, cy + 8); q.lineTo(cx + 104, cy + 52 + ouvre * 40); q.lineTo(cx + 62, cy + 42 + ouvre * 52); q.closePath(); q.fill(); q.fillStyle = '#fbf6ea'; for (const [x, y, l] of [[cx + 114, cy + 42, 30], [cx + 92, cy + 34, 20]]) { q.beginPath(); q.moveTo(x - 6, y); q.lineTo(x + 6, y); q.lineTo(x + 1, y + l); q.closePath(); q.fill(); } }
+  pose(q, 'MACHOIRE', ouvre * .62); pose(q, 'TETE');
+  q.translate(HY.TETE.coin[0], HY.TETE.coin[1]);
+  if (mal) { q.strokeStyle = '#0a0c09'; q.lineWidth = 9; q.beginPath(); q.moveTo(88, 98); q.lineTo(120, 110); q.stroke(); }
+  else { q.fillStyle = lueur ? '#d6ff8a' : '#e2b234'; q.beginPath(); q.ellipse(104, 106, 15, 11, .5, 0, 6.283); q.fill(); q.fillStyle = '#0a0c09'; q.fillRect(101, 97, 7, 18); q.fillStyle = '#fffaec'; q.fillRect(94, 99, 6, 6); }
+  q.restore();
+}
+// rend une couche en grand, la réduit (couverture > 50 %), classe chaque pixel dans la palette du style
+const SS = 3;
+function couche(T, P, dessin) {
+  const W = T.W * SS, H = T.H * SS, c = couche.c ||= document.createElement('canvas'); if (c.width !== W || c.height !== H) { c.width = W; c.height = H; } const q = c.getContext('2d', { willReadFrequently: true }); q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(0, 0, W, H);
+  q.scale(SS, SS); q.translate(T.ox, T.oy + Math.min(1, P.y || 0) * T.k); q.rotate(rad((P.pen || 0) * .08)); q.scale(FS * T.k / 1.45, FS * T.k / 1.45); q.translate(-MIL, -SOL); dessin(q);
+  const d = q.getImageData(0, 0, W, H).data, out = new Array(T.W * T.H).fill(null);
+  for (let y = 0; y < T.H; y++) for (let x = 0; x < T.W; x++) {
+    let r = 0, g = 0, b = 0, a = 0; for (let j = 0; j < SS; j++) for (let i = 0; i < SS; i++) { const o = ((y * SS + j) * W + x * SS + i) * 4, al = d[o + 3]; if (al > 100) { r += d[o]; g += d[o + 1]; b += d[o + 2]; a++; } }
+    if (a * 2 <= SS * SS) continue; r /= a; g /= a; b /= a; out[y * T.W + x] = classe(r, g, b);
+  }
+  return out;
+}
+function classe(r, g, b) {
+  const M = Math.max(r, g, b) / 255, m = Math.min(r, g, b) / 255, l = (M + m) / 2, dd = M - m, s = dd ? dd / (1 - Math.abs(2 * l - 1)) : 0; let h = 0; if (dd) { const R = r / 255, G = g / 255, B = b / 255; h = M === R ? ((G - B) / dd) % 6 : M === G ? (B - R) / dd + 2 : (R - G) / dd + 4; h = (h * 60 + 360) % 360; }
+  if (l > .86 && s < .5) return PAL.blanc;
+  if (g > r * 1.15 && g > b * 1.2 && l > .45) return PAL.lueur;
+  if ((h < 14 || h > 335) && s > .45 && l > .18) return l > .42 ? PAL.rouge[1] : PAL.rouge[0];
+  if (h > 36 && h < 58 && s > .55 && l > .42) return PAL.oeil;
+  if (h >= 16 && h <= 52 && s > .4 && l > .44) return l > .8 ? PAL.f[3] : l > .62 ? PAL.f[2] : PAL.f[1];
+  if (h >= 16 && h <= 52 && s > .44 && l > .3) return PAL.f[0];
+  if (l < .045) return PAL.noir;
+  return l < .15 ? PAL.v[0] : l < .3 ? PAL.v[1] : PAL.v[2];
+}
+function hydreStyle(T, P, usure) {
+  const av = P.av || 0, td = P.tete || [0, 0], m = P.mord || 0, w = (P.t || 0) * 6.283, jA = rad((P.jA?.[0] || 0) * .3), jR = rad((P.jR?.[0] || 0) * .3), ko = (P.pen || 0) < -12 && !P.av;
+  const H = TETES5.map((t, i) => { const ph = w + i * 1.7, lunge = av * (2.4 + i * .7) * (1 + (i % 2) * .2); const k = ko ? 1 : 0; return { ...t, H: [t.h[0] + Math.sin(ph) * 9 + lunge + td[0] * 6 - k * 60, t.h[1] + BAISSE + Math.cos(ph * 1.3) * 7 + td[1] * 6 - (m > .5 && !ko ? (i - 2) * 6 * m : 0) + k * (300 - t.h[1] * .45)], D: ko ? 1.1 + i * .08 : t.d + Math.sin(ph) * .05 + av * .012 - m * .15, O: Math.max(0, Math.min(1, m * (.75 + (i * 37 % 5) * .08))), b: [t.b[0], t.b[1] + BAISSE] }; });
+  const haut = f => q => { q.translate(0, BAISSE); f(q); };
+  const couches = [];
+  const tc = t => [q => cou(q, t.b, [t.b[0] + t.c1[0], t.b[1] + t.c1[1] * (ko ? .3 : 1)], [t.H[0] - Math.cos(t.D) * 150, t.H[1] - Math.sin(t.D) * 150], [t.H[0] + Math.cos(t.D) * 12, t.H[1] + Math.sin(t.D) * 12]), q => tete(q, t.H, t.D - AXE, t.z, t.O, P.mal > .5, P.lueur > .5)];
+  for (const t of H.filter(t => t.loin)) couches.push(...tc(t));
+  couches.push(q => { pose(q, 'JAMBEA', jA, JAMBE); pose(q, 'JAMBED', jR, JAMBE); q.save(); q.translate(0, BAISSE); pose(q, 'CORPS'); q.restore(); pose(q, 'JAMBEB', -jA, JAMBE); }); // corps et pattes : une seule couche, sans trait à la hanche
+  for (const t of H.filter(t => !t.loin)) couches.push(...tc(t));
+  const fond = new Array(T.W * T.H).fill(null), W = T.W, Hh = T.H, dans = (L, x, y) => x >= 0 && y >= 0 && x < W && y < Hh && L[y * W + x];
+  for (const f of couches) {
+    const L = couche(T, P, f);
+    // contour noir autour de la couche, posé par-dessus ce qui est derrière
+    for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) if (!L[y * W + x] && (dans(L, x - 1, y) || dans(L, x + 1, y) || dans(L, x, y - 1) || dans(L, x, y + 1))) fond[y * W + x] = PAL.noir;
+    // le dos : une bande claire de deux pixels sous l'arête haute, coupée en écailles irrégulières (comme les plaques claires de la planche)
+    for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) { const c = L[y * W + x]; if (!c || PAL.v.indexOf(c) < 0) continue; const d1 = !dans(L, x, y - 1), d2 = !d1 && !dans(L, x, y - 2), d3 = !d1 && !d2 && !dans(L, x, y - 3); if ((d2 || d3) && ((x * 7 + y * 3) % 11) > 2) L[y * W + x] = d2 ? PAL.v[3] : PAL.v[2]; }
+    // liseré de lumière : l'arête haute et gauche monte d'un ton (vert) ou devient blanche (ventre)
+    for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) { let c = L[y * W + x]; if (!c) continue; if ((!dans(L, x, y - 1) || !dans(L, x - 1, y)) && dans(L, x + 1, y) && dans(L, x, y + 1)) { const i = PAL.v.indexOf(c), j = PAL.f.indexOf(c); if (i >= 0) c = PAL.v[Math.min(4, i + 2)]; else if (j >= 0 && j < 3) c = PAL.f[j + 1]; } fond[y * W + x] = c; }
+  }
+  // pixels isolés : retirés
+  for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) { const c = fond[y * W + x]; if (c && c !== PAL.noir && !dans(fond, x - 1, y) && !dans(fond, x + 1, y) && !dans(fond, x, y - 1) && !dans(fond, x, y + 1)) fond[y * W + x] = null; }
+  if (usure) for (const [x0, y0] of [[-8, -30], ...(usure > 1 ? [[2, -24], [-18, -20], [10, -36]] : [])]) for (let i = 0; i < 4; i++) { const x = T.ox + Math.round(x0 * T.k / 1.45) + i, y = T.oy + Math.round(y0 * T.k / 1.45) + i; if (dans(fond, x, y)) fond[y * W + x] = PAL.rouge[1]; if (dans(fond, x + 1, y)) fond[y * W + x + 1] = PAL.rouge[0]; }
+  for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) { const c = fond[y * W + x]; if (c) T.pose(x, y, c); }
+}

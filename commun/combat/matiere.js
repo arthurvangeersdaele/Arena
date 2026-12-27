@@ -1,5 +1,5 @@
 // Matières des attaques : eau, feu, lave, lumière, vent, pierre, âmes… calculées pixel par pixel, puis tramées comme du pixel art.
-import { quand } from './univers.js?v=478';
+import { quand } from './univers.js?v=491';
 const hx = r => '#' + r.match(/\d+/g).map(v => (+v).toString(16).padStart(2, '0')).join('');
 const APLAT = .55, TAU = 6.283, N = 128;
 export const h1 = n => { const v = Math.sin(n * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); };
@@ -352,7 +352,7 @@ export function rocher(g, x, y, r, a, s, p = P.pierre) {
   const R = Math.max(2, Math.round(r)), S = Math.abs(Math.floor(s * 7)) % 7, n = R < 5 ? 6 : 16, i = ((Math.round(a / TAU * n) % n) + n) % n, cle = `${R}|${S}|${i}|${idP(p)}`;
   let c = ROCS.get(cle);
   if (!c) {
-    if (ROCS.size > 900) ROCS.clear(); const m = R * 1.5 + 3, rot = i / n * TAU, col = k => `rgb(${p[Math.max(0, Math.min(7, k))].slice(0, 3)})`;
+    if (ROCS.size > 900) ROCS.clear(); const m = R * 1.5 + 3, rot = i / n * TAU, col = k => `rgb(${p[Math.max(0, Math.min(p.length - 1, Math.round(k * (p.length - 1) / 7)))].slice(0, 3)})`;
     c = pixelise(`roc|${cle}`, -m, -m, m * 2, m * 2, q => {
       const K = 7 + S % 4, pts = []; for (let k = 0; k < K; k++) { const t = (k + (h1(k * 5 + S) - .5) * .7) / K * TAU + rot, rr = R * (.7 + .45 * h1(k * 7 + S * 13)); pts.push([Math.cos(t) * rr * (1 + .15 * h1(S)), Math.min(R * .74, Math.sin(t) * rr * .86)]); }
       const P0 = new Path2D(); for (let k = 0; k < K; k++) { const [x0, y0] = pts[k], [x1, y1] = pts[(k + 1) % K], mx = (x0 + x1) / 2, my = (y0 + y1) / 2; k ? P0.quadraticCurveTo(x0, y0, mx, my) : P0.moveTo(mx, my); } P0.quadraticCurveTo(...pts[0], (pts[0][0] + pts[1][0]) / 2, (pts[0][1] + pts[1][1]) / 2); P0.closePath();

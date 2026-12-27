@@ -716,3 +716,5 @@ html:not(.clavier) :focus-visible{outline:none!important;box-shadow:none!importa
 
 /* la pause passe devant tout ce qui couvre l'arène : entracte entre deux manches, répliques, annonces */
 .boite-pause{z-index:30}
+.ma-liste li.ma-modif{grid-template-columns:auto 1fr auto}
+.ma-liste{gap:.3rem}.ma-liste li{padding:.2rem .45rem;gap:.55rem}.ma-texte{gap:.15rem}.ma-texte b{font-size:.9em}.ma-texte input,.ma-texte textarea{padding:.12rem .35rem}.ma-duree input{padding:.12rem .3rem}

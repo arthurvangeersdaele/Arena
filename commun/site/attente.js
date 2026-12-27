@@ -1,13 +1,13 @@
 // Écran d'attente de l'ordinateur central : les personnages défilent, avec le classement, le prochain combat et le planning.
 // Il s'ouvre seul quand personne ne touche à rien, ou avec « Écran d'attente » en haut. N'importe quelle touche le ferme.
-import { D, el, etat, niveau, tournoi, qr, prenom } from './commun.js?v=478';
-import * as MA from './messages-attente.js?v=478';
-import { centrale } from './sceau.js?v=478';
-import { liste as paiements, qrPaiement, iban } from './paiements.js?v=478';
-import { U } from '../combat/univers.js?v=478';
-import { boucle } from '../combat/boucle.js?v=478';
-import { planche } from '../combat/sprites.js?v=478';
-import { suis, etatPlanning, dans, heure, maintenant } from './planning.js?v=478';
+import { D, el, etat, niveau, tournoi, qr, prenom } from './commun.js?v=491';
+import * as MA from './messages-attente.js?v=491';
+import { centrale } from './sceau.js?v=491';
+import { liste as paiements, qrPaiement, iban } from './paiements.js?v=491';
+import { U } from '../combat/univers.js?v=491';
+import { boucle } from '../combat/boucle.js?v=491';
+import { planche } from '../combat/sprites.js?v=491';
+import { suis, etatPlanning, dans, heure, maintenant } from './planning.js?v=491';
 let ouvert = null; export const enVeille = () => !!ouvert;
 const hasard = (a, b) => a + Math.random() * (b - a), tete = p => { const P = planche(p), c = el('canvas', { width: 24, height: 24, 'aria-hidden': 'true' }); c.getContext('2d').drawImage(P.repos.images[0], -(P.ox - 10), -(P.oy - 58)); return c; };
 const qui = p => el('span', { class: 'a-qui' }, tete(p), el('span', {}, el('b', {}, p.nom), prenom(p)));
@@ -18,11 +18,11 @@ function prochain() { const t = tournoi.lit(); if (!t || t.champion) return null
 const grand = p => { const c = el('canvas', { width: 112, height: 100 }); c.getContext('2d').drawImage(planche(p).repos.images[0], 0, 0); return c; };
 const face = (a, b, titre, pied) => el('section', { class: 'a-face' }, el('h2', {}, titre), el('div', {}, el('figure', {}, grand(a), el('figcaption', {}, a.nom, prenom(a))), el('span', { class: 'vs' }, 'VS'), el('figure', {}, grand(b), el('figcaption', {}, b.nom, prenom(b)))), pied ? el('p', {}, pied) : null);
 const PANNEAUX = {
-  prochain: () => { const m = prochain(); return m && face(m.a, m.b, m.nom, 'Prochain combat du tournoi'); },
-  classement: () => { if (!centrale()) return null; const L = D.personnages.map(p => ({ p, e: etat(p.id) })).filter(x => x.e.combats && !x.p.legende).sort((a, b) => b.e.xp - a.e.xp).slice(0, 5); return L.length > 1 && el('section', {}, el('h2', {}, 'Classement'), el('ol', { class: 'a-rang' }, L.map(({ p, e }, i) => el('li', {}, el('b', {}, String(i + 1)), qui(p), el('span', {}, `Niveau ${niveau(e.xp)}`), el('span', {}, `${e.victoires} victoire${e.victoires > 1 ? 's' : ''}`))))); },
-  champion: () => { const t = tournoi.lit(), p = t?.champion && D.parId[t.champion]; return p && el('section', { class: 'a-face' }, el('h2', {}, 'Victoire au tournoi'), el('div', {}, el('figure', {}, grand(p), el('figcaption', {}, p.nom, prenom(p))))); },
+  prochain: () => { const m = prochain(); return m && face(m.a, m.b, m.nom, MA.mot('prochain', 'texte')); },
+  classement: () => { if (!centrale()) return null; const L = D.personnages.map(p => ({ p, e: etat(p.id) })).filter(x => x.e.combats && !x.p.legende).sort((a, b) => b.e.xp - a.e.xp).slice(0, 5); return L.length > 1 && el('section', {}, el('h2', {}, MA.mot('classement', 'titre')), el('ol', { class: 'a-rang' }, L.map(({ p, e }, i) => el('li', {}, el('b', {}, String(i + 1)), qui(p), el('span', {}, `Niveau ${niveau(e.xp)}`), el('span', {}, `${e.victoires} victoire${e.victoires > 1 ? 's' : ''}`))))); },
+  champion: () => { const t = tournoi.lit(), p = t?.champion && D.parId[t.champion]; return p && el('section', { class: 'a-face' }, el('h2', {}, MA.mot('champion', 'titre')), el('div', {}, el('figure', {}, grand(p), el('figcaption', {}, p.nom, prenom(p))))); },
   rivalite: () => { const r = D.rivalites.filter(r => r.entre.every(i => D.modeles.includes(D.parId[i]))), x = r[Math.random() * r.length | 0]; return x && face(...x.entre.map(i => D.parId[i]), x.annonce, `${D.parId[x.entre[0]].nom} : « ${x.repliques[x.entre[0]]} »`); },
-  fiche: () => el('section', { class: 'a-scan' }, qr(new URL('./', location.href).href, 'QR code du site'), el('div', {}, el('h2', {}, 'Ta fiche sur ton téléphone'), el('p', {}, 'Scanne ce QR code, ou directement celui de ta carte.'))),
+  fiche: () => el('section', { class: 'a-scan' }, qr(new URL('./', location.href).href, 'QR code du site'), el('div', {}, el('h2', {}, MA.mot('fiche', 'titre')), el('p', {}, MA.mot('fiche', 'texte')))),
   paiement: () => { const l = paiements(); if (!l.length) return null; const p = l[tourPaie++ % l.length]; return el('section', { class: 'a-scan a-paie' }, qrPaiement(p), el('div', {}, el('h2', {}, p.titre), p.description ? el('p', {}, p.description) : '', el('p', { class: 'a-iban' }, 'Par virement : ', iban(p.iban)))); },
 };
 // un message écrit dans Ressources

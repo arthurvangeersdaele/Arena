@@ -1,10 +1,10 @@
 // Dessine les personnages pixel par pixel, à partir du champ "apparence" de personnages.json.
 // Aucun fichier image : corps articulé + cheveux, barbe, tenue, coiffe et arme interchangeables.
-import { boucle as anim } from './boucle.js?v=478';
-import { U } from './univers.js?v=478';
-import { NIVEAUX } from './artefacts.js?v=478';
-import * as MT from './matiere.js?v=478';
-import * as FL from './flamme.js?v=478';
+import { boucle as anim } from './boucle.js?v=491';
+import { U } from './univers.js?v=491';
+import { NIVEAUX } from './artefacts.js?v=491';
+import * as MT from './matiere.js?v=491';
+import * as FL from './flamme.js?v=491';
 const RR = new Map(), rp = h => { if (!RR.has(h)) RR.set(h, rampe(h)); return RR.get(h); };
 export const LARG = 112, HAUT = 100, PX = 50, PY = 90; // taille d'une image et position des pieds
 export const NOIR = [11, 9, 7];
@@ -464,7 +464,7 @@ export function planche(perso, usure = 0) {
   const ap = perso.artefact && !perso.apparence.forme ? { ...perso.apparence, artefact: perso.artefact, ...(['casque', 'peau', 'bonnet'].includes(perso.artefact.forme) && perso.apparence.coiffe !== 'ocornes' ? { coiffe: null, crete: null } : {}) } : perso.apparence, k = ap.echelle || 1, out = { k, ox: Math.round(PX * k), oy: Math.round(PY * k) };
   for (const n in ANIMS) {
     const poses = n === 'attaque' ? FRAPPE[ap.frappe || 'taille'](6) : n === 'lourd' && ap.frappe === 'morsure' ? FRAPPE.morsure(6) : ANIMS[n].images, fs = poses.map((p, i) => () => enCanvas(dessine(ap, { ...p, t: i / poses.length }, usure)));
-    const a = { fps: ANIMS[n].fps }; a.images = paresseux(n !== 'ko' ? fs : [...fs, ...[-32, -62].map((d, i) => () => { // chute : on finit couché
+    const a = { fps: ANIMS[n].fps }; a.images = paresseux(n !== 'ko' || ap.chute === false ? fs : [...fs, ...[-32, -62].map((d, i) => () => { // chute : on finit couché
       const s = a.images[poses.length - 1], c = document.createElement('canvas'); c.width = s.width; c.height = s.height; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.translate(out.ox + 22 * k, out.oy - (i ? 6 : 3) * k); g.rotate(rad(d)); g.drawImage(s, -out.ox, -out.oy); return c;
     })]); out[n] = a;
   }

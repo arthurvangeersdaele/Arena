@@ -691,6 +691,7 @@
       "frappe": "morsure",
       "aura": "#ffe24a",
       "forme": "hydre",
+      "chute": false,
       "arme": "griffes",
       "echelle": 1.45
     },

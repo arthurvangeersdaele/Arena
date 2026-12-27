@@ -1,7 +1,7 @@
 // Le grand écran des platines : une fenêtre sur le deuxième écran.
 // En attendant le spectacle, l'écran de chargement de l'Olympe, sans les nuages, dont les étoiles s'allument en boucle.
 // Pendant le spectacle, l'image des platines, recopiée à chaque trame depuis la fenêtre des réglages (même site, même navigateur) : rien n'est calculé deux fois.
-import { D, el } from './commun.js?v=478';
+import { D, el } from './commun.js?v=491';
 export function grandEcran() {
   document.title = `Grand écran, ${D.config.jeu.nom}`; document.body.className = 'grand-ecran';
   const c = el('canvas', { class: 'ge-image', 'aria-label': 'Le grand écran des platines' }), g = c.getContext('2d'), astuce = el('p', { class: 'ge-astuce' }, 'Un clic sur cet écran : plein écran');
