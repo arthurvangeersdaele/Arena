@@ -713,3 +713,6 @@ html:not(.clavier) :focus-visible{outline:none!important;box-shadow:none!importa
 .ma-texte input,.ma-texte textarea{font:inherit;width:100%;box-sizing:border-box;padding:.25rem .4rem;resize:none}.ma-duree{display:flex;align-items:center;gap:.25rem}.ma-duree input{width:4.2rem;font:inherit;padding:.2rem .3rem;text-align:right}
 .ma-liste li:not(.ma-perso){grid-template-columns:auto 1fr auto}
 .a-perso{text-align:center;max-width:70vw}.a-perso p{font-size:1.5em;white-space:pre-line}
+
+/* la pause passe devant tout ce qui couvre l'arène : entracte entre deux manches, répliques, annonces */
+.boite-pause{z-index:30}
