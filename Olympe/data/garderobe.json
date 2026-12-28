@@ -234,6 +234,41 @@
       }
     },
     {
+      "code": "FJ",
+      "type": "familier",
+      "nom": "Bubble, Scott et Peanut",
+      "texte": "Trois border collies inséparables : un noir et blanc, un gris marbré, un tricolore. Ils aboient en chœur, et l'adversaire ne sait plus où regarder.",
+      "espece": "collies",
+      "robe": {
+        "chiens": [
+          {
+            "dos": "#1d1b20",
+            "blanc": "#f2efe8"
+          },
+          {
+            "dos": "#7b8290",
+            "blanc": "#f2efe8",
+            "taches": "#2a2a32"
+          },
+          {
+            "dos": "#1d1b20",
+            "blanc": "#f2efe8",
+            "feu": "#b8622a"
+          }
+        ]
+      },
+      "aide": {
+        "type": "aboie",
+        "cri": "Ouaf ! Ouaf ! Ouaf !",
+        "toutes_les": [
+          8,
+          12
+        ],
+        "duree": 0.5,
+        "degats": 2
+      }
+    },
+    {
       "code": "AA",
       "type": "arme",
       "nom": "Labrys",

@@ -1,12 +1,12 @@
 // Mouvements spéciaux de niveau 2 et 3, et duel de puissance. Données : "speciaux_suivants" dans personnages.json et monstres.json.
-import { planche } from './sprites.js?v=554';
-import * as FX from './effets.js?v=554';
-import * as LG from './dessins/legendes.js?v=554';
-import * as MT from './matiere.js?v=554';
-import * as MS from './dessins/mises.js?v=554';
-import * as LB from './dessins/labyrinthe.js?v=554';
-import { objet } from './dessins/objets.js?v=554';
-import { quand } from './univers.js?v=554';
+import { planche } from './sprites.js?v=556';
+import * as FX from './effets.js?v=556';
+import * as LG from './dessins/legendes.js?v=556';
+import * as MT from './matiere.js?v=556';
+import * as MS from './dessins/mises.js?v=556';
+import * as LB from './dessins/labyrinthe.js?v=556';
+import { objet } from './dessins/objets.js?v=556';
+import { quand } from './univers.js?v=556';
 const al = (a, b) => a + Math.random() * (b - a), APLAT = .55, TAU = 6.283;
 // façon dont chaque élément tombe pendant un cataclysme ; ses trois couleurs (sombre, moyenne, claire) viennent de sa matière
 const FORMES = { foudre: 'eclair', eau: 'vague', feu: 'meteore', lave: 'geyser', lumiere: 'pilier', soleil: 'pilier', lune: 'pilier', vent: 'cyclone', rose: 'cyclone', pierre: 'roc', ames: 'ame', etoile: 'meteore', venin: 'geyser', plume: 'plume', fleche: 'fleche', argent: 'fleche', lance: 'lance', os: 'os', enfer: 'ame', jus: 'grenade',
@@ -232,6 +232,17 @@ function portes(g, e, T, k, q) {
 // ---------- duel de puissance ----------
 // deux mouvements spéciaux lancés ensemble : les pouvoirs se heurtent, il faut marteler Attaque
 export const DUEL = { intro: 1.1, fin: 4.1 };
+// la touche à marteler, dessinée : un bouton rond de la couleur de la manette (symbole PlayStation ou lettre), ou une touche de clavier ; puis « à marteler ! »
+function toucheDuel(g, a, x, y, police, T) {
+  if (typeof a === 'string') a = { t: a }; g.save(); g.textBaseline = 'middle'; g.textAlign = 'center';
+  if (!a.forme) { g.font = `34px ${police}`; FX.ecrit(g, a.t, x, y + 8, 34, '#ffffff'); g.restore(); return; }
+  g.font = `34px ${police}`; const mot = 'à marteler !', lm = g.measureText(mot).width, R = 25, tot = R * 2 + 14 + lm, x0 = x - tot / 2, cx = x0 + R, cy = y + (Math.sin(T * 30) > 0 ? 2 : 0);
+  if (a.forme === 'touche') { g.fillStyle = '#10203c'; g.fillRect(cx - R - 3, cy - R - 3, R * 2 + 6, R * 2 + 9); g.fillStyle = '#f4f6fb'; g.fillRect(cx - R, cy - R, R * 2, R * 2); g.fillStyle = '#10203c'; g.font = `32px ${police}`; g.fillText(a.k, cx, cy + 2); }
+  else { g.fillStyle = '#ffffff'; g.beginPath(); g.arc(cx, cy, R + 3, 0, 6.2832); g.fill(); g.fillStyle = '#10203c'; g.beginPath(); g.arc(cx, cy, R, 0, 6.2832); g.fill(); g.strokeStyle = g.fillStyle = a.couleur || '#ffffff'; g.lineWidth = 5; g.lineCap = 'square';
+    if (a.forme === 'ps') { g.beginPath(); if (a.k === 'Croix') { g.moveTo(cx - 10, cy - 10); g.lineTo(cx + 10, cy + 10); g.moveTo(cx + 10, cy - 10); g.lineTo(cx - 10, cy + 10); } else if (a.k === 'Rond') g.arc(cx, cy, 11, 0, 6.2832); else if (a.k === 'Carré') g.rect(cx - 10, cy - 10, 20, 20); else { g.moveTo(cx, cy - 12); g.lineTo(cx + 12, cy + 9); g.lineTo(cx - 12, cy + 9); g.closePath(); } g.stroke(); }
+    else { g.font = `30px ${police}`; g.fillText(a.k, cx, cy + 2); } }
+  g.font = `34px ${police}`; FX.ecrit(g, mot, x0 + R * 2 + 14 + lm / 2, y + 8, 34, '#ffffff'); g.restore();
+}
 export function dessineDuel(g, d, T, police, aides) {
   const W = g.canvas.width, H = g.canvas.height, [a, b] = d.j, k = d.t < DUEL.intro ? 0 : Math.min(1, (d.t - DUEL.intro) * 5), ent = Math.max(0, 1 - d.t * 4) ** 2, X = W * (.5 + (d.pos - .5) * .62), cy = H * .5; g.imageSmoothingEnabled = false;
   g.fillStyle = '#05060f'; g.fillRect(0, 0, W, H); const R = n => { const v = Math.sin(n * 91.7) * 43758.5; return v - Math.floor(v); };
@@ -241,6 +252,6 @@ export function dessineDuel(g, d, T, police, aides) {
   if (k) { for (const [j, s] of [[a, -1], [b, 1]]) { const P = j.p.palette, x0 = s < 0 ? W * .29 : W * .71; for (const [w, c] of [[120, P.principal], [78, P.eclat], [34, '#ffffff']]) { g.fillStyle = c; const n = Math.abs(X - x0); for (let i = 0; i < n; i += 8) { const h = w * (.75 + .25 * Math.sin(i * .05 - T * 40)) * (.6 + .4 * i / n); g.fillRect(Math.min(x0, X) + i, cy - h / 2, 8, h); } } }
     const q = { r: 120 + Math.sin(T * 50) * 22, g: T * 22 | 0, lourd: 1, c: ['#fff6c8', '#ffd24a'] }; FX.choc(g, X, cy, q, .22); }
   g.fillStyle = '#ffffff'; FX.plein(g, [[X + 74, 0], [X + 64, 0], [X - 76, H], [X - 66, H]]); g.textAlign = 'center';
-  g.font = `${96}px ${police}`; FX.ecrit(g, d.vainqueur ? `${d.vainqueur.p.nom} l'emporte !` : k ? 'Martelez Attaque !' : 'Duel de puissance', W / 2, 120 + (k && !d.vainqueur ? Math.sin(T * 26) * 4 : 0), 96);
-  g.font = `${44}px ${police}`; for (const [j, s] of [[a, -1], [b, 1]]) { FX.ecrit(g, d.noms[j.i], s < 0 ? W * .25 : W * .75, H - 74, 44); if (aides?.[j.i]) { g.font = `${34}px ${police}`; FX.ecrit(g, aides[j.i], s < 0 ? W * .25 : W * .75, H - 26, 34, '#ffffff'); g.font = `${44}px ${police}`; } }
+  g.font = `${96}px ${police}`; FX.ecrit(g, d.vainqueur ? `${d.vainqueur.p.nom} l'emporte !` : k ? 'Martelez !' : 'Duel de puissance', W / 2, 120 + (k && !d.vainqueur ? Math.sin(T * 26) * 4 : 0), 96);
+  g.font = `${44}px ${police}`; for (const [j, s] of [[a, -1], [b, 1]]) { FX.ecrit(g, d.noms[j.i], s < 0 ? W * .25 : W * .75, H - 74, 44); if (aides?.[j.i]) toucheDuel(g, aides[j.i], s < 0 ? W * .25 : W * .75, H - 34, police, T); }
 }

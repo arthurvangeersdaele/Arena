@@ -1,7 +1,7 @@
 // Les familiers : de petits compagnons qui suivent leur maître dans l'arène et sur la fiche. Dessinés comme les personnages, avec des pièces ombrées et cernées.
 // Un familier vient de data/garderobe.json : { espece, robe: { dos, feu }, aide: { type, toutes_les, ... } }
-import { Toile, rampe, hex as hexa } from './sprites.js?v=554';
-import { chat, chats, chihuahua, vache, souris, tortue } from './especes.js?v=554';
+import { Toile, rampe, hex as hexa } from './sprites.js?v=556';
+import { chat, chats, chihuahua, vache, souris, tortue } from './especes.js?v=556';
 const hasard = (a, b) => a + Math.random() * (b - a), APLAT = .55, dist = (a, b) => Math.hypot(a.x - b.x, (a.y - b.y) / APLAT);
 const X = x => 50 + x, Y = y => 90 - y, TRUFFE = [24, 18, 20], BLANC = [255, 252, 244];
 
@@ -28,6 +28,35 @@ function cavalier(R, o = {}) {
   T.piece([['k', X(hx - 3), Y(hy + 2.2), 2.2, X(hx - 4.2 - or * 3), Y(hy - 2.6 + Math.abs(or) * 2), 3.1]], V, { metal: 1, plis: (x, y) => (x * 2 + y) % 5 === 0 ? 1 : 0 });
   const k = document.createElement('canvas'); k.width = T.W; k.height = T.H; k.getContext('2d').putImageData(new ImageData(T.d, T.W, T.H), 0, 0); const r = document.createElement('canvas'); r.width = 56; r.height = 44; r.getContext('2d').drawImage(k, -(50 - 27), -(90 - 40)); return r;
 }
+// border collies (Bubble, Scott et Peanut), dessinés comme le cavalier : même corps, mêmes poses ; museau plus long, liste blanche sur le chanfrein,
+// poitrail, pattes et bout de queue blancs, oreilles mi-dressées pliées au bout. R.feu : marques feu (tricolore) ; R.taches : marbrures (merle).
+function dessineCollie(T, R, o, dx) {
+  const X = x => 50 + x + dx, N = rampe(R.dos), W = rampe(R.blanc), F = R.feu && rampe(R.feu), { q = 0, t = [0, 0], p = [0, 0, 0, 0], s = 0, c = 0, g = 0, l = 0, o: or = 0, d = 0, clos = 0 } = o;
+  const patte = (x, a, h) => { T.piece([['k', X(x), Y(h), 2, X(x + Math.sin(a) * h * .8), Y(1.6), 1.7], ['e', X(x + Math.sin(a) * h * .8 + 1), Y(1.2), 2.4, 1.5]], W, {}); if (!s && !c) T.piece([['k', X(x), Y(h + .5), 2.1, X(x + Math.sin(a) * h * .3), Y(h * .62), 2]], N, { contour: false }); };
+  { const b = s || c ? [-9, 4] : [-10, 12 + d], a = (c ? 80 : 40) - q * 30, u = [b[0] - Math.sin(a * Math.PI / 180) * 8, b[1] + Math.cos(a * Math.PI / 180) * 8]; T.piece([['k', X(b[0]), Y(b[1]), 1.8, X(u[0]), Y(u[1]), 2.8]], N, { plis: (x, y) => (x + y * 2) % 5 === 0 ? 1 : 0 }); T.piece([['c', X(u[0] - 1), Y(u[1] - 1.5), 2.6]], W, {}); }
+  if (c) { T.piece([['e', X(-1), Y(5), 11, 5]], N, { metal: 1 }); T.piece([['k', X(5), Y(2), 2, X(13), Y(1.5), 1.8]], W, {}); T.piece([['e', X(-7), Y(3), 4, 3]], N, {}); }
+  else if (s) { patte(4, .05, 9); T.piece([['k', X(-5), Y(6), 5.6, X(4), Y(12 + d), 4.8]], N, { metal: 1 }); T.piece([['e', X(-5), Y(4), 5, 4]], N, {}); T.piece([['k', X(-5), Y(1.4), 1.8, X(0), Y(1.2), 1.6]], W, {}); T.piece([['k', X(7), Y(12 + d), 2.6, X(6.5), Y(7.5), 2.4]], W, { plis: (x, y) => (x + y) % 4 === 0 ? 1 : 0 }); patte(6, .02, 8); }
+  else { patte(-7, p[2], 7); patte(6, p[0], 7); T.piece([['k', X(-6), Y(10.5 + d), 5.6, X(5), Y(11.5 + d), 5.7]], N, { metal: 1 }); T.piece([['k', X(8), Y(12.5 + d), 2.6, X(7), Y(8 + d), 2.6]], W, { plis: (x, y) => (x + y) % 4 === 0 ? 1 : 0 }); patte(-5, p[3], 7); patte(7, p[1], 7); }
+  if (R.taches) T.pts([[-8, 12], [-7, 12], [-4, 14], [-3, 14], [-3, 13], [0, 11], [1, 11], [2, 15], [-6, 9], [-5, 9]].map(([x, y]) => [X(x), Y(y + (c ? -6 : s ? -2 : d))]), hexa(R.taches));
+  const hx = 9 + t[0], hy = (c ? 11 : 19) + t[1] + d;
+  T.piece([['k', X(hx - 2), Y(hy + 4), 1.6, X(hx - 3.2 - or * 1.5), Y(hy + 8.5), 1.1]], N, {}); // oreille de derrière
+  if (g) T.piece([['e', X(hx + 6.5), Y(hy - 4.4), 3.2, 1.6]], W, {});
+  T.piece([['c', X(hx), Y(hy), 5.4], ['e', X(hx + 5.8), Y(hy - 2.2 + g * .6), 4.6, 2.5]], N, { metal: 1 });
+  T.piece([['e', X(hx + 6.4), Y(hy - 3 + g * .6), 3.6, 1.7], ['e', X(hx + 1.8), Y(hy - 3.8), 2.6, 1.5]], F && !R.joueBlanche ? F : W, { contour: false });
+  if (F) T.piece([['e', X(hx + 6.6), Y(hy - 3.4 + g * .6), 2.6, 1.2]], W, { contour: false });
+  T.pts([[1, 4], [2, 3], [3, 2], [4, 1], [5, 0], [6, 0]].map(([a, b]) => [X(hx + a), Y(hy + b - 1)]), hexa(R.blanc));
+  if (F) T.pts([[1, 3], [2, 3]].map(([a, b]) => [X(hx + a - 1), Y(hy + b)]), hexa(R.feu)); // sourcil feu
+  if (g) T.pts([[5, 5], [6, 5], [7, 5], [6, 6]].map(([a, b]) => [X(hx + a), Y(hy - b + .4)]), [196, 74, 84]); if (l) T.pts([[7, 4], [7, 5], [8, 5], [8, 4], [7, 6]].map(([a, b]) => [X(hx + a), Y(hy - b)]), [232, 120, 136]);
+  T.pts([[9, 2], [10, 2], [9, 3], [10, 3]].map(([a, b]) => [X(hx + a), Y(hy - b + g * .6 + 1)]), TRUFFE);
+  if (clos) T.pts([[1, 1], [2, 0], [3, 1]].map(([a, b]) => [X(hx + a), Y(hy + b)]), TRUFFE); else { T.pts([[1, 0], [2, 0], [3, 0], [1, 1], [2, 1], [3, 1]].map(([a, b]) => [X(hx + a), Y(hy + b)]), [92, 56, 30]); T.pts([[2, 1]].map(([a, b]) => [X(hx + a), Y(hy + b)]), BLANC); }
+  T.piece([['k', X(hx - .5), Y(hy + 4), 1.8, X(hx - .8 - or), Y(hy + 8.2), 1.2]], N, { metal: 1 }); T.pts([[0, 9], [1, 9]].map(([a, b]) => [X(hx - or + a - 1), Y(hy + b - .4)]), N[1]); // oreille de devant, bout plié
+}
+// trois chiens : chacun décalé dans l'espace et dans ses gestes, le dernier devant
+function collies(R, o = {}) {
+  const T = new Toile(1), L = R.chiens || [R], deca = (k, o) => k === 1 ? o : { ...o, t: [o.t?.[0] || 0, (o.t?.[1] || 0) * (k ? -.6 : .5)], q: (o.q || 0) * (k ? -1 : .7), p: (o.p || [0, 0, 0, 0]).map(v => k ? -v : v * .6), clos: o.clos && !o.s, g: k === 2 ? 0 : o.g };
+  const pos = [-15, -2, 11]; L.slice(0, 3).forEach((r, k) => dessineCollie(T, r, deca(L.length === 1 ? 1 : k, o), pos[L.length === 1 ? 1 : k]));
+  const k = document.createElement('canvas'); k.width = T.W; k.height = T.H; k.getContext('2d').putImageData(new ImageData(T.d, T.W, T.H), 0, 0); const r = document.createElement('canvas'); r.width = 74; r.height = 46; r.getContext('2d').drawImage(k, -(50 - 36), -(90 - 42)); r.ox = 36; r.oy = 42; return r;
+}
 export const OX = 27, OY = 40; // position des pattes dans l'image
 const cycle = (n, f) => Array.from({ length: n }, (_, i) => f(i / n * Math.PI * 2)), POSES = {
   repos: { fps: 6, l: cycle(6, a => ({ s: 1, q: Math.sin(a) * 1.2, t: [0, Math.sin(a) > .5 ? .6 : 0], clos: a > 5 })) },
@@ -36,7 +65,7 @@ const cycle = (n, f) => Array.from({ length: n }, (_, i) => f(i / n * Math.PI * 
   aboie: { fps: 11, l: [{ t: [-1, 0], q: 1.4 }, { t: [2, 2], g: 1, q: 1.4, o: .7, d: 1 }, { t: [2, 1.5], g: 1, q: .6, o: .4 }, { t: [0, 0], q: 1 }] },
   leche: { fps: 8, l: cycle(4, a => ({ t: [1, 3 + Math.sin(a)], l: 1, q: Math.sin(a * 2) * 1.5, clos: 1, p: [-.2, -.2, .1, .1] })) },
   couche: { fps: 3, l: cycle(4, a => ({ c: 1, q: .2, t: [0, Math.sin(a) * .4 - .5], clos: Math.sin(a) < 0 })) }
-}, ESPECES = { cavalier, chat, chats, chihuahua, vache, souris, tortue }, cache = new Map();
+}, ESPECES = { cavalier, collies, chat, chats, chihuahua, vache, souris, tortue }, cache = new Map();
 export function chenil(f) { const k = `${f.espece}|${JSON.stringify(f.robe)}`; if (!cache.has(k)) { const E = ESPECES[f.espece] || cavalier, o = {}; for (const n in POSES) { const P = POSES[n]; o[n] = { fps: P.fps, l: P.l.map(p => { let v; return () => v ||= E(f.robe, p); }) }; } cache.set(k, o); } return cache.get(k); }
 // les espèces dessinées en plus grand portent leur propre point d'ancrage (im.ox, im.oy)
 export function dessineFamilier(g, f, n, t, x, y, dir = 1, z = 1, fx) { const P = chenil(f)[n] || chenil(f).repos, im = P.l[Math.floor(Math.max(0, t) * P.fps) % P.l.length](); g.save(); g.imageSmoothingEnabled = false; g.translate(Math.round(x), Math.round(y)); g.scale(dir * z, z); g.drawImage(fx ? fx(im) : im, -(im.ox ?? OX), -(im.oy ?? OY)); g.restore(); }
