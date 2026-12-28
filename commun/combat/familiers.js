@@ -1,7 +1,7 @@
 // Les familiers : de petits compagnons qui suivent leur maître dans l'arène et sur la fiche. Dessinés comme les personnages, avec des pièces ombrées et cernées.
 // Un familier vient de data/garderobe.json : { espece, robe: { dos, feu }, aide: { type, toutes_les, ... } }
-import { Toile, rampe, hex as hexa } from './sprites.js?v=556';
-import { chat, chats, chihuahua, vache, souris, tortue } from './especes.js?v=556';
+import { Toile, rampe, hex as hexa } from './sprites.js?v=557';
+import { chat, chats, chihuahua, vache, souris, tortue } from './especes.js?v=557';
 const hasard = (a, b) => a + Math.random() * (b - a), APLAT = .55, dist = (a, b) => Math.hypot(a.x - b.x, (a.y - b.y) / APLAT);
 const X = x => 50 + x, Y = y => 90 - y, TRUFFE = [24, 18, 20], BLANC = [255, 252, 244];
 
@@ -29,7 +29,7 @@ function cavalier(R, o = {}) {
   const k = document.createElement('canvas'); k.width = T.W; k.height = T.H; k.getContext('2d').putImageData(new ImageData(T.d, T.W, T.H), 0, 0); const r = document.createElement('canvas'); r.width = 56; r.height = 44; r.getContext('2d').drawImage(k, -(50 - 27), -(90 - 40)); return r;
 }
 // border collies (Bubble, Scott et Peanut), dessinés comme le cavalier : même corps, mêmes poses ; museau plus long, liste blanche sur le chanfrein,
-// poitrail, pattes et bout de queue blancs, oreilles mi-dressées pliées au bout. R.feu : marques feu (tricolore) ; R.taches : marbrures (merle).
+// poitrail, pattes et bout de queue blancs, oreilles mi-dressées pliées au bout. R.col : collerette blanche ; R.feu : marques feu ; R.taches : marbrures.
 function dessineCollie(T, R, o, dx) {
   const X = x => 50 + x + dx, N = rampe(R.dos), W = rampe(R.blanc), F = R.feu && rampe(R.feu), { q = 0, t = [0, 0], p = [0, 0, 0, 0], s = 0, c = 0, g = 0, l = 0, o: or = 0, d = 0, clos = 0 } = o;
   const patte = (x, a, h) => { T.piece([['k', X(x), Y(h), 2, X(x + Math.sin(a) * h * .8), Y(1.6), 1.7], ['e', X(x + Math.sin(a) * h * .8 + 1), Y(1.2), 2.4, 1.5]], W, {}); if (!s && !c) T.piece([['k', X(x), Y(h + .5), 2.1, X(x + Math.sin(a) * h * .3), Y(h * .62), 2]], N, { contour: false }); };
@@ -39,6 +39,7 @@ function dessineCollie(T, R, o, dx) {
   else { patte(-7, p[2], 7); patte(6, p[0], 7); T.piece([['k', X(-6), Y(10.5 + d), 5.6, X(5), Y(11.5 + d), 5.7]], N, { metal: 1 }); T.piece([['k', X(8), Y(12.5 + d), 2.6, X(7), Y(8 + d), 2.6]], W, { plis: (x, y) => (x + y) % 4 === 0 ? 1 : 0 }); patte(-5, p[3], 7); patte(7, p[1], 7); }
   if (R.taches) T.pts([[-8, 12], [-7, 12], [-4, 14], [-3, 14], [-3, 13], [0, 11], [1, 11], [2, 15], [-6, 9], [-5, 9]].map(([x, y]) => [X(x), Y(y + (c ? -6 : s ? -2 : d))]), hexa(R.taches));
   const hx = 9 + t[0], hy = (c ? 11 : 19) + t[1] + d;
+  if (R.col) T.piece([['k', X(hx - 6), Y(hy - 4.5), 2.6, X(hx - 1.5), Y(hy - 5.5), 2.4]], W, {}); // collerette blanche
   T.piece([['k', X(hx - 2), Y(hy + 4), 1.6, X(hx - 3.2 - or * 1.5), Y(hy + 8.5), 1.1]], N, {}); // oreille de derrière
   if (g) T.piece([['e', X(hx + 6.5), Y(hy - 4.4), 3.2, 1.6]], W, {});
   T.piece([['c', X(hx), Y(hy), 5.4], ['e', X(hx + 5.8), Y(hy - 2.2 + g * .6), 4.6, 2.5]], N, { metal: 1 });
