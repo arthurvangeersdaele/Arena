@@ -141,6 +141,17 @@ if (brut && navigator.hid) {
   // le navigateur croit la manette partie (il ne la lit plus) : tant qu'on la lit, elle reste là
   addEventListener('gamepaddisconnected', e => { const t = performance.now(); if ([...places.entries()].some(([d, i]) => i === e.gamepad?.index && t - (etats.get(d)?.t || -1e9) < 3000)) e.stopImmediatePropagation(); }, true);
 }
+// ---------- vibrer ----------
+// une manette lue par le navigateur vibre par l'API Gamepad (Xbox, DualSense en USB…) ; une DualSense que la page lit elle-même
+// (WebHID) reçoit l'ordre directement : moteurs « compatibles » (rapport de sortie, octets 2 et 3), sans toucher à la couleur.
+async function moteurs(dev, fort, faible) { const r = new Uint8Array(47); r[0] = 0x01 | 0x02; r[2] = faible; r[3] = fort; await ouvre(dev); await envoie(dev, r); }
+export async function vibre(pad, ms = 350, fort = 1, faible = .7) {
+  if (!pad) return; const dev = [...places.entries()].find(([d, i]) => i === pad.index && ouverts.includes(d))?.[0];
+  if (dev) { try { await moteurs(dev, Math.round(fort * 255), Math.round(faible * 255)); setTimeout(() => moteurs(dev, 0, 0).catch(() => { }), ms); } catch (e) { console.warn('Vibration de la DualSense non envoyée', e); } return; }
+  const vrai = brut?.()[pad.index]; try { await vrai?.vibrationActuator?.playEffect?.('dual-rumble', { duration: ms, strongMagnitude: fort, weakMagnitude: faible }); } catch { }
+}
+// deux petits coups, comme un « bip » qu'on sent dans les mains
+export async function salue(pad) { await vibre(pad, 140, 1, .8); setTimeout(() => vibre(pad, 220, .7, 1), 260); }
 export function surveille() {
   if (!navigator.hid) return;
   const voit = async () => { if (!lumieresActives() || !(dualSenses().length || dejaVue())) return; if ((await autorisees()).length) return eclaire(); if (demande) return; demande = true;
