@@ -1,16 +1,16 @@
 // Règles du combat. Ne touche jamais à la page : il reçoit des commandes et prévient par ev(type, données).
-import { dessineArtefact } from './artefacts.js?v=557';
-import { planche, prechauffe } from './sprites.js?v=557';
-import * as FL from './flamme.js?v=557';
-import { creeFamilier, majFamilier, dessineFamilier } from './familiers.js?v=557';
-import { parure, majPotion, grosPlanPotion } from './parure.js?v=557';
-import * as FX from './effets.js?v=557';
-import * as DV from './speciaux.js?v=557';
-import * as FT from './fatal.js?v=557';
-import * as LG from './dessins/legendes.js?v=557';
-import * as MS from './dessins/mises.js?v=557';
-import * as LB from './dessins/labyrinthe.js?v=557';
-import * as MT from './matiere.js?v=557';
+import { dessineArtefact } from './artefacts.js?v=560';
+import { planche, prechauffe } from './sprites.js?v=560';
+import * as FL from './flamme.js?v=560';
+import { creeFamilier, majFamilier, dessineFamilier } from './familiers.js?v=560';
+import { parure, majPotion, grosPlanPotion } from './parure.js?v=560';
+import * as FX from './effets.js?v=560';
+import * as DV from './speciaux.js?v=560';
+import * as FT from './fatal.js?v=560';
+import * as LG from './dessins/legendes.js?v=560';
+import * as MS from './dessins/mises.js?v=560';
+import * as LB from './dessins/labyrinthe.js?v=560';
+import * as MT from './matiere.js?v=560';
 // chaque jeu fournit son decor.js ; la page le transmet ici avant de créer un combat
 let D, CENTRE, RAYONS, COLONNES, ARBRES, fond, colonne, arbre, L, H;
 export const regleDecor = d => { D = d; ({ CENTRE, RAYONS, COLONNES, ARBRES, fond, colonne, arbre, L, H } = d); };
@@ -113,8 +113,8 @@ export class Combat {
   ouvreDuel(a, b) { const [x, y] = a.i ? [b, a] : [a, b]; this.bande = null; this.ent = this.ent.filter(e => e.deco && e.type !== 'divin'); this.duel = { j: [x, y], t: 0, pos: .5 + (x.niv - y.niv) * .06, av: [true, true], noms: [x.spe.nom, y.spe.nom] }; this.ev('duel'); }
   majDuel(dt, cmd) {
     const d = this.duel; d.t += dt; this.t += dt; if (d.vainqueur) { if (d.t > d.sortie) { const g = d.vainqueur, p = this.autre(g); this.duel = null; Object.assign(g, { etat: 'special', te: .23, lance: false, invul: .4 }); p.etat = 'libre'; p.invul = 0; p.entrave = { nom: 'etourdi', t: 1.1 }; p.immunise = 0; this.eclat = 1; this.secousse = 8; this.ev('finDuel', g); } return; }
-    if (d.t < DV.DUEL.intro) { d.j.forEach((j, i) => d.av[i] = !!cmd[j.i]?.attaque); return; }
-    d.j.forEach((j, i) => { const k = !!cmd[j.i]?.attaque; if (k && !d.av[i]) { d.pos += (i ? -1 : 1) * .021; this.ev('martele', j); } d.av[i] = k; });
+    if (d.t < DV.DUEL.intro) { d.j.forEach((j, i) => d.av[i] = !!cmd[j.i]?.special); return; } // on martèle la touche du coup spécial
+    d.j.forEach((j, i) => { const k = !!cmd[j.i]?.special; if (k && !d.av[i]) { d.pos += (i ? -1 : 1) * .021; this.ev('martele', j); } d.av[i] = k; });
     if (d.pos > .98 || d.pos < .02 || d.t > DV.DUEL.fin) { d.vainqueur = d.j[d.pos === .5 ? Math.random() * 2 | 0 : d.pos > .5 ? 0 : 1]; d.pos = d.vainqueur === d.j[0] ? .94 : .06; d.sortie = d.t + .9; this.ev('duelGagne', d.vainqueur); }
   }
   special(j) {
@@ -401,7 +401,7 @@ export class Ordi {
   constructor(n = 'heros') { this.n = FORCE_ORDI[n] || FORCE_ORDI.heros; this.t = 0; this.k = {}; this.cote = 1; }
   joue(c, j, dt) {
     const a = c.autre(j); if (!a) return {};
-    if (c.duel) { this.m = (this.m || 0) + dt; const p = .5 / (4.2 + (1 - this.n.reac) * 4.6); return { attaque: this.m % (p * 2) < p }; } // martèle plus ou moins vite
+    if (c.duel) { this.m = (this.m || 0) + dt; const p = .5 / (4.2 + (1 - this.n.reac) * 4.6); return { special: this.m % (p * 2) < p }; } // martèle plus ou moins vite
     if (c.bande) { if (c.bande !== this.vu) { this.vu = c.bande; this.rep = c.bande.j !== j && j.faveur >= 100 && Math.random() < this.n.esq * .8 ? .3 : -1; } return { special: this.rep > 0 && c.bande.t > this.rep }; }
     if (c.mode === 'libre') return this.jauge(c, j, a, dt);
     this.k = { ...this.k, attaque: false, special: false, esquive: false }; if ((this.t -= dt) > 0) return this.k;

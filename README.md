@@ -63,7 +63,7 @@ Police : déposer le fichier dans `commun/fonts/`, puis changer `nom` et `fichie
 - `decors.js` : les cinq arènes. Chaque personnage a la sienne (`decor` dans `data/personnages.json`), utilisée derrière lui sur sa fiche et proposée par défaut dans l'arène. `cadrage` est l'endroit du décor montré sur la fiche (0 à 640).
 - De minuit à 6 h, la nuit tombe et les feux d'artifice commencent. Pour l'essayer en journée : `arene.html?minuit=1`.
 - `speciaux_suivants` : les deuxième et troisième mouvements. Ils se gagnent aux niveaux `niveaux_speciaux` de `data/config.json` (1, 3 et 5).
-- Deux spéciaux en même temps ouvrent un duel de puissance : celui qui martèle le plus vite l'emporte.
+- Deux spéciaux en même temps ouvrent un duel de puissance : chacun martèle la touche de son coup spécial, le plus rapide l'emporte.
 
 - Fiche sur téléphone : `commun/combat/scene.js` dessine le décor en plusieurs plans et la vie du personnage (marche, coups, saut). Les cadres en pixels sont les variables `--pix-…` à la fin de `commun/css/style.css`.
 
