@@ -111,22 +111,36 @@ function lit(id, d) {
   const h = b0 & 15, oui = v => v ? 1 : 0, ax = v => Math.max(-1, Math.min(1, (v - 128) / 127.5));
   return { b: [oui(b0 & 0x20), oui(b0 & 0x40), oui(b0 & 0x10), oui(b0 & 0x80), oui(b1 & 1), oui(b1 & 2), l2 / 255, r2 / 255, oui(b1 & 0x10), oui(b1 & 0x20), oui(b1 & 0x40), oui(b1 & 0x80), oui([7, 0, 1].includes(h)), oui([3, 4, 5].includes(h)), oui([5, 6, 7].includes(h)), oui([1, 2, 3].includes(h)), oui(b2 & 1)], a: [ax(lx), ax(ly), ax(rx), ax(ry)] };
 }
-async function ouvre(dev) {
-  if (!dev.opened) await dev.open();
-  if (ouverts.includes(dev)) return; ouverts.push(dev);
-  dev.addEventListener('inputreport', e => { const s = lit(e.reportId, new Uint8Array(e.data.buffer, e.data.byteOffset, e.data.byteLength)); if (!s) return; const neuf = !etats.has(dev); etats.set(dev, { ...s, t: performance.now() }); if (neuf) dispatchEvent(new Event('manettes')); });
+// une seule ouverture par manette : deux ouvertures en même temps font échouer la seconde (et la couleur avec elle)
+const ouvertures = new WeakMap();
+function ouvre(dev) {
+  if (!ouvertures.has(dev)) ouvertures.set(dev, (async () => {
+    if (!dev.opened) await dev.open();
+    if (!ouverts.includes(dev)) ouverts.push(dev);
+    dev.addEventListener('inputreport', e => { const s = lit(e.reportId, new Uint8Array(e.data.buffer, e.data.byteOffset, e.data.byteLength)); if (!s) return; etats.set(dev, { ...s, t: performance.now() }); });
+  })().catch(e => { ouvertures.delete(dev); throw e; }));
+  return ouvertures.get(dev);
 }
-const brut = navigator.getGamepads ? navigator.getGamepads.bind(navigator) : null;
-if (brut && navigator.hid) navigator.getGamepads = () => {
-  const L = [...brut()]; while (L.length < 4) L.push(null); const t = performance.now(), vivants = ouverts.filter(d => t - (etats.get(d)?.t || -1e9) < 3000);
-  if (!vivants.length) return L;
-  const vrais = L.filter(p => p && estDualSense(p)).sort((a, b) => a.index - b.index), prises = new Set(places.values());
-  vivants.forEach((dev, k) => {
-    let i = places.get(dev); if (i == null) { i = vrais[k]?.index ?? L.findIndex((p, j) => !p && !prises.has(j)); if (i < 0) i = L.length; places.set(dev, i); prises.add(i); }
-    const s = etats.get(dev); L[i] = { index: i, id: L[i]?.id || `DualSense Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: ${hex4(dev.productId)})`, mapping: 'standard', connected: true, timestamp: s.t, buttons: s.b.map(v => ({ pressed: v > .5, touched: v > .5, value: v })), axes: s.a, vibrationActuator: null };
-  });
-  return L;
-};
+const brut = navigator.getGamepads ? navigator.getGamepads.bind(navigator) : null, sony = p => p && (estDualSense(p) || /054c/i.test(p.id));
+let annonces = new Set();
+if (brut && navigator.hid) {
+  navigator.getGamepads = () => {
+    const L = [...brut()]; while (L.length < 4) L.push(null); const t = performance.now(), vivants = ouverts.filter(d => t - (etats.get(d)?.t || -1e9) < 3000);
+    if (!vivants.length) return L;
+    const vrais = L.filter(sony).sort((a, b) => a.index - b.index), prises = new Set(places.values());
+    vivants.forEach((dev, k) => {
+      let i = places.get(dev); if (i == null) { i = vrais[k]?.index ?? L.findIndex((p, j) => !p && !prises.has(j)); if (i < 0) i = L.length; places.set(dev, i); prises.add(i); }
+      // toujours le même nom, quel que soit celui que le navigateur donne à la manette quand il ne la lit plus
+      const s = etats.get(dev); L[i] = { index: i, id: `DualSense Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: ${hex4(dev.productId)})`, mapping: 'standard', connected: true, timestamp: s.t, buttons: s.b.map(v => ({ pressed: v > .5, touched: v > .5, value: v })), axes: s.a, vibrationActuator: null };
+      if (!annonces.has(i)) { annonces.add(i); const e = new Event('gamepadconnected'); e.gamepad = L[i]; setTimeout(() => dispatchEvent(e)); }
+    });
+    // la même manette, revue par le navigateur sous un autre nom ou à une autre place : on la cache, la nôtre suffit
+    if (vrais.length <= vivants.length) for (const p of vrais) if (![...places.values()].includes(p.index)) L[p.index] = null;
+    return L;
+  };
+  // le navigateur croit la manette partie (il ne la lit plus) : tant qu'on la lit, elle reste là
+  addEventListener('gamepaddisconnected', e => { const t = performance.now(); if ([...places.entries()].some(([d, i]) => i === e.gamepad?.index && t - (etats.get(d)?.t || -1e9) < 3000)) e.stopImmediatePropagation(); }, true);
+}
 export function surveille() {
   if (!navigator.hid) return;
   const voit = async () => { if (!lumieresActives() || !(dualSenses().length || dejaVue())) return; if ((await autorisees()).length) return eclaire(); if (demande) return; demande = true;
