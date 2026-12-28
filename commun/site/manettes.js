@@ -152,13 +152,14 @@ export async function vibre(pad, ms = 350, fort = 1, faible = .7) {
 }
 // deux petits coups, comme un « bip » qu'on sent dans les mains
 export async function salue(pad) { await vibre(pad, 140, 1, .8); setTimeout(() => vibre(pad, 220, .7, 1), 260); }
+let surveillees = false;
 export function surveille() {
-  if (!navigator.hid) return;
+  if (!navigator.hid || surveillees) return; surveillees = true;
   const voit = async () => { if (!lumieresActives() || !(dualSenses().length || dejaVue())) return; if ((await autorisees()).length) return eclaire(); if (demande) return; demande = true;
     const geste = async () => { removeEventListener('pointerdown', geste, true); removeEventListener('keydown', geste, true); if (lumieresActives() && (dualSenses().length || dejaVue()) && await autoriseLumieres()) eclaire(); };
     addEventListener('pointerdown', geste, true); addEventListener('keydown', geste, true); };
   const branche = async () => { for (const d of await autorisees()) try { await ouvre(d); } catch { } };
-  addEventListener('gamepadconnected', voit); navigator.hid.addEventListener?.('connect', async () => { await branche(); eclaire(); }); branche().then(voit);
+  addEventListener('gamepadconnected', voit); navigator.hid.addEventListener?.('connect', async () => { await branche(); eclaire(); }); branche().then(async () => { if ((await autorisees()).length) eclaire(); else voit(); }); // déjà autorisées : couleurs tout de suite, à chaque page
   // une manette déjà branchée mais pas encore vue par la page apparaît au premier bouton pressé
   const t = setInterval(() => { if (dualSenses().length) { clearInterval(t); voit(); } }, 1500);
 }
