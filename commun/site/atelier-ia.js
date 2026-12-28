@@ -1,6 +1,6 @@
 // L'atelier IA : une description en quelques champs devient un prompt prêt à coller dans une IA, avec le skill du jeu à joindre
 // (outils/skills.py le régénère à chaque publication). La réponse de l'IA se colle ensuite ici : la page la vérifie et la met en place.
-import { D, el } from './commun.js?v=568';
+import { D, el } from './commun.js?v=569';
 
 const univers = () => location.pathname.split('/').at(-2) || D.config.jeu.id;
 export const lienSkill = nom => `skills/${univers().toLowerCase()}-${nom}.skill`;
