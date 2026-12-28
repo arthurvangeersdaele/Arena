@@ -794,3 +794,5 @@ html.nb,html.nb body{background:#000!important;color:#fff}
 .nb .maj-prete{background:#000!important;color:#fff!important;border:3px solid #fff!important;border-image:none!important;box-shadow:0 0 0 3px #000,5px 5px 0 3px #fff!important;border-radius:0!important}
 .nb .maj-prete:hover{background:#fff!important;color:#000!important}
 .nb .mode{color:var(--c-encre)}.nb .mode p{color:var(--c-encre)}
+.lum-pad{margin:.3rem auto 0;display:block;font-size:.9rem!important}
+.camp .lum-pad{justify-self:center}

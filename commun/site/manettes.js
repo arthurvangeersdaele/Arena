@@ -56,12 +56,23 @@ const signe = (id, d) => { const c = CRC([0xa2, id, ...d.subarray(0, d.length - 
 const sortie = (dev, id) => dev.collections.some(c => c.outputReports?.some(r => r.reportId === id));
 let seq = 0;
 // DualSense : rapport 0x02 en USB, 0x31 en Bluetooth (avec un en-tête et une somme de contrôle)
+async function envoie(dev, commun) {
+  if (sortie(dev, 0x02)) return dev.sendReport(0x02, commun);
+  const d = new Uint8Array(77); d[0] = (seq = (seq + 1) & 15) << 4; d[1] = 0x10; d.set(commun, 2); signe(0x31, d); return dev.sendReport(0x31, d);
+}
 async function couleur(dev, [r, g, b], k, premier) {
   if (!dev.opened) await dev.open();
-  const commun = new Uint8Array(47); commun[1] = 0x04 | 0x10; if (premier) { commun[38] = 0x02; commun[41] = 0x02; } commun[43] = VOYANTS[k % 4]; commun[44] = r; commun[45] = g; commun[46] = b;
-  if (sortie(dev, 0x02)) await dev.sendReport(0x02, commun);
-  else { const d = new Uint8Array(77); d[0] = (seq = (seq + 1) & 15) << 4; d[1] = 0x10; d.set(commun, 2); signe(0x31, d); await dev.sendReport(0x31, d); }
+  if (premier) {
+    // en Bluetooth, la manette n'écoute les rapports complets qu'après qu'on a lu son calibrage (rapport 0x05)
+    if (!sortie(dev, 0x02)) try { await dev.receiveFeatureReport(0x05); } catch { }
+    // puis on éteint la lueur bleue de démarrage (« light out ») avant de donner la couleur : envoyées ensemble, la manette peut garder son bleu
+    const prep = new Uint8Array(47); prep[38] = 0x02; prep[41] = 0x02; await envoie(dev, prep); await new Promise(r => setTimeout(r, 120));
+  }
+  const commun = new Uint8Array(47); commun[1] = 0x04 | 0x10; commun[42] = 0x00; commun[43] = VOYANTS[k % 4]; commun[44] = r; commun[45] = g; commun[46] = b;
+  await envoie(dev, commun);
 }
+// l'état des couleurs d'une DualSense : null (pas une DualSense, ou couleurs éteintes, ou navigateur sans WebHID), 'a-autoriser' ou 'autorisee'
+export async function etatLumiere(pad) { if (!couleurDe(pad)) return null; const m = modele(pad).p; return (await autorisees()).some(d => hex4(d.productId) === m) ? 'autorisee' : 'a-autoriser'; }
 const FILTRES = SENSE.map(p => ({ vendorId: 0x054c, productId: parseInt(p, 16) }));
 const autorisees = async () => { try { return (await navigator.hid.getDevices()).filter(d => d.vendorId === 0x054c && SENSE.includes(hex4(d.productId))); } catch { return []; } };
 // le réglage « Allumer les couleurs » : activé par défaut, ne concerne que les DualSense
@@ -79,7 +90,7 @@ export function couleurDe(pad) { if (!pad || !navigator.hid || !lumieresActives(
 export async function eclaire() {
   if (!navigator.hid || !lumieresActives()) return; const devs = await autorisees(); if (!devs.length) return; const pads = dualSenses(), libres = [...devs];
   const cibles = pads.length ? pads.map((p, k) => { const m = modele(p).p, i = Math.max(0, libres.findIndex(d => hex4(d.productId) === m)); return [libres.splice(i, 1)[0], k]; }).filter(x => x[0]) : devs.map((d, k) => [d, k]);
-  for (const [dev, k] of cibles) { try { await couleur(dev, COULEURS[k % COULEURS.length][1], k, !deja.has(dev)); deja.add(dev); } catch { } }
+  for (const [dev, k] of cibles) { try { await couleur(dev, COULEURS[k % COULEURS.length][1], k, !deja.has(dev)); deja.add(dev); } catch (e) { console.warn('Couleur de la DualSense non envoyée', e); } }
 }
 async function eteint() { for (const dev of await autorisees()) { try { await couleur(dev, [0, 0, 0], 0, false); } catch { } } }
 // à surveiller sur les pages de jeu : dès qu'une DualSense arrive, ses couleurs s'allument ; si le navigateur ne l'a pas encore autorisée,
