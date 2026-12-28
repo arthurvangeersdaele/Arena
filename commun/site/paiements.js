@@ -1,6 +1,6 @@
 // Les QR codes de paiement : des virements SEPA au format EPC069-12, que les applis bancaires lisent pour pré-remplir un virement.
 // Ils restent sur cet ordinateur (localStorage), jamais sur GitHub : un IBAN et un nom n'ont rien à faire dans le dépôt public.
-import { D, el, qr, croixFermer } from './commun.js?v=560';
+import { D, el, qr, croixFermer } from './commun.js?v=561';
 
 const CLE = () => `${D.config.jeu.id}.paiements`;
 export const liste = () => { try { return JSON.parse(localStorage.getItem(CLE())) || []; } catch { return []; } };

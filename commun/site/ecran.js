@@ -1,13 +1,13 @@
 // L'arène quand les portes sont ouvertes sur l'autre écran (page-portes.js) : les deux fenêtres se parlent par un canal du navigateur.
-import { mot, D, $, el, etat, niveau, prenom, rivalite, deuxEcrans, surEcrans } from './commun.js?v=560';
-import { anime } from '../combat/sprites.js?v=560';
-import { installe } from './verrou.js?v=560';
-import { canal, ouvrePortes } from './portes.js?v=560';
-import { seuil } from './seuil.js?v=560';
-import * as son from '../combat/son.js?v=560';
-import { suis, etatPlanning, dans, heure } from './planning.js?v=560';
-import { bandeau, dEnsuite } from './ensuite.js?v=560';
-import * as MN from './manettes.js?v=560';
+import { mot, D, $, el, etat, niveau, prenom, rivalite, deuxEcrans, surEcrans } from './commun.js?v=561';
+import { anime } from '../combat/sprites.js?v=561';
+import { installe } from './verrou.js?v=561';
+import { canal, ouvrePortes } from './portes.js?v=561';
+import { seuil } from './seuil.js?v=561';
+import * as son from '../combat/son.js?v=561';
+import { suis, etatPlanning, dans, heure } from './planning.js?v=561';
+import { bandeau, dEnsuite } from './ensuite.js?v=561';
+import * as MN from './manettes.js?v=561';
 export function ouvre(A) {
   const ch = canal(), S = { appel: 90, scan: 40, ...D.config.soiree }, dit = (t, x = {}) => ch.postMessage({ de: 'ecran', t, ...x }); let etape = 'libre', ids = [], file = [], plan = [], fin = null, passe = false, depuis = Date.now(), tours = 0, reste = 0, films = [], vues = Date.now(), seules = false; // seules : plus de nouvelles des portes
   const V = el('div', { class: 'ec-voile' }), barre = el('div', { class: 'ec-bas cache' }); document.body.append(barre); $('#scene').append(V);

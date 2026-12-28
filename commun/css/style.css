@@ -796,4 +796,4 @@ html.nb,html.nb body{background:#000!important;color:#fff}
 .nb .mode{color:var(--c-encre)}.nb .mode p{color:var(--c-encre)}
 .lum-pad{margin:.3rem auto 0;display:block;font-size:.9rem!important}
 .camp .lum-pad{justify-self:center}
-.pad-hud-n{display:inline-flex;vertical-align:middle;margin-right:.35em}.pad-hud{color:var(--c-encre);width:1.15em;height:1.15em;filter:drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff) drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff)}
+.pad-hud-n{display:inline-flex;vertical-align:middle;margin-right:.35em}.cote:last-child .pad-hud-n{margin-right:0;margin-left:.35em}.pad-hud{color:var(--c-encre);width:1.15em;height:1.15em;filter:drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff) drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff)}
