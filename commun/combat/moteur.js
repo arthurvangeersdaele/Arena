@@ -1,16 +1,16 @@
 // Règles du combat. Ne touche jamais à la page : il reçoit des commandes et prévient par ev(type, données).
-import { dessineArtefact } from './artefacts.js?v=561';
-import { planche, prechauffe } from './sprites.js?v=561';
-import * as FL from './flamme.js?v=561';
-import { creeFamilier, majFamilier, dessineFamilier } from './familiers.js?v=561';
-import { parure, majPotion, grosPlanPotion } from './parure.js?v=561';
-import * as FX from './effets.js?v=561';
-import * as DV from './speciaux.js?v=561';
-import * as FT from './fatal.js?v=561';
-import * as LG from './dessins/legendes.js?v=561';
-import * as MS from './dessins/mises.js?v=561';
-import * as LB from './dessins/labyrinthe.js?v=561';
-import * as MT from './matiere.js?v=561';
+import { dessineArtefact } from './artefacts.js?v=564';
+import { planche, prechauffe } from './sprites.js?v=564';
+import * as FL from './flamme.js?v=564';
+import { creeFamilier, majFamilier, dessineFamilier } from './familiers.js?v=564';
+import { parure, majPotion, grosPlanPotion } from './parure.js?v=564';
+import * as FX from './effets.js?v=564';
+import * as DV from './speciaux.js?v=564';
+import * as FT from './fatal.js?v=564';
+import * as LG from './dessins/legendes.js?v=564';
+import * as MS from './dessins/mises.js?v=564';
+import * as LB from './dessins/labyrinthe.js?v=564';
+import * as MT from './matiere.js?v=564';
 // chaque jeu fournit son decor.js ; la page le transmet ici avant de créer un combat
 let D, CENTRE, RAYONS, COLONNES, ARBRES, fond, colonne, arbre, L, H;
 export const regleDecor = d => { D = d; ({ CENTRE, RAYONS, COLONNES, ARBRES, fond, colonne, arbre, L, H } = d); };
@@ -110,11 +110,11 @@ export class Combat {
     const n = Math.min(j.nSpe, j.faveur / 100 | 0); j.niv = n; j.spe = j.sp[n - 1]; j.faveur -= n * 100; j.tampon = 0; j.etat = 'special'; j.te = .5; j.lance = false; j.invul = .3; this.anime(j, 'special');
     if (this.mode === 'combat') { if (this.bande) { this.ouvreDuel(this.bande.j, j); return; } this.bande = { j, t: 0, fin: [.85, 1, 1.25][n - 1], nom: j.spe.nom, niv: n }; } this.ev('invoque', j);
   }
-  ouvreDuel(a, b) { const [x, y] = a.i ? [b, a] : [a, b]; this.bande = null; this.ent = this.ent.filter(e => e.deco && e.type !== 'divin'); this.duel = { j: [x, y], t: 0, pos: .5 + (x.niv - y.niv) * .06, av: [true, true], noms: [x.spe.nom, y.spe.nom] }; this.ev('duel'); }
+  ouvreDuel(a, b) { const [x, y] = a.i ? [b, a] : [a, b]; this.bande = null; this.ent = this.ent.filter(e => e.deco && e.type !== 'divin'); this.duel = { j: [x, y], t: 0, pos: .5 + (x.niv - y.niv) * .06, av: [true, true], noms: [x.spe.nom, y.spe.nom], coups: [0, 0] }; this.ev('duel'); }
   majDuel(dt, cmd) {
     const d = this.duel; d.t += dt; this.t += dt; if (d.vainqueur) { if (d.t > d.sortie) { const g = d.vainqueur, p = this.autre(g); this.duel = null; Object.assign(g, { etat: 'special', te: .23, lance: false, invul: .4 }); p.etat = 'libre'; p.invul = 0; p.entrave = { nom: 'etourdi', t: 1.1 }; p.immunise = 0; this.eclat = 1; this.secousse = 8; this.ev('finDuel', g); } return; }
     if (d.t < DV.DUEL.intro) { d.j.forEach((j, i) => d.av[i] = !!cmd[j.i]?.special); return; } // on martèle la touche du coup spécial
-    d.j.forEach((j, i) => { const k = !!cmd[j.i]?.special; if (k && !d.av[i]) { d.pos += (i ? -1 : 1) * .021; this.ev('martele', j); } d.av[i] = k; });
+    d.j.forEach((j, i) => { const k = !!cmd[j.i]?.special; if (k && !d.av[i]) { d.pos += (i ? -1 : 1) * .021; d.coups[i]++; this.ev('martele', j); } d.av[i] = k; });
     if (d.pos > .98 || d.pos < .02 || d.t > DV.DUEL.fin) { d.vainqueur = d.j[d.pos === .5 ? Math.random() * 2 | 0 : d.pos > .5 ? 0 : 1]; d.pos = d.vainqueur === d.j[0] ? .94 : .06; d.sortie = d.t + .9; this.ev('duelGagne', d.vainqueur); }
   }
   special(j) {
