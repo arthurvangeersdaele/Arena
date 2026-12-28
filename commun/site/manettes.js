@@ -61,7 +61,7 @@ async function envoie(dev, commun) {
   const d = new Uint8Array(77); d[0] = (seq = (seq + 1) & 15) << 4; d[1] = 0x10; d.set(commun, 2); signe(0x31, d); return dev.sendReport(0x31, d);
 }
 async function couleur(dev, [r, g, b], k, premier) {
-  if (!dev.opened) await dev.open();
+  await ouvre(dev);
   if (premier) {
     // en Bluetooth, la manette n'écoute les rapports complets qu'après qu'on a lu son calibrage (rapport 0x05)
     if (!sortie(dev, 0x02)) try { await dev.receiveFeatureReport(0x05); } catch { }
@@ -82,7 +82,9 @@ export const regleLumieres = v => { try { localStorage.setItem(CLE, v ? '1' : '0
 export const lumieresPossibles = () => !!navigator.hid;
 export const dualSenses = () => [...(navigator.getGamepads?.() || [])].filter(p => p && estDualSense(p)).sort((a, b) => a.index - b.index);
 // la première fois, le navigateur doit montrer sa liste pour qu'on autorise la manette ; il s'en souvient ensuite
-export async function autoriseLumieres() { if (!navigator.hid) return 0; try { await navigator.hid.requestDevice({ filters: FILTRES }); } catch { } return (await autorisees()).length; }
+export async function autoriseLumieres() { if (!navigator.hid) return 0; try { await navigator.hid.requestDevice({ filters: FILTRES }); } catch { } const n = (await autorisees()).length; if (n) { try { localStorage.setItem('arena.hid', '1'); } catch { } for (const d of await autorisees()) try { await ouvre(d); } catch { } } return n; }
+// déjà autorisée une fois sur cet ordinateur : si le navigateur l'a oubliée (il garde l'autorisation tant qu'il le peut), on la redemande au premier clic
+const dejaVue = () => { try { return localStorage.getItem('arena.hid') === '1'; } catch { return false; } };
 const deja = new WeakSet(), hexa = c => '#' + c.map(v => v.toString(16).padStart(2, '0')).join('');
 // la couleur d'une manette (null si ce n'est pas une DualSense, ou si les couleurs sont éteintes) : son rang parmi les DualSense branchées
 export function couleurDe(pad) { if (!pad || !navigator.hid || !lumieresActives() || !estDualSense(pad)) return null; const k = Math.max(0, dualSenses().findIndex(p => p.index === pad.index)), [nom, rgb] = COULEURS[k % COULEURS.length]; return { nom, rgb, hex: hexa(rgb), k }; }
@@ -96,12 +98,42 @@ async function eteint() { for (const dev of await autorisees()) { try { await co
 // à surveiller sur les pages de jeu : dès qu'une DualSense arrive, ses couleurs s'allument ; si le navigateur ne l'a pas encore autorisée,
 // sa liste s'ouvre au premier clic ou à la première touche (une seule fois par visite ; un refus n'est pas redemandé)
 let demande = false;
+// ---------- lire la DualSense nous-mêmes ----------
+// En Bluetooth, dès qu'on lui parle (couleur), la DualSense passe en rapports complets que l'API Gamepad du navigateur ne lit plus :
+// la manette paraît branchée mais ne commande plus rien, même après un rechargement. On lit donc ses rapports (WebHID) et on les rend
+// sous la forme d'une manette standard, à la même place dans navigator.getGamepads(). En USB, ça ne change rien à ce qu'on lit.
+const etats = new Map(), places = new Map(), ouverts = [];
+function lit(id, d) {
+  let lx, ly, rx, ry, l2, r2, b0, b1, b2;
+  if (id === 0x31 || (id === 0x01 && d.length > 20)) { const o = id === 0x31 ? 1 : 0; [lx, ly, rx, ry, l2, r2] = d.slice(o, o + 6); [b0, b1, b2] = d.slice(o + 7, o + 10); }
+  else if (id === 0x01 && d.length >= 9) [lx, ly, rx, ry, b0, b1, b2, l2, r2] = d.slice(0, 9);
+  else return null;
+  const h = b0 & 15, oui = v => v ? 1 : 0, ax = v => Math.max(-1, Math.min(1, (v - 128) / 127.5));
+  return { b: [oui(b0 & 0x20), oui(b0 & 0x40), oui(b0 & 0x10), oui(b0 & 0x80), oui(b1 & 1), oui(b1 & 2), l2 / 255, r2 / 255, oui(b1 & 0x10), oui(b1 & 0x20), oui(b1 & 0x40), oui(b1 & 0x80), oui([7, 0, 1].includes(h)), oui([3, 4, 5].includes(h)), oui([5, 6, 7].includes(h)), oui([1, 2, 3].includes(h)), oui(b2 & 1)], a: [ax(lx), ax(ly), ax(rx), ax(ry)] };
+}
+async function ouvre(dev) {
+  if (!dev.opened) await dev.open();
+  if (ouverts.includes(dev)) return; ouverts.push(dev);
+  dev.addEventListener('inputreport', e => { const s = lit(e.reportId, new Uint8Array(e.data.buffer, e.data.byteOffset, e.data.byteLength)); if (!s) return; const neuf = !etats.has(dev); etats.set(dev, { ...s, t: performance.now() }); if (neuf) dispatchEvent(new Event('manettes')); });
+}
+const brut = navigator.getGamepads ? navigator.getGamepads.bind(navigator) : null;
+if (brut && navigator.hid) navigator.getGamepads = () => {
+  const L = [...brut()]; while (L.length < 4) L.push(null); const t = performance.now(), vivants = ouverts.filter(d => t - (etats.get(d)?.t || -1e9) < 3000);
+  if (!vivants.length) return L;
+  const vrais = L.filter(p => p && estDualSense(p)).sort((a, b) => a.index - b.index), prises = new Set(places.values());
+  vivants.forEach((dev, k) => {
+    let i = places.get(dev); if (i == null) { i = vrais[k]?.index ?? L.findIndex((p, j) => !p && !prises.has(j)); if (i < 0) i = L.length; places.set(dev, i); prises.add(i); }
+    const s = etats.get(dev); L[i] = { index: i, id: L[i]?.id || `DualSense Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: ${hex4(dev.productId)})`, mapping: 'standard', connected: true, timestamp: s.t, buttons: s.b.map(v => ({ pressed: v > .5, touched: v > .5, value: v })), axes: s.a, vibrationActuator: null };
+  });
+  return L;
+};
 export function surveille() {
   if (!navigator.hid) return;
-  const voit = async () => { if (!lumieresActives() || !dualSenses().length) return; if ((await autorisees()).length) return eclaire(); if (demande) return; demande = true;
-    const geste = async () => { removeEventListener('pointerdown', geste, true); removeEventListener('keydown', geste, true); if (lumieresActives() && dualSenses().length && await autoriseLumieres()) eclaire(); };
+  const voit = async () => { if (!lumieresActives() || !(dualSenses().length || dejaVue())) return; if ((await autorisees()).length) return eclaire(); if (demande) return; demande = true;
+    const geste = async () => { removeEventListener('pointerdown', geste, true); removeEventListener('keydown', geste, true); if (lumieresActives() && (dualSenses().length || dejaVue()) && await autoriseLumieres()) eclaire(); };
     addEventListener('pointerdown', geste, true); addEventListener('keydown', geste, true); };
-  addEventListener('gamepadconnected', voit); navigator.hid.addEventListener?.('connect', () => eclaire()); voit();
+  const branche = async () => { for (const d of await autorisees()) try { await ouvre(d); } catch { } };
+  addEventListener('gamepadconnected', voit); navigator.hid.addEventListener?.('connect', async () => { await branche(); eclaire(); }); branche().then(voit);
   // une manette déjà branchée mais pas encore vue par la page apparaît au premier bouton pressé
   const t = setInterval(() => { if (dualSenses().length) { clearInterval(t); voit(); } }, 1500);
 }

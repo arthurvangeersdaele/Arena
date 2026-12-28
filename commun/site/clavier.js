@@ -1,6 +1,6 @@
 // Le clavier du DJ : la disposition de ce clavier-ci (lue par le navigateur quand il le permet), avec les touches des platines en couleur.
-import { el, croixFermer } from './commun.js?v=548';
-import { EFFETS, AMBIANCES } from './musique-decor.js?v=548';
+import { el, croixFermer } from './commun.js?v=550';
+import { EFFETS, AMBIANCES } from './musique-decor.js?v=550';
 
 // codes physiques des touches, rangée par rangée ; le nombre après « : » est la largeur de la touche
 const RANGEES = [
