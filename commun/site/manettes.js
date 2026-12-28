@@ -47,7 +47,8 @@ export function noms(liste) { const m = liste.map(modele), n = {}; m.forEach(x =
 // Seule la DualSense (PS5) est allumée. La couleur suit l'ordre d'arrivée des manettes sur le site, pas le côté :
 // la première DualSense détectée est toujours rouge sang, la deuxième vert émeraude, puis or, puis bleue ; ses voyants de joueur montrent 1, 2, 3 ou 4.
 // Le menu des manettes dit la couleur, et l'anneau sous le personnage la prend.
-export const COULEURS = [['rouge', [150, 10, 24]], ['vert', [18, 150, 96]], ['or', [255, 168, 24]], ['bleu', [40, 120, 255]]];
+// [nom, couleur à l'écran, couleur envoyée à la barre lumineuse] : les DEL bleuissent les verts, la barre reçoit donc un vert moins bleu
+export const COULEURS = [['rouge', [150, 10, 24]], ['vert', [18, 150, 96], [24, 170, 22]], ['or', [255, 168, 24]], ['bleu', [40, 120, 255]]];
 const VOYANTS = [0x04, 0x0a, 0x15, 0x1b];
 const SENSE = ['0ce6', '0df2'], hex4 = n => n.toString(16).padStart(4, '0');
 export const estDualSense = pad => { const m = modele(pad); return m.v === '054c' && SENSE.includes(m.p) || /dualsense/i.test(pad?.id || ''); };
@@ -92,7 +93,7 @@ export function couleurDe(pad) { if (!pad || !navigator.hid || !lumieresActives(
 export async function eclaire() {
   if (!navigator.hid || !lumieresActives()) return; const devs = await autorisees(); if (!devs.length) return; const pads = dualSenses(), libres = [...devs];
   const cibles = pads.length ? pads.map((p, k) => { const m = modele(p).p, i = Math.max(0, libres.findIndex(d => hex4(d.productId) === m)); return [libres.splice(i, 1)[0], k]; }).filter(x => x[0]) : devs.map((d, k) => [d, k]);
-  for (const [dev, k] of cibles) { try { await couleur(dev, COULEURS[k % COULEURS.length][1], k, !deja.has(dev)); deja.add(dev); } catch (e) { console.warn('Couleur de la DualSense non envoyée', e); } }
+  for (const [dev, k] of cibles) { try { { const C2 = COULEURS[k % COULEURS.length]; await couleur(dev, C2[2] || C2[1], k, !deja.has(dev)); } deja.add(dev); } catch (e) { console.warn('Couleur de la DualSense non envoyée', e); } }
 }
 async function eteint() { for (const dev of await autorisees()) { try { await couleur(dev, [0, 0, 0], 0, false); } catch { } } }
 // à surveiller sur les pages de jeu : dès qu'une DualSense arrive, ses couleurs s'allument ; si le navigateur ne l'a pas encore autorisée,
