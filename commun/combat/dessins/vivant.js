@@ -1,6 +1,6 @@
 // Le vivant des coups spéciaux, dessiné d'après photos puis pixelisé (voir REFERENCES_ATTAQUES.md) :
 // chaque forme suit l'anatomie réelle, la lumière vient d'en haut à gauche, les ombres sont portées. Rien n'est une forme géométrique de base.
-import * as MT from '../matiere.js?v=571';
+import * as MT from '../matiere.js?v=572';
 const TAU = Math.PI * 2;
 
 // ---------- outils de dessin doux (avant pixelisation) ----------

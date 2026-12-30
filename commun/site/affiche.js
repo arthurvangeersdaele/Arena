@@ -1,11 +1,10 @@
 // Les quatre dessins du mode d'emploi à afficher : sa carte, un trésor, se présenter, gagner. 124 × 100 pixels, agrandis sans flou.
-import { D, el, vitrine } from './commun.js?v=571';
-import { U } from '../combat/univers.js?v=571';
-import { planche } from '../combat/sprites.js?v=571';
-import { FACADE } from './facade.js?v=571';
-import { lointains, terrasse, podium } from './mont.js?v=571';
-import { dessin } from './carte-tresor.js?v=571';
-import { plaque } from './panneaux.js?v=571';
+import { D, el, vitrine } from './commun.js?v=572';
+import { U } from '../combat/univers.js?v=572';
+import { planche } from '../combat/sprites.js?v=572';
+import { FACADE } from './facade.js?v=572';
+import { lointains, terrasse, podium } from './mont.js?v=572';
+import { dessin } from './carte-tresor.js?v=572';
 const E = '#10203c', W = 248, H = 200;
 const art = (f, W = 248, H = 200, k = 'em-art') => { const c = el('canvas', { width: W, height: H, class: k }), g = c.getContext('2d'); g.imageSmoothingEnabled = false; f(g, (x, y, w, h, k) => { g.fillStyle = k; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }); return c; };
 // un QR code pour le décor, sans rien dedans : trois repères et des carrés
@@ -93,5 +92,61 @@ export const artPrive = () => art((g, r) => {
 }, L0, 214, 'af-art');
 
 
-// les panneaux de la salle (accès PMR, toilettes, bar) : une plaque de pierre bordée d'or, le pictogramme au centre
-export const artPanneau = nom => art((g, r) => plaque(r, L0, 214, nom), L0, 214, 'af-art');
+
+// les lieux de la salle : une scène colorée avec des personnages de l'univers, sans règle écrite
+const MARBRE = ['#7d8798', '#b9c0cc', '#e3e7ee', '#ffffff'], OR = '#f0bf45';
+const pers = (g, id, x, y, sens = 1, nom = 'repos', i = 0) => { g.fillStyle = 'rgba(40,24,30,.3)'; g.fillRect(x - 15, y - 2, 30, 4); perso(g, D.modeles.find(p => p.id === id) || gens()[i], x, y, 1, nom, sens, i); };
+const colonne = (r, x, y, h) => { r(x - 2, y, 16, 6, E); r(x - 1, y + 1, 14, 4, MARBRE[2]); r(x, y + 6, 12, h - 6, E); r(x + 1, y + 6, 10, h - 6, MARBRE[2]); r(x + 1, y + 6, 2, h - 6, MARBRE[3]); r(x + 8, y + 6, 3, h - 6, MARBRE[1]); };
+const arche = (r, x, y, w, h, c, bord) => {
+  const R = w / 2, cx = x + R, cy = y + R;
+  for (let t = y - 3; t <= cy; t++) { const dy = t - cy, k = Math.sqrt(Math.max(0, (R + 3) ** 2 - dy * dy)); r(cx - k, t, 2 * k, 1, bord); }
+  r(x - 3, cy, w + 6, y + h - cy, bord);
+  for (let t = y; t <= cy; t++) { const dy = t - cy, k = Math.sqrt(Math.max(0, R * R - dy * dy)); r(cx - k, t, 2 * k, 1, c); }
+  r(x, cy, w, y + h - cy, c);
+};
+const amphore = (r, x, y) => { for (let dy = 0; dy < 24; dy++) { const w = Math.round(6 + 9 * Math.sin(dy / 23 * Math.PI)); r(Math.round(x - w / 2), y - 24 + dy, w, 1, '#b8642e'); } r(x - 4, y - 30, 8, 7, '#b8642e'); r(x - 5, y - 32, 10, 2, E); };
+
+export const artAcces = () => art((g, r) => {
+  ciel(r, 150); g.drawImage(lointains(L0, 214, 110, 4, false), 0, 0);
+  r(0, 190, L0, 24, '#c9b58a'); r(0, 190, L0, 3, MARBRE[3]);
+  const sol = x => 196 - (x - 40) * 0.18; // la rampe monte jusqu'à l'entrée du temple
+  for (let x = 40; x < 262; x++) { const y = Math.round(sol(x)); r(x, y, 1, 214 - y, MARBRE[1]); r(x, y, 1, 2, MARBRE[3]); r(x, y - 14, 1, 2, E); if (x % 12 === 0) r(x, y - 12, 2, 12, E); }
+  r(262, 96, 96, 94, MARBRE[2]); r(262, 96, 96, 5, OR); r(262, 101, 96, 2, E); r(262, 190, 96, 4, MARBRE[1]);
+  arche(r, 292, 124, 36, 66, '#2a2040', '#c98f26');
+  colonne(r, 266, 112, 78); colonne(r, 336, 112, 78);
+  pers(g, 'hermes', 66, Math.round(sol(66)), 1, 'repos', 0);
+  pers(g, 'athena', 236, Math.round(sol(236)), -1, 'repos', 1);
+  cadre(r); r(0, 211, L0, 3, E);
+}, L0, 214, 'af-art');
+
+export const artToilettes = () => art((g, r) => {
+  r(0, 0, L0, 186, MARBRE[2]); for (let x = 0; x < L0; x += 30) r(x, 0, 2, 186, MARBRE[1]);
+  r(0, 186, L0, 28, MARBRE[1]); r(0, 186, L0, 3, MARBRE[3]);
+  for (const [x, c] of [[40, '#1f2f55'], [234, '#6e2236']]) { arche(r, x, 60, 90, 126, c, '#c98f26'); r(x + 42, 50, 6, 6, OR); }
+  pers(g, 'hermes', 85, 190, 1, 'repos', 2);
+  pers(g, 'aphrodite', 279, 190, -1, 'repos', 3);
+  cadre(r); r(0, 211, L0, 3, E);
+}, L0, 214, 'af-art');
+
+export const artBar = () => art((g, r) => {
+  r(0, 0, L0, 214, '#5a3a1e'); for (let x = 0; x < L0; x += 24) r(x, 0, 2, 150, '#462c14');
+  r(0, 150, L0, 64, '#2f1d10');
+  pers(g, 'dionysos', 300, 150, -1, 'repos', 4);
+  r(20, 150, L0 - 40, 12, '#8a5a2b'); r(20, 150, L0 - 40, 2, OR); r(20, 162, L0 - 40, 52, '#4a2e15'); for (let x = 20; x < L0 - 20; x += 20) r(x, 162, 1, 52, '#3b2411');
+  amphore(r, 64, 150); amphore(r, 124, 150);
+  r(176, 128, 9, 22, OR); r(177, 132, 7, 14, '#6b1f3a');
+  pers(g, 'hermes', 96, 210, 1, 'repos', 5);
+  cadre(r); r(0, 211, L0, 3, E);
+}, L0, 214, 'af-art');
+
+export const artReserve = () => art((g, r) => {
+  r(0, 0, L0, 190, '#6b7388'); for (let y = 0; y < 190; y += 18) { r(0, y, L0, 2, '#5b6378'); for (let x = (y / 18) % 2 ? 0 : 24; x < L0; x += 48) r(x, y, 2, 18, '#5b6378'); }
+  r(0, 190, L0, 24, '#4a4f5e'); r(0, 190, L0, 3, '#6b7388');
+  arche(r, 112, 50, 140, 140, '#2a2f3c', '#3a3f4d');
+  for (let x = 122; x < 244; x += 12) r(x, 80, 3, 110, '#8a92a6');
+  for (const y of [100, 140, 170]) r(118, y, 128, 3, '#8a92a6');
+  for (const x of [96, 258]) { r(x - 2, 96, 4, 40, '#3a2e1c'); r(x - 4, 84, 8, 12, OR); r(x - 2, 80, 4, 6, '#e86a6a'); }
+  pers(g, 'achille', 74, 192, 1, 'repos', 6);
+  pers(g, 'ares', 290, 192, -1, 'repos', 7);
+  cadre(r); r(0, 211, L0, 3, E);
+}, L0, 214, 'af-art');

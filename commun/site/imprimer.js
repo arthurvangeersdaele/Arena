@@ -1,14 +1,14 @@
 // Tout ce qui s'imprime, au même endroit : un aperçu par-dessus la page Ressources, avec la clé si elle est utile, le PDF et l'impression.
-import { D, el, typo, identifie, croixFermer } from './commun.js?v=571';
-import { serrure, codesPublies, aCoffre, lit } from './coffre.js?v=571';
-import { boutonPdf } from './pdf.js?v=571';
-import { objetDe } from './tresors.js?v=571';
-import { carteTresor, dosTresor, carteDon, dosDon } from './carte-tresor.js?v=571';
-import { planche9 } from './cartes-personnages.js?v=571';
-import * as F from './feuilles.js?v=571';
-import { dessin as clavierDj, dispositionLue } from './clavier.js?v=571';
-import { suis, heure } from './planning.js?v=571';
-import { liste as paiements, pagePaiement } from './paiements.js?v=571';
+import { D, el, typo, identifie, croixFermer } from './commun.js?v=572';
+import { serrure, codesPublies, aCoffre, lit } from './coffre.js?v=572';
+import { boutonPdf } from './pdf.js?v=572';
+import { objetDe } from './tresors.js?v=572';
+import { carteTresor, dosTresor, carteDon, dosDon } from './carte-tresor.js?v=572';
+import { planche9 } from './cartes-personnages.js?v=572';
+import * as F from './feuilles.js?v=572';
+import { dessin as clavierDj, dispositionLue } from './clavier.js?v=572';
+import { suis, heure } from './planning.js?v=572';
+import { liste as paiements, pagePaiement } from './paiements.js?v=572';
 const doc = (k, c) => { const n = el('section', { class: `doc doc-${k}` }); n.append(...c); return n; }, neuf = l => Array.from({ length: Math.ceil(l.length / 9) }, (_, i) => l.slice(i * 9, i * 9 + 9)), bt = (t, f, c = '') => el('button', { type: 'button', class: `bouton ${c}`, onclick: f }, t);
 let plan = [], codes = null, cle = null, clairs = {}, choisis = null, vue = null; suis({ maj(l) { plan = l; if (['programme', 'inscriptions'].includes(vue?.k)) vue.dessine(); }, change() { }, bientot() { } });
 const prepares = () => { try { return JSON.parse(localStorage.getItem(`${D.config.jeu.id}.atelier`)) || []; } catch { return []; } };
@@ -16,12 +16,16 @@ const magasin = () => { const t = D.tresors.find(t => t.magasin); if (!t) return
 const tresors = () => { const lot = prepares(); return [...lot, ...D.tresors.filter(t => !lot.some(x => x.empreinte === t.empreinte))].filter(t => !t.de && (t.corne || objetDe(t.objet))).map(t => t.secret || !clairs[t.empreinte] ? t : { ...t, ...clairs[t.empreinte], lieu: t.lieu || clairs[t.empreinte].lieu }); };
 const persos = () => D.personnages.filter(p => !choisis || choisis.has(p.id)), pl = (n, t) => `${n} ${t}${n > 1 ? 's' : ''}`;
 // pages : une fonction par vue de l'aperçu, qui rend une feuille, ou le recto et le verso. ferme : il faut encore la clé.
+// les quantités de chaque affiche, choisies dans « Toutes les affiches »
+const TOUTES = ['prive', 'emploi', 'file', 'inscriptions', 'commandes', 'soin', 'platines', 'paiements', 'acces', 'toilettes', 'bar', 'reserve'], tirages = {}, tirage = k => tirages[k] ?? 1;
+const tousLesTirages = () => TOUTES.flatMap(k => Array.from({ length: tirage(k) }, () => DOCS[k].pages()).flat());
+const quantites = redessine => el('div', { class: 'im-quantites', style: 'display:grid;grid-template-columns:1fr 1fr;gap:.4em 1.2em' }, TOUTES.map(k => el('label', { style: 'display:flex;justify-content:space-between;align-items:center;gap:.6em' }, el('span', {}, DOCS[k].nom), el('input', { type: 'number', min: '0', max: '99', value: String(tirage(k)), style: 'width:4.5em', onchange(e) { tirages[k] = Math.max(0, Math.min(99, parseInt(e.target.value, 10) || 0)); e.target.value = String(tirages[k]); redessine(); } }))));
 export const DOCS = {
   personnages: { nom: 'Cartes des personnages', fichier: 'cartes_personnages', recto: true, pages: () => neuf(persos()).map(l => () => planche9(l, codes || {})), ferme: () => !codes, note: () => `${pl(persos().length, 'carte')}, neuf par feuille.`, ouvre: async () => { const o = await codesPublies(); codes = Object.fromEntries(D.personnages.filter(p => o[p.empreinte]).map(p => [p.id, o[p.empreinte]])); }, options: choix },
   tresors: { nom: 'Cartes des trésors', fichier: 'cartes_tresors', recto: true, pages: () => neuf(tresors()).map(l => () => [el('section', { class: 'tr-feuille' }, l.map(carteTresor)), el('section', { class: 'tr-feuille verso' }, l.map(dosTresor))]), ferme: () => tresors().some(t => !t.secret), note: () => tresors().length ? `${pl(tresors().length, 'carte')}, à cacher ou à donner.` : 'Aucun trésor pour le moment. Ils se créent dans « Trésors et sondage ».', ouvre: () => Promise.all(tresors().filter(t => t.coffre && !t.secret).map(async t => { try { const [secret, lieu] = JSON.parse(await lit(t.coffre)); clairs[t.empreinte] = { secret, lieu }; } catch { } })) },
   commandes: { nom: 'Affiche des commandes', fichier: 'affiche_des_commandes', pages: () => [() => [doc('commandes', F.commandes())]], note: () => "À poser près de l'arène." },
   // toutes les affiches d'un coup, dans l'ordre de la fenêtre Affiches : un seul PDF, une affiche par page
-  affiches: { nom: 'Toutes les affiches', fichier: 'toutes_les_affiches', pages: () => ['prive', 'emploi', 'file', 'inscriptions', 'commandes', 'soin', 'platines', 'paiements', 'acces', 'toilettes', 'bar', 'reserve'].flatMap(k => DOCS[k].pages()), note: () => `Onze affiches${paiements().length ? ` et ${pl(paiements().length, 'QR code')} de paiement` : ''}, une page A4 chacun.` },
+  affiches: { nom: 'Toutes les affiches', fichier: 'toutes_les_affiches', pages: () => tousLesTirages(), note: () => `${pl(tousLesTirages().length, 'page')} au total, une page A4 chacune.`, options: quantites },
   acces: { nom: 'Affiche « Accès PMR »', fichier: 'affiche_acces_pmr', pages: () => [() => [doc('affiche doc-soin', F.acces())]], note: () => "Sur l'accès réservé, à hauteur des yeux." },
   toilettes: { nom: 'Affiche « Toilettes »', fichier: 'affiche_toilettes', pages: () => [() => [doc('affiche doc-soin', F.toilettes())]], note: () => 'Sur la porte des toilettes.' },
   bar: { nom: 'Affiche « Bar »', fichier: 'affiche_bar', pages: () => [() => [doc('affiche doc-soin', F.bar())]], note: () => 'Au comptoir, ou à côté des boissons.' },

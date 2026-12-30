@@ -1,13 +1,13 @@
 // Écran d'attente de l'ordinateur central : les personnages défilent, avec le classement, le prochain combat et le planning.
 // Il s'ouvre seul quand personne ne touche à rien, ou avec « Écran d'attente » en haut. N'importe quelle touche le ferme.
-import { D, el, etat, niveau, tournoi, qr, prenom } from './commun.js?v=571';
-import * as MA from './messages-attente.js?v=571';
-import { centrale } from './sceau.js?v=571';
-import { liste as paiements, qrPaiement, iban } from './paiements.js?v=571';
-import { U } from '../combat/univers.js?v=571';
-import { boucle } from '../combat/boucle.js?v=571';
-import { planche } from '../combat/sprites.js?v=571';
-import { suis, etatPlanning, dans, heure, maintenant } from './planning.js?v=571';
+import { D, el, etat, niveau, tournoi, qr, prenom } from './commun.js?v=572';
+import * as MA from './messages-attente.js?v=572';
+import { centrale } from './sceau.js?v=572';
+import { liste as paiements, qrPaiement, iban } from './paiements.js?v=572';
+import { U } from '../combat/univers.js?v=572';
+import { boucle } from '../combat/boucle.js?v=572';
+import { planche } from '../combat/sprites.js?v=572';
+import { suis, etatPlanning, dans, heure, maintenant } from './planning.js?v=572';
 let ouvert = null; export const enVeille = () => !!ouvert;
 const hasard = (a, b) => a + Math.random() * (b - a), tete = p => { const P = planche(p), c = el('canvas', { width: 24, height: 24, 'aria-hidden': 'true' }); c.getContext('2d').drawImage(P.repos.images[0], -(P.ox - 10), -(P.oy - 58)); return c; };
 const qui = p => el('span', { class: 'a-qui' }, tete(p), el('span', {}, el('b', {}, p.nom), prenom(p)));
