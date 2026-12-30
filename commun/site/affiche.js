@@ -1,10 +1,10 @@
 // Les quatre dessins du mode d'emploi à afficher : sa carte, un trésor, se présenter, gagner. 124 × 100 pixels, agrandis sans flou.
-import { D, el, vitrine } from './commun.js?v=577';
-import { U } from '../combat/univers.js?v=577';
-import { planche } from '../combat/sprites.js?v=577';
-import { FACADE } from './facade.js?v=577';
-import { lointains, terrasse, podium } from './mont.js?v=577';
-import { dessin } from './carte-tresor.js?v=577';
+import { D, el, vitrine } from './commun.js?v=581';
+import { U } from '../combat/univers.js?v=581';
+import { planche } from '../combat/sprites.js?v=581';
+import { FACADE } from './facade.js?v=581';
+import { lointains, terrasse, podium } from './mont.js?v=581';
+import { dessin } from './carte-tresor.js?v=581';
 const E = '#10203c', W = 248, H = 200;
 const art = (f, W = 248, H = 200, k = 'em-art') => { const c = el('canvas', { width: W, height: H, class: k }), g = c.getContext('2d'); g.imageSmoothingEnabled = false; f(g, (x, y, w, h, k) => { g.fillStyle = k; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }); return c; };
 // un QR code pour le décor, sans rien dedans : trois repères et des carrés
@@ -106,47 +106,77 @@ const arche = (r, x, y, w, h, c, bord) => {
 };
 const amphore = (r, x, y) => { for (let dy = 0; dy < 24; dy++) { const w = Math.round(6 + 9 * Math.sin(dy / 23 * Math.PI)); r(Math.round(x - w / 2), y - 24 + dy, w, 1, '#b8642e'); } r(x - 4, y - 30, 8, 7, '#b8642e'); r(x - 5, y - 32, 10, 2, E); };
 
+// le décor naturel commun aux affiches de lieux (comme « Respect du matériel ») : ciel, deux rangées de montagnes, une prairie et ses plantes
+const prairie = (g, r, plantes, s = 3, y = 170) => { ciel(r, 150); g.drawImage(lointains(L0, 214, 100, s, false), 0, 0); g.drawImage(lointains(L0, 214, 126, s + 5, true), 0, 0); const pl = []; for (let i = 0; i < 12; i++) pl.push(['fleurs', (i * 59 + s * 13) % L0, 192 + i * 7 % 16, 5]); g.drawImage(terrasse({ W: L0, H: 214, b: 40, l: L0, y: () => y, arenes: [], plantes: [...pl, ...plantes], s }).c, 0, 0); };
+const eclats = (r, L) => { for (const [x, y] of L) { r(x, y - 3, 1, 7, '#fff3b0'); r(x - 3, y, 7, 1, '#fff3b0'); r(x, y, 1, 1, '#ffffff'); } };
+const bois = ['#5a3518', '#8a5a2b', '#b07a3e'];
+
+// accès PMR : un chemin en pente douce, dallé, avec sa main courante, qui monte à travers la prairie jusqu'à l'entrée large du temple
 export const artAcces = () => art((g, r) => {
-  ciel(r, 150); g.drawImage(lointains(L0, 214, 110, 4, false), 0, 0);
-  r(0, 190, L0, 24, '#c9b58a'); r(0, 190, L0, 3, MARBRE[3]);
-  const sol = x => 196 - (x - 40) * 0.18; // la rampe monte jusqu'à l'entrée du temple
-  for (let x = 40; x < 262; x++) { const y = Math.round(sol(x)); r(x, y, 1, 214 - y, MARBRE[1]); r(x, y, 1, 2, MARBRE[3]); r(x, y - 14, 1, 2, E); if (x % 12 === 0) r(x, y - 12, 2, 12, E); }
-  r(262, 96, 96, 94, MARBRE[2]); r(262, 96, 96, 5, OR); r(262, 101, 96, 2, E); r(262, 190, 96, 4, MARBRE[1]);
-  arche(r, 292, 124, 36, 66, '#2a2040', '#c98f26');
-  colonne(r, 266, 112, 78); colonne(r, 336, 112, 78);
-  pers(g, 'hermes', 66, Math.round(sol(66)), 1, 'repos', 0);
-  pers(g, 'athena', 236, Math.round(sol(236)), -1, 'repos', 1);
+  prairie(g, r, [['cypres', 18, 178, 52], ['olivier', 196, 176, 40], ['buisson', 120, 200, 9], ['cypres', 40, 184, 36]], 4);
+  const sol = x => 200 - (x - 30) * .16;
+  for (let x = 30; x < 262; x++) { const y = Math.round(sol(x)); r(x, y - 1, 1, 2, E); r(x, y + 1, 1, 13, MARBRE[1]); r(x, y + 1, 1, 2, MARBRE[3]); r(x, y + 14, 1, 1, E); if ((x - 30) % 16 === 0) r(x, y + 3, 1, 11, MARBRE[0]); }
+  // la main courante, en bois, sur des poteaux
+  for (let x = 32; x < 262; x++) { const y = Math.round(sol(x)) - 16; r(x, y, 1, 3, E); r(x, y + 1, 1, 1, bois[2]); if ((x - 32) % 28 === 0) { r(x - 1, y, 3, 16, E); r(x, y + 1, 1, 14, bois[1]); } }
+  // le temple, sur sa terrasse, à la porte large et sans marche
+  r(256, 92, 104, 6, E); r(258, 93, 100, 4, MARBRE[2]); for (let i = 0; i <= 14; i++) { const w = 104 - i * 7; r(308 - w / 2, 92 - i, w, 1, E); if (w > 4) r(308 - w / 2 + 1, 92 - i, w - 2, 1, MARBRE[i < 2 ? 1 : 2]); }
+  r(260, 98, 96, 70, MARBRE[2]); r(260, 98, 96, 2, MARBRE[3]); arche(r, 284, 118, 48, 50, '#2a2040', '#c98f26'); colonne(r, 262, 104, 64); colonne(r, 342, 104, 64);
+  r(256, 166, 106, 6, E); r(258, 167, 102, 4, MARBRE[1]);
+  pers(g, 'hermes', 92, Math.round(sol(92)), 1, 'marche', 0); pers(g, 'athena', 300, 166, -1, 'repos', 1);
   cadre(r); r(0, 211, L0, 3, E);
 }, L0, 214, 'af-art');
 
+// toilettes : un petit pavillon de marbre dans un bosquet, une seule porte pour tout le monde, la goutte d'eau au fronton, une fontaine à côté
 export const artToilettes = () => art((g, r) => {
-  r(0, 0, L0, 186, MARBRE[2]); for (let x = 0; x < L0; x += 30) r(x, 0, 2, 186, MARBRE[1]);
-  r(0, 186, L0, 28, MARBRE[1]); r(0, 186, L0, 3, MARBRE[3]);
-  for (const [x, c] of [[40, '#1f2f55'], [234, '#6e2236']]) { arche(r, x, 60, 90, 126, c, '#c98f26'); r(x + 42, 50, 6, 6, OR); }
-  pers(g, 'hermes', 85, 190, 1, 'repos', 2);
-  pers(g, 'aphrodite', 279, 190, -1, 'repos', 3);
+  prairie(g, r, [['cypres', 30, 178, 56], ['cypres', 336, 178, 56], ['olivier', 76, 176, 44], ['buisson', 300, 196, 10], ['buisson', 64, 198, 9]], 5);
+  const x0 = 126, x1 = 238;
+  for (let i = 0; i <= 18; i++) { const w = Math.round((x1 - x0 + 16) * (1 - i / 19)); r(182 - w / 2 - 1, 76 - i, w + 2, 1, E); if (w > 4) r(182 - w / 2 + 1, 76 - i, w - 2, 1, MARBRE[i < 2 ? 1 : 2]); }
+  r(x0 - 8, 76, x1 - x0 + 16, 7, E); r(x0 - 6, 77, x1 - x0 + 12, 4, MARBRE[2]); r(x0 - 6, 77, x1 - x0 + 12, 1, MARBRE[3]);
+  // la goutte d'eau, signe commun, au milieu du fronton
+  for (let dy = 0; dy < 11; dy++) { const w = dy < 4 ? dy * 2 + 1 : Math.round(9 * Math.sin((dy - 2) / 9 * Math.PI)) + 1; r(182 - w / 2 - 1, 62 + dy, w + 2, 1, E); r(182 - w / 2, 62 + dy, w, 1, dy > 7 ? '#2d7fd0' : '#56a8ee'); } r(179, 68, 2, 2, '#e8f6ff');
+  r(x0, 83, x1 - x0, 102, MARBRE[2]); r(x0, 83, 3, 102, MARBRE[3]); r(x1 - 6, 83, 6, 102, MARBRE[1]);
+  arche(r, 158, 108, 48, 78, '#2b6f77', '#c98f26'); r(196, 148, 3, 6, OR);
+  colonne(r, x0 + 4, 86, 98); colonne(r, x1 - 16, 86, 98);
+  r(x0 - 8, 184, x1 - x0 + 16, 7, E); r(x0 - 6, 185, x1 - x0 + 12, 5, MARBRE[1]);
+  // la fontaine : bassin de pierre, bec de bronze, filet d'eau
+  const fx = 268; r(fx, 166, 44, 20, E); r(fx + 2, 168, 40, 16, MARBRE[1]); r(fx + 2, 168, 40, 2, MARBRE[3]); r(fx + 4, 170, 36, 5, '#56a8ee'); r(fx + 4, 170, 36, 1, '#e8f6ff');
+  r(fx + 18, 136, 8, 32, E); r(fx + 19, 137, 6, 30, MARBRE[2]); r(fx + 14, 140, 6, 4, E); r(fx + 15, 141, 4, 2, '#c98f26'); for (let y = 144; y < 170; y += 2) r(fx + 14 + ((y >> 1) % 2), y, 2, 2, y % 4 ? '#56a8ee' : '#e8f6ff');
+  pers(g, 'hermes', 92, 196, 1, 'marche', 2);
   cadre(r); r(0, 211, L0, 3, E);
 }, L0, 214, 'af-art');
 
+// bar : une tonnelle de vigne en pleine nature, grappes pendantes, comptoir de bois, amphores et cratère ; Dionysos sert, on trinque
 export const artBar = () => art((g, r) => {
-  r(0, 0, L0, 214, '#5a3a1e'); for (let x = 0; x < L0; x += 24) r(x, 0, 2, 150, '#462c14');
-  r(0, 150, L0, 64, '#2f1d10');
-  pers(g, 'dionysos', 300, 150, -1, 'repos', 4);
-  r(20, 150, L0 - 40, 12, '#8a5a2b'); r(20, 150, L0 - 40, 2, OR); r(20, 162, L0 - 40, 52, '#4a2e15'); for (let x = 20; x < L0 - 20; x += 20) r(x, 162, 1, 52, '#3b2411');
-  amphore(r, 64, 150); amphore(r, 124, 150);
-  r(176, 128, 9, 22, OR); r(177, 132, 7, 14, '#6b1f3a');
-  pers(g, 'hermes', 96, 200, 1, 'repos', 5);
+  prairie(g, r, [['olivier', 22, 178, 46], ['cypres', 346, 180, 50], ['buisson', 40, 200, 9]], 6);
+  pers(g, 'dionysos', 196, 168, -1, 'repos', 4);
+  // le comptoir
+  r(118, 150, 176, 8, E); r(120, 151, 172, 6, bois[1]); r(120, 151, 172, 2, bois[2]); r(124, 158, 164, 40, E); r(126, 158, 160, 38, bois[0]); for (let x = 132; x < 286; x += 16) r(x, 160, 2, 36, '#4a2a10');
+  amphore(r, 140, 150); amphore(r, 270, 150); r(212, 140, 22, 10, E); r(214, 141, 18, 8, '#c4642c'); r(212, 136, 22, 4, E); r(214, 137, 18, 2, '#e0884a'); r(219, 150, 8, 2, E);
+  for (const x of [168, 244]) { r(x, 142, 8, 8, E); r(x + 1, 143, 6, 6, OR); r(x + 2, 144, 4, 2, '#6b1f3a'); r(x + 3, 150, 2, 2, E); }
+  // la tonnelle : deux poteaux, une poutre, la vigne et ses grappes
+  for (const x of [108, 300]) { r(x, 46, 8, 152, E); r(x + 1, 47, 6, 150, bois[1]); r(x + 1, 47, 2, 150, bois[2]); }
+  r(96, 40, 222, 8, E); r(98, 41, 218, 6, bois[1]); r(98, 41, 218, 2, bois[2]);
+  const V = ['#2f6a24', '#4f8f2e', '#7cb64a'], h = n => { const v = Math.sin(n * 127.1) * 43758.5; return v - Math.floor(v); };
+  for (let i = 0; i < 150; i++) { const x = Math.round(98 + h(i) * 220), y = Math.round(34 + h(i + 50) * 18 + Math.sin(x / 9) * 3), k = 2 + Math.round(h(i + 9) * 2); r(x - k, y - k + 1, 2 * k, 2 * k - 1, V[0]); r(x - k + 1, y - k + 1, 2 * k - 2, 2 * k - 3, V[1]); r(x - k + 1, y - k + 1, 1, 1, V[2]); if (i % 7 === 0) r(x, y + k, 1, 3 + i % 4, V[0]); }
+  for (let i = 0; i < 9; i++) { const x = 112 + i * 23 + Math.round(h(i + 3) * 8), y = 52 + Math.round(h(i + 7) * 8); for (let j = 0; j < 4; j++) for (let k = 0; k <= 3 - j; k++) { r(x + k * 3 - (3 - j) * 1.5, y + j * 3, 3, 3, '#3a1440'); r(x + k * 3 - (3 - j) * 1.5, y + j * 3, 2, 2, j ? '#7a3a8a' : '#a05ab0'); } r(x + 1, y - 3, 1, 3, '#5a3518'); }
+  pers(g, 'hermes', 78, 198, 1, 'repos', 5);
+  eclats(r, [[178, 134], [254, 134]]);
   cadre(r); r(0, 211, L0, 3, E);
 }, L0, 214, 'af-art');
 
+// accès réservé : l'entrée d'un bois sacré, entre deux rochers et des lauriers, fermée par une grille de bronze scellée ; deux flambeaux, un gardien
 export const artReserve = () => art((g, r) => {
-  r(0, 0, L0, 190, '#6b7388'); for (let y = 0; y < 190; y += 18) { r(0, y, L0, 2, '#5b6378'); for (let x = (y / 18) % 2 ? 0 : 24; x < L0; x += 48) r(x, y, 2, 18, '#5b6378'); }
-  r(0, 190, L0, 24, '#4a4f5e'); r(0, 190, L0, 3, '#6b7388');
-  arche(r, 112, 50, 140, 140, '#2a2f3c', '#3a3f4d');
-  for (let x = 122; x < 244; x += 12) r(x, 80, 3, 110, '#8a92a6');
-  for (const y of [100, 140, 170]) r(118, y, 128, 3, '#8a92a6');
-  for (const x of [96, 258]) { r(x - 2, 96, 4, 40, '#3a2e1c'); r(x - 4, 84, 8, 12, OR); r(x - 2, 80, 4, 6, '#e86a6a'); }
-  pers(g, 'achille', 74, 192, 1, 'repos', 6);
-  pers(g, 'ares', 290, 192, -1, 'repos', 7);
+  prairie(g, r, [['cypres', 160, 150, 60], ['cypres', 206, 150, 62], ['pin', 184, 146, 54], ['cypres', 24, 178, 50], ['olivier', 340, 178, 44]], 7, 172);
+  // le mur de pierres sèches, couvert d'une haie de laurier, qui ferme le bois sacré de part et d'autre de la grille
+  const hh = n => { const v = Math.sin(n * 91.7) * 43758.5; return v - Math.floor(v); }, P = ['#6f685c', '#8d8577', '#a9a192', '#c4bcad'], LA = ['#24501c', '#3f7a2a', '#68a442'];
+  for (const [a, b] of [[0, 152], [212, L0]]) { r(a, 156, b - a, 40, E); for (let y = 157, n = 0; y < 196; n++) { const hl = 6 + Math.round(hh(n + a) * 3); for (let x = a - Math.round(hh(n * 5 + a) * 10), m = 0; x < b; m++) { const w = 7 + Math.round(hh(n * 31 + m + a) * 10), X = Math.max(a, x), W2 = Math.min(b, x + w) - X - 1, hk = hl - (hh(m * 7 + n) > .7 ? 1 : 0); if (W2 > 0) { r(X, y, W2, hk, P[1 + (n * 3 + m) % 3 % 2 + (hh(m + n * 9) > .8 ? 1 : 0)]); r(X, y, W2, 1, P[3]); r(X + W2 - 1, y + 1, 1, hk - 1, P[0]); } x += w; } y += hl + 1; } for (let i = 0; i < (b - a) / 2.5; i++) { const x = Math.round(a + hh(i + a) * (b - a)), y = Math.round(142 + hh(i * 3 + a) * 14), k = 2 + Math.round(hh(i + 7) * 2); r(x - k, y - k, 2 * k, 2 * k, LA[0]); r(x - k + 1, y - k, 2 * k - 2, 2 * k - 2, LA[1]); r(x - k + 1, y - k, 1, 1, LA[2]); } }
+  // la grille de bronze entre les rochers
+  r(150, 88, 64, 6, E); r(152, 89, 60, 4, '#a66d14'); for (let x = 154; x < 212; x += 8) { r(x, 94, 3, 102, E); r(x + 1, 94, 1, 102, '#c98f26'); r(x, 86, 3, 4, E); }
+  for (const y of [120, 170]) { r(150, y, 64, 4, E); r(152, y + 1, 60, 2, '#c98f26'); }
+  // le sceau de cire au milieu
+  r(174, 136, 16, 16, E); r(176, 138, 12, 12, '#c22f3a'); r(178, 140, 4, 4, '#e86a6a'); r(181, 152, 2, 6, '#9a2236');
+  // deux flambeaux plantés dans la terre
+  for (const x of [132, 232]) { r(x - 2, 132, 4, 62, E); r(x - 1, 133, 2, 60, bois[1]); r(x - 5, 124, 10, 9, E); r(x - 4, 125, 8, 7, OR); r(x - 3, 114, 6, 10, '#ff8a3a'); r(x - 2, 110, 4, 6, '#ffd24a'); r(x - 1, 108, 2, 3, '#fff3b0'); }
+  pers(g, 'achille', 104, 198, 1, 'repos', 6);
   cadre(r); r(0, 211, L0, 3, E);
 }, L0, 214, 'af-art');
