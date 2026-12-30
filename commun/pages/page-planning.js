@@ -1,9 +1,9 @@
 // Le programme de la soirée, seul, en plein écran : pour les ordinateurs qui ne servent pas à l'arène.
-import { init, D, $, el, telephone } from '../site/commun.js?v=574';
-import { demande, installe, verrouille } from '../site/verrou.js?v=574';
-import { icone } from '../site/icones.js?v=574';
-import { ciel } from '../site/ciel.js?v=574';
-import { suis, etatPlanning, dans, heure, plage, maintenant, phrase } from '../site/planning.js?v=574';
+import { init, D, $, el, telephone } from '../site/commun.js?v=575';
+import { demande, installe, verrouille } from '../site/verrou.js?v=575';
+import { icone } from '../site/icones.js?v=575';
+import { ciel } from '../site/ciel.js?v=575';
+import { suis, etatPlanning, dans, heure, plage, maintenant, phrase } from '../site/planning.js?v=575';
 await init({ leger: true }); if (telephone) { location.replace('./'); await new Promise(() => { }); } ciel(); document.body.classList.add('plein');
 const R = $('#p'), h = el('time', {}), grand = el('section', { class: 'panneau pg-grand' }), liste = el('ol', { class: 'pg-liste' }), avis = el('div', { class: 'pg-avis cache', role: 'status' }), pied = el('p', { class: 'pg-pied' });
 R.append(el('header', {}, el('h1', {}, 'Au programme'), h), grand, el('section', { class: 'panneau pg-tout' }, liste), pied, avis);
@@ -13,7 +13,7 @@ function maj() {
   const debut = enCours?.t, av = suivant && enCours ? Math.max(0, Math.min(1, (n - debut) / (suivant.t - debut))) : 0;
   grand.replaceChildren(...(plan.length ? [enCours ? el('div', { class: 'pg-la' }, el('small', {}, suivant ? 'En ce moment' : 'Pour finir'), el('b', {}, enCours.nom)) : '', suivant ? el('div', { class: 'pg-suite' }, el('small', {}, `À suivre, ${dans(suivant, n)}`), el('b', {}, suivant.nom), el('span', {}, heure(suivant.t))) : '', enCours && suivant ? el('div', { class: 'pg-jauge' }, el('i', { style: `width:${av * 100}%` })) : ''] : [el('div', { class: 'pg-la' }, el('b', {}, perdu ? 'Planning injoignable pour le moment' : 'Le planning arrive'))]));
   // aucune barre de défilement : la liste se feuillette seule
-  par = Math.max(3, Math.floor(liste.parentNode.clientHeight / (parseFloat(getComputedStyle(liste).fontSize) * 1.75))); const nb = Math.max(1, Math.ceil(plan.length / par)); if (nb > 1 && Date.now() - chg > 10000) { page++; chg = Date.now(); } page %= nb;
+  const box = liste.parentNode, cs = getComputedStyle(box), dispo = box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom), rang = liste.firstElementChild?.offsetHeight || parseFloat(getComputedStyle(liste).fontSize) * 1.75; par = Math.max(1, Math.floor(dispo / rang)); const nb = Math.max(1, Math.ceil(plan.length / par)); if (nb > 1 && Date.now() - chg > 10000) { page++; chg = Date.now(); } page %= nb;
   liste.replaceChildren(...plan.slice(page * par, page * par + par).map((e, k) => { const i = k + page * par; return el('li', { class: e === enCours ? 'encours' : i === indice ? 'suivant' : i < indice ? 'passe' : '' }, el('b', {}, plage(e)), el('span', {}, e.nom)); }));
   pied.textContent = perdu ? 'Hors ligne : ce programme peut être ancien.' : nb > 1 ? `Page ${page + 1} sur ${nb}` : '';
 }
