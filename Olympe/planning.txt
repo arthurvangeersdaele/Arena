@@ -7,8 +7,10 @@
 # Les lignes qui commencent par # ne s'affichent pas. L'ordre des lignes n'a pas d'importance.
 # Après « Commit changes », les téléphones se mettent à jour tout seuls en une à deux minutes.
 
-23:00 - Accueil des dieux (exemple)
-20:30 - Remise des codes (exemple)
-21:00 - Ouverture de l'arène (exemple)
-22:30 - Tournoi de l'Olympe (exemple)
-00:00 - Feu d'artifice (exemple)
+19:00 - Accueil et apéro
+20:00 - Banquet et combats 1v1
+21:15 - Grandes Olympiades
+23:00 - Dessert et 1v1
+00:00 - Minuit et feu d'artifice
+01:00 à 03:00 - Tournoi de l'Olympe
+01:00 à 02:00 - DJ set
