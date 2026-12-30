@@ -1,10 +1,10 @@
 // Les feuilles A4 à imprimer qui ne sont pas des planches de cartes : commandes, mode d'emploi, programme, et la clé de l'arène. Chacune rend son contenu ; imprimer.js les présente.
-import { vitrine, D, el, qr } from './commun.js?v=569';
-import { dessins, artFile, artTournoi, artSoin, artPrive } from './affiche.js?v=569';
-import { encadre } from './tableau.js?v=569';
-import { planche } from '../combat/sprites.js?v=569';
-import { icone } from './icones.js?v=569';
-import { heure, plage } from './planning.js?v=569';
+import { vitrine, D, el, qr } from './commun.js?v=571';
+import { dessins, artFile, artTournoi, artSoin, artPrive, artPanneau } from './affiche.js?v=571';
+import { encadre } from './tableau.js?v=571';
+import { planche } from '../combat/sprites.js?v=571';
+import { icone } from './icones.js?v=571';
+import { heure, plage } from './planning.js?v=571';
 const perso = (p, n = 'repos', z = 1) => { const im = planche(p)[n].images[2 % planche(p)[n].images.length], c = el('canvas', { width: im.width, height: im.height, class: 'do-perso', style: `--z:${z}` }); c.getContext('2d').drawImage(im, 0, 0); return c; };
 const touches = t => t.split(' ou ').flatMap((x, i) => [...(i ? [el('span', { class: 'ou' }, 'ou')] : []), ...x.split(' ').map(k => el('kbd', {}, k))]);
 export function commandes() { const T = D.config.touches, L = [['bouger', 'Bouger', 'Stick'], ['attaque', 'Attaquer', 'A'], ['special', 'Mouvement spécial', 'Y'], ['esquive', 'Esquiver', 'B']]; return [el('h1', {}, 'Comment se battre'), el('div', { class: 'do-duel' }, vitrine('commandes', 2).map((p, i) => perso(p, i ? 'special' : 'attaque', 5))), el('table', { class: 'do-cmd' }, el('thead', {}, el('tr', {}, ['', 'À gauche', 'À droite', 'Manette'].map(t => el('th', {}, t)))), el('tbody', {}, L.map(([i, t, m], k) => el('tr', {}, el('th', {}, icone(i), t), el('td', {}, touches(T.gauche.libelle[k])), el('td', {}, touches(T.droite.libelle[k])), el('td', {}, el('kbd', {}, m)))))), el('ul', {}, ['Trois attaques de suite : la troisième fait très mal.', 'Remplis la jauge divine, puis lance ton mouvement spécial.', "Attaquer ou esquiver sans arrêt fatigue. Souffle un peu.", `Deux manches gagnées, et la victoire est à toi.`].map(t => el('li', {}, t)))]; }
@@ -64,3 +64,10 @@ export function cle(k) {
   const u = new URL('./', location.href); u.search = u.hash = ''; if (k) u.searchParams.set('o', k); const place = (...l) => { const c = el('article', { class: 'tr-carte cl-carte' }, ...l); encadre(c, 'or'); return el('div', { class: 'cl-place' }, c); };
   return [[place(el('h3', {}, "Clé de l'arène"), k ? qr(u.href, "QR code de la clé de l'arène") : el('span', { class: 'qr tr-clos' }, icone('cadenas')), el('b', {}, k || '••••-••••-••••-••••'), el('p', {}, 'Montre-moi à la caméra')), el('p', { class: 'cl-note' }, `${D.config.jeu.nom}. Elle désigne l'ordinateur central et ouvre les codes. À garder par l'équipe qui organise.`)], [place(dosCle())]];
 }
+
+// les panneaux de la salle : même mise en page que l'événement privé (un pictogramme, puis des consignes courtes)
+const panneau = (titre, nom, consignes, pied) => [el('h1', {}, titre), artPanneau(nom), el('ul', { class: 'af af-soin af-prive' }, consignes.map(([h, d]) => el('li', {}, el('div', {}, el('h2', {}, h), d ? el('p', {}, d) : '')))), el('p', { class: 'em-pied' }, pied)];
+export function acces() { return panneau('Accès PMR', 'acces', [['Réservé aux personnes à mobilité réduite', 'Merci de laisser cet accès libre, à tout moment.']], 'Une rampe, une porte : gardons-les dégagées pour tout le monde.'); }
+export function toilettes() { return panneau('Toilettes', 'toilettes', [['Gardons-les propres', 'Pour le prochain qui passe la porte.'], ['Lave-toi les mains', 'Avant de toucher les manettes et les claviers.']], 'Un souci ? Demande aux organisateurs.'); }
+export function bar() { return panneau('Bar', 'bar', [['Les verres restent ici', 'Loin des manettes et des claviers.'], ['Avec modération', 'Une coupe ne fait pas le champion.']], 'Une question ? Demande aux organisateurs.'); }
+export function reserve() { return panneau('Accès réservé', 'reserve', [['Réservé à l\'équipe de l\'arène', 'Merci de ne pas franchir cette porte sans autorisation.']], 'Une question ? Demande aux organisateurs.'); }
