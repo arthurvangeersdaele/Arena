@@ -1,10 +1,10 @@
 // Les quatre dessins du mode d'emploi à afficher : sa carte, un trésor, se présenter, gagner. 124 × 100 pixels, agrandis sans flou.
-import { D, el, vitrine } from './commun.js?v=572';
-import { U } from '../combat/univers.js?v=572';
-import { planche } from '../combat/sprites.js?v=572';
-import { FACADE } from './facade.js?v=572';
-import { lointains, terrasse, podium } from './mont.js?v=572';
-import { dessin } from './carte-tresor.js?v=572';
+import { D, el, vitrine } from './commun.js?v=573';
+import { U } from '../combat/univers.js?v=573';
+import { planche } from '../combat/sprites.js?v=573';
+import { FACADE } from './facade.js?v=573';
+import { lointains, terrasse, podium } from './mont.js?v=573';
+import { dessin } from './carte-tresor.js?v=573';
 const E = '#10203c', W = 248, H = 200;
 const art = (f, W = 248, H = 200, k = 'em-art') => { const c = el('canvas', { width: W, height: H, class: k }), g = c.getContext('2d'); g.imageSmoothingEnabled = false; f(g, (x, y, w, h, k) => { g.fillStyle = k; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }); return c; };
 // un QR code pour le décor, sans rien dedans : trois repères et des carrés
@@ -135,7 +135,7 @@ export const artBar = () => art((g, r) => {
   r(20, 150, L0 - 40, 12, '#8a5a2b'); r(20, 150, L0 - 40, 2, OR); r(20, 162, L0 - 40, 52, '#4a2e15'); for (let x = 20; x < L0 - 20; x += 20) r(x, 162, 1, 52, '#3b2411');
   amphore(r, 64, 150); amphore(r, 124, 150);
   r(176, 128, 9, 22, OR); r(177, 132, 7, 14, '#6b1f3a');
-  pers(g, 'hermes', 96, 210, 1, 'repos', 5);
+  pers(g, 'hermes', 96, 200, 1, 'repos', 5);
   cadre(r); r(0, 211, L0, 3, E);
 }, L0, 214, 'af-art');
 
