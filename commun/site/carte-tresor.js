@@ -1,13 +1,13 @@
 // Carte d'un trésor, recto verso : au recto la récompense posée sur le cadre du QR code ; au verso, sans rien dévoiler, le coffre (ou la corne) de l'Olympe.
-import { corne, coffreDe } from './corne.js?v=576';
-import { D, el, qr, racine } from './commun.js?v=576';
-import { icone } from './icones.js?v=576';
-import { encadre } from './tableau.js?v=576';
-import { qrPaiement, groupes, euros, POLICE_IBAN } from './paiements.js?v=576';
-import { TYPES, objetDe, avec } from './tresors.js?v=576';
-import { planche, imageArme } from '../combat/sprites.js?v=576';
-import { dessineFamilier } from '../combat/familiers.js?v=576';
-import { parure, fiole, bulle } from '../combat/parure.js?v=576';
+import { corne, coffreDe } from './corne.js?v=577';
+import { D, el, qr, racine } from './commun.js?v=577';
+import { icone } from './icones.js?v=577';
+import { encadre } from './tableau.js?v=577';
+import { qrPaiement, groupes, euros, POLICE_IBAN } from './paiements.js?v=577';
+import { TYPES, objetDe, avec } from './tresors.js?v=577';
+import { planche, imageArme } from '../combat/sprites.js?v=577';
+import { dessineFamilier } from '../combat/familiers.js?v=577';
+import { parure, fiole, bulle } from '../combat/parure.js?v=577';
 const L = 108, H = 158, S = 8, SOL = 57, OR = ['#4a2c06', '#8a5a14', '#c98f26', '#f0bf45', '#fdeeb4'], BLEU = ['#1b4a94', '#2460b4', '#2f78cf', '#4d97e2', '#7fbcf2', '#b4dcfb']; // un pixel du dessin = un demi-millimètre
 const T4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 const fonds = {}; const decor = (sol = SOL, tablette = true) => { const cle = `${sol}${tablette}`; if (fonds[cle]) return fonds[cle]; const fond = fonds[cle] = el('canvas', { width: L, height: H }); const g = fond.getContext('2d'), px = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
