@@ -1,14 +1,14 @@
 // Tout ce qui s'imprime, au même endroit : un aperçu par-dessus la page Ressources, avec la clé si elle est utile, le PDF et l'impression.
-import { D, el, typo, identifie, croixFermer } from './commun.js?v=573';
-import { serrure, codesPublies, aCoffre, lit } from './coffre.js?v=573';
-import { boutonPdf } from './pdf.js?v=573';
-import { objetDe } from './tresors.js?v=573';
-import { carteTresor, dosTresor, carteDon, dosDon } from './carte-tresor.js?v=573';
-import { planche9 } from './cartes-personnages.js?v=573';
-import * as F from './feuilles.js?v=573';
-import { dessin as clavierDj, dispositionLue } from './clavier.js?v=573';
-import { suis, heure } from './planning.js?v=573';
-import { liste as paiements, pagePaiement } from './paiements.js?v=573';
+import { D, el, typo, identifie, croixFermer } from './commun.js?v=574';
+import { serrure, codesPublies, aCoffre, lit } from './coffre.js?v=574';
+import { boutonPdf } from './pdf.js?v=574';
+import { objetDe } from './tresors.js?v=574';
+import { carteTresor, dosTresor, carteDon, dosDon } from './carte-tresor.js?v=574';
+import { planche9 } from './cartes-personnages.js?v=574';
+import * as F from './feuilles.js?v=574';
+import { dessin as clavierDj, dispositionLue } from './clavier.js?v=574';
+import { suis, heure } from './planning.js?v=574';
+import { liste as paiements, pagePaiement } from './paiements.js?v=574';
 const doc = (k, c) => { const n = el('section', { class: `doc doc-${k}` }); n.append(...c); return n; }, neuf = l => Array.from({ length: Math.ceil(l.length / 9) }, (_, i) => l.slice(i * 9, i * 9 + 9)), bt = (t, f, c = '') => el('button', { type: 'button', class: `bouton ${c}`, onclick: f }, t);
 let plan = [], codes = null, cle = null, clairs = {}, choisis = null, vue = null; suis({ maj(l) { plan = l; if (['programme', 'inscriptions'].includes(vue?.k)) vue.dessine(); }, change() { }, bientot() { } });
 const prepares = () => { try { return JSON.parse(localStorage.getItem(`${D.config.jeu.id}.atelier`)) || []; } catch { return []; } };
@@ -26,10 +26,10 @@ export const DOCS = {
   commandes: { nom: 'Affiche des commandes', fichier: 'affiche_des_commandes', pages: () => [() => [doc('commandes', F.commandes())]], note: () => "À poser près de l'arène." },
   // toutes les affiches d'un coup, dans l'ordre de la fenêtre Affiches : un seul PDF, une affiche par page
   affiches: { nom: 'Toutes les affiches', fichier: 'toutes_les_affiches', pages: () => tousLesTirages(), note: () => `${pl(tousLesTirages().length, 'page')} au total, une page A4 chacune.`, options: quantites },
-  acces: { nom: 'Affiche « Accès PMR »', fichier: 'affiche_acces_pmr', pages: () => [() => [doc('affiche doc-soin', F.acces())]], note: () => "Sur l'accès réservé, à hauteur des yeux." },
-  toilettes: { nom: 'Affiche « Toilettes »', fichier: 'affiche_toilettes', pages: () => [() => [doc('affiche doc-soin', F.toilettes())]], note: () => 'Sur la porte des toilettes.' },
-  bar: { nom: 'Affiche « Bar »', fichier: 'affiche_bar', pages: () => [() => [doc('affiche doc-soin', F.bar())]], note: () => 'Au comptoir, ou à côté des boissons.' },
-  reserve: { nom: 'Affiche « Accès réservé »', fichier: 'affiche_acces_reserve', pages: () => [() => [doc('affiche doc-soin', F.reserve())]], note: () => "Sur la porte réservée à l'équipe." },
+  acces: { nom: 'Affiche « Accès PMR »', fichier: 'affiche_acces_pmr', pages: () => [() => [doc('affiche doc-lieu', F.acces())]], note: () => "Sur l'accès réservé, à hauteur des yeux." },
+  toilettes: { nom: 'Affiche « Toilettes »', fichier: 'affiche_toilettes', pages: () => [() => [doc('affiche doc-lieu', F.toilettes())]], note: () => 'Sur la porte des toilettes.' },
+  bar: { nom: 'Affiche « Bar »', fichier: 'affiche_bar', pages: () => [() => [doc('affiche doc-lieu', F.bar())]], note: () => 'Au comptoir, ou à côté des boissons.' },
+  reserve: { nom: 'Affiche « Accès réservé »', fichier: 'affiche_acces_reserve', pages: () => [() => [doc('affiche doc-lieu', F.reserve())]], note: () => "Sur la porte réservée à l'équipe." },
   prive: { nom: 'Affiche « Événement privé »', fichier: 'affiche_evenement_prive', pages: () => [() => [doc('affiche doc-soin', F.prive())]], note: () => "À l'entrée de la salle, bien en vue." },
   soin: { nom: 'Affiche du soin du matériel', fichier: 'affiche_prendre_soin_des_manettes', pages: () => [() => [doc('affiche doc-soin', F.soin())]], note: () => 'Une à côté de chaque manette et de chaque clavier.' },
   emploi: { nom: "Affiche du mode d'emploi", fichier: 'affiche_du_mode_d_emploi', pages: () => [() => [doc('emploi', F.emploi())]], note: () => "À l'entrée, ou à côté des cartes." },
