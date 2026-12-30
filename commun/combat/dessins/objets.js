@@ -1,6 +1,6 @@
 // Objets signature des dieux, Titans, philosophes et créatures : un seul dessin, employé petit au niveau 1, moyen au niveau 2, géant au niveau 3 (voir CHARTE_ATTAQUES.md).
-import * as MT from '../matiere.js?v=581';
-import * as V from './vivant.js?v=581';
+import * as MT from '../matiere.js?v=584';
+import * as V from './vivant.js?v=584';
 const { P, corps, disqueP, css, pt, nappe, h1, br, film } = MT, plein = MT.FXplein, TAU = 6.2832;
 const op = p => p.map(c => [...c.slice(0, 3), 255]), VERT = MT.pal(['#16210f', '#26381a', '#3b5526', '#567536', '#78964c', '#a0b673', '#cbd8a4', '#f0f4da']), BOIS = MT.pal(['#1d120a', '#352112', '#53361e', '#75502e', '#976c42', '#b98f62', '#d9b78e', '#f3e0c4']), ROC = op(P.pierre), FEU = op(P.feu);
 const AIGLE = MT.pal(['#1a0f08', '#33200f', '#4f3318', '#6c4824', '#8c6236', '#ab7f4e', '#c9a273', '#ead2ab']), CIRE = MT.pal(['#5a4630', '#8a7254', '#b39d7c', '#d4c2a0', '#e8dabb', '#f4ead2', '#fbf5e6', '#fffdf6']);

@@ -1,10 +1,10 @@
 // Dessine les personnages pixel par pixel, à partir du champ "apparence" de personnages.json.
 // Aucun fichier image : corps articulé + cheveux, barbe, tenue, coiffe et arme interchangeables.
-import { boucle as anim } from './boucle.js?v=581';
-import { U } from './univers.js?v=581';
-import { NIVEAUX } from './artefacts.js?v=581';
-import * as MT from './matiere.js?v=581';
-import * as FL from './flamme.js?v=581';
+import { boucle as anim } from './boucle.js?v=584';
+import { U } from './univers.js?v=584';
+import { NIVEAUX } from './artefacts.js?v=584';
+import * as MT from './matiere.js?v=584';
+import * as FL from './flamme.js?v=584';
 const RR = new Map(), rp = h => { if (!RR.has(h)) RR.set(h, rampe(h)); return RR.get(h); };
 export const LARG = 112, HAUT = 100, PX = 50, PY = 90; // taille d'une image et position des pieds
 export const NOIR = [11, 9, 7];
@@ -18,7 +18,7 @@ export const bout = (p, l, a) => [p[0] + l * Math.sin(rad(a)), p[1] + l * Math.c
 
 export class Toile { // k = échelle : les monstres sont dessinés plus grands, au même grain de pixel
   constructor(k = 1) { this.k = k; this.W = Math.ceil(LARG * k); this.H = Math.ceil(HAUT * k); this.ox = Math.round(PX * k); this.oy = Math.round(PY * k); this.d = new Uint8ClampedArray(this.W * this.H * 4); this.m = new Uint8Array(this.W * this.H); }
-  pose(x, y, c) { if (x < 0 || y < 0 || x >= this.W || y >= this.H) return; const i = (y * this.W + x) * 4; this.d[i] = c[0]; this.d[i + 1] = c[1]; this.d[i + 2] = c[2]; this.d[i + 3] = 255; }
+  pose(x, y, c, a = 255) { if (x < 0 || y < 0 || x >= this.W || y >= this.H) return; const i = (y * this.W + x) * 4, d = this.d; if (a < 255 && d[i + 3]) { const u = a / 255; for (let k = 0; k < 3; k++) d[i + k] = d[i + k] * (1 - u) + c[k] * u; return; } d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = a; } // a < 255 : voile translucide (tulle), mélangé à ce qui est déjà peint
   px(x, y, c) {
     x = Math.round(x); y = Math.round(y); if (this.k === 1) { this.pose(x, y, c); return; }
     const X = v => Math.round((v - PX) * this.k) + this.ox, Y = v => Math.round((v - PY) * this.k) + this.oy; for (let b = Y(y); b < Y(y + 1); b++) for (let a = X(x); a < X(x + 1); a++) this.pose(a, b, c);
@@ -50,7 +50,7 @@ export class Toile { // k = échelle : les monstres sont dessinés plus grands, 
       const v = g(x, y);
       if (!v) {
         if (o.contour !== false && (g(x + 1, y) || g(x - 1, y) || g(x, y + 1) || g(x, y - 1)) &&
-          !(o.ouvre || []).some(q => (lx(x) - q[0]) ** 2 + (ly(y) - q[1]) ** 2 <= q[2] ** 2)) this.pose(x, y, o.cerne || NOIR);
+          !(o.ouvre || []).some(q => (lx(x) - q[0]) ** 2 + (ly(y) - q[1]) ** 2 <= q[2] ** 2)) this.pose(x, y, o.cerne || NOIR, o.alpha ?? 255);
         continue;
       }
       let t = 1;
@@ -65,7 +65,7 @@ export class Toile { // k = échelle : les monstres sont dessinés plus grands, 
         if (o.metal && !g(x + 1, y + 1)) t = 3;
       }
       if (o.plis) t += o.plis(x, y);
-      this.pose(x, y, pal[Math.max(0, Math.min(3, t + n))]);
+      this.pose(x, y, pal[Math.max(0, Math.min(3, t + n))], o.alpha ?? 255);
     }
   }
   boite() { const b = [1e9, 1e9, -1, -1]; for (let y = 0; y < this.H; y++) for (let x = 0; x < this.W; x++) if (this.d[(y * this.W + x) * 4 + 3]) { b[0] = Math.min(b[0], x); b[1] = Math.min(b[1], y); b[2] = Math.max(b[2], x); b[3] = Math.max(b[3], y); } return b; }
@@ -165,7 +165,7 @@ function dessine(ap, P, usure = 0) {
   }
   if (ap.cape) {
     const v = P.pen * .5 + Math.abs(P.jA[0]) * .25;
-    T.piece([['p', [haut(-6, -16), haut(4, -16), haut(-1, 4), [bassin[0] - 5 - v * .5, PY - 9], [bassin[0] - 16 - v, PY - 10], haut(-11, -2)]]], sec, { plis: (x, y) => (x + (y >> 3)) % 5 === 0 ? 1 : 0 });
+    T.piece([['p', [haut(-6, -16), haut(4, -16), haut(-1, 4), [bassin[0] - 5 - v * .5, PY - 9], [bassin[0] - 16 - v, PY - 10], haut(-11, -2)]]], ap.capeVoile ? rampe(ap.capeVoile) : sec, { plis: (x, y) => (x + (y >> 3)) % 5 === 0 ? 1 : 0, ...(ap.capeVoile ? { alpha: 150, cerne: [214, 220, 232] } : {}) }); // capeVoile : une cape de tulle, translucide
   }
   if (ap.ailes) { // de vraies ailes d'oiseau (matiere.aileTampon, d'après photos d'aigles) : attachées aux omoplates, dressées vers l'arrière, l'aile du fond plus haute et plus sombre
     const g = ap.ailes === 'grandes', L = g ? 38 : 24, lev = g ? Math.max(-.3, Math.min(1, (P.bA[0] - 28) / 140)) * .5 + Math.sin(P.t * 6.28) * .04 : Math.sin(P.t * 6.28) * .05, h = hex(ap.plumage || '#eef3fb');
@@ -177,7 +177,7 @@ function dessine(ap, P, usure = 0) {
   if (ap.coiffure === 'longue') T.piece([['c', tx - 8, ty + 2, 5], ['c', tx - 9, ty + 8, 4.5], ['c', tx - 9, ty + 13, 4], ['c', tx - 10, ty + 18, 3]], chev, { boucles: 1, sombre: 1 });
 
   // bras arrière (et bouclier)
-  const manche = ap.tenue === 'cuirasse' ? met : tis;
+  const cui = ap.cuirasseCouleur ? rampe(ap.cuirasseCouleur) : met, manche = ap.tenue === 'cuirasse' ? cui : tis; // cuirasseCouleur : une cuirasse de cuir (casque et armes restent en métal)
   T.piece([['k', ...epR, r, ...coR, r - .3], ['k', ...coR, r - .3, ...maR, r - .6], ['c', ...maR, r - .1]], peau, { sombre: 1 });
   const TS = ap.tshirt && rampe('#f07a1a'); if (TS) T.piece([['k', ...epR, r + 1, ...bout(epR, 4.5, P.bR[0]), r + .9]], TS, { sombre: 1 });
   if (!F && !nu) T.piece([['k', ...epR, r + 1, ...bout(epR, 4, P.bR[0]), r + 1]], manche, { sombre: 1 });
@@ -198,7 +198,7 @@ function dessine(ap, P, usure = 0) {
     if (ap.jambes === 'fourrure') { T.piece([['p', [[B[0] - 3, B[1] - 2], [B[0] + 3, B[1] - 2], [B[0] + 5, B[1] + 3], [B[0] - 3, B[1] + 3]]]], rampe('#3a3030'), { sombre: n }); return; }
     if (ap.jambes === 'serres') { for (const q of [-4, 2, 7]) T.piece([['k', B[0], B[1] - 1, 1.2, B[0] + q, B[1] + 2, 1]], rampe('#e8b440'), { sombre: n }); return; }
     if (ap.jambes === 'nues') { T.piece([['p', [[B[0] - 4, B[1] - 2], [B[0] + 2, B[1] - 2], [B[0] + 7, B[1] + 1], [B[0] + 7, B[1] + 3], [B[0] - 4, B[1] + 3]]]], peau, { sombre: n }); return; }
-    if (ap.bottes === 'jambieres') T.piece([['k', G[0], G[1] + 1, 3.4, B[0], B[1] - 2, 2.6]], met, { sombre: n, metal: 1 });
+    if (ap.bottes === 'jambieres') T.piece([['k', G[0], G[1] + 1, 3.4, B[0], B[1] - 2, 2.6]], ap.cuirasseCouleur ? rampe(ap.cuirasseCouleur) : met, { sombre: n, metal: 1 });
     // sandale : semelle et lanières
     T.piece([['p', [[B[0] - 4, B[1] - 2], [B[0] + 2, B[1] - 2], [B[0] + 7, B[1] + 1], [B[0] + 7, B[1] + 3], [B[0] - 4, B[1] + 3]]]], cuir, { sombre: n });
     T.pts([[B[0] + 2, B[1]], [B[0] + 3, B[1]], [B[0] + 4, B[1] + 1], [B[0], B[1] + 1]], peau[1 + n]);
@@ -243,10 +243,10 @@ function dessine(ap, P, usure = 0) {
     if (ap.os) { for (const y of [-14, -12, -10, -8]) for (let x = -5; x <= 5; x++) if (x !== 0) T.px(...haut(x, y), NOIR); }
     else T.pts([[1, -12], [1, -11], [1, -10], [0, -9], [-1, -9], [-2, -9], [-3, -10], [2, -9], [3, -9], [4, -9], [5, -10], [1, -7], [1, -6], [1, -5], [-3, -6], [4, -6], [-2, -4], [3, -4]].map(q => haut(...q)), peau[2]);
   } else if (ap.tenue === 'cuirasse') {
-    T.piece(torse, met, { metal: 1 });
+    T.piece(torse, cui, { metal: 1 });
     const l = (a, c) => T.pts(a.map(q => haut(...q)), c);
-    l([[1, -13], [1, -12], [1, -11], [1, -10], [0, -9], [-1, -9], [-2, -9], [-3, -10], [2, -9], [3, -9], [4, -9], [5, -10], [1, -7], [1, -6], [1, -5], [-3, -6], [4, -6], [-2, -4], [3, -4]], met[2]);
-    l([[-3, -13], [-2, -13], [-4, -12], [3, -13], [4, -13]], met[0]);
+    l([[1, -13], [1, -12], [1, -11], [1, -10], [0, -9], [-1, -9], [-2, -9], [-3, -10], [2, -9], [3, -9], [4, -9], [5, -10], [1, -7], [1, -6], [1, -5], [-3, -6], [4, -6], [-2, -4], [3, -4]], cui[2]);
+    l([[-3, -13], [-2, -13], [-4, -12], [3, -13], [4, -13]], cui[0]);
   } else if (ap.tenue === 'drape') {
     // torse nu, étoffe en travers
     T.piece(torse, peau);
@@ -256,8 +256,10 @@ function dessine(ap, P, usure = 0) {
     T.piece(torse, tis, { plis: (x, y) => F ? 0 : (x * 2 + (y >> 2)) % 9 === 0 ? 1 : 0 });
     T.pts([[0, -16], [1, -16], [2, -16], [3, -16], [1, -15], [2, -15]].map(q => haut(...q)), peau[2]);
     if (F) T.pts([[-3, -10], [-2, -9], [-1, -9], [0, -9], [1, -9], [2, -9], [3, -9], [4, -9], [5, -10]].map(q => haut(...q)), tis[2]);
-    if (ap.second) T.piece([['p', [haut(-7, -15), haut(-3, -17), haut(8, -4), haut(7, 0), haut(4, -1)]]], sec, { contour: false, plis: (x, y) => (x - y + 400) % 4 === 0 ? 1 : 0 });
+    if (ap.second && !ap.bandouliere) T.piece([['p', [haut(-7, -15), haut(-3, -17), haut(8, -4), haut(7, 0), haut(4, -1)]]], sec, { contour: false, plis: (x, y) => (x - y + 400) % 4 === 0 ? 1 : 0 });
   }
+  if (ap.corset) { const c = rampe(ap.corset); for (let y = -10; y <= -5; y++) for (let x = -6 + (y < -8 ? 1 : 0); x <= 6 - (y < -8 ? 1 : 0); x++) T.px(...haut(x, y), c[x > 3 ? 2 : 1]); for (let y = -10; y <= -5; y += 2) T.pts([haut(0, y), haut(2, y), haut(1, y + 1)], [255, 240, 244]); } // corset : un buste lacé sur le devant
+  if (ap.bandouliere) { const c = rampe(ap.bandouliere); for (let k = 0; k <= 22; k++) { const x = 6 - k * .55, y = -17 + k * .7; T.px(...haut(x, y), c[1]); T.px(...haut(x + 1, y), c[2]); } } // bandoulière : de l'épaule à la hanche opposée
   // ceinture
   for (let x = -6; x <= 6; x++) { T.px(...haut(x, -4), met[x > 3 ? 2 : 1]); T.px(...haut(x, -3), met[2]); T.px(...haut(x, -2), NOIR); }
   T.pts([haut(1, -4), haut(2, -4), haut(1, -3)], met[0]);
@@ -368,7 +370,7 @@ function dessine(ap, P, usure = 0) {
   // bras avant
   T.piece([['k', ...epA, r + .2, ...coA, r], ['k', ...coA, r, ...maA, r - .5], ['c', ...maA, r]], peau, { ouvre: nu ? [[epA[0], epA[1] - 1, 4]] : [] });
   T.pts([[maA[0] + 1, maA[1]], [maA[0] + 1, maA[1] + 1]], peau[2]);
-  if (ap.tenue === 'cuirasse') T.piece([['k', ...epA, r + 1.6, ...bout(epA, 4, P.bA[0]), r + 1.2]], met, { metal: 1 });
+  if (ap.tenue === 'cuirasse') T.piece([['k', ...epA, r + 1.6, ...bout(epA, 4, P.bA[0]), r + 1.2]], cui, { metal: 1 });
   if (ap.epaulettes) T.piece([['e', epA[0], epA[1] - .5, r + 2.6, r + .8]], rampe(ap.epaulettes), { metal: 1 });
   else if (!nu) T.piece([['k', ...epA, r + .9, ...bout(epA, F ? 2 : 4, P.bA[0]), r + .8]], tis, { ouvre: [[epA[0], epA[1], 4]] });
   else if (ap.tenue === 'drape') T.piece([['k', epA[0], epA[1] - 1, r + .4, ...bout(epA, 1, 0), r + .4]], tis, { ouvre: [[epA[0] + 2, epA[1] + 1, 5]] });
