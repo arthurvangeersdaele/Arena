@@ -1,10 +1,10 @@
 // Dessine les personnages pixel par pixel, à partir du champ "apparence" de personnages.json.
 // Aucun fichier image : corps articulé + cheveux, barbe, tenue, coiffe et arme interchangeables.
-import { boucle as anim } from './boucle.js?v=586';
-import { U } from './univers.js?v=586';
-import { NIVEAUX } from './artefacts.js?v=586';
-import * as MT from './matiere.js?v=586';
-import * as FL from './flamme.js?v=586';
+import { boucle as anim } from './boucle.js?v=587';
+import { U } from './univers.js?v=587';
+import { NIVEAUX } from './artefacts.js?v=587';
+import * as MT from './matiere.js?v=587';
+import * as FL from './flamme.js?v=587';
 const RR = new Map(), rp = h => { if (!RR.has(h)) RR.set(h, rampe(h)); return RR.get(h); };
 export const LARG = 112, HAUT = 100, PX = 50, PY = 90; // taille d'une image et position des pieds
 export const NOIR = [11, 9, 7];
@@ -293,6 +293,8 @@ function dessine(ap, P, usure = 0) {
   if (ap.barbe === 'longue') {
     T.piece(bc([[-4, 4, 2.4], [-3, 7, 3], [8, 5, 1.7], [7, 8, 2.6], [0, 9, 3.4], [4, 9, 3.4], [1, 13, 3.2], [4, 13, 2.8], [3, 16, 2.2]]), chev, { boucles: 1 });
     T.pts([at(3, 4), at(4, 4), at(5, 4), at(6, 4), at(7, 4), at(2, 5), at(8, 5)], chev[1]); T.pts([at(4, 5), at(5, 5), at(6, 5)], peau[3]);
+  } else if (ap.barbe === 'parsemee') { // barbe de quelques jours, clairsemée sur les joues et le menton
+    T.pts([at(1, 3), at(1, 5), at(2, 6), at(3, 7), at(4, 8), at(6, 8), at(8, 7), at(2, 4), at(5, 9), at(7, 8), at(4, 5), at(6, 5)], chev[2]); T.pts([at(1, 4), at(3, 8), at(5, 8)], chev[1]);
   } else if (ap.barbe === 'bouc') { // barbe de quelques jours et bouc au menton
     T.pts([at(2, 6), at(3, 7), at(4, 8), at(6, 8), at(7, 7), at(8, 6), at(1, 4), at(1, 5)], chev[2]); T.pts([at(5, 8), at(4, 9), at(5, 9), at(6, 9), at(5, 10)], chev[1]); T.pts([at(4, 5), at(5, 5), at(6, 5), at(7, 5)], chev[1]);
   } else if (ap.barbe === 'courte') {
