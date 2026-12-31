@@ -5570,5 +5570,105 @@
         "empreintes_bis": [
             "797a199b47a97fd993bc27b6dd20d346"
         ]
+    },
+    {
+        "id": "dj",
+        "nom": "DJ",
+        "nom_reel": "",
+        "famille": "Fêtards",
+        "type": "mortel",
+        "titre": "Encore un dernier morceau",
+        "domaine": "Les platines et les basses",
+        "palette": {
+            "fond": "#24123e",
+            "principal": "#6a2ca0",
+            "eclat": "#f4eedf",
+            "metal": "#e0b04a"
+        },
+        "stats": {
+            "force": 7,
+            "defense": 6,
+            "vitesse": 8,
+            "vie": 8,
+            "faveur": 7
+        },
+        "croissance": [
+            "faveur",
+            "vitesse",
+            "vie",
+            "force",
+            "defense"
+        ],
+        "hitbox": {
+            "largeur": 18,
+            "hauteur": 50,
+            "profondeur": 10
+        },
+        "special": {
+            "nom": "Drop de basses",
+            "type": "onde",
+            "degats": 15,
+            "element": "bourre",
+            "texte": "Les basses tombent d'un coup et repoussent l'adversaire en trois ondes."
+        },
+        "speciaux_suivants": [
+            {
+                "nom": "Scratch",
+                "type": "tourbillon",
+                "degats": 8,
+                "rayon": 36,
+                "element": "bourre",
+                "effet": "saoul",
+                "duree": 2,
+                "texte": "Il fait tourner le disque d'avant en arrière. L'adversaire en ressort tout étourdi."
+            },
+            {
+                "nom": "Dernier morceau",
+                "type": "cataclysme",
+                "degats": 9,
+                "final": 30,
+                "debris": "amphore",
+                "element": "bourre",
+                "effet": "saoul",
+                "duree_effet": 3,
+                "texte": "Toute l'arène danse sur son dernier morceau. L'adversaire n'arrive plus à suivre."
+            }
+        ],
+        "son": "bourre",
+        "apparence": {
+            "peau": "#f6cfb6",
+            "cheveux": "#a4502a",
+            "coiffure": "courte",
+            "barbe": "parsemee",
+            "silhouette": "m",
+            "arme": "lyre",
+            "frappe": "taille",
+            "tenue": "peplos",
+            "tissu": "#f4eedf",
+            "second": "#f4eedf",
+            "lisere": "#6a2ca0",
+            "grecque": "#6a2ca0",
+            "metal": "#e0b04a",
+            "cuir": "#6b4526",
+            "aura": "#e6d6f6",
+            "brassards": false,
+            "cape": true
+        },
+        "variantes": [
+            {
+                "tissu": "#e6d6f6",
+                "second": "#e6d6f6",
+                "lisere": "#e0b04a",
+                "grecque": "#e0b04a"
+            }
+        ],
+        "decor": "foret",
+        "cadrage": 300,
+        "matiere": "bourre",
+        "style": "bourre",
+        "empreinte": "205afff27e634e09ed419599b9c0d851",
+        "empreintes_bis": [
+            "3faf9f50b93018ab523db01f7370cc0f"
+        ]
     }
 ]
