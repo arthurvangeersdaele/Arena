@@ -1,6 +1,6 @@
 // Les messages de l'écran d'attente : lesquels passent, combien de temps chacun, et des messages écrits pour la soirée.
 // Réglés dans Ressources, gardés sur cet ordinateur (localStorage), relus par l'écran d'attente à chaque tour.
-import { D, el, croixFermer } from './commun.js?v=585';
+import { D, el, croixFermer } from './commun.js?v=586';
 export const FIXES = [
   ['prochain', 'Prochain combat du tournoi', 'Quand un tournoi est en cours'],
   ['classement', 'Classement', "Les cinq meilleurs, sur l'arène officielle"],

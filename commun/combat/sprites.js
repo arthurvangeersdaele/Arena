@@ -1,10 +1,10 @@
 // Dessine les personnages pixel par pixel, à partir du champ "apparence" de personnages.json.
 // Aucun fichier image : corps articulé + cheveux, barbe, tenue, coiffe et arme interchangeables.
-import { boucle as anim } from './boucle.js?v=585';
-import { U } from './univers.js?v=585';
-import { NIVEAUX } from './artefacts.js?v=585';
-import * as MT from './matiere.js?v=585';
-import * as FL from './flamme.js?v=585';
+import { boucle as anim } from './boucle.js?v=586';
+import { U } from './univers.js?v=586';
+import { NIVEAUX } from './artefacts.js?v=586';
+import * as MT from './matiere.js?v=586';
+import * as FL from './flamme.js?v=586';
 const RR = new Map(), rp = h => { if (!RR.has(h)) RR.set(h, rampe(h)); return RR.get(h); };
 export const LARG = 112, HAUT = 100, PX = 50, PY = 90; // taille d'une image et position des pieds
 export const NOIR = [11, 9, 7];
@@ -257,6 +257,7 @@ function dessine(ap, P, usure = 0) {
     T.pts([[0, -16], [1, -16], [2, -16], [3, -16], [1, -15], [2, -15]].map(q => haut(...q)), peau[2]);
     if (F) T.pts([[-3, -10], [-2, -9], [-1, -9], [0, -9], [1, -9], [2, -9], [3, -9], [4, -9], [5, -10]].map(q => haut(...q)), tis[2]);
     if (ap.second && !ap.bandouliere) T.piece([['p', [haut(-7, -15), haut(-3, -17), haut(8, -4), haut(7, 0), haut(4, -1)]]], sec, { contour: false, plis: (x, y) => (x - y + 400) % 4 === 0 ? 1 : 0 });
+    if (ap.lisere) { const li = rampe(ap.lisere); for (const [a, b] of [[[-3.4, -16.2], [7.6, -3.6]], [[-6.2, -14.6], [4.2, -1.8]]]) for (let i = 0; i <= 16; i++) { const t = i / 16, x = a[0] + (b[0] - a[0]) * t, y = a[1] + (b[1] - a[1]) * t; T.px(...haut(x, y), i % 3 ? li[1] : hex('#f2c544')); T.px(...haut(x - .7, y + .7), li[2]); } if (long) { const a = haut(5, -2); for (let y = Math.round(a[1]); y < PY - 6; y++) { const x = Math.round(a[0] + (y - a[1]) * .12); T.px(x, y, li[2]); T.px(x + 1, y, (y % 3) ? li[1] : hex('#f2c544')); T.px(x + 2, y, li[2]); } } } // liseré : la bordure brodée (grecque violette et or) de l'étoffe en travers
   }
   if (ap.corset) { const c = rampe(ap.corset); for (let y = -10; y <= -5; y++) for (let x = -6 + (y < -8 ? 1 : 0); x <= 6 - (y < -8 ? 1 : 0); x++) T.px(...haut(x, y), c[x > 3 ? 2 : 1]); for (let y = -10; y <= -5; y += 2) T.pts([haut(0, y), haut(2, y), haut(1, y + 1)], [255, 240, 244]); } // corset : un buste lacé sur le devant
   if (ap.bandouliere) { const c = rampe(ap.bandouliere); for (let k = 0; k <= 22; k++) { const x = 6 - k * .55, y = -17 + k * .7; T.px(...haut(x, y), c[1]); T.px(...haut(x + 1, y), c[2]); } } // bandoulière : de l'épaule à la hanche opposée
@@ -292,6 +293,8 @@ function dessine(ap, P, usure = 0) {
   if (ap.barbe === 'longue') {
     T.piece(bc([[-4, 4, 2.4], [-3, 7, 3], [8, 5, 1.7], [7, 8, 2.6], [0, 9, 3.4], [4, 9, 3.4], [1, 13, 3.2], [4, 13, 2.8], [3, 16, 2.2]]), chev, { boucles: 1 });
     T.pts([at(3, 4), at(4, 4), at(5, 4), at(6, 4), at(7, 4), at(2, 5), at(8, 5)], chev[1]); T.pts([at(4, 5), at(5, 5), at(6, 5)], peau[3]);
+  } else if (ap.barbe === 'bouc') { // barbe de quelques jours et bouc au menton
+    T.pts([at(2, 6), at(3, 7), at(4, 8), at(6, 8), at(7, 7), at(8, 6), at(1, 4), at(1, 5)], chev[2]); T.pts([at(5, 8), at(4, 9), at(5, 9), at(6, 9), at(5, 10)], chev[1]); T.pts([at(4, 5), at(5, 5), at(6, 5), at(7, 5)], chev[1]);
   } else if (ap.barbe === 'courte') {
     T.piece(bc([[-4, 4, 1.8], [-2, 7, 2.2], [8, 6, 1.5], [1, 8, 2.4], [4, 8, 2.4], [7, 8, 1.8]]), chev, { boucles: 1 });
     T.pts([at(3, 4), at(4, 4), at(5, 4), at(6, 4), at(7, 4)], chev[2]); T.pts([at(4, 5), at(5, 5), at(6, 5)], peau[3]);
