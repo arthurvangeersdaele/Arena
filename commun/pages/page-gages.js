@@ -1,7 +1,7 @@
 // Les gages : les écrire ici, un par ligne, puis copier le tout dans gages.txt sur GitHub. Ils servent à la Corne d'abondance, et serviront à d'autres jeux.
-import { init, D, $, el, entete, telephone } from '../site/commun.js?v=590';
-import { ciel } from '../site/ciel.js?v=590';
-import * as G from '../site/gages.js?v=590';
+import { init, D, $, el, entete, telephone } from '../site/commun.js?v=591';
+import { ciel } from '../site/ciel.js?v=591';
+import * as G from '../site/gages.js?v=591';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); } await entete('gages'); ciel();
 const zone = el('textarea', { class: 'ga-zone', 'aria-label': 'Gages, un par ligne', placeholder: 'Chante le refrain de ton choix, devant tout le monde.', oninput() { G.garde(zone.value); maj(); } }), etat = el('p', { class: 'ga-etat', role: 'status' });
 const copie = el('button', { type: 'button', class: 'bouton', async onclick() { const t = G.fichier(G.propre(zone.value)); try { await navigator.clipboard.writeText(t); } catch { const z = el('textarea', {}, t); document.body.append(z); z.select(); document.execCommand('copy'); z.remove(); } copiee = true; maj(); etat.textContent = 'Copié. Sur GitHub, remplace tout le contenu de gages.txt, puis « Commit changes ». Les gages arrivent partout en une à deux minutes.'; } }, '1. Copier les gages');
