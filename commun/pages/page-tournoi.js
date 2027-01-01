@@ -1,13 +1,13 @@
-import { init, D, $, el, entete, teinte, tournoi, creeTournoi, estBot, botLibre, regleBots, remplace, enCourse, champCode, telephone, prenom, niveau, etat, croixFermer } from '../site/commun.js?v=591';
-import { arbre as dessineArbre, deuxFois } from '../site/arbre.js?v=591';
-import { ciel } from '../site/ciel.js?v=591';
-import { ecouteHonte } from '../site/triche.js?v=591';
-import { portrait } from '../combat/sprites.js?v=591';
-import { joue, joueDes, demarre, ambiance } from '../combat/son.js?v=591';
-import { guichet, saisieCode } from '../site/identite.js?v=591';
-import { canal } from '../site/portes.js?v=591';
-import { surveille } from '../site/attente.js?v=591';
-import { finale } from '../site/finale.js?v=591';
+import { mot, init, D, $, el, entete, teinte, tournoi, creeTournoi, estBot, botLibre, regleBots, remplace, enCourse, champCode, telephone, prenom, niveau, etat, croixFermer } from '../site/commun.js?v=594';
+import { arbre as dessineArbre, deuxFois } from '../site/arbre.js?v=594';
+import { ciel } from '../site/ciel.js?v=594';
+import { ecouteHonte } from '../site/triche.js?v=594';
+import { portrait } from '../combat/sprites.js?v=594';
+import { joue, joueDes, demarre, ambiance } from '../combat/son.js?v=594';
+import { guichet, saisieCode } from '../site/identite.js?v=594';
+import { canal } from '../site/portes.js?v=594';
+import { surveille } from '../site/attente.js?v=594';
+import { finale } from '../site/finale.js?v=594';
 await init(); if (telephone) { location.replace('./'); await new Promise(() => { }); } await entete('tournoi'); ciel();
 const R = $('#p'); R.classList.add('tournoi'); let taille = 4, fete = false, force = 'heros';
 const FORCES = { mortel: 'Bots faciles', heros: 'Bots moyens', dieu: 'Bots difficiles' };
@@ -47,7 +47,7 @@ function arbre(t, neuf) {
   dessin = dessineArbre(t, { neuf, lance: va, pose: i => joue('affiche', i), revoir: () => fete1(t) });
   const l = t.tours.flat(), suivant = l.find(m => m[0] && m[1] && !m[2]), nom = id => D.parId[id].nom;
   R.append(el('section', { class: 'ar-cadre' }, dessin.n, el('div', { class: 'rangee ar-bas' }, el('p', {}, suivant ? ['À suivre : ', el('b', {}, `${nom(suivant[0])} contre ${nom(suivant[1])}`)] : ''), t.champion || !enCourse(t).length ? '' : el('button', { class: 'bouton discret', onclick: quiAbandonne }, "Quelqu'un abandonne"), l.some(m => m[0] && m[1] && !m[2] && estBot(t, m[0]) && estBot(t, m[1])) ? el('button', { class: 'bouton discret', title: 'Le hasard décide, sans jouer ces combats', async onclick() { demarre(); const n = regleBots(true); if (n.champion) await fete1(n); arbre(n); joueDes(n.champion ? 'champion' : 'tour'); } }, 'Régler les combats de bots') : '',
-    t.champion ? el('button', { class: 'bouton', onclick() { tournoi.ecrit(null); dessin.stop(); selection(); } }, 'Nouveau tournoi') : deuxFois(el('button', { class: 'bouton discret', title: 'Les lauriers déjà gagnés restent sur les fiches' }, 'Annuler le tournoi'), 'Vraiment annuler ?', () => { tournoi.ecrit(null); dessin.stop(); selection(); }))));
+    t.champion ? el('button', { class: 'bouton', onclick() { tournoi.ecrit(null); dessin.stop(); selection(); } }, 'Nouveau tournoi') : deuxFois(el('button', { class: 'bouton discret', title: `Les ${mot('recompenses')} déjà gagnés restent sur les fiches` }, 'Annuler le tournoi'), 'Vraiment annuler ?', () => { tournoi.ecrit(null); dessin.stop(); selection(); }))));
 }
 // quelqu'un ne vient pas, ou arrête : un bot de même niveau reprend son personnage, là où il en est
 function quiAbandonne() {

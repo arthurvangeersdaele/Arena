@@ -1,13 +1,13 @@
 // La Corne d'abondance sur le téléphone : l'annonce des lots, un jeu de chance tiré au hasard parmi quatre, puis le résultat (gagné, perdu, ou un gage que la clé de l'arène valide).
 // Le résultat ne dépend pas du jeu ni du doigt : tirage() l'a fixé d'après le QR code et le personnage. Le jeu ne fait que le dévoiler.
-import { D, el } from './commun.js?v=591';
-import { objetDe, tirage, lotNumero, trouves, note, ajoute, equipe, CHANCE, aObjet } from './tresors.js?v=591';
-import { dessineObjet } from '../combat/parure.js?v=591';
-import { NIVEAUX } from '../combat/artefacts.js?v=591';
-import { dessineArtefact } from '../combat/artefacts.js?v=591';
-import { objet } from '../combat/dessins/objets.js?v=591';
-import { pal, css, corps, disqueP, P } from '../combat/matiere.js?v=591';
-import { boucle } from '../combat/boucle.js?v=591';
+import { mot, D, el } from './commun.js?v=594';
+import { objetDe, tirage, lotNumero, trouves, note, ajoute, equipe, CHANCE, aObjet } from './tresors.js?v=594';
+import { dessineObjet } from '../combat/parure.js?v=594';
+import { NIVEAUX } from '../combat/artefacts.js?v=594';
+import { dessineArtefact } from '../combat/artefacts.js?v=594';
+import { objet } from '../combat/dessins/objets.js?v=594';
+import { pal, css, corps, disqueP, P } from '../combat/matiere.js?v=594';
+import { boucle } from '../combat/boucle.js?v=594';
 const TAU = 6.2832, un = n => Math.round(1 / n), toile = (w, h, c) => el('canvas', { width: w, height: h, class: c }), vignette = (o, p, n = 64) => { const c = toile(n, n, 'cr-objet'); let fin = false; const st = boucle(t => { if (!c.isConnected) { if (fin) st?.(); fin = true; } dessineObjet(c.getContext('2d'), o, p, n, t / 1000); }); return c; };
 const px = (g, x, y, w, h, k) => { g.fillStyle = k; g.fillRect(Math.round(x), Math.round(y), Math.ceil(w), Math.ceil(h)); };
 // la Corne d'abondance, dessinée comme les autres objets du jeu (matière, volume, contour d'encre) ; quelques éclats d'or scintillent autour ; t en secondes
@@ -120,8 +120,8 @@ function jeu(o, x) {
 }
 function gagne(o, x) { const { s, t, p, feuille, son } = o, l = objetDe(t.lots[x.lot]), deja = aObjet(s.id, l.code); ajoute(s.id, [lotNumero(t, x.lot)]); if (deja) return seum(o, l); equipe(s.id, 'artefact', l.code); o.habille?.(); tab(o, 'Gagné !', el('div', { class: 't-rayons' }, vignette(l, p, 128)), el('h3', {}, l.nom), el('p', { class: `t-genre n-${l.niveau}` }, `Artéfact ${NIVEAUX[l.niveau][0].toLowerCase()}`), el('p', {}, l.texte), el('p', { class: 'note' }, "C'est équipé. Montre ton QR code à l'arène pour t'en servir en combat.")); son.joueDes('cr_gagne'); navigator.vibrate?.([60, 60, 200]); }
 // gagné, mais l'objet était déjà dans la garde-robe : le seum
-const SEUM = ["Les Moires ont de l'humour : tu l'avais déjà.", "Gagné… ce que tu possédais déjà. Les dieux se moquent bien de toi.", "Un doublon ! Même Tantale a eu plus de chance.", "Les dieux t'ont reconnu… et t'ont offert la même chose."];
-function seum(o, l) { const { p, son } = o; tab(o, 'Doublon…', el('div', { class: 't-rayons cr-seum' }, vignette(l, p, 128)), el('h3', {}, l.nom), el('p', {}, SEUM[Math.floor(Math.random() * SEUM.length)]), el('p', { class: 'note' }, "Tu l'as déjà dans ta garde-robe. La carte est utilisée : tente ta chance avec une autre.")); son.joue('cr_perdu'); }
+const SEUM = () => mot('doublons');
+function seum(o, l) { const { p, son } = o; tab(o, 'Doublon…', el('div', { class: 't-rayons cr-seum' }, vignette(l, p, 128)), el('h3', {}, l.nom), el('p', {}, SEUM()[Math.floor(Math.random() * SEUM().length)]), el('p', { class: 'note' }, "Tu l'as déjà dans ta garde-robe. La carte est utilisée : tente ta chance avec une autre.")); son.joue('cr_perdu'); }
 function perdu(o) { tab(o, 'Perdu', el('p', {}, "La Corne d'abondance reste vide pour toi, cette fois."), el('p', { class: 'note' }, "Chaque carte ne se tente qu'une fois. D'autres cartes se cachent dans la soirée.")); o.son.joue('cr_perdu'); }
 function gage(o, x) {
   const { s, t, secret, p, feuille, son } = o, l = objetDe(t.lots[x.lot]), dit = el('p', { role: 'status' });

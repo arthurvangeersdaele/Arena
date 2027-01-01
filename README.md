@@ -11,14 +11,15 @@ Jeux d'arène à deux joueurs, 100 % statiques : fiches par code, combats, tourn
 | `commun/site/` | la structure du site : navigation, fiche sur téléphone, caméra, portes, programme, verrou, sauvegarde, sceau |
 | `commun/pages/` | une page = un fichier `page-*.js` |
 | `commun/css/`, `commun/fonts/`, `commun/lib/` | style, polices, lecture et écriture des QR codes |
-| `Olympe/` | un univers : `data/` (personnages, règles chiffrées, couleurs, mots), `univers/` (décors, pièces de dessin, façade des portes), `planning.txt`, `nouveaux.txt`, et des pages HTML presque vides |
+| `Olympe/` | un univers : `data/` (personnages, règles chiffrées, couleurs, mots), `univers/` (décors, pièces de dessin, façade des portes), `univers/site/` (montagne des tournois, monument du ciel, affiches, décors des platines, cadre des cartes), `img/mont.png` (la montagne du chargement), `planning.txt`, `nouveaux.txt`, et des pages HTML presque vides |
 | `modele/` | le point de départ d'un nouvel univers |
 | `outils/` | `nouvel_univers.py`, `codes.mjs`, `cle_arene.mjs`, `version.py` |
 | `jeux.json` | la liste des univers de la page d'accueil |
 
-Le moteur ne connaît aucun univers. Chacun se branche sur lui avec `univers/index.js` (voir `commun/combat/univers.js` pour tout ce qu'on peut fournir) et change les mots du site avec `data/textes.json` (voir `commun/site/textes.js`).
+Le moteur ne connaît aucun univers. Chacun se branche sur lui avec `univers/index.js` (voir `commun/combat/univers.js` pour tout ce qu'on peut fournir) et change les mots du site avec `data/textes.json` (voir `commun/site/textes.js`, dont les valeurs par défaut sont neutres). Les dessins du site propres à un univers sont dans son `univers/site/` : `commun/site/mont.js`, `ilots.js`, `affiche.js`, `musique-decor.js` et `tableau.js` ne sont que des aiguillages vers le dossier de l'univers ouvert.
 
 ## Créer un nouvel univers
+Le déroulé complet (brief, références, charte, lexique, bestiaire, sprites, intégration, impressions) est dans [`NOUVEL_UNIVERS.md`](NOUVEL_UNIVERS.md). Commencer par là.
 ```
 python3 outils/nouvel_univers.py Dossier "Nom affiché" "Une phrase d'accueil" --sortie ../secrets
 ```

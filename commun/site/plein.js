@@ -9,7 +9,7 @@ export function demandePlein() { note('1'); if (!document.fullscreenElement) H.r
 export function pleinAuto() {
   if (!document.fullscreenEnabled || !H.requestFullscreen) return; try { if (parent !== window) return; } catch { return; }
   if (document.body.classList.contains('grand-ecran') || matchMedia('(display-mode: fullscreen)').matches) return;
-  let partant = false; for (const e of ['olympe:depart', 'pagehide', 'beforeunload']) addEventListener(e, () => { partant = true; });
+  let partant = false; for (const e of ['arena:depart', 'pagehide', 'beforeunload']) addEventListener(e, () => { partant = true; });
   document.addEventListener('fullscreenchange', () => { if (document.fullscreenElement) note('1'); else if (!partant) setTimeout(() => { if (!partant && !document.fullscreenElement) note('0'); }, 300); });
   const geste = e => { if (e.type === 'keydown' && (e.key === 'Escape' || e.key === 'F11')) return; if (!veut() || document.fullscreenElement) return; H.requestFullscreen({ navigationUI: 'hide' }).catch(() => { }); };
   addEventListener('pointerdown', geste, true); addEventListener('keydown', geste, true);

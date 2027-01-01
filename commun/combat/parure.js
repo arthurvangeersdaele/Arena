@@ -1,11 +1,12 @@
 // Ce qui habille un personnage : effets autour de lui, potions, et le dessin de chaque objet de la garde-robe.
-import { dessineArtefact } from './artefacts.js?v=591';
-import { etincelle, ecrit } from './effets.js?v=591';
-import { planche, imageArme } from './sprites.js?v=591';
-import { dessineFamilier } from './familiers.js?v=591';
-import { habit } from './habit.js?v=591';
-import { boucle } from './boucle.js?v=591';
-import * as MT from './matiere.js?v=591';
+import { dessineArtefact } from './artefacts.js?v=594';
+import { etincelle, ecrit } from './effets.js?v=594';
+import { planche, imageArme } from './sprites.js?v=594';
+import { dessineFamilier } from './familiers.js?v=594';
+import { habit } from './habit.js?v=594';
+import { boucle } from './boucle.js?v=594';
+import { mot } from '../site/commun.js?v=594';
+import * as MT from './matiere.js?v=594';
 const TAU = 6.283, h1 = n => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
 const croix = (r, x, y, c, b) => { r(x - b, y, b * 2 + 1, 1, c); r(x, y - b, 1, b * 2 + 1, c); };
 // (r, T, H, couche, va) : r(x, y, w, h, couleur) dessine par rapport aux pieds ; H hauteur du personnage ; couche 0 derrière lui, 1 devant ; va : il se déplace
@@ -105,7 +106,7 @@ export function grosPlanPotion(g, b, pl, police) {
   let t = 84; g.font = `${t}px ${police}`; while (g.measureText(P.nom).width > W * .55) g.font = `${t -= 4}px ${police}`; ecrit(g, P.nom, 0, 0, t);
   const sous = habit ? (b.bloque ? `${qui} bloque le coup spécial` : `${qui} porte le ${P.nom}`) : qui + (boit ? ' boit sa potion' : ' garde sa potion');
   g.font = `${t * .42}px ${police}`; ecrit(g, sous, 0, -t * .95, t * .42, '#ffffff');
-  const e = habit ? (b.bloque ? `Le coup ${/^[aeiouyéèêâîôûh]/i.test(b.bloque.p.nom) ? "d’" : "de "}${b.bloque.p.nom} ne passe pas` : 'Bloque un coup spécial par combat, jauge divine à un niveau') : effetPotion(P); let s2 = 38; g.font = `${s2}px ${police}`; while (g.measureText(e).width > W * .55) g.font = `${s2 -= 2}px ${police}`; g.globalAlpha = Math.min(1, Math.max(0, (u - (boit ? .6 : .3)) * 5)); ecrit(g, e, 0, s2 * 1.6, s2, cc); g.restore();
+  const e = habit ? (b.bloque ? `Le coup ${/^[aeiouyéèêâîôûh]/i.test(b.bloque.p.nom) ? "d’" : "de "}${b.bloque.p.nom} ne passe pas` : `Bloque un coup spécial par combat, ${mot('jauge')} à un niveau`) : effetPotion(P); let s2 = 38; g.font = `${s2}px ${police}`; while (g.measureText(e).width > W * .55) g.font = `${s2 -= 2}px ${police}`; g.globalAlpha = Math.min(1, Math.max(0, (u - (boit ? .6 : .3)) * 5)); ecrit(g, e, 0, s2 * 1.6, s2, cc); g.restore();
 }
 
 // ---------- montrer un objet ----------

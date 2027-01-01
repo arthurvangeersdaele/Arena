@@ -5,5 +5,24 @@
   "laurier_neuf": "Nouveau laurier",
   "lauriers_neufs": "Nouveaux lauriers",
   "finale_debut": "Le tournoi de l'Olympe s'achève",
-  "finale_sacre": "Remporte la couronne de l'Olympe"
+  "finale_sacre": "Remporte la couronne de l'Olympe",
+  "jauge": "jauge divine",
+  "orage_cri": "L'orage de Zeus !",
+  "recompenses": "lauriers",
+  "recompenses_titre": "Lauriers",
+  "recompense_tournoi": "Le laurier du tournoi est sur sa fiche.",
+  "cadre_argent": "Nouveaux lauriers d'argent",
+  "cadre_or": "Nouveaux lauriers d'or",
+  "doublons": [
+    "Les Moires ont de l'humour : tu l'avais déjà.",
+    "Gagné… ce que tu possédais déjà. Les dieux se moquent bien de toi.",
+    "Un doublon ! Même Tantale a eu plus de chance.",
+    "Les dieux t'ont reconnu… et t'ont offert la même chose."
+  ],
+  "soin_pied": "Ce matériel nous est prêté : merci d'en prendre soin comme d'un trésor de l'Olympe.",
+  "prive_texte": "Ce soir, l'Olympe reçoit ses invités. L'entrée est réservée aux personnes invitées.",
+  "tournoi_etape": "Gravis le mont Olympe",
+  "tournoi_etape_texte": "Deux manches gagnées, et tu montes d'une terrasse. Le podium t'attend au sommet !",
+  "triche_texte": "Un même don a servi deux fois. L'Olympe reprend l'objet, et qui l'a donné porte le bonnet d'âne.",
+  "platines_texte": "Le temple danse sur la musique des platines."
 }

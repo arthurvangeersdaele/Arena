@@ -1,7 +1,7 @@
 // Le grand écran des platines : une fenêtre sur le deuxième écran.
 // En attendant le spectacle, l'écran de chargement de l'Olympe, sans les nuages, dont les étoiles s'allument en boucle.
 // Pendant le spectacle, l'image des platines, recopiée à chaque trame depuis la fenêtre des réglages (même site, même navigateur) : rien n'est calculé deux fois.
-import { D, el } from './commun.js?v=591';
+import { D, el } from './commun.js?v=594';
 export function grandEcran() {
   document.title = `Grand écran, ${D.config.jeu.nom}`; document.body.className = 'grand-ecran';
   const c = el('canvas', { class: 'ge-image', 'aria-label': 'Le grand écran des platines' }), g = c.getContext('2d'), astuce = el('p', { class: 'ge-astuce' }, 'Un clic sur cet écran : plein écran');
@@ -20,7 +20,7 @@ export function grandEcran() {
     if (P?.scene) { const im = P.image, k = Math.min(W / im.width, H / im.height), w = Math.round(im.width * k), h = Math.round(im.height * k); g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.drawImage(im, (W - w) >> 1, (H - h) >> 1, w, h); return; }
     // l'attente : le ciel du chargement à sa résolution de pixels, agrandi sans flou ; les étoiles s'allument une à une, puis tout recommence
     const e = Math.max(1, Math.round(Math.min(W, H) / 300)), fw = Math.ceil(W / e), fh = Math.ceil(H / e); if (fond.width !== fw || fond.height !== fh) { fond.width = fw; fond.height = fh; }
-    if (window.cielOlympe) { window.cielOlympe(fg, fw, fh, (t / 4200) % 1.18, t); g.drawImage(fond, 0, 0, fw * e, fh * e); } else { g.fillStyle = '#58a9ea'; g.fillRect(0, 0, W, H); }
+    if (window.cielChargement) { window.cielChargement(fg, fw, fh, (t / 4200) % 1.18, t); g.drawImage(fond, 0, 0, fw * e, fh * e); } else { g.fillStyle = '#58a9ea'; g.fillRect(0, 0, W, H); }
   };
   requestAnimationFrame(boucle);
 }

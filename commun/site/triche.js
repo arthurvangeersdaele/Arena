@@ -1,10 +1,10 @@
 // L'écran de la honte : quand l'arène centrale découvre qu'un même don a servi à deux fiches, elle montre à tous qui a triché.
 // Les joueur·euses n'en sont pas prévenu·es sur leur téléphone : la sentence tombe ici, sur le grand écran.
-import { D, el, prenoms } from './commun.js?v=591';
-import { condamnes } from './tresors.js?v=591';
-import { portrait } from '../combat/sprites.js?v=591';
-import { dessineArtefact } from '../combat/artefacts.js?v=591';
-import * as son from '../combat/son.js?v=591';
+import { mot, D, el, prenoms } from './commun.js?v=594';
+import { condamnes } from './tresors.js?v=594';
+import { portrait } from '../combat/sprites.js?v=594';
+import { dessineArtefact } from '../combat/artefacts.js?v=594';
+import * as son from '../combat/son.js?v=594';
 
 let ouvert = null;
 function montre() {
@@ -18,7 +18,7 @@ function montre() {
   };
   const n = el('div', { class: 'honte', role: 'alert', popover: 'manual', onclick: ferme },
     el('h2', {}, 'Tricherie !'),
-    el('p', {}, "Un même don a servi deux fois. L'Olympe reprend l'objet, et qui l'a donné porte le bonnet d'âne."),
+    el('p', {}, mot('triche_texte')),
     el('ul', {}, ...ids.map(carte)));
   document.body.append(n); n.showPopover?.(); ouvert = n;
   son.joue('defaite'); setTimeout(() => son.joue('cr_perdu'), 1400);
@@ -29,6 +29,6 @@ function ferme() { clearTimeout(montre.t); ouvert?.remove(); ouvert = null; }
 // apres(ids) : ce que la page doit refaire (un personnage déjà sur le terrain perd l'objet tout de suite)
 export function ecouteHonte(apres) {
   const vu = () => { montre(); apres?.(Object.keys(condamnes())); };
-  addEventListener('olympe:honte', vu);
+  addEventListener('arena:honte', vu);
   addEventListener('storage', e => { if (e.key === `${D.config.jeu.id}.honte`) vu(); });
 }

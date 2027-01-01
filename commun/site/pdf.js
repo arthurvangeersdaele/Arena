@@ -60,7 +60,7 @@ export async function pdf(noeuds, nom, avance = () => { }) {
 export function boutonPdf(nom, prepare) {
   const b = document.createElement('button'); b.type = 'button'; b.className = 'bouton'; const t = 'Télécharger le PDF'; b.textContent = t;
   b.onclick = async () => {
-    b.blur(); b.disabled = true; const h = document.createElement('div'); h.className = 'atelier-pdf page cartes documents tresors'; h.setAttribute('aria-hidden', 'true'); document.body.append(h); window.temple?.petit(0);
-    try { const l = await prepare(h); await pdf(l, typeof nom === 'function' ? nom() : nom, (i, n) => { b.textContent = n > 1 ? `Feuille ${Math.min(i + 1, n)} sur ${n}` : 'Un instant…'; window.temple?.petit(i / n); }); b.textContent = t; } catch (e) { console.warn(e); b.textContent = 'Le PDF a échoué. Réessayer'; } h.remove(); b.disabled = false; window.temple?.petit(null);
+    b.blur(); b.disabled = true; const h = document.createElement('div'); h.className = 'atelier-pdf page cartes documents tresors'; h.setAttribute('aria-hidden', 'true'); document.body.append(h); window.rondCoin?.petit(0);
+    try { const l = await prepare(h); await pdf(l, typeof nom === 'function' ? nom() : nom, (i, n) => { b.textContent = n > 1 ? `Feuille ${Math.min(i + 1, n)} sur ${n}` : 'Un instant…'; window.rondCoin?.petit(i / n); }); b.textContent = t; } catch (e) { console.warn(e); b.textContent = 'Le PDF a échoué. Réessayer'; } h.remove(); b.disabled = false; window.rondCoin?.petit(null);
   }; return b;
 }
