@@ -1,0 +1,21 @@
+// Les quatre couleurs d'attaque de chaque personnage : fond, principale, éclat, métal. La clé est le champ « matiere » de personnages.json.
+export const PJ = {
+  hallebarde: ["#2a2f3a", "#5d6b7d", "#dfe8f2", "#9aa5b1"],
+  ardor: ["#1c1c1c", "#3a3a3a", "#ff6a3d", "#c9a227"],
+  sanguinel: ["#2b1d1a", "#6b4a3f", "#e8d9c8", "#b89a6b"],
+  orvane: ["#2d3b2f", "#5f7a62", "#e3ecd8", "#c2b36b"],
+  varene: ["#3a1f3f", "#7a3f86", "#f4e4ff", "#d7b45a"],
+  mirage: ["#10202e", "#2d6a8c", "#d6f0ff", "#8fa3b0"],
+  dravic: ["#3a1616", "#a33a3a", "#f5dada", "#c9a86a"],
+  varda: ["#3b1a10", "#b5522a", "#ffd2a6", "#5a4a3a"],
+  ferrand: ["#2a1f12", "#b8862b", "#ffe8b0", "#7c6a52"],
+  malbrand: ["#1f2a33", "#4f6b7a", "#e1f0f5", "#b9c2c8"],
+  gresil: ["#263238", "#607d8b", "#eceff1", "#90a4ae"],
+  rebeyrol: ["#3d0f0f", "#e03c31", "#ffd6d0", "#2b2b2b"],
+  vantablanc: ["#0d2818", "#1e7a4a", "#d7f5e2", "#d4af37"],
+  bienvenu: ["#0b0b12", "#6f2bd6", "#e5d8ff", "#39ff88"],
+  karaz: ["#1a1f2c", "#3e4c6b", "#d8e0f0", "#b28a3c"],
+  castelli: ["#121417", "#3c4a52", "#c8f7ff", "#8aa0a8"],
+  grizzel: ["#2a2240", "#8a6bbf", "#f3e9ff", "#d4c28a"],
+  calque: ["#0f1b24", "#2a7fa8", "#e0f6ff", "#c0c8d0"],
+};

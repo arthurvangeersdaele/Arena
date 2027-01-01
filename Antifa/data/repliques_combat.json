@@ -1,0 +1,93 @@
+{
+  "_aide": "Trois répliques de combat par personnage. Fichier hors moteur : à brancher sur les coups une fois le moteur validé.",
+  "hallebarde": [
+    "Ce terrain appartient à ceux qui y sont nés.",
+    "Vos arguments ont la même épaisseur que vos généalogies.",
+    "Un peuple se juge à sa discipline, pas à ses doutes."
+  ],
+  "ardor": [
+    "La discipline ne discute pas. Elle avance.",
+    "Vous parlez, je défile. Vous doutez, je marche.",
+    "Un uniforme ne ment jamais, à la différence des journalistes."
+  ],
+  "sanguinel": [
+    "La hiérarchie n'est pas une opinion. C'est un fait naturel.",
+    "Vos ancêtres n'étaient pas des nôtres. Cela se voit.",
+    "Je corrige votre généalogie à coups de canne."
+  ],
+  "orvane": [
+    "Le dossier est incomplet. Revenez dans dix ans.",
+    "Personne n'entre sans examen.",
+    "Un pays se protège en fermant ses guichets."
+  ],
+  "varene": [
+    "Le pays pense comme moi. Le pays n'a pas encore été consulté.",
+    "Toute critique est un coup porté à la nation.",
+    "Mes statues, vous les verrez partout."
+  ],
+  "mirage": [
+    "Votre nom en une. Le détail viendra après, s'il vient.",
+    "Personne ne lira le démenti. Tout le monde a vu le titre.",
+    "La vérité est une question de montage."
+  ],
+  "dravic": [
+    "Le plan ne se discute pas. Il s'exécute.",
+    "Vos doutes sont enregistrés. Ils seront corrigés.",
+    "La production dépasse toujours les promesses. Sur le papier."
+  ],
+  "varda": [
+    "La paix viendra après la victoire. Je ne la promets pas avant.",
+    "Une marche de plus, et vous comprendrez.",
+    "Votre résistance est une preuve que le combat est nécessaire."
+  ],
+  "ferrand": [
+    "Votre capital, je le mets au vote.",
+    "Vous parlez de marché. Je parle de salaires.",
+    "La classe ouvrière n'a pas besoin de votre permission."
+  ],
+  "malbrand": [
+    "Votre profit repose sur une valeur que vous ne payez pas.",
+    "Le capitalisme est une histoire, pas une loi naturelle.",
+    "Vous défendez un système. Je l'analyse."
+  ],
+  "gresil": [
+    "La répartition est équitable. Elle est simplement lente.",
+    "Votre désordre est un déficit de planification.",
+    "Un formulaire de plus, et la société sera mieux organisée."
+  ],
+  "rebeyrol": [
+    "Une victoire qui se stabilise est déjà une défaite.",
+    "Ne comptez pas sur la direction. Comptez sur le mouvement.",
+    "Je vous laisse une place. Je ne vous laisse pas de repos."
+  ],
+  "vantablanc": [
+    "Un petit investissement, et la plateforme vous appartient.",
+    "Votre démocratie est un marché sous-évalué.",
+    "Je rachète votre défaite. Elle a une valeur."
+  ],
+  "bienvenu": [
+    "L'algorithme me donne raison. Il ne se trompe jamais.",
+    "Ce n'est pas une attaque, c'est un partage.",
+    "Votre avis est une réaction. Je l'ai déjà classée."
+  ],
+  "karaz": [
+    "Nous ne conquérons pas. Nous protégeons.",
+    "Votre territoire est une pièce sur mon échiquier.",
+    "Un peuple qui résiste se trompe de camp."
+  ],
+  "castelli": [
+    "Votre dossier s'épaissit. Vous le savez déjà.",
+    "Un incident. Il sera classé.",
+    "La sécurité n'a pas de limites. Ce sont les citoyens qui en ont."
+  ],
+  "grizzel": [
+    "Ce que je disais hier n'engage que hier.",
+    "Je renie cette déclaration. Elle était datée.",
+    "La cohérence est une idée. La coalition est une réalité."
+  ],
+  "calque": [
+    "Votre opinion est une donnée. Je l'ai intégrée.",
+    "Le système n'a pas de préférence. Il a des résultats.",
+    "Erreur de modèle. Ajustement en cours."
+  ]
+}

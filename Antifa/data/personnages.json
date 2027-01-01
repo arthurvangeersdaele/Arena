@@ -1,0 +1,1450 @@
+[
+  {
+    "id": "hallebarde",
+    "nom": "Gustave Hallebarde",
+    "empreinte": "",
+    "nom_reel": "",
+    "type": "humain",
+    "titre": "Porte-étendard de la Nation",
+    "domaine": "",
+    "famille": "Extrême droite",
+    "palette": {
+      "fond": "#2a2f3a",
+      "principal": "#5d6b7d",
+      "eclat": "#dfe8f2",
+      "metal": "#9aa5b1"
+    },
+    "stats": {
+      "force": 8,
+      "defense": 7,
+      "vitesse": 4,
+      "vie": 7,
+      "faveur": 4
+    },
+    "croissance": [
+      "force",
+      "vitesse",
+      "vie",
+      "defense",
+      "faveur"
+    ],
+    "hitbox": {
+      "largeur": 16,
+      "hauteur": 50,
+      "profondeur": 10
+    },
+    "matiere": "hallebarde",
+    "special": {
+      "nom": "Mur de la lignée",
+      "type": "zone",
+      "cible": "adversaire",
+      "rayon": 30,
+      "delai": 0.5,
+      "degats": 26,
+      "visuel": "roc",
+      "texte": "Un mur tombe sur celui qui se tient devant."
+    },
+    "speciaux_suivants": [
+      {
+        "nom": "Décret de l'ancêtre",
+        "type": "pluie",
+        "element": "pierre",
+        "nombre": 5,
+        "degats": 8,
+        "rayon": 24,
+        "texte": "Cinq décrets qui tombent à la suite."
+      },
+      {
+        "nom": "Cordon de l'honneur",
+        "type": "cataclysme",
+        "element": "pierre",
+        "degats": 8,
+        "final": 28,
+        "texte": "Toute l'arène est sommée de choisir son camp."
+      }
+    ],
+    "son": "pierre",
+    "apparence": {
+      "peau": "#d9a98a",
+      "cheveux": "#6b5a4a",
+      "coiffure": "rase",
+      "tenue": "cuirasse",
+      "tissu": "#5d6b7d",
+      "second": "#dfe8f2",
+      "metal": "#9aa5b1",
+      "cuir": "#3a3028",
+      "silhouette": "fort",
+      "arme": "epee",
+      "frappe": "taille",
+      "aura": "#c8d6e6"
+    },
+    "decor": "remparts",
+    "cadrage": 320
+  },
+  {
+    "id": "ardor",
+    "nom": "Torquin Ardor",
+    "empreinte": "",
+    "nom_reel": "",
+    "type": "humain",
+    "titre": "Maréchal du Renouveau",
+    "domaine": "",
+    "famille": "Fascisme militaire",
+    "palette": {
+      "fond": "#1c1c1c",
+      "principal": "#3a3a3a",
+      "eclat": "#ff6a3d",
+      "metal": "#c9a227"
+    },
+    "stats": {
+      "force": 7,
+      "defense": 6,
+      "vitesse": 5,
+      "vie": 6,
+      "faveur": 6
+    },
+    "croissance": [
+      "force",
+      "vitesse",
+      "vie",
+      "defense",
+      "faveur"
+    ],
+    "hitbox": {
+      "largeur": 16,
+      "hauteur": 50,
+      "profondeur": 10
+    },
+    "matiere": "ardor",
+    "special": {
+      "nom": "Défilé",
+      "type": "onde",
+      "degats": 7,
+      "nombre": 6,
+      "texte": "Six pas cadencés, six coups."
+    },
+    "speciaux_suivants": [
+      {
+        "nom": "Garde d'honneur",
+        "type": "assaut",
+        "element": "feu",
+        "degats": 9,
+        "nombre": 4,
+        "texte": "Quatre charges en ligne."
+      },
+      {
+        "nom": "Salut martial",
+        "type": "cataclysme",
+        "element": "feu",
+        "degats": 9,
+        "final": 30,
+        "texte": "Le salut met toute l'arène au garde-à-vous."
+      }
+    ],
+    "son": "feu",
+    "apparence": {
+      "peau": "#c9a07c",
+      "cheveux": "#1e1a18",
+      "coiffure": "rase",
+      "tenue": "cuirasse",
+      "tissu": "#2a2a2a",
+      "second": "#ff6a3d",
+      "metal": "#c9a227",
+      "cuir": "#1a1a1a",
+      "silhouette": "moyen",
+      "arme": "epee",
+      "frappe": "estoc",
+      "aura": "#ffb070"
+    },
+    "decor": "defile",
+    "cadrage": 320
+  },
+  {
+    "id": "sanguinel",
+    "nom": "Aubric de Sanguinel",
+    "empreinte": "",
+    "nom_reel": "",
+    "type": "humain",
+    "titre": "Baron des Archives",
+    "domaine": "",
+    "famille": "Suprématie aristocratique",
+    "palette": {
+      "fond": "#2b1d1a",
+      "principal": "#6b4a3f",
+      "eclat": "#e8d9c8",
+      "metal": "#b89a6b"
+    },
+    "stats": {
+      "force": 5,
+      "defense": 6,
+      "vitesse": 6,
+      "vie": 6,
+      "faveur": 7
+    },
+    "croissance": [
+      "force",
+      "vitesse",
+      "vie",
+      "defense",
+      "faveur"
+    ],
+    "hitbox": {
+      "largeur": 16,
+      "hauteur": 50,
+      "profondeur": 10
+    },
+    "matiere": "sanguinel",
+    "special": {
+      "nom": "Arbre généalogique",
+      "type": "zone",
+      "cible": "adversaire",
+      "rayon": 28,
+      "delai": 0.6,
+      "degats": 18,
+      "visuel": "roc",
+      "texte": "Les branches se referment sur l'adversaire."
+    },
+    "speciaux_suivants": [
+      {
+        "nom": "Héritage",
+        "type": "voltige",
+        "element": "ames",
+        "degats": 6,
+        "nombre": 4,
+        "texte": "Quatre coups hérités."
+      },
+      {
+        "nom": "Archive falsifiée",
+        "type": "cataclysme",
+        "element": "ames",
+        "degats": 7,
+        "final": 24,
+        "texte": "Le registre réécrit l'arène."
+      }
+    ],
+    "son": "ames",
+    "apparence": {
+      "peau": "#efe0cf",
+      "cheveux": "#9a9a9a",
+      "coiffure": "chignon",
+      "tenue": "peplos",
+      "tissu": "#6b4a3f",
+      "second": "#e8d9c8",
+      "metal": "#b89a6b",
+      "cuir": "#3a2a20",
+      "silhouette": "moyen",
+      "arme": "bident",
+      "frappe": "estoc",
+      "aura": "#e8d9c8"
+    },
+    "decor": "remparts",
+    "cadrage": 320
+  },
+  {
+    "id": "orvane",
+    "nom": "Sentinelle Orvane",
+    "empreinte": "",
+    "nom_reel": "",
+    "type": "humain",
+    "titre": "Ministre de la Frontière fermée",
+    "domaine": "",
+    "famille": "Droite radicale",
+    "palette": {
+      "fond": "#2d3b2f",
+      "principal": "#5f7a62",
+      "eclat": "#e3ecd8",
+      "metal": "#c2b36b"
+    },
+    "stats": {
+      "force": 6,
+      "defense": 8,
+      "vitesse": 4,
+      "vie": 7,
+      "faveur": 5
+    },
+    "croissance": [
+      "force",
+      "vitesse",
+      "vie",
+      "defense",
+      "faveur"
+    ],
+    "hitbox": {
+      "largeur": 16,
+      "hauteur": 50,
+      "profondeur": 10
+    },
+    "matiere": "orvane",
+    "special": {
+      "nom": "Barrage",
+      "type": "zone",
+      "cible": "adversaire",
+      "rayon": 26,
+      "delai": 0.5,
+      "degats": 16,
+      "visuel": "fleche",
+      "texte": "Une case bloquée deux tours."
+    },
+    "speciaux_suivants": [
+      {
+        "nom": "Dossier incomplet",
+        "type": "labyrinthe",
+        "degats": 5,
+        "nombre": 4,
+        "texte": "Chaque étape demande un nouveau papier."
+      },
+      {
+        "nom": "Fermeture des guichets",
+        "type": "pluie",
+        "element": "argent",
+        "nombre": 4,
+        "degats": 7,
+        "rayon": 26,
+        "texte": "Quatre guichets qui claquent."
+      }
+    ],
+    "son": "argent",
+    "apparence": {
+      "peau": "#c9a58a",
+      "cheveux": "#4a3a2c",
+      "coiffure": "chignon",
+      "tenue": "tshirt",
+      "tissu": "#5f7a62",
+      "second": "#e3ecd8",
+      "metal": "#c2b36b",
+      "cuir": "#2d3b2f",
+      "silhouette": "moyen",
+      "arme": "lance",
+      "frappe": "estoc",
+      "aura": "#cfe0c8"
+    },
+    "decor": "frontiere",
+    "cadrage": 320
+  },
+  {
+    "id": "varene",
+    "nom": "Ossian Varène",
+    "empreinte": "",
+    "nom_reel": "",
+    "type": "humain",
+    "titre": "Guide de la Nation",
+    "domaine": "",
+    "famille": "Populisme autoritaire",
+    "palette": {
+      "fond": "#3a1f3f",
+      "principal": "#7a3f86",
+      "eclat": "#f4e4ff",
+      "metal": "#d7b45a"
+    },
+    "stats": {
+      "force": 5,
+      "defense": 5,
+      "vitesse": 4,
+      "vie": 8,
+      "faveur": 8
+    },
+    "croissance": [
+      "force",
+      "vitesse",
+      "vie",
+      "defense",
+      "faveur"
+    ],
+    "hitbox": {
+      "largeur": 16,
+      "hauteur": 50,
+      "profondeur": 10
+    },
+    "matiere": "varene",
+    "special": {
+      "nom": "Portrait géant",
+      "type": "zone",
+      "cible": "adversaire",
+      "rayon": 40,
+      "delai": 0.9,
+      "degats": 30,
+      "visuel": "soleil",
+      "texte": "Un visage immense s'abat sur l'arène."
+    },
+    "speciaux_suivants": [
+      {
+        "nom": "Acclamations",
+        "type": "pluie",
+        "element": "etoile",
+        "nombre": 6,
+        "degats": 6,
+        "rayon": 30,
+        "texte": "Six applaudissements en rafale."
+      },
+      {
+        "nom": "Unanimité",
+        "type": "cataclysme",
+        "element": "etoile",
+        "degats": 8,
+        "final": 26,
+        "texte": "Tous les bancs se lèvent à la fois."
+      }
+    ],
+    "son": "etoile",
+    "apparence": {
+      "peau": "#e6c4a6",
+      "cheveux": "#d9d0c0",
+      "coiffure": "rase",
+      "tenue": "drape",
+      "tissu": "#7a3f86",
+      "second": "#f4e4ff",
+      "metal": "#d7b45a",
+      "cuir": "#3a1f3f",
+      "silhouette": "fort",
+      "arme": "sceptre",
+      "frappe": "taille",
+      "aura": "#f4e4ff"
+    },
+    "decor": "remparts",
+    "cadrage": 320
+  },
+  {
+    "id": "mirage",
+    "nom": "Fidèle Mirage",
+    "empreinte": "",
+    "nom_reel": "",
+    "type": "humain",
+    "titre": "Directeur de la Vérité alternative",
+    "domaine": "",
+    "famille": "Désinformation",
+    "palette": {
+      "fond": "#10202e",
+      "principal": "#2d6a8c",
+      "eclat": "#d6f0ff",
+      "metal": "#8fa3b0"
+    },
+    "stats": {
+      "force": 4,
+      "defense": 5,
+      "vitesse": 7,
+      "vie": 5,
+      "faveur": 9
+    },
+    "croissance": [
+      "force",
+      "vitesse",
+      "vie",
+      "defense",
+      "faveur"
+    ],
+    "hitbox": {
+      "largeur": 16,
+      "hauteur": 50,
+      "profondeur": 10
+    },
+    "matiere": "mirage",
+    "special": {
+      "nom": "Titre choc",
+      "type": "pluie",
+      "element": "vent",
+      "nombre": 7,
+      "degats": 5,
+      "rayon": 22,
+      "texte": "Sept titres à la suite."
+    },
+    "speciaux_suivants": [
+      {
+        "nom": "Scandale",
+        "type": "zone",
+        "cible": "adversaire",
+        "rayon": 26,
+        "delai": 0.45,
+        "degats": 14,
+        "visuel": "plume",
+        "texte": "Le nom de l'adversaire en une."
+      },
+      {
+        "nom": "Démenti",
+        "type": "onde",
+        "degats": 4,
+        "nombre": 5,
+        "texte": "Le démenti paraît en bas de page."
+      }
+    ],
+    "son": "vent",
+    "apparence": {
+      "peau": "#d9b99a",
+      "cheveux": "#3a3a3a",
+      "coiffure": "epis",
+      "tenue": "tshirt",
+      "tissu": "#2d6a8c",
+      "second": "#d6f0ff",
+      "metal": "#8fa3b0",
+      "cuir": "#1a2a36",
+      "silhouette": "moyen",
+      "arme": "trident",
+      "frappe": "morsure",
+      "aura": "#d6f0ff"
+    },
+    "decor": "plateau",
+    "cadrage": 320
+  },
+  {
+    "id": "dravic",
+    "nom": "Anselm Dravic",
+    "empreinte": "",
+    "nom_reel": "",
+    "type": "humain",
+    "titre": "Commissaire du Plan central",
+    "domaine": "",
+    "famille": "Bureaucratie autoritaire",
+    "palette": {
+      "fond": "#3a1616",
+      "principal": "#a33a3a",
+      "eclat": "#f5dada",
+      "metal": "#c9a86a"
+    },
+    "stats": {
+      "force": 6,
+      "defense": 6,
+      "vitesse": 4,
+      "vie": 7,
+      "faveur": 7
+    },
+    "croissance": [
+      "force",
+      "vitesse",
+      "vie",
+      "defense",
+      "faveur"
+    ],
+    "hitbox": {
+      "largeur": 16,
+      "hauteur": 50,
+      "profondeur": 10
+    },
+    "matiere": "dravic",
+    "special": {
+      "nom": "Quota",
+      "type": "zone",
+      "cible": "adversaire",
+      "rayon": 28,
+      "delai": 0.5,
+      "degats": 14,
+      "visuel": "roc",
+      "texte": "Un chiffre tombe sur l'adversaire."
+    },
+    "speciaux_suivants": [
+      {
+        "nom": "Liste noire",
+        "type": "assaut",
+        "element": "pierre",
+        "degats": 6,
+        "nombre": 4,
+        "texte": "Quatre noms rayés."
+      },
+      {
+        "nom": "Rapport final",
+        "type": "cataclysme",
+        "element": "pierre",
+        "degats": 9,
+        "final": 28,
+        "texte": "Un rapport parfait, tout le monde en souffre."
+      }
+    ],
+    "son": "pierre",
+    "apparence": {
+      "peau": "#e0c0a0",
+      "cheveux": "#a8a8a8",
+      "coiffure": "rase",
+      "tenue": "tshirt",
+      "tissu": "#a33a3a",
+      "second": "#f5dada",
+      "metal": "#c9a86a",
+      "cuir": "#3a1616",
+      "silhouette": "moyen",
+      "arme": "massue",
+      "frappe": "taille",
+      "aura": "#f5dada"
+    },
+    "decor": "plan",
+    "cadrage": 320
+  },
+  {
+    "id": "varda",
+    "nom": "Ilse Varda",
+    "empreinte": "",
+    "nom_reel": "",
+    "type": "humain",
+    "titre": "Maréchale de la mobilisation permanente",
+    "domaine": "",
+    "famille": "Militarisme révolutionnaire",
+    "palette": {
+      "fond": "#3b1a10",
+      "principal": "#b5522a",
+      "eclat": "#ffd2a6",
+      "metal": "#5a4a3a"
+    },
+    "stats": {
+      "force": 7,
+      "defense": 6,
+      "vitesse": 6,
+      "vie": 6,
+      "faveur": 5
+    },
+    "croissance": [
+      "force",
+      "vitesse",
+      "vie",
+      "defense",
+      "faveur"
+    ],
+    "hitbox": {
+      "largeur": 16,
+      "hauteur": 50,
+      "profondeur": 10
+    },
+    "matiere": "varda",
+    "special": {
+      "nom": "Mobilisation",
+      "type": "pluie",
+      "element": "feu",
+      "nombre": 8,
+      "degats": 6,
+      "rayon": 24,
+      "texte": "Huit impacts, chacun plus fort que le précédent."
+    },
+    "speciaux_suivants": [
+      {
+        "nom": "Offensive",
+        "type": "assaut",
+        "element": "feu",
+        "degats": 10,
+        "nombre": 3,
+        "texte": "Trois charges successives."
+      },
+      {
+        "nom": "Ordre de marche",
+        "type": "cataclysme",
+        "element": "feu",
+        "degats": 8,
+        "final": 30,
+        "texte": "La colonne avance jusqu'au bout de l'arène."
+      }
+    ],
+    "son": "feu",
+    "apparence": {
+      "peau": "#b98560",
+      "cheveux": "#3a2418",
+      "coiffure": "chignon",
+      "tenue": "cuirasse",
+      "tissu": "#b5522a",
+      "second": "#ffd2a6",
+      "metal": "#5a4a3a",
+      "cuir": "#3b1a10",
+      "silhouette": "fort",
+      "arme": "hache",
+      "frappe": "taille",
+      "aura": "#ffb070"
+    },
+    "decor": "defile",
+    "cadrage": 320
+  },
+  {
+    "id": "ferrand",
+    "nom": "Maëlle Ferrand",
+    "empreinte": "",
+    "nom_reel": "",
+    "type": "humain",
+    "titre": "Tribun des ateliers occupés",
+    "domaine": "",
+    "famille": "Marxisme révolutionnaire",
+    "palette": {
+      "fond": "#2a1f12",
+      "principal": "#b8862b",
+      "eclat": "#ffe8b0",
+      "metal": "#7c6a52"
+    },
+    "stats": {
+      "force": 7,
+      "defense": 5,
+      "vitesse": 5,
+      "vie": 6,
+      "faveur": 7
+    },
+    "croissance": [
+      "force",
+      "vitesse",
+      "vie",
+      "defense",
+      "faveur"
+    ],
+    "hitbox": {
+      "largeur": 16,
+      "hauteur": 50,
+      "profondeur": 10
+    },
+    "matiere": "ferrand",
+    "special": {
+      "nom": "Grève",
+      "type": "zone",
+      "cible": "adversaire",
+      "rayon": 30,
+      "delai": 0.5,
+      "degats": 12,
+      "visuel": "feu",
+      "texte": "Les machines s'arrêtent, l'adversaire aussi."
+    },
+    "speciaux_suivants": [
+      {
+        "nom": "Expropriation",
+        "type": "voltige",
+        "element": "lance",
+        "degats": 7,
+        "nombre": 3,
+        "texte": "Trois biens repris en plein combat."
+      },
+      {
+        "nom": "Lutte de classe",
+        "type": "cataclysme",
+        "element": "lance",
+        "degats": 8,
+        "final": 26,
+        "texte": "Tout l'atelier se lève d'un coup."
+      }
+    ],
+    "son": "lance",
+    "apparence": {
+      "peau": "#d0a07a",
+      "cheveux": "#2a1a10",
+      "coiffure": "courte",
+      "tenue": "tshirt",
+      "tissu": "#b8862b",
+      "second": "#ffe8b0",
+      "metal": "#7c6a52",
+      "cuir": "#3a2a18",
+      "silhouette": "moyen",
+      "arme": "marteau",
+      "frappe": "taille",
+      "aura": "#ffd68a"
+    },
+    "decor": "usine",
+    "cadrage": 320
+  },
+  {
+    "id": "malbrand",
+    "nom": "Célestin Malbrand",
+    "empreinte": "",
+    "nom_reel": "",
+    "type": "humain",
+    "titre": "Professeur d'économie critique",
+    "domaine": "",
+    "famille": "Marxisme académique",
+    "palette": {
+      "fond": "#1f2a33",
+      "principal": "#4f6b7a",
+      "eclat": "#e1f0f5",
+      "metal": "#b9c2c8"
+    },
+    "stats": {
+      "force": 4,
+      "defense": 5,
+      "vitesse": 5,
+      "vie": 6,
+      "faveur": 10
+    },
+    "croissance": [
+      "force",
+      "vitesse",
+      "vie",
+      "defense",
+      "faveur"
+    ],
+    "hitbox": {
+      "largeur": 16,
+      "hauteur": 50,
+      "profondeur": 10
+    },
+    "matiere": "malbrand",
+    "special": {
+      "nom": "Démonstration",
+      "type": "labyrinthe",
+      "degats": 6,
+      "nombre": 5,
+      "texte": "Chaque étape prouve la précédente."
+    },
+    "speciaux_suivants": [
+      {
+        "nom": "Plus-value",
+        "type": "onde",
+        "degats": 5,
+        "nombre": 6,
+        "texte": "La valeur ne se voit pas, elle se prend."
+      },
+      {
+        "nom": "Crise structurelle",
+        "type": "cataclysme",
+        "element": "argent",
+        "degats": 7,
+        "final": 22,
+        "texte": "Le système s'effondre sur tout le monde."
+      }
+    ],
+    "son": "argent",
+    "apparence": {
+      "peau": "#e8c8b0",
+      "cheveux": "#e8e8e8",
+      "coiffure": "rase",
+      "tenue": "tshirt",
+      "tissu": "#4f6b7a",
+      "second": "#e1f0f5",
+      "metal": "#b9c2c8",
+      "cuir": "#1f2a33",
+      "silhouette": "f",
+      "arme": "sceptre",
+      "frappe": "estoc",
+      "aura": "#e1f0f5"
+    },
+    "decor": "amphi",
+    "cadrage": 320
+  },
+  {
+    "id": "gresil",
+    "nom": "Ottokar Gresil",
+    "empreinte": "",
+    "nom_reel": "",
+    "type": "humain",
+    "titre": "Directeur général du Plan social",
+    "domaine": "",
+    "famille": "Socialisme d'État",
+    "palette": {
+      "fond": "#263238",
+      "principal": "#607d8b",
+      "eclat": "#eceff1",
+      "metal": "#90a4ae"
+    },
+    "stats": {
+      "force": 6,
+      "defense": 7,
+      "vitesse": 3,
+      "vie": 7,
+      "faveur": 7
+    },
+    "croissance": [
+      "force",
+      "vitesse",
+      "vie",
+      "defense",
+      "faveur"
+    ],
+    "hitbox": {
+      "largeur": 16,
+      "hauteur": 50,
+      "profondeur": 10
+    },
+    "matiere": "gresil",
+    "special": {
+      "nom": "Dossier administratif",
+      "type": "labyrinthe",
+      "degats": 4,
+      "nombre": 6,
+      "texte": "Un formulaire de plus, et l'arène reprend son souffle."
+    },
+    "speciaux_suivants": [
+      {
+        "nom": "Répartition équitable",
+        "type": "zone",
+        "cible": "adversaire",
+        "rayon": 30,
+        "delai": 0.7,
+        "degats": 12,
+        "visuel": "fleche",
+        "texte": "Le coup est partagé entre tous."
+      },
+      {
+        "nom": "Surplus planifié",
+        "type": "cataclysme",
+        "element": "argent",
+        "degats": 7,
+        "final": 24,
+        "texte": "Les réserves tombent sur la tête des autres."
+      }
+    ],
+    "son": "argent",
+    "apparence": {
+      "peau": "#e6c9a8",
+      "cheveux": "#9e9e9e",
+      "coiffure": "rase",
+      "tenue": "tshirt",
+      "tissu": "#607d8b",
+      "second": "#eceff1",
+      "metal": "#90a4ae",
+      "cuir": "#263238",
+      "silhouette": "fort",
+      "arme": "sceptre",
+      "frappe": "taille",
+      "aura": "#eceff1"
+    },
+    "decor": "plan",
+    "cadrage": 320
+  },
+  {
+    "id": "rebeyrol",
+    "nom": "Nestor Rebeyrol",
+    "empreinte": "",
+    "nom_reel": "",
+    "type": "humain",
+    "titre": "Porte-parole de la révolution continue",
+    "domaine": "",
+    "famille": "Révolution permanente",
+    "palette": {
+      "fond": "#3d0f0f",
+      "principal": "#e03c31",
+      "eclat": "#ffd6d0",
+      "metal": "#2b2b2b"
+    },
+    "stats": {
+      "force": 6,
+      "defense": 4,
+      "vitesse": 8,
+      "vie": 5,
+      "faveur": 7
+    },
+    "croissance": [
+      "force",
+      "vitesse",
+      "vie",
+      "defense",
+      "faveur"
+    ],
+    "hitbox": {
+      "largeur": 16,
+      "hauteur": 50,
+      "profondeur": 10
+    },
+    "matiere": "rebeyrol",
+    "special": {
+      "nom": "Nouvelle vague",
+      "type": "pluie",
+      "element": "feu",
+      "nombre": 4,
+      "degats": 9,
+      "rayon": 26,
+      "texte": "Chaque coup appelle le suivant."
+    },
+    "speciaux_suivants": [
+      {
+        "nom": "Sabotage",
+        "type": "voltige",
+        "element": "feu",
+        "degats": 6,
+        "nombre": 3,
+        "texte": "Trois câbles coupés au même endroit."
+      },
+      {
+        "nom": "Rupture",
+        "type": "cataclysme",
+        "element": "feu",
+        "degats": 6,
+        "final": 20,
+        "texte": "Le train repart, même sans conducteur."
+      }
+    ],
+    "son": "feu",
+    "apparence": {
+      "peau": "#c6956f",
+      "cheveux": "#1a1a1a",
+      "coiffure": "courte",
+      "tenue": "tshirt",
+      "tissu": "#e03c31",
+      "second": "#ffd6d0",
+      "metal": "#2b2b2b",
+      "cuir": "#3d0f0f",
+      "silhouette": "f",
+      "arme": "griffes",
+      "frappe": "morsure",
+      "aura": "#ffb3a8"
+    },
+    "decor": "usine",
+    "cadrage": 320
+  },
+  {
+    "id": "vantablanc",
+    "nom": "Lucien Vantablanc",
+    "empreinte": "",
+    "nom_reel": "",
+    "type": "humain",
+    "titre": "Président du Conseil des marchés",
+    "domaine": "",
+    "famille": "Capitalisme extrême",
+    "palette": {
+      "fond": "#0d2818",
+      "principal": "#1e7a4a",
+      "eclat": "#d7f5e2",
+      "metal": "#d4af37"
+    },
+    "stats": {
+      "force": 5,
+      "defense": 5,
+      "vitesse": 6,
+      "vie": 6,
+      "faveur": 8
+    },
+    "croissance": [
+      "force",
+      "vitesse",
+      "vie",
+      "defense",
+      "faveur"
+    ],
+    "hitbox": {
+      "largeur": 16,
+      "hauteur": 50,
+      "profondeur": 10
+    },
+    "matiere": "vantablanc",
+    "special": {
+      "nom": "Fusion-acquisition",
+      "type": "zone",
+      "cible": "adversaire",
+      "rayon": 28,
+      "delai": 0.5,
+      "degats": 15,
+      "visuel": "fleche",
+      "texte": "La défense de l'adversaire est rachetée."
+    },
+    "speciaux_suivants": [
+      {
+        "nom": "Dividende",
+        "type": "onde",
+        "degats": 5,
+        "nombre": 5,
+        "texte": "Un versement à chaque tour."
+      },
+      {
+        "nom": "Actif toxique",
+        "type": "cataclysme",
+        "element": "argent",
+        "degats": 8,
+        "final": 22,
+        "texte": "Une dette que personne ne voulait."
+      }
+    ],
+    "son": "argent",
+    "apparence": {
+      "peau": "#f0d5bb",
+      "cheveux": "#c8c8c8",
+      "coiffure": "rase",
+      "tenue": "tshirt",
+      "tissu": "#1e7a4a",
+      "second": "#d7f5e2",
+      "metal": "#d4af37",
+      "cuir": "#0d2818",
+      "silhouette": "moyen",
+      "arme": "massue",
+      "frappe": "estoc",
+      "aura": "#d7f5e2"
+    },
+    "decor": "bourse",
+    "cadrage": 320
+  },
+  {
+    "id": "bienvenu",
+    "nom": "Glitch Bienvenu",
+    "empreinte": "",
+    "nom_reel": "",
+    "type": "humain",
+    "titre": "Influenceur de la colère",
+    "domaine": "",
+    "famille": "Radicalisation en ligne",
+    "palette": {
+      "fond": "#0b0b12",
+      "principal": "#6f2bd6",
+      "eclat": "#e5d8ff",
+      "metal": "#39ff88"
+    },
+    "stats": {
+      "force": 4,
+      "defense": 4,
+      "vitesse": 9,
+      "vie": 5,
+      "faveur": 8
+    },
+    "croissance": [
+      "force",
+      "vitesse",
+      "vie",
+      "defense",
+      "faveur"
+    ],
+    "hitbox": {
+      "largeur": 16,
+      "hauteur": 50,
+      "profondeur": 10
+    },
+    "matiere": "bienvenu",
+    "special": {
+      "nom": "Fil d'actualité",
+      "type": "pluie",
+      "element": "etoile",
+      "nombre": 9,
+      "degats": 5,
+      "rayon": 22,
+      "texte": "Neuf publications qui défilent."
+    },
+    "speciaux_suivants": [
+      {
+        "nom": "Bot",
+        "type": "onde",
+        "degats": 4,
+        "nombre": 6,
+        "texte": "Six comptes qui répondent en même temps."
+      },
+      {
+        "nom": "Viralité",
+        "type": "zone",
+        "cible": "adversaire",
+        "rayon": 24,
+        "delai": 0.35,
+        "degats": 18,
+        "visuel": "foudre",
+        "texte": "Le coup se partage plus vite qu'il ne tombe."
+      }
+    ],
+    "son": "etoile",
+    "apparence": {
+      "peau": "#e0b89a",
+      "cheveux": "#d9435c",
+      "coiffure": "epis",
+      "tenue": "tshirt",
+      "tissu": "#6f2bd6",
+      "second": "#e5d8ff",
+      "metal": "#39ff88",
+      "cuir": "#0b0b12",
+      "silhouette": "f",
+      "arme": "harpe",
+      "frappe": "morsure",
+      "aura": "#39ff88"
+    },
+    "decor": "fil",
+    "cadrage": 320
+  },
+  {
+    "id": "karaz",
+    "nom": "Sigismond Karaz",
+    "empreinte": "",
+    "nom_reel": "",
+    "type": "humain",
+    "titre": "Général des frontières étendues",
+    "domaine": "",
+    "famille": "Impérialisme",
+    "palette": {
+      "fond": "#1a1f2c",
+      "principal": "#3e4c6b",
+      "eclat": "#d8e0f0",
+      "metal": "#b28a3c"
+    },
+    "stats": {
+      "force": 7,
+      "defense": 6,
+      "vitesse": 4,
+      "vie": 6,
+      "faveur": 7
+    },
+    "croissance": [
+      "force",
+      "vitesse",
+      "vie",
+      "defense",
+      "faveur"
+    ],
+    "hitbox": {
+      "largeur": 16,
+      "hauteur": 50,
+      "profondeur": 10
+    },
+    "matiere": "karaz",
+    "special": {
+      "nom": "Offensive",
+      "type": "cataclysme",
+      "element": "pierre",
+      "degats": 10,
+      "final": 32,
+      "texte": "La carte change de couleur."
+    },
+    "speciaux_suivants": [
+      {
+        "nom": "Couverture",
+        "type": "zone",
+        "cible": "adversaire",
+        "rayon": 26,
+        "delai": 0.6,
+        "degats": 12,
+        "visuel": "roc",
+        "texte": "La défense se déplace avec la ligne."
+      },
+      {
+        "nom": "Stabilisation",
+        "type": "assaut",
+        "element": "pierre",
+        "degats": 7,
+        "nombre": 4,
+        "texte": "Quatre positions tenues."
+      }
+    ],
+    "son": "pierre",
+    "apparence": {
+      "peau": "#d8b08e",
+      "cheveux": "#6a6a6a",
+      "coiffure": "rase",
+      "tenue": "cuirasse",
+      "tissu": "#3e4c6b",
+      "second": "#d8e0f0",
+      "metal": "#b28a3c",
+      "cuir": "#1a1f2c",
+      "silhouette": "fort",
+      "arme": "trident",
+      "frappe": "estoc",
+      "aura": "#d8e0f0"
+    },
+    "decor": "carte",
+    "cadrage": 320
+  },
+  {
+    "id": "castelli",
+    "nom": "Ombrine Castelli",
+    "empreinte": "",
+    "nom_reel": "",
+    "type": "humain",
+    "titre": "Ministre de la Sûreté publique",
+    "domaine": "",
+    "famille": "État de surveillance",
+    "palette": {
+      "fond": "#121417",
+      "principal": "#3c4a52",
+      "eclat": "#c8f7ff",
+      "metal": "#8aa0a8"
+    },
+    "stats": {
+      "force": 5,
+      "defense": 6,
+      "vitesse": 5,
+      "vie": 6,
+      "faveur": 8
+    },
+    "croissance": [
+      "force",
+      "vitesse",
+      "vie",
+      "defense",
+      "faveur"
+    ],
+    "hitbox": {
+      "largeur": 16,
+      "hauteur": 50,
+      "profondeur": 10
+    },
+    "matiere": "castelli",
+    "special": {
+      "nom": "Ciblage",
+      "type": "zone",
+      "cible": "adversaire",
+      "rayon": 22,
+      "delai": 0.4,
+      "degats": 10,
+      "visuel": "fleche",
+      "texte": "Le coup suit la cible."
+    },
+    "speciaux_suivants": [
+      {
+        "nom": "Dossier verrouillé",
+        "type": "labyrinthe",
+        "degats": 5,
+        "nombre": 4,
+        "texte": "Le dossier ferme les portes une à une."
+      },
+      {
+        "nom": "Classement",
+        "type": "pluie",
+        "element": "argent",
+        "nombre": 5,
+        "degats": 5,
+        "rayon": 26,
+        "texte": "Chaque coup est une ligne de plus au dossier."
+      }
+    ],
+    "son": "argent",
+    "apparence": {
+      "peau": "#e2c4a8",
+      "cheveux": "#1a1a1a",
+      "coiffure": "longue",
+      "tenue": "tshirt",
+      "tissu": "#3c4a52",
+      "second": "#c8f7ff",
+      "metal": "#8aa0a8",
+      "cuir": "#121417",
+      "silhouette": "moyen",
+      "arme": "lance",
+      "frappe": "estoc",
+      "aura": "#c8f7ff"
+    },
+    "decor": "surveillance",
+    "cadrage": 320
+  },
+  {
+    "id": "grizzel",
+    "nom": "Opal Grizzel",
+    "empreinte": "",
+    "nom_reel": "",
+    "type": "humain",
+    "titre": "Présidente du groupe de la majorité de passage",
+    "domaine": "",
+    "famille": "Opportunisme",
+    "palette": {
+      "fond": "#2a2240",
+      "principal": "#8a6bbf",
+      "eclat": "#f3e9ff",
+      "metal": "#d4c28a"
+    },
+    "stats": {
+      "force": 5,
+      "defense": 5,
+      "vitesse": 7,
+      "vie": 5,
+      "faveur": 8
+    },
+    "croissance": [
+      "force",
+      "vitesse",
+      "vie",
+      "defense",
+      "faveur"
+    ],
+    "hitbox": {
+      "largeur": 16,
+      "hauteur": 50,
+      "profondeur": 10
+    },
+    "matiere": "grizzel",
+    "special": {
+      "nom": "Alliance",
+      "type": "onde",
+      "degats": 6,
+      "nombre": 4,
+      "texte": "Ce qui se disait hier n'engage que hier."
+    },
+    "speciaux_suivants": [
+      {
+        "nom": "Volte-face",
+        "type": "zone",
+        "cible": "adversaire",
+        "rayon": 24,
+        "delai": 0.5,
+        "degats": 11,
+        "visuel": "plume",
+        "texte": "Le bonus change de camp."
+      },
+      {
+        "nom": "Coalition",
+        "type": "pluie",
+        "element": "vent",
+        "nombre": 5,
+        "degats": 5,
+        "rayon": 24,
+        "texte": "Cinq alliés de circonstance."
+      }
+    ],
+    "son": "vent",
+    "apparence": {
+      "peau": "#e8c6aa",
+      "cheveux": "#b890d8",
+      "coiffure": "bouclee",
+      "tenue": "peplos",
+      "tissu": "#8a6bbf",
+      "second": "#f3e9ff",
+      "metal": "#d4c28a",
+      "cuir": "#2a2240",
+      "silhouette": "moyen",
+      "arme": "bident",
+      "frappe": "arc",
+      "aura": "#f3e9ff"
+    },
+    "decor": "couloir",
+    "cadrage": 320
+  },
+  {
+    "id": "calque",
+    "nom": "Septima Calque",
+    "empreinte": "",
+    "nom_reel": "",
+    "type": "humain",
+    "titre": "Présidente de l'Agence d'évaluation",
+    "domaine": "",
+    "famille": "Pouvoir non élu",
+    "palette": {
+      "fond": "#0f1b24",
+      "principal": "#2a7fa8",
+      "eclat": "#e0f6ff",
+      "metal": "#c0c8d0"
+    },
+    "stats": {
+      "force": 5,
+      "defense": 6,
+      "vitesse": 5,
+      "vie": 7,
+      "faveur": 7
+    },
+    "croissance": [
+      "force",
+      "vitesse",
+      "vie",
+      "defense",
+      "faveur"
+    ],
+    "hitbox": {
+      "largeur": 16,
+      "hauteur": 50,
+      "profondeur": 10
+    },
+    "matiere": "calque",
+    "special": {
+      "nom": "Modèle prédictif",
+      "type": "labyrinthe",
+      "degats": 5,
+      "nombre": 5,
+      "texte": "Le modèle a déjà prévu le coup."
+    },
+    "speciaux_suivants": [
+      {
+        "nom": "Rapport d'audit",
+        "type": "zone",
+        "cible": "adversaire",
+        "rayon": 28,
+        "delai": 0.55,
+        "degats": 13,
+        "visuel": "fleche",
+        "texte": "Les bonus de l'adversaire sont audités."
+      },
+      {
+        "nom": "Décision automatique",
+        "type": "cataclysme",
+        "element": "argent",
+        "degats": 7,
+        "final": 24,
+        "texte": "Personne ne vote, le coup tombe."
+      }
+    ],
+    "son": "argent",
+    "apparence": {
+      "peau": "#efd3bd",
+      "cheveux": "#2a2a2a",
+      "coiffure": "chignon",
+      "tenue": "drape",
+      "tissu": "#2a7fa8",
+      "second": "#e0f6ff",
+      "metal": "#c0c8d0",
+      "cuir": "#0f1b24",
+      "silhouette": "f",
+      "arme": "sceptre",
+      "frappe": "estoc",
+      "aura": "#e0f6ff"
+    },
+    "decor": "serveurs",
+    "cadrage": 320
+  }
+]

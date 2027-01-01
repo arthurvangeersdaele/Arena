@@ -1,0 +1,82 @@
+[
+  {
+    "id": "mannequin",
+    "nom": "Mannequin",
+    "type": "monstre",
+    "titre": "Pour s'entraîner",
+    "domaine": "",
+    "famille": "Exemples",
+    "palette": {
+      "fond": "#3d3226",
+      "principal": "#8a6a44",
+      "eclat": "#f2e2c4",
+      "metal": "#b9a27c"
+    },
+    "stats": {
+      "force": 6,
+      "defense": 6,
+      "vitesse": 6,
+      "vie": 6,
+      "faveur": 6
+    },
+    "croissance": [
+      "force",
+      "vitesse",
+      "vie",
+      "defense",
+      "faveur"
+    ],
+    "hitbox": {
+      "largeur": 16,
+      "hauteur": 50,
+      "profondeur": 10
+    },
+    "matiere": "onde",
+    "special": {
+      "nom": "Premier coup",
+      "type": "zone",
+      "cible": "adversaire",
+      "rayon": 34,
+      "delai": 0.42,
+      "degats": 28,
+      "visuel": "pierre",
+      "texte": "Tombe là où se tient l'adversaire."
+    },
+    "speciaux_suivants": [
+      {
+        "nom": "Deuxième coup",
+        "type": "pluie",
+        "element": "pierre",
+        "texte": "Sept impacts à la suite.",
+        "nombre": 7,
+        "degats": 9,
+        "rayon": 25
+      },
+      {
+        "nom": "Troisième coup",
+        "type": "cataclysme",
+        "element": "pierre",
+        "texte": "Toute l'arène y passe.",
+        "degats": 9,
+        "final": 30
+      }
+    ],
+    "son": "pierre",
+    "apparence": {
+      "peau": "#c9a878",
+      "cheveux": "#8a6a44",
+      "coiffure": "courte",
+      "tenue": "drape",
+      "tissu": "#a08258",
+      "second": "#6b4f30",
+      "metal": "#b9a27c",
+      "cuir": "#6b4f30",
+      "silhouette": "moyen",
+      "arme": "massue",
+      "frappe": "taille",
+      "aura": "#f2e2c4"
+    },
+    "decor": "plaine",
+    "cadrage": 320
+  }
+]

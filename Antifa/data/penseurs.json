@@ -1,0 +1,203 @@
+{
+  "_aide": "Penseurs cités par leur nom de famille, sans citation. Un penseur est une source (inspiration d'un personnage) ou un contrepoint (critique). Les idées sont résumées par nous.",
+  "penseurs": [
+    {
+      "nom": "Marx",
+      "periode": "1818-1883",
+      "oeuvres": "Manifeste du Parti communiste (1848) ; Le Capital (1867)",
+      "idee": "La lutte des classes structure l'histoire ; le capital vit de la valeur produite par le travail.",
+      "role": "source",
+      "personnages": [
+        "ferrand",
+        "malbrand"
+      ]
+    },
+    {
+      "nom": "Luxemburg",
+      "periode": "1871-1919",
+      "oeuvres": "Réforme ou révolution (1899)",
+      "idee": "Le socialisme exige la liberté de critique ; un parti qui étouffe la critique détruit ce qu'il veut construire.",
+      "role": "contrepoint",
+      "personnages": [
+        "dravic",
+        "rebeyrol"
+      ]
+    },
+    {
+      "nom": "Trotski",
+      "periode": "1879-1940",
+      "oeuvres": "La Révolution permanente (1930)",
+      "idee": "La révolution ne s'arrête pas aux frontières nationales ; chaque victoire ouvre une nouvelle étape.",
+      "role": "source",
+      "personnages": [
+        "rebeyrol"
+      ]
+    },
+    {
+      "nom": "Gramsci",
+      "periode": "1891-1937",
+      "oeuvres": "Cahiers de prison (écrits 1929-1935)",
+      "idee": "Le pouvoir se maintient par la culture et le consentement, pas seulement par la force.",
+      "role": "source",
+      "personnages": [
+        "malbrand",
+        "varene"
+      ]
+    },
+    {
+      "nom": "Renan",
+      "periode": "1823-1892",
+      "oeuvres": "Qu'est-ce qu'une nation ? (1882)",
+      "idee": "La nation repose sur une volonté commune renouvelée chaque jour, pas sur le sang.",
+      "role": "contrepoint",
+      "personnages": [
+        "hallebarde"
+      ]
+    },
+    {
+      "nom": "Gobineau",
+      "periode": "1816-1882",
+      "oeuvres": "Essai sur l'inégalité des races humaines (1853-1855)",
+      "idee": "Texte raciste du XIXe siècle, à lire comme objet d'étude : il nourrit les théories de hiérarchie du sang que l'histoire a rejetées.",
+      "role": "objet_critique",
+      "personnages": [
+        "sanguinel"
+      ]
+    },
+    {
+      "nom": "Arendt",
+      "periode": "1906-1975",
+      "oeuvres": "Les Origines du totalitarisme (1951)",
+      "idee": "Le totalitarisme repose sur la propagande, la terreur et la destruction de la pensée critique ; la banalité peut servir l'injustice.",
+      "role": "contrepoint",
+      "personnages": [
+        "mirage",
+        "varene",
+        "castelli"
+      ]
+    },
+    {
+      "nom": "Proudhon",
+      "periode": "1809-1865",
+      "oeuvres": "Qu'est-ce que la propriété ? (1840)",
+      "idee": "La propriété est un vol lorsqu'elle sert à dominer autrui ; il propose le mutualisme.",
+      "role": "source",
+      "personnages": [
+        "ferrand",
+        "vantablanc"
+      ]
+    },
+    {
+      "nom": "Bakounine",
+      "periode": "1814-1876",
+      "oeuvres": "Dieu et l'État (posthume, 1882)",
+      "idee": "Toute autorité imposée par l'État ou par un parti doit être combattue ; la liberté est une condition de l'égalité.",
+      "role": "source",
+      "personnages": [
+        "rebeyrol",
+        "dravic"
+      ]
+    },
+    {
+      "nom": "Kropotkine",
+      "periode": "1842-1921",
+      "oeuvres": "L'Entraide (1902)",
+      "idee": "L'entraide, plutôt que la concurrence, explique le succès des sociétés ; il défend le communisme libertaire.",
+      "role": "source",
+      "personnages": [
+        "ferrand",
+        "varda"
+      ]
+    },
+    {
+      "nom": "Jaurès",
+      "periode": "1859-1914",
+      "oeuvres": "L'Armée nouvelle (1911)",
+      "idee": "Le socialisme démocratique passe par le Parlement, et l'armée doit servir la nation, pas un homme.",
+      "role": "contrepoint",
+      "personnages": [
+        "ardor",
+        "varda"
+      ]
+    },
+    {
+      "nom": "Bernstein",
+      "periode": "1850-1932",
+      "oeuvres": "Les Présupposés du socialisme (1899)",
+      "idee": "Les réformes graduelles et la démocratie sont une voie vers le socialisme, sans révolution brutale.",
+      "role": "contrepoint",
+      "personnages": [
+        "gresil",
+        "odile"
+      ]
+    },
+    {
+      "nom": "Hayek",
+      "periode": "1899-1992",
+      "oeuvres": "La Route de la servitude (1944)",
+      "idee": "La planification centrale conduit à la perte de liberté ; il défend le marché contre le plan.",
+      "role": "contrepoint",
+      "personnages": [
+        "gresil",
+        "dravic",
+        "vantablanc"
+      ]
+    },
+    {
+      "nom": "Smith",
+      "periode": "1723-1790",
+      "oeuvres": "Recherche sur la nature et les causes de la richesse des nations (1776)",
+      "idee": "Le marché coordonne les intérêts individuels ; Smith met aussi en garde contre les monopoles.",
+      "role": "source",
+      "personnages": [
+        "vantablanc"
+      ]
+    },
+    {
+      "nom": "Machiavel",
+      "periode": "1469-1527",
+      "oeuvres": "Le Prince (1532)",
+      "idee": "Le pouvoir se juge à son efficacité ; il observe la distance entre la morale et la conduite des gouvernants.",
+      "role": "source",
+      "personnages": [
+        "grizzel",
+        "karaz",
+        "varene"
+      ]
+    },
+    {
+      "nom": "Tocqueville",
+      "periode": "1805-1859",
+      "oeuvres": "De la démocratie en Amérique (1835-1840)",
+      "idee": "La démocratie peut engendrer une tyrannie de la majorité ; il défend les contre-pouvoirs et les associations.",
+      "role": "contrepoint",
+      "personnages": [
+        "orvane",
+        "grizzel"
+      ]
+    },
+    {
+      "nom": "Debord",
+      "periode": "1931-1994",
+      "oeuvres": "La Société du spectacle (1967)",
+      "idee": "Les images remplacent la réalité sociale ; le spectacle devient le mode de gouvernement.",
+      "role": "source",
+      "personnages": [
+        "mirage",
+        "bienvenu",
+        "vantablanc"
+      ]
+    },
+    {
+      "nom": "Foucault",
+      "periode": "1926-1984",
+      "oeuvres": "Surveiller et punir (1975)",
+      "idee": "La surveillance et la discipline se diffusent dans les institutions, et la norme gouverne les individus.",
+      "role": "source",
+      "personnages": [
+        "castelli",
+        "calque"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "_aide": "Pour chaque personnage : ce qu'il dit en entrant, en gagnant, en perdant. Trois lignes, dans cet ordre.",
+  "hallebarde": [
+    "Mon sang n'a pas changé depuis mille ans. Le vôtre a déjà changé trois fois.",
+    "La pureté est une question de registre.",
+    "Mes ancêtres ont mis deux siècles à perdre une guerre. J'ai le temps."
+  ],
+  "ardor": [
+    "Qui n'a pas de chemise n'a pas de place sur cette place.",
+    "Le défilé est terminé. La nation marche.",
+    "Le défilé reprendra demain, à la même heure."
+  ],
+  "sanguinel": [
+    "Votre nom est une question de registre. Le mien est une question de sang.",
+    "La lignée reste la même. Les registres le confirment.",
+    "Un accident dans l'arbre. Je le ferai retailler."
+  ],
+  "orvane": [
+    "Vos papiers, s'il vous plaît. Et votre histoire, aussi.",
+    "Le guichet est fermé. Le pays respire.",
+    "Le dossier a été perdu. Par nous, évidemment."
+  ],
+  "varene": [
+    "Vous êtes ici parce que je vous y ai appelé. Applaudissez.",
+    "La nation m'a choisi. Je n'ai plus besoin de le répéter.",
+    "Le peuple se trompe. Il reviendra vers moi."
+  ],
+  "mirage": [
+    "Ne lisez pas, regardez. C'est ce qui compte.",
+    "Personne ne se souvient du vrai titre. On se souvient du mien.",
+    "Je corrige l'article. Le récit continue."
+  ],
+  "dravic": [
+    "Votre dossier a été traité. Le résultat est connu depuis hier.",
+    "Objectif atteint. Le rapport est parfait.",
+    "Une erreur statistique. Elle sera corrigée au prochain cycle."
+  ],
+  "varda": [
+    "La révolution n'attend personne. Elle marche.",
+    "La marche continue. Personne ne reste en arrière.",
+    "Un recul tactique. Nous revenons avec plus de monde."
+  ],
+  "ferrand": [
+    "Cette arène appartient à celles et ceux qui la font tourner.",
+    "L'assemblée a voté. La machine tourne.",
+    "La grève continue. Elle a déjà commencé avant nous."
+  ],
+  "malbrand": [
+    "Commençons par définir nos termes. Le combat est une relation sociale.",
+    "La démonstration est complète. Le cours est terminé.",
+    "Une thèse réfutée est une thèse améliorée."
+  ],
+  "gresil": [
+    "Tout problème a une solution administrative. Il suffit de remplir le formulaire.",
+    "Le plan est exécuté. Le rapport est archivé.",
+    "Le dossier doit être revu. La procédure reprend."
+  ],
+  "rebeyrol": [
+    "Vous pensez avoir gagné. C'est le moment de recommencer.",
+    "La révolution est en marche. Il faut déjà la recommencer.",
+    "Une halte ne veut pas dire une fin. Le train repart."
+  ],
+  "vantablanc": [
+    "Tout a un prix. Même votre silence, je vais le facturer.",
+    "Le dividende est versé. Personne ne demande pour qui.",
+    "Une provision pour pertes. Ce n'est pas une défaite, c'est de la comptabilité."
+  ],
+  "bienvenu": [
+    "Vous êtes tombé dans le mauvais fil. Vous ne voudrez plus en sortir.",
+    "Cent mille vues. Personne n'a lu le texte.",
+    "Mon compte est suspendu. Je reviens sous un autre nom."
+  ],
+  "karaz": [
+    "Cette arène n'a jamais eu de frontières. Elle en aura.",
+    "La carte change de couleur. Voilà une histoire.",
+    "On recule pour mieux déplacer la ligne."
+  ],
+  "castelli": [
+    "Rien à cacher ? C'est ce qu'on dit quand on n'a pas encore été vue.",
+    "Nous veillons, pour votre bien.",
+    "Le dossier était trop mince. Je le complète."
+  ],
+  "grizzel": [
+    "Nous avons toujours été d'accord. Vous ne vous en souvenez pas ?",
+    "Coalition formée. Personne ne relit les statuts.",
+    "Je change de camp. Pour la prochaine manche, je suis de votre côté."
+  ],
+  "calque": [
+    "Ne votez pas. Ça ne changera rien. J'ai déjà calculé.",
+    "Le résultat était prévisible. La démocratie a été utile pour la forme.",
+    "Une variable inattendue : vous."
+  ]
+}
