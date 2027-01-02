@@ -16,21 +16,31 @@ Olympe est le modèle. On garde toute la mécanique, et on change l'habillage, l
 - Chaque créature garde 1 à 3 attaques spéciales, débloquées par niveau (`config.niveaux_speciaux`). Les types de coups existants sont dans `commun/combat/speciaux.js` et les dessins disponibles dans `commun/combat/dessins/`. Une nouvelle mécanique n'est possible que si elle passe par le moteur commun, de façon additive, sans changer Olympe.
 - Ne rien toucher dans `Olympe/` : ni `jeu.id`, ni l'ordre ou les `id` des personnages, ni les empreintes, les codes ou la clé.
 
+## Ce qui reste commun (ne pas modifier pour un univers)
+
+- Le moteur de combat (`commun/combat/`) : règles, sprites, attaques, matières, effets, familiers, artefacts, décor paramétrable, réserve `dessins/`. Seuls ajouts permis : de nouvelles options, de nouveaux types, sous de nouveaux noms.
+- La structure du site (`commun/site/`, `commun/pages/`) : navigation, fiche téléphone, caméra et QR, portes et file, tournoi, scoreboard, planning, trésors, gages, sceau, coffre, verrou, manettes, réglages, impressions PDF, atelier IA.
+- `commun/site/textes.js` : ajouter une clé, jamais changer la valeur par défaut d'une clé existante (Olympe ne la remplace pas forcément).
+- `commun/lib/`, `outils/`, `sw.js`, `index.html` et `jeux.json` (on ajoute une entrée, sans toucher aux autres).
+
 ## Ce qui appartient à l'univers (à refaire)
 
 | Quoi | Où |
 |---|---|
 | Nom, réglages chiffrés, `jeu.id` (définitif une fois en ligne) | `data/config.json` |
 | Couleurs, polices, cadres | `data/theme.json` |
+| Feuille de style, fichiers des polices | `css/style.css`, `fonts/` (au départ, copies de celles d'Olympe) |
+| Écran de chargement | `univers/chargeur.js` (au départ, copie de celui d'Olympe) |
+| Musique et bruitages | `univers/son.js` |
 | Tous les mots visibles (jauge, récompenses, cris, affiches, doublons…) | `data/textes.json`. La liste complète et les valeurs neutres par défaut sont dans `commun/site/textes.js` |
 | Créatures, répliques, rivalités, succès, monstres, garde-robe | `data/*.json` |
 | Couleurs d'attaque, décors de combat, pièces de dessin, façade des portes | `univers/*.js`, branchés par `univers/index.js` (voir `commun/combat/univers.js`) |
-| Montagne des tournois, monument du ciel, affiches imprimables et verso de la carte de la clé, décors et ambiances des platines, cadre des cartes | `univers/site/mont.js`, `ilots.js`, `affiche.js`, `musique-decor.js`, `tableau.js`. Garder les mêmes noms exportés : `commun/site/` n'en contient que des aiguillages |
+| Images générées du site : ciel des pages, icônes, écran d'attente, accueil sur ordinateur, façade des portes, montagne et monument des tournois, grand final, affiches et verso de la clé, décors des platines, cadre des cartes, cartes des personnages et des trésors, corne d'abondance | `univers/site/ciel.js`, `icones.js`, `attente.js`, `vue-ordinateur.js`, `facade.js`, `mont.js`, `ilots.js`, `finale.js`, `affiche.js`, `musique-decor.js`, `tableau.js`, `cartes-personnages.js`, `carte-tresor.js`, `corne.js`. Garder les mêmes noms exportés : `commun/` n'en contient que des aiguillages |
 | Montagne au loin pendant le chargement (facultative) | `img/mont.png` |
 | Carte d'accueil | `apercu.png` et l'entrée dans `jeux.json` |
 | Programme, nouveaux personnages, trésors, gages | `planning.txt`, `nouveaux.txt`, `tresors.txt`, `gages.txt` |
 
-Un univers créé par `outils/nouvel_univers.py` part de `modele/`. Ses fichiers `univers/site/*.js` réutilisent d'abord les dessins d'Olympe : ils sont à redessiner en priorité.
+Un univers créé par `outils/nouvel_univers.py` part de `modele/`. Ses fichiers `univers/site/*.js` et `univers/son.js` reprennent d'abord ceux d'Olympe (une ligne `export * from`), et ses `css/`, `fonts/` et `univers/chargeur.js` sont des copies d'Olympe : tout est à refaire en priorité, dans le dossier de l'univers. On ne modifie jamais un fichier d'`Olympe/` pour un autre univers.
 
 ## Déroulé (une validation de l'utilisateur à chaque étape)
 
@@ -41,7 +51,7 @@ Un univers créé par `outils/nouvel_univers.py` part de `modele/`. Ses fichiers
    ```
    Les codes et la clé restent hors du dépôt. Les remettre à l'utilisateur à part, nommés `AAMMJJ_…`.
 3. **Références.** Chercher des images sous licence ouverte (skill image-deep-research) en plus de celles de l'utilisateur. Faire une planche d'ambiance et la montrer. Ne jamais reproduire une image protégée ou filigranée : s'en inspirer.
-4. **Charte.** Palette, polices (licence vérifiée, fichiers dans `commun/fonts/` seulement si elles servent à tous), motif de bordure, icônes, style pixel (taille, contours, ombrage en bandes, trame aux bords des bandes). Montrer une maquette de l'arène et d'une fiche.
+4. **Charte.** Palette, polices (licence vérifiée, fichiers dans `fonts/` de l'univers), feuille de style `css/style.css` de l'univers, motif de bordure, icônes, style pixel (taille, contours, ombrage en bandes, trame aux bords des bandes). Montrer une maquette de l'arène et d'une fiche.
 5. **Lexique.** Table Olympe → nouvel univers pour tous les mots visibles :
    - dieux, jauge divine, lauriers, terrasses, mont, portes, trésors, gages ;
    - cris d'arène et messages de doublon.

@@ -66,7 +66,7 @@ apparence { … }, voix [ "En entrant", "En gagnant", "En perdant" ]
 Si tu travailles dans le dépôt GitHub `{{DEPOT}}` et que la description demande une arme, une coiffe, un objet ou une créature qui n'existe pas :
 
 - suis la méthode Codixel pour le pixel art : une image de référence (libre de droits), une planche d'aperçu montrée à l'utilisateur avant de toucher au jeu, ombres en paliers avec décalage de teinte, trame seulement au bord des paliers, contour dans la teinte la plus sombre, irrégularité naturelle, rien qui dépasse du cadre ;
-- arme : `{{UNIVERS}}/univers/panoplie.js` (`ARMES`) ; coiffe : `COIFFES` ; objet de coup : `commun/combat/dessins/objets.js` (`OBJ`) ; scène de niveau 3 : `commun/combat/dessins/legendes.js` (`FONDS`) ; son : `commun/combat/son.js` (`PERSO`) ;
+- arme : `{{UNIVERS}}/univers/panoplie.js` (`ARMES`) ; coiffe : `COIFFES` ; objet de coup : `commun/combat/dessins/objets.js` (`OBJ`) ; scène de niveau 3 : `commun/combat/dessins/legendes.js` (`FONDS`) ; son : `{{UNIVERS}}/univers/son.js` (`PERSO`) ;
 - ajoute alors le personnage à la fin de `{{UNIVERS}}/data/personnages.json` plutôt que dans `nouveaux.txt` ; ne change jamais l'ordre, les `id`, les empreintes ni les codes des autres ;
 - lance `python3 outils/version.py` (il régénère aussi ce skill), vérifie qu'aucune page n'a d'erreur, puis publie.
 

@@ -31,6 +31,9 @@ def cles(fichier, nom):
         i += 1
     return sorted(set(out))
 
+def son_de(U):  # la musique de l'univers ; un univers qui reprend celle d'Olympe (export * from …) renvoie à Olympe
+    f = R / U.name / 'univers/son.js'
+    return f'{U.name}/univers/son.js' if f.exists() and 'export * from' not in f.read_text()[:400] else 'Olympe/univers/son.js'
 def fourchette(v):
     v = sorted(v); return f'{v[0]} à {v[-1]} (médiane {round(S.median(v), 2)})' if len(v) > 1 else str(v[0])
 
@@ -71,7 +74,7 @@ def personnage(U):
     dessin = {'arme propre à l\'univers (Olympe/univers/panoplie.js, en plus des armes communes de la liste `apparence.arme`)': cles('Olympe/univers/panoplie.js', 'ARMES'), 'coiffe propre à l\'univers (panoplie.js, en plus de la liste `apparence.coiffe`)': cles('Olympe/univers/panoplie.js', 'COIFFES'),
               'matiere et element (palettes de commun/combat/matiere.js ; suffixe S = translucide)': cles('commun/combat/matiere.js', 'P'), 'element qui tombe du ciel (FORMES de commun/combat/speciaux.js)': cles('commun/combat/speciaux.js', 'FORMES'),
               'objet (dessinés dans commun/combat/dessins/objets.js)': cles('commun/combat/dessins/objets.js', 'OBJ'), 'creature (commun/combat/dessins/legendes.js)': cles('commun/combat/dessins/legendes.js', 'CREATURES') + [m['id'] for m in M],
-              'son (signatures de commun/combat/son.js)': cles('commun/combat/son.js', 'PERSO')}
+              f'son (signatures de {U.name}/univers/son.js)': cles(son_de(U), 'PERSO')}
     v('\n## Ce que le code sait dessiner ou jouer\n')
     for k, l in dessin.items(): v(f'- {k} : ' + ', '.join(f'`{x}`' for x in l))
     autres = {k: sorted({str(p.get(k)) for p in L if p.get(k) is not None}) for k in ('type', 'famille', 'decor')}

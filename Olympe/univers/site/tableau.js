@@ -1,5 +1,5 @@
 // Cadre grec en pixels, pour les cartes à imprimer.
-import { D } from '../../../commun/site/commun.js?v=594';
+import { D } from '../../../commun/site/commun.js?v=597';
 // clé grecque : chaque motif se raccorde au suivant par la ligne du bas
 const CLE = ['#######.', '#.....#.', '#.###.#.', '#.#...#.', '#.#####.', '#.......', '########'];
 export const EP = 15; // épaisseur du cadre, en pixels du dessin

@@ -1,5 +1,5 @@
 // Les arènes de l'univers Antifa. Chacune est construite sur le même modèle que la plaine de modele/univers/decors.js.
-import * as B from '../../commun/combat/decor.js?v=594';
+import * as B from '../../commun/combat/decor.js?v=597';
 const arene = (id, nom, pal, ciel) => ({
   ...B, id, nom,
   fond: () => B.fond({ temple: false, pal, dalles: [pal[2], pal[1], pal[2], pal[1]], tranche: pal[3] }),

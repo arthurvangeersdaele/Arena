@@ -1,6 +1,6 @@
 // Les gages : un par ligne dans gages.txt. La Corne d'abondance en tire un au hasard ; d'autres jeux pourront s'en servir.
 // Le brouillon reste sur cet ordinateur jusqu'à ce qu'on le colle sur GitHub (Ressources, « Gages »).
-import { D } from './commun.js?v=594';
+import { D } from './commun.js?v=597';
 const cle = () => `${D.config.jeu.id}.atelier.gages`;
 export const propre = t => String(t).split(/\r?\n/).map(x => x.trim().slice(0, 160)).filter(x => x && !x.startsWith('#'));
 export const brouillon = () => { try { return localStorage.getItem(cle()) ?? D.gages.join('\n'); } catch { return D.gages.join('\n'); } };

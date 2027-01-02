@@ -8,15 +8,21 @@ Jeux d'arène à deux joueurs, 100 % statiques : fiches par code, combats, tourn
 | Dossier | Contenu |
 |---|---|
 | `commun/combat/` | le moteur : règles du combat, sprites, matières et attaques, sons, décors paramétrables. `dessins/` est la réserve d'attaques dessinées, utilisable par tous les univers |
-| `commun/site/` | la structure du site : navigation, fiche sur téléphone, caméra, portes, programme, verrou, sauvegarde, sceau |
+| `commun/site/` | la structure du site : navigation, fiche sur téléphone, caméra, portes, programme, verrou, sauvegarde, sceau. Quelques fichiers n'y sont que des aiguillages vers l'univers ouvert (voir plus bas) |
 | `commun/pages/` | une page = un fichier `page-*.js` |
-| `commun/css/`, `commun/fonts/`, `commun/lib/` | style, polices, lecture et écriture des QR codes |
+| `commun/lib/` | lecture et écriture des QR codes, enveloppes chiffrées |
+| `accueil/` | l'allure de la page Arena, à part des univers : feuille de style, polices, thème, cosmos, écran de chargement, `page-arena.js` |
 | `Olympe/` | un univers : `data/` (personnages, règles chiffrées, couleurs, mots), `univers/` (décors, pièces de dessin, façade des portes), `univers/site/` (montagne des tournois, monument du ciel, affiches, décors des platines, cadre des cartes), `img/mont.png` (la montagne du chargement), `planning.txt`, `nouveaux.txt`, et des pages HTML presque vides |
 | `modele/` | le point de départ d'un nouvel univers |
 | `outils/` | `nouvel_univers.py`, `codes.mjs`, `cle_arene.mjs`, `version.py` |
 | `jeux.json` | la liste des univers de la page d'accueil |
 
-Le moteur ne connaît aucun univers. Chacun se branche sur lui avec `univers/index.js` (voir `commun/combat/univers.js` pour tout ce qu'on peut fournir) et change les mots du site avec `data/textes.json` (voir `commun/site/textes.js`, dont les valeurs par défaut sont neutres). Les dessins du site propres à un univers sont dans son `univers/site/` : `commun/site/mont.js`, `ilots.js`, `affiche.js`, `musique-decor.js` et `tableau.js` ne sont que des aiguillages vers le dossier de l'univers ouvert.
+Le moteur ne connaît aucun univers. Chacun se branche sur lui avec `univers/index.js` (voir `commun/combat/univers.js` pour tout ce qu'on peut fournir) et change les mots du site avec `data/textes.json` (voir `commun/site/textes.js`, dont les valeurs par défaut sont neutres). L'allure appartient à l'univers, pas au commun :
+- feuille de style `css/style.css` et polices `fonts/` dans le dossier de chaque univers ;
+- écran de chargement `univers/chargeur.js`, musique et bruitages `univers/son.js` ;
+- dessins du site dans `univers/site/` : ciel des pages, icônes, écran d'attente, accueil sur ordinateur, façade des portes, montagne et monument des tournois, grand final, affiches, décors des platines, cartes des personnages et des trésors, corne d'abondance.
+
+Dans `commun/`, `site/ciel.js`, `icones.js`, `attente.js`, `vue-ordinateur.js`, `facade.js`, `mont.js`, `ilots.js`, `finale.js`, `affiche.js`, `musique-decor.js`, `tableau.js`, `cartes-personnages.js`, `carte-tresor.js`, `corne.js` et `combat/son.js` ne sont que des aiguillages vers le dossier de l'univers ouvert. Un univers qui n'a pas encore les siens reprend ceux d'Olympe par une ligne `export * from '../../../Olympe/…'`. Pour les changer, on remplace cette ligne par son propre fichier, sans toucher à Olympe.
 
 ## Créer un nouvel univers
 Le déroulé complet (brief, références, charte, lexique, bestiaire, sprites, intégration, impressions) est dans [`NOUVEL_UNIVERS.md`](NOUVEL_UNIVERS.md). Commencer par là.
@@ -50,7 +56,7 @@ Déconnexion sur téléphone : « Mon QR code », garder le doigt deux secondes 
 Ajouter les nouveaux personnages à la fin de la liste, sans changer l'ordre ni les `id`.
 
 Plusieurs joueurs pour un même personnage : `empreintes_bis` contient les empreintes des codes suivants. Chacun ouvre un joueur distinct (`zeus_2`, `zeus_3`), avec sa fiche, sa progression et une variante de couleurs ; les attaques, les sons et les rivalités sont ceux du modèle. `legende: true` marque une carte dorée : niveau maximal dès le départ, hors concours au classement, `base` désigne le personnage du mythe.
-Police : déposer le fichier dans `commun/fonts/`, puis changer `nom` et `fichier` dans `data/theme.json`.
+Police : déposer le fichier dans `fonts/` du dossier de l'univers, puis changer `nom` et `fichier` dans `data/theme.json`.
 
 ## Mise en scène
 - `commun/combat/effets.js` : arcs de frappe, impacts, éclairs, lignes de vitesse, gros plan du mouvement spécial.
@@ -86,7 +92,7 @@ Police : déposer le fichier dans `commun/fonts/`, puis changer `nom` et `fichie
 Lancer `python3 outils/version.py` avant de publier, pour que les navigateurs ne mélangent pas anciens et nouveaux fichiers. Inutile pour `planning.txt` et `data/*.json`.
 
 ## Son
-Tout est dans `commun/combat/son.js`, sans fichier audio. Instruments : `lyre`, `cithare`, `aulos`, `syrinx`, `salpinx`, `conque`, `choeur`, `bronze`, `crotale`, `doum`/`tek`. Bruits de la nature : objet `N`. Signatures des personnages : objet `PERSO`, relié au champ `son` des données. Volumes : `NIVEAUX`.
+Tout est dans `univers/son.js` de chaque univers (Olympe : `Olympe/univers/son.js`), sans fichier audio. `commun/combat/son.js` n'est qu'un aiguillage. Instruments : `lyre`, `cithare`, `aulos`, `syrinx`, `salpinx`, `conque`, `choeur`, `bronze`, `crotale`, `doum`/`tek`. Bruits de la nature : objet `N`. Signatures des personnages : objet `PERSO`, relié au champ `son` des données. Volumes : `NIVEAUX`.
 Le thème calme, la victoire et les enchaînements de coups jouent un arrangement de l'épitaphe de Seikilos (Ier ou IIe siècle, domaine public).
 
 ## Parcours sur ordinateur
@@ -114,7 +120,7 @@ Refaire la clé (`node outils/cle_arene.mjs Olympe ../secrets`) annule les QR co
 Les codes des personnages (`data/codes.json`) et les secrets des trésors (`coffre`, à la fin de chaque ligne de `tresors.txt`, avec la cachette) sont dans le dépôt sous enveloppe chiffrée (ECDH P-256 et AES-256). Tout le monde peut en fermer une, seule la clé de l'arène les ouvre. Cartes des personnages, Cartes des trésors et la liste avec les codes la demandent, même sur l'ordinateur central ; une clé donnée sert dix minutes dans l'onglet (« Tout effacer » la redemande toujours). Le portail est le même partout (`commun/site/cle.js`) : montrer la carte de la clé à la caméra, ou la taper. Cette carte s'imprime dans Ressources. Après un changement de code : `node outils/coffre.mjs Olympe ../fichier_des_codes.txt`. La clé d'Olympe est publiée dans `Olympe/cle_arene.txt`, par choix : le jeu compte sur la bonne foi de tout le monde, et la clé évite surtout d'ouvrir les codes par accident. Pour un univers qui doit rester secret, la garder hors du dépôt.
 
 ## Chargement et préchargement
-- `python3 outils/version.py` après chaque modification du code. Il change `?v=N`, recopie `commun/chargeur.js` (le ciel étoilé, où apparaissent des figures de la mythologie) dans chaque page avec la liste de ses fichiers, et écrit `precache.json`.
+- `python3 outils/version.py` après chaque modification du code. Il change `?v=N`, recopie l'écran de chargement de l'univers (`univers/chargeur.js`, ou `accueil/chargeur.js` pour la page Arena) dans chaque page avec sa feuille de style, ses polices et la liste de ses fichiers, et écrit `precache.json`.
 - `sw.js` garde tout le site sur l'appareil dès la première visite (une petite lyre s'allume dans le coin) : les pages s'ouvrent ensuite sans attendre, même hors ligne. À une nouvelle version, seuls les fichiers changés sont téléchargés ; elle s'affiche à l'ouverture suivante de la page.
 - Les données (`data/*.json`, `*.txt`) s'affichent depuis la copie, puis sont relues sur le réseau.
 
